@@ -17,6 +17,9 @@ and no paid services**.
 
 > **Delivery report:** [`docs/DELIVERY.md`](docs/DELIVERY.md) collects the measured
 > results, acceptance-criteria status and known issues in one place.
+> **Phase 1.1 validation report:** [`docs/PHASE1.1-REPORT.md`](docs/PHASE1.1-REPORT.md)
+> covers the provenance gate, held-out and video benchmarks, scraping comparison
+> and GitHub Actions measurements.
 
 ## 1. What it does
 
