@@ -61,7 +61,9 @@ from discovery.query_builder import build_query_plan
 from media.deduplicator import Deduplicator, normalize_url, phash_image
 from media.downloader import SafeDownloader
 from media.frame_extractor import extract_frames, sample_timestamps
-from media.validator import validate_image, validate_video
+from media.provenance import ProvenanceVerifier, apply_provenance
+from media.segment_extractor import extract_http_segment
+from media.validator import LongVideoError, validate_image, validate_video
 from reporting.reports import candidate_thumbnail_b64, write_reports
 from scrapers import build_providers
 from vision.embeddings import EmbeddingEngine
@@ -85,6 +87,8 @@ class PipelineOptions:
     scene: str | None = None
     run_id: str | None = None
     offline: bool = False
+    #: Compare against API-only retrieval by skipping approved-site discovery.
+    disable_web_discovery: bool = False
 
 
 def _slug(text: str, limit: int = 40) -> str:
@@ -151,6 +155,8 @@ class Phase1Pipeline:
         self._model_init_seconds: float | None = None
         self._report: RunReport | None = None
         self._download_count = 0
+        self._discovery_totals: dict[str, Counter] = {}
+        self._provenance_verifier: ProvenanceVerifier | None = None
 
     # ------------------------------------------------------------------
     # Public entry point
@@ -233,6 +239,19 @@ class Phase1Pipeline:
             self._plan.query_texts,
         )
 
+        if self.settings.provenance.enabled and self._plan.provenance_sensitive:
+            self._provenance_verifier = ProvenanceVerifier(
+                self._plan,
+                self.settings.provenance,
+                confusables=self._plan.confusables,
+            )
+            logger.info(
+                "provenance gate active: identity=%s contextual=%s conflicts=%s",
+                self._provenance_verifier.strong_terms,
+                sorted(self._provenance_verifier.contextual_terms),
+                sorted(self._provenance_verifier.conflict_terms),
+            )
+
         self._init_repository()
 
         await self._setup_vision()
@@ -243,6 +262,18 @@ class Phase1Pipeline:
             if self._injected_providers is not None
             else build_providers(self.settings, self._client, self.config)
         )
+        if self.options.disable_web_discovery:
+            skipped_web = sorted(name for name in providers if name.startswith("web:"))
+            providers = {
+                name: provider
+                for name, provider in providers.items()
+                if not name.startswith("web:")
+            }
+            if skipped_web:
+                self._warnings.append(
+                    "web discovery disabled for this run (API-only comparison): "
+                    + ", ".join(skipped_web)
+                )
         if not providers:
             self._warnings.append(
                 "No media providers were available (all disabled or missing credentials)."
@@ -396,9 +427,11 @@ class Phase1Pipeline:
         collected: list[MediaCandidate] = []
         seen: set[str] = set()
         errors: list[str] = []
+        empty_streak = 0
         page_size = max(1, min(self.settings.discovery.page_size, budget))
+        query_limit = getattr(provider, "max_queries", None) or len(queries)
 
-        for query in queries:
+        for query in queries[:query_limit]:
             if len(collected) >= budget:
                 break
             remaining = budget - len(collected)
@@ -435,11 +468,17 @@ class Phase1Pipeline:
                 continue
 
             stats.raw_items += len(found)
+            empty_streak = 0 if found else empty_streak + 1
             for candidate in found:
                 if candidate.candidate_id in seen:
                     continue
                 seen.add(candidate.candidate_id)
                 collected.append(candidate)
+            # Three empty queries in a row with nothing collected means the
+            # provider has no material for this topic; trying every remaining
+            # query only burns the run's time budget.
+            if empty_streak >= 3 and not collected:
+                break
 
         elapsed = time.perf_counter() - started
         stats.normalized_items = len(collected)
@@ -529,6 +568,9 @@ class Phase1Pipeline:
 
         for candidate in candidates:
             counters["discovered"] += 1
+            self._discovery_totals.setdefault(candidate.discovery_method.value, Counter())[
+                "discovered"
+            ] += 1
             if candidate.candidate_id in self._seen_ids:
                 counters["duplicate_candidate_id"] += 1
                 continue
@@ -585,6 +627,9 @@ class Phase1Pipeline:
                 counters["preview_budget_excluded"] += 1
                 continue
             counts[candidate.media_type] += 1
+            self._discovery_totals.setdefault(candidate.discovery_method.value, Counter())[
+                "eligible"
+            ] += 1
             eligible.append(candidate)
 
         counters["eligible"] = len(eligible)
@@ -656,9 +701,82 @@ class Phase1Pipeline:
         self._stages[f"download_{len(self._stages)}"] = round(time.perf_counter() - started, 3)
         self._peak_disk_mb = max(self._peak_disk_mb, _disk_mb(self.temp_dir))
 
+    def _segment_allowed(self, duration: float | None) -> bool:
+        download = self.settings.download
+        return bool(
+            duration
+            and download.video_segment_seconds > 0
+            and duration > download.max_video_duration_s
+            and duration <= download.max_video_source_duration_s
+        )
+
+    async def _download_segment(
+        self, candidate: MediaCandidate, source_duration: float | None
+    ) -> bool:
+        """Replace a full download with a bounded segment; return success."""
+        assert self._downloader is not None
+        download = self.settings.download
+        duration = source_duration or candidate.duration or 0.0
+        if not self._segment_allowed(duration):
+            return False
+        start = max(0.0, duration * download.video_segment_start_ratio)
+        max_bytes = self.limits.max_video_size_mb * 1024 * 1024
+        try:
+            segment = await extract_http_segment(
+                self._downloader,
+                candidate.media_url,
+                out_dir=self.temp_dir,
+                start_s=start,
+                duration_s=download.video_segment_seconds,
+                max_bytes=max_bytes,
+            )
+        except UnsafeURLError as exc:
+            candidate.download_status = DownloadStatus.FAILED
+            candidate.validation_status = ValidationStatus.INVALID
+            candidate.add_rejection(RejectionReason.UNSAFE_URL, exc.message)
+            return True
+        except (DownloadError, MediaValidationError) as exc:
+            candidate.download_status = DownloadStatus.FAILED
+            candidate.validation_status = ValidationStatus.INVALID
+            candidate.add_rejection(
+                RejectionReason.DURATION_OUT_OF_RANGE,
+                f"bounded segment extraction failed: {exc}",
+            )
+            return True
+
+        candidate.download_status = DownloadStatus.DOWNLOADED
+        candidate.local_path = str(segment.path)
+        candidate.content_sha256 = segment.sha256
+        candidate.file_size = segment.size_bytes
+        candidate.mime_type = segment.mime_type
+        candidate.original_duration = round(duration, 3)
+        candidate.analysis_window_start_s = segment.start_s
+        self._download_bytes += segment.size_bytes
+        self._used_preview.add(candidate.candidate_id)
+        try:
+            info = validate_video(segment.path, self.settings)
+        except MediaValidationError as exc:
+            candidate.validation_status = ValidationStatus.INVALID
+            candidate.add_rejection(_validation_reason(exc), str(exc)[:200])
+            Path(segment.path).unlink(missing_ok=True)
+            candidate.local_path = None
+            return True
+        candidate.width = info.width
+        candidate.height = info.height
+        candidate.duration = info.duration
+        candidate.analysis_window_seconds = round(info.duration, 3)
+        candidate.validation_status = ValidationStatus.VALID
+        return True
+
     async def _download_one(self, candidate: MediaCandidate) -> None:
         assert self._downloader is not None
         is_video = candidate.media_type == MediaType.VIDEO
+        if (
+            is_video
+            and self._segment_allowed(candidate.duration)
+            and await self._download_segment(candidate, candidate.duration)
+        ):
+            return
         prefer = (
             self.settings.download.prefer_preview
             and not is_video
@@ -704,7 +822,15 @@ class Phase1Pipeline:
 
         try:
             if is_video:
-                info = validate_video(result.path, self.settings)
+                try:
+                    info = validate_video(result.path, self.settings)
+                except LongVideoError as exc:
+                    Path(result.path).unlink(missing_ok=True)
+                    candidate.local_path = None
+                    candidate.download_status = DownloadStatus.PENDING
+                    if await self._download_segment(candidate, exc.duration):
+                        return
+                    raise
                 candidate.width = info.width
                 candidate.height = info.height
                 candidate.duration = info.duration
@@ -994,11 +1120,15 @@ class Phase1Pipeline:
 
             candidate.scores.final_score = self._ranker.final_score(candidate)
             candidate.final_score = candidate.scores.final_score
+            apply_provenance(self._provenance_verifier, candidate)
             video_aggregate = (
                 self._ranker.aggregate_video(candidate.frames) if candidate.frames else None
             )
             outcome = self._ranker.evaluate(
-                candidate, identity_sensitive=identity_sensitive, video=video_aggregate
+                candidate,
+                identity_sensitive=identity_sensitive,
+                video=video_aggregate,
+                provenance_sensitive=bool(self._plan and self._plan.provenance_sensitive),
             )
             candidate.decision = outcome.decision
             if outcome.decision == Decision.ACCEPTED:
@@ -1130,6 +1260,25 @@ class Phase1Pipeline:
         if (self._performance.cpu_count or 0) > 0 and self._performance.total_seconds is None:
             self._performance.total_seconds = round(sum(self._stages.values()), 2)
 
+        discovery_summary = {
+            method: dict(counter) for method, counter in sorted(self._discovery_totals.items())
+        }
+        for candidate in (*self._accepted, *self._uncertain, *self._rejected):
+            method = candidate.discovery_method.value
+            bucket = discovery_summary.setdefault(
+                method, {"discovered": 0, "eligible": 0, "accepted": 0}
+            )
+            bucket.setdefault("discovered", 0)
+            bucket.setdefault("eligible", 0)
+            bucket["accepted"] = bucket.get("accepted", 0) + (
+                1 if candidate.decision == Decision.ACCEPTED else 0
+            )
+        provenance_summary: Counter = Counter()
+        for candidate in self._analyzed:
+            if candidate.provenance is not None:
+                provenance_summary[candidate.provenance.status.value] += 1
+        thresholds["provenance_sensitive"] = bool(self._plan and self._plan.provenance_sensitive)
+
         return RunReport(
             run_id=self.run_id,
             topic=self.options.topic,
@@ -1144,6 +1293,8 @@ class Phase1Pipeline:
             rejected=self._rejected,
             insufficient_media=insufficient,
             gate_summary=dict(gate_summary),
+            discovery_summary=discovery_summary,
+            provenance_summary=dict(provenance_summary),
             thresholds=thresholds,
             warnings=list(dict.fromkeys(self._warnings)),
             config_hash=self.config.config_hash(),

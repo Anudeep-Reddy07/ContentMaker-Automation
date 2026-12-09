@@ -85,7 +85,12 @@ class DownloadSection(_Base):
     min_video_width: int = 480
     min_video_height: int = 270
     min_video_duration_s: float = 2.0
+    #: Videos longer than this are analysed through a bounded segment instead of
+    #: being rejected outright; the visual gates are unchanged.
     max_video_duration_s: float = 180.0
+    max_video_source_duration_s: float = 7200.0
+    video_segment_seconds: float = 120.0
+    video_segment_start_ratio: float = 0.1
     allow_private_networks: bool = False
     min_interval_s: float = 0.25
 
@@ -104,6 +109,18 @@ class ValidationSection(_Base):
     max_pixels: int = 80_000_000
     image_phash_distance: int = 6
     video_frame_phash_distance: int = 8
+
+
+class ProvenanceSection(_Base):
+    """Metadata corroboration gate for historical/named subjects."""
+
+    enabled: bool = True
+    #: Categories whose topics are historical events/incidents/landmarks by default.
+    categories: list[str] = Field(default_factory=lambda: ["History", "Stories"])
+    #: Minimum share of distinctive subject terms required for "authentic".
+    authentic_min_terms: int = 1
+    #: Length threshold below which a topic token is treated as non-distinctive.
+    min_term_length: int = 4
 
 
 class VisionSection(_Base):
@@ -144,6 +161,7 @@ class Settings(_Base):
     discovery: DiscoverySection = Field(default_factory=DiscoverySection)
     download: DownloadSection = Field(default_factory=DownloadSection)
     validation: ValidationSection = Field(default_factory=ValidationSection)
+    provenance: ProvenanceSection = Field(default_factory=ProvenanceSection)
     vision: VisionSection = Field(default_factory=VisionSection)
     database: DatabaseSection = Field(default_factory=DatabaseSection)
 
@@ -155,6 +173,8 @@ class ProviderConfig(_Base):
     base_url: str = ""
     page_size: int = 20
     max_pages: int = 2
+    #: Optional cap on how many query variants this provider is asked.
+    max_queries: int | None = None
     min_interval_s: float = 0.5
     accepted_license_families: list[str] | None = None
     accepted_licenses: list[str] | None = None
@@ -180,9 +200,13 @@ class SiteConfig(_Base):
     search_base: str | None = None
     search_url_template: str | None = None
     license_rule: str = "page_metadata"
+    #: Optional site-declared license, only used with ``license_rule: site_policy``.
+    license_name: str | None = None
+    license_url: str | None = None
     allowed_media_types: list[str] = Field(default_factory=lambda: ["image"])
     allowed_domains: list[str] = Field(default_factory=list)
     max_results_per_query: int = 5
+    max_queries: int | None = None
     render_js: bool = False
 
     @field_validator("allowed_media_types")
@@ -337,6 +361,9 @@ class SubjectEntry(_Base):
     confusables: list[str] = Field(default_factory=list)
     queries: list[str] = Field(default_factory=list)
     identity_sensitive: bool = True
+    #: True for historical events, landmarks and named incidents whose media are
+    #: often *illustrations of* the subject rather than the subject itself.
+    provenance_sensitive: bool | None = None
 
 
 class SubjectVocabulary(_Base):
@@ -469,6 +496,11 @@ def load_config(root: Path | None = None, config_dir: Path | None = None) -> Con
     for site in providers.web_registry.sites:
         if site.enabled and not (site.search_base or site.search_url_template):
             raise ConfigError(f"web registry site {site.name!r} has no search endpoint")
+        if site.license_rule == "site_policy" and not (site.license_name or site.license_url):
+            raise ConfigError(
+                f"web registry site {site.name!r} uses license_rule=site_policy "
+                "but declares no license_name/license_url"
+            )
 
     return Config(
         settings=settings,

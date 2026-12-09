@@ -1,0 +1,16 @@
+# Topics used for the API-only vs API-plus-scraping comparison (Requirement 4).
+# Kept separate from the main benchmark so the comparison is not tuned to the
+# topics that were used while building the adapters.
+topics:
+  - category: Nature
+    topic: Coral bleaching on the Great Barrier Reef
+    difficulty: easy
+
+  - category: Geography
+    topic: Machu Picchu in the Andes
+    difficulty: easy
+
+  - category: History
+    topic: The Wright brothers' first powered flight
+    subject: Wright Flyer
+    difficulty: medium

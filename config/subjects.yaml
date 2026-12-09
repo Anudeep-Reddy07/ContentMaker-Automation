@@ -47,6 +47,7 @@ subjects:
     confusables: [artemis launch, spacex rocket launch, generic rocket launch, space shuttle]
     queries: [Apollo 11 lunar module Eagle, astronaut on the Moon 1969, Apollo 11 plaque]
     identity_sensitive: true
+    provenance_sensitive: true
 
   - keywords: [bioluminescent, bioluminescence, glowing waves]
     subject: bioluminescent waves
@@ -71,6 +72,7 @@ subjects:
     confusables: [generic cruise ship, queen mary, modern ocean liner, cargo ship]
     queries: [RMS Titanic ship, Titanic wreck bow, Titanic sinking newspaper]
     identity_sensitive: true
+    provenance_sensitive: true
 
   - keywords: [eiffel tower]
     subject: Eiffel Tower
@@ -79,6 +81,7 @@ subjects:
     confusables: [generic radio tower, tokyo tower, blackpool tower, construction crane]
     queries: [Eiffel Tower construction 1888, Eiffel Tower iron lattice, Eiffel Tower Paris]
     identity_sensitive: true
+    provenance_sensitive: true
 
   - keywords: [socotra, dragon blood tree, dracaena cinnabari]
     subject: Socotra dragon blood tree
@@ -95,6 +98,7 @@ subjects:
     confusables: [volcanic lava flow, campfire, industrial flare stack, sunset desert]
     queries: [Darvaza gas crater night, Door to Hell Turkmenistan, gas crater flames]
     identity_sensitive: true
+    provenance_sensitive: true
 
   - keywords: [mechanical computer, difference engine, analytical engine, babbage]
     subject: early mechanical computer
@@ -119,6 +123,7 @@ subjects:
     confusables: [chocolate fountain, syrup pouring, modern street scene]
     queries: [Great Molasses Flood 1919 wreckage, molasses tank rupture Boston, Boston North End 1919]
     identity_sensitive: true
+    provenance_sensitive: true
 
   - keywords: [dancing plague, dancing mania]
     subject: dancing plague of 1518
@@ -127,6 +132,7 @@ subjects:
     confusables: [modern dance party, ballet performance, disco crowd]
     queries: [dancing plague 1518 engraving, medieval Strasbourg manuscript, choreomania illustration]
     identity_sensitive: true
+    provenance_sensitive: true
 
 # Categories whose media usually needs exact identity (a specific species,
 # mission, ship or building). Used as a default when a subject entry is absent.

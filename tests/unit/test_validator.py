@@ -15,6 +15,7 @@ def test_sniff_mime_types():
     assert sniff_mime(b"RIFF\x00\x00\x00\x00WEBP") == "image/webp"
     assert sniff_mime(b"\x00\x00\x00\x18ftypmp42") == "video/mp4"
     assert sniff_mime(b"\x1a\x45\xdf\xa3") == "video/webm"
+    assert sniff_mime(b"OggS\x00\x02\x00\x00") == "video/ogg"
     assert sniff_mime(b"<html>") is None
 
 

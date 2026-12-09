@@ -51,9 +51,23 @@ class DownloadResult:
     sha256: str
 
 
+def _retry_after_seconds(value: str | None) -> float | None:
+    try:
+        seconds = float((value or "").strip())
+    except ValueError:
+        return None
+    return max(0.0, seconds)
+
+
 def _normalize_mime(value: str | None) -> str:
     mime = (value or "").split(";")[0].strip().lower()
-    aliases = {"image/jpg": "image/jpeg", "image/pjpeg": "image/jpeg", "video/x-m4v": "video/mp4"}
+    aliases = {
+        "image/jpg": "image/jpeg",
+        "image/pjpeg": "image/jpeg",
+        "video/x-m4v": "video/mp4",
+        "application/ogg": "video/ogg",
+        "video/ogv": "video/ogg",
+    }
     return aliases.get(mime, mime)
 
 
@@ -126,6 +140,52 @@ class SafeDownloader:
                         detail=url[:200],
                     )
 
+    async def resolve_final_url(self, url: str) -> str:
+        """Follow redirects with per-hop validation and return the final URL.
+
+        Used before handing a URL to FFmpeg's HTTP reader, so the URL FFmpeg
+        sees has already passed the SSRF/private-network checks.
+        """
+        http = self.settings.http
+        current = url
+        attempt = 0
+        for _hop in range(http.max_redirects + 1):
+            await self.validate_url(current)
+            while True:
+                try:
+                    async with self.client.stream(
+                        "GET",
+                        current,
+                        timeout=httpx.Timeout(
+                            http.total_timeout_s,
+                            connect=http.connect_timeout_s,
+                            read=http.read_timeout_s,
+                        ),
+                        headers={"Accept": "*/*", "Range": "bytes=0-1"},
+                    ) as response:
+                        if response.status_code in (429, 503) and attempt < http.retries:
+                            delay = _retry_after_seconds(response.headers.get("retry-after")) or (
+                                http.backoff_base_s ** (attempt + 1)
+                            )
+                            attempt += 1
+                            await asyncio.sleep(min(delay, http.max_retry_after_s))
+                            continue
+                        if response.status_code in (301, 302, 303, 307, 308):
+                            location = response.headers.get("location")
+                            if not location:
+                                raise DownloadError("redirect without Location header")
+                            current = str(response.url.join(location))
+                            break
+                        if response.status_code >= 400:
+                            raise DownloadError(
+                                f"HTTP {response.status_code} while resolving URL",
+                                detail=current[:200],
+                            )
+                        return str(response.url)
+                except httpx.HTTPError as exc:
+                    raise DownloadError("could not resolve media URL", detail=str(exc)) from exc
+        raise DownloadError("too many redirects", detail=url[:200])
+
     # -- download --------------------------------------------------------
     async def download(
         self,
@@ -148,57 +208,71 @@ class SafeDownloader:
         )
 
         current_url = url
+        attempt = 0
         for _hop in range(http.max_redirects + 1):
             await self.validate_url(current_url)
-            try:
-                async with self.client.stream(
-                    "GET",
-                    current_url,
-                    timeout=httpx.Timeout(
-                        http.total_timeout_s,
-                        connect=http.connect_timeout_s,
-                        read=http.read_timeout_s,
-                    ),
-                    headers={"Accept": "*/*"},
-                ) as response:
-                    if response.status_code in (301, 302, 303, 307, 308):
-                        location = response.headers.get("location")
-                        if not location:
-                            raise DownloadError(
-                                "redirect without Location header", detail=url[:200]
+            while True:
+                try:
+                    async with self.client.stream(
+                        "GET",
+                        current_url,
+                        timeout=httpx.Timeout(
+                            http.total_timeout_s,
+                            connect=http.connect_timeout_s,
+                            read=http.read_timeout_s,
+                        ),
+                        headers={"Accept": "*/*"},
+                    ) as response:
+                        # Wikimedia's upload hosts rate-limit bursty concurrent
+                        # downloads with 429; back off instead of losing the asset.
+                        if response.status_code in (429, 503) and attempt < http.retries:
+                            delay = _retry_after_seconds(response.headers.get("retry-after")) or (
+                                http.backoff_base_s ** (attempt + 1)
                             )
-                        current_url = str(response.url.join(location))
-                        continue
-                    if response.status_code >= 400:
-                        raise DownloadError(
-                            f"HTTP {response.status_code} while downloading",
-                            detail=current_url[:200],
+                            attempt += 1
+                            await asyncio.sleep(min(delay, http.max_retry_after_s))
+                            continue
+                        if response.status_code in (301, 302, 303, 307, 308):
+                            location = response.headers.get("location")
+                            if not location:
+                                raise DownloadError(
+                                    "redirect without Location header", detail=url[:200]
+                                )
+                            current_url = str(response.url.join(location))
+                            break
+                        if response.status_code >= 400:
+                            raise DownloadError(
+                                f"HTTP {response.status_code} while downloading",
+                                detail=current_url[:200],
+                            )
+                        content_type = (
+                            (response.headers.get("content-type") or "")
+                            .split(";")[0]
+                            .strip()
+                            .lower()
                         )
-                    content_type = (
-                        (response.headers.get("content-type") or "").split(";")[0].strip().lower()
-                    )
-                    declared_length = response.headers.get("content-length")
-                    if (
-                        declared_length
-                        and declared_length.isdigit()
-                        and int(declared_length) > limit
-                    ):
-                        raise DownloadError(
-                            f"declared size {declared_length} exceeds limit {limit}",
-                            detail=current_url[:200],
+                        declared_length = response.headers.get("content-length")
+                        if (
+                            declared_length
+                            and declared_length.isdigit()
+                            and int(declared_length) > limit
+                        ):
+                            raise DownloadError(
+                                f"declared size {declared_length} exceeds limit {limit}",
+                                detail=current_url[:200],
+                            )
+                        return await self._stream_to_file(
+                            response,
+                            url=current_url,
+                            media_type=media_type,
+                            limit=limit,
+                            declared_mime=content_type,
+                            expected_mime=expected_mime,
                         )
-                    return await self._stream_to_file(
-                        response,
-                        url=current_url,
-                        media_type=media_type,
-                        limit=limit,
-                        declared_mime=content_type,
-                        expected_mime=expected_mime,
-                    )
-            except httpx.TimeoutException as exc:
-                raise DownloadError("download timed out", detail=current_url[:200]) from exc
-            except httpx.HTTPError as exc:
-                raise DownloadError("download failed", detail=str(exc)) from exc
+                except httpx.TimeoutException as exc:
+                    raise DownloadError("download timed out", detail=current_url[:200]) from exc
+                except httpx.HTTPError as exc:
+                    raise DownloadError("download failed", detail=str(exc)) from exc
 
         raise DownloadError("too many redirects", detail=url[:200])
 
@@ -215,6 +289,9 @@ class SafeDownloader:
         digest = hashlib.sha256()
         total = 0
         head = b""
+        # Provider-declared MIME types (e.g. Commons' "application/ogg") must be
+        # compared in the same normalised form as the sniffe bytes.
+        expected_mime = _normalize_mime(expected_mime) or None
         tmp_path = self.temp_dir / f".part-{hashlib.sha256(url.encode()).hexdigest()[:16]}"
         try:
             with tmp_path.open("wb") as handle:

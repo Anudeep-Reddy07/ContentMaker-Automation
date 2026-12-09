@@ -34,9 +34,16 @@ from bs4 import BeautifulSoup
 from core.config import Settings, SiteConfig, WebRegistry
 from core.exceptions import ProviderError
 from core.logging import get_logger
-from core.schemas import LicenseStatus, MediaCandidate, MediaType
-from media.licensing import classify_license
+from core.schemas import (
+    DiscoveryMethod,
+    LicenseInfo,
+    LicenseStatus,
+    MediaCandidate,
+    MediaType,
+)
+from media.licensing import build_attribution, classify_license
 from scrapers.base import BaseProvider
+from scrapers.browser import render_page
 
 logger = get_logger(__name__)
 
@@ -277,6 +284,12 @@ def _walk_jsonld(payload: str | None) -> list[tuple[str, MediaType]]:
 def detect_page_license(html: str) -> tuple[str | None, str | None]:
     """Return (license_name, license_url) only from explicit license markup."""
     soup = BeautifulSoup(html, "lxml")
+    # schema.org microdata, used by image sites that declare a per-item
+    # ``license`` property (e.g. <meta itemprop="license" content="...">).
+    for tag in soup.find_all(attrs={"itemprop": "license"}):
+        value = tag.get("content") or tag.get("href") or tag.get_text(" ", strip=True)
+        if value:
+            return None, value
     for anchor in soup.find_all("a", href=True):
         rel = [str(r).lower() for r in (anchor.get("rel") or [])]
         if "license" in rel:
@@ -294,6 +307,13 @@ def detect_page_license(html: str) -> tuple[str | None, str | None]:
             if content:
                 return content, None
     return None, None
+
+
+def _float(value: Any) -> float | None:
+    try:
+        return float(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
 
 
 def _int(value: Any) -> int | None:
@@ -475,6 +495,12 @@ class SiteDiscoveryProvider(BaseProvider):
         self.registry = registry
         self.name = f"web:{site.name}"
 
+    @property
+    def max_queries(self) -> int | None:
+        if self.site.max_queries is not None:
+            return self.site.max_queries
+        return self.cfg.max_queries
+
     async def search(
         self, query: str, *, limit: int, media_type: MediaType | None = None
     ) -> list[MediaCandidate]:
@@ -489,7 +515,12 @@ class SiteDiscoveryProvider(BaseProvider):
         self, query: str, limit: int, media_type: MediaType | None
     ) -> list[MediaCandidate]:
         base = (self.site.search_base or "https://archive.org").rstrip("/")
-        media_clause = "mediatype:(image OR movies)"
+        if media_type == MediaType.VIDEO:
+            media_clause = "mediatype:movies"
+        elif media_type == MediaType.IMAGE:
+            media_clause = "mediatype:image"
+        else:
+            media_clause = "mediatype:(image OR movies)"
         params: list[tuple[str, str]] = [
             ("q", f"({query}) AND {media_clause}"),
             ("rows", str(min(max(limit, 1), 20))),
@@ -512,7 +543,7 @@ class SiteDiscoveryProvider(BaseProvider):
             resolved = await self._resolve_archive_item(doc, base, media_type)
             if resolved is None:
                 continue
-            media_url, kind, size, mime, width, height = resolved
+            media_url, kind, size, mime, width, height, duration = resolved
             candidates.append(
                 self.build_candidate(
                     media_url=media_url,
@@ -526,9 +557,11 @@ class SiteDiscoveryProvider(BaseProvider):
                     source_page_url=f"{base}/details/{doc.get('identifier')}",
                     width=width,
                     height=height,
+                    duration=duration,
                     file_size=size,
                     mime_type=mime,
                     id_hint=str(doc.get("identifier")),
+                    discovery_method=DiscoveryMethod.SITE_API,
                 )
             )
             if len(candidates) >= limit:
@@ -537,7 +570,7 @@ class SiteDiscoveryProvider(BaseProvider):
 
     async def _resolve_archive_item(
         self, doc: dict[str, Any], base: str, media_type: MediaType | None
-    ) -> tuple[str, MediaType, int | None, str | None, int | None, int | None] | None:
+    ) -> tuple[str, MediaType, int | None, str | None, int | None, int | None, float | None] | None:
         identifier = doc.get("identifier")
         if not identifier:
             return None
@@ -591,9 +624,13 @@ class SiteDiscoveryProvider(BaseProvider):
             return None
         url = f"{base}/download/{identifier}/{name}"
         mime = "video/mp4" if kind == MediaType.VIDEO else _mime_for(name)
-        return url, kind, _int(chosen.get("size")), mime, None, None
+        # Archive.org reports the runtime as ``length`` (seconds). Without it a
+        # large movie cannot be reduced to a bounded segment and is lost to the
+        # byte cap.
+        duration = _float(chosen.get("length")) if kind == MediaType.VIDEO else None
+        return url, kind, _int(chosen.get("size")), mime, None, None, duration
 
-    # -- Configured HTML search page (Scrapy) ---------------------------
+    # -- Configured HTML search page (Scrapy or Playwright) --------------
     async def _search_html_page(
         self, query: str, limit: int, media_type: MediaType | None
     ) -> list[MediaCandidate]:
@@ -606,20 +643,28 @@ class SiteDiscoveryProvider(BaseProvider):
 
         search_url = template.replace("{query}", quote_plus(query))
         allowed = self.site.allowed_domains or [urlsplit(search_url).hostname or ""]
-        pages = await asyncio.to_thread(
-            _run_in_subprocess,
-            [search_url],
-            user_agent=self.settings.app.user_agent,
-            respect_robots=self.registry.respect_robots_txt,
-            timeout_s=self.timeout_s,
-            download_delay_s=self.registry.request_delay_s,
-            allowed_domains=allowed,
-        )
+        if self.site.render_js:
+            if not self.registry.allow_js_rendering:
+                raise ProviderError(
+                    f"{self.name}: render_js is set but web_registry.allow_js_rendering is false"
+                )
+            pages = [await self._render_page(search_url, allowed)]
+            method = DiscoveryMethod.PLAYWRIGHT
+        else:
+            pages = await asyncio.to_thread(
+                _run_in_subprocess,
+                [search_url],
+                user_agent=self.settings.app.user_agent,
+                respect_robots=self.registry.respect_robots_txt,
+                timeout_s=self.timeout_s,
+                download_delay_s=self.registry.request_delay_s,
+                allowed_domains=allowed,
+            )
+            method = DiscoveryMethod.WEBPAGE_SCRAPE
+
         candidates: list[MediaCandidate] = []
         for page in pages:
-            license_name = page.get("license_name")
-            license_url = page.get("license_url")
-            decision = classify_license(license_name, license_url)
+            decision, license_override = self._page_license(page)
             if decision.status != LicenseStatus.VERIFIED:
                 logger.debug(
                     "%s: skipping %s (unverified license)", self.name, page.get("source_page_url")
@@ -637,18 +682,81 @@ class SiteDiscoveryProvider(BaseProvider):
                         media_type=kind,
                         search_query=query,
                         license_name=decision.license_name,
-                        license_url=license_url,
+                        license_url=decision.license_url,
                         title=page.get("title") or ref.get("alt"),
                         preview_url=ref["url"],
                         source_page_url=page.get("source_page_url"),
                         width=ref.get("width"),
                         height=ref.get("height"),
                         id_hint=ref["url"],
+                        discovery_method=method,
+                        license_override=license_override,
                     )
                 )
                 if len(candidates) >= limit:
                     return candidates
         return candidates
+
+    def _page_license(self, page: dict[str, Any]):
+        """Resolve the page licence, with an optional site-level policy fallback."""
+        license_name = page.get("license_name")
+        license_url = page.get("license_url")
+        decision = classify_license(license_name, license_url)
+        if decision.status != LicenseStatus.VERIFIED and self.site.license_rule == "site_policy":
+            decision = classify_license(self.site.license_name, self.site.license_url)
+        if decision.status != LicenseStatus.VERIFIED:
+            return decision, None
+        override = LicenseInfo(
+            license_name=decision.license_name,
+            license_url=decision.license_url,
+            status=decision.status,
+            requires_attribution=decision.requires_attribution,
+            reason=decision.reason,
+            evidence=(
+                f"page metadata ({page.get('source_page_url')})"
+                if page.get("license_url")
+                else f"site policy for {self.site.name}"
+            ),
+            attribution_text=build_attribution(
+                creator=None,
+                license_name=decision.license_name,
+                license_url=decision.license_url,
+                source_page_url=page.get("source_page_url"),
+                provider=self.name,
+                title=page.get("title"),
+            ),
+        )
+        return decision, override
+
+    async def _render_page(self, search_url: str, allowed: list[str]) -> dict[str, Any]:
+        html = await render_page(
+            search_url,
+            user_agent=self.settings.app.user_agent,
+            allowed_domains=allowed,
+            respect_robots=self.registry.respect_robots_txt,
+        )
+        soup = BeautifulSoup(html, "lxml")
+        refs = extract_media_refs(
+            html, search_url, allowed_domains=allowed or None, allow_video=True
+        )
+        license_name, license_url = detect_page_license(html)
+        return {
+            "source_page_url": search_url,
+            "title": soup.title.get_text(strip=True) if soup.title else None,
+            "license_name": license_name,
+            "license_url": license_url,
+            "refs": [
+                {
+                    "url": ref.url,
+                    "kind": ref.kind.value,
+                    "source": ref.source,
+                    "alt": ref.alt,
+                    "width": ref.width,
+                    "height": ref.height,
+                }
+                for ref in refs
+            ],
+        }
 
 
 def _mime_for(name: str) -> str:

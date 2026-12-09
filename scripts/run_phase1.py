@@ -55,6 +55,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Do not download the model; fail if it is not already present",
     )
+    parser.add_argument(
+        "--api-only",
+        action="store_true",
+        help="Disable approved-site/web discovery (API-only comparison run)",
+    )
     parser.add_argument("--quiet", action="store_true", help="Only warnings and errors in console")
     return parser
 
@@ -77,6 +82,7 @@ async def run_async(args: argparse.Namespace) -> int:
         scene=args.scene,
         run_id=args.run_id,
         offline=args.offline,
+        disable_web_discovery=args.api_only,
     )
     pipeline = Phase1Pipeline(config, options)
     try:
@@ -100,6 +106,8 @@ async def run_async(args: argparse.Namespace) -> int:
                 "uncertain": counts.get("uncertain", 0),
                 "rejected": counts.get("rejected", 0),
                 "candidates": counts.get("candidates", 0),
+                "discovery": report.discovery_summary,
+                "provenance": report.provenance_summary,
                 "insufficient_media": report.insufficient_media,
                 "total_seconds": report.performance.total_seconds,
                 "peak_rss_mb": report.performance.peak_rss_mb,

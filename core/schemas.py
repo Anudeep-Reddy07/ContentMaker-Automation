@@ -63,6 +63,30 @@ class Decision(StrEnum):
     REJECTED = "rejected"
 
 
+class DiscoveryMethod(StrEnum):
+    """How an asset was discovered (reported separately in benchmarks)."""
+
+    MEDIA_API = "media_api"
+    SITE_API = "site_api"
+    WEBPAGE_SCRAPE = "webpage_scrape"
+    PLAYWRIGHT = "playwright"
+
+
+class ProvenanceStatus(StrEnum):
+    """Metadata corroboration of the specific subject.
+
+    Only ``AUTHENTIC`` and ``RELEVANT_ILLUSTRATION`` are accepted on
+    provenance-sensitive topics. ``GENERIC_CONTEXT`` is never presented as an
+    authentic depiction of the event.
+    """
+
+    AUTHENTIC = "authentic"
+    RELEVANT_ILLUSTRATION = "relevant_illustration"
+    GENERIC_CONTEXT = "generic_context"
+    UNRELATED = "unrelated"
+    NOT_APPLICABLE = "not_applicable"
+
+
 class RejectionReason(StrEnum):
     LICENSE_UNKNOWN = "license_unknown"
     LICENSE_INCOMPATIBLE = "license_incompatible"
@@ -82,6 +106,8 @@ class RejectionReason(StrEnum):
     LOW_VISUAL_QUALITY = "low_visual_quality"
     VIDEO_FRAME_INCONSISTENT = "video_frame_inconsistent"
     EXCLUDED_SUBJECT = "excluded_subject"
+    PROVENANCE_UNVERIFIED = "provenance_unverified"
+    PROVENANCE_MISMATCH = "provenance_mismatch"
     BUDGET_EXCEEDED = "budget_exceeded"
     MODEL_UNAVAILABLE = "model_unavailable"
     INTERNAL_ERROR = "internal_error"
@@ -141,6 +167,20 @@ class FrameAnalysis(BaseModel):
     thumbnail_b64: str | None = None
 
 
+class ProvenanceInfo(BaseModel):
+    """Result of the metadata/provenance verification gate."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: ProvenanceStatus = ProvenanceStatus.NOT_APPLICABLE
+    score: float | None = None
+    matched_terms: list[str] = Field(default_factory=list)
+    contextual_terms: list[str] = Field(default_factory=list)
+    conflicting_terms: list[str] = Field(default_factory=list)
+    considered_fields: list[str] = Field(default_factory=list)
+    detail: str | None = None
+
+
 class MediaCandidate(BaseModel):
     """Provider-agnostic normalized media candidate."""
 
@@ -149,8 +189,11 @@ class MediaCandidate(BaseModel):
     candidate_id: str
     provider: str
     media_type: MediaType
+    discovery_method: DiscoveryMethod = DiscoveryMethod.MEDIA_API
     title: str | None = None
     description: str | None = None
+    #: Source-record date/era exactly as reported (never inferred).
+    date: str | None = None
     tags: list[str] = Field(default_factory=list)
     media_url: str
     preview_url: str | None = None
@@ -190,6 +233,11 @@ class MediaCandidate(BaseModel):
     frames: list[FrameAnalysis] = Field(default_factory=list)
     duplicate_of: str | None = None
     provider_rank: int | None = None
+    provenance: ProvenanceInfo | None = None
+    #: Full source duration when only a bounded segment was analysed.
+    original_duration: float | None = None
+    analysis_window_start_s: float | None = None
+    analysis_window_seconds: float | None = None
 
     @field_validator("media_url", "preview_url", "source_page_url")
     @classmethod
@@ -243,7 +291,10 @@ class QueryPlan(BaseModel):
     canonical_name: str | None = None
     aliases: list[str] = Field(default_factory=list)
     excluded_subjects: list[str] = Field(default_factory=list)
+    confusables: list[str] = Field(default_factory=list)
     identity_sensitive: bool = True
+    #: Historical/landmark topics need metadata corroboration, not just CLIP.
+    provenance_sensitive: bool = False
     ambiguity: str | None = None
     positive_prompts: list[str] = Field(default_factory=list)
     negative_prompts: list[str] = Field(default_factory=list)
@@ -337,6 +388,9 @@ class RunReport(BaseModel):
     rejected: list[MediaCandidate] = Field(default_factory=list)
     insufficient_media: bool = False
     gate_summary: dict[str, int] = Field(default_factory=dict)
+    #: discovered / eligible / accepted counts keyed by DiscoveryMethod.
+    discovery_summary: dict[str, dict[str, int]] = Field(default_factory=dict)
+    provenance_summary: dict[str, int] = Field(default_factory=dict)
     thresholds: dict[str, Any] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
     config_hash: str | None = None

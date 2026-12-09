@@ -288,6 +288,11 @@ def build_query_plan(
     canonical = entry.canonical if entry else None
     aliases = list(entry.aliases) if entry else []
     confusables = list(entry.confusables) if entry else []
+    provenance_sensitive = bool(
+        entry.provenance_sensitive
+        if entry is not None and entry.provenance_sensitive is not None
+        else (category in {"History", "Stories"})
+    )
     excluded_list = [s.strip() for s in (excluded or []) if s and s.strip()]
 
     subject_text = resolved_subject or raw_topic
@@ -366,7 +371,9 @@ def build_query_plan(
         canonical_name=canonical,
         aliases=aliases,
         excluded_subjects=excluded_list,
+        confusables=confusables,
         identity_sensitive=identity_sensitive,
+        provenance_sensitive=provenance_sensitive,
         ambiguity=ambiguity,
         positive_prompts=_dedupe_strings(positive),
         negative_prompts=negative,

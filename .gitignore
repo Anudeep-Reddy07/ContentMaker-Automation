@@ -26,3 +26,6 @@ data/*
 *.log
 tmp/
 .onnx_download/
+
+# macOS
+.DS_Store

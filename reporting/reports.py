@@ -109,6 +109,19 @@ def _score_bar(label: str, value: float | None) -> str:
     )
 
 
+def _provenance_badge(candidate: MediaCandidate) -> str:
+    if candidate.provenance is None or candidate.provenance.status.value == "not_applicable":
+        return ""
+    status = candidate.provenance.status.value
+    css = {
+        "authentic": "ok",
+        "relevant_illustration": "warn",
+        "generic_context": "warn",
+        "unrelated": "bad",
+    }.get(status, "muted")
+    return f"<span class='badge {css}'>provenance: {html.escape(status)}</span>"
+
+
 def _subject_badge(candidate: MediaCandidate) -> str:
     status = candidate.subject_status.value
     css = {
@@ -180,6 +193,7 @@ def _candidate_card(candidate: MediaCandidate, *, show_reason: bool = False) -> 
           <span class='badge'>provider: {_esc(candidate.provider)}</span>
           <span class='badge'>{_esc(candidate.media_type.value)}</span>
           {_subject_badge(candidate)}
+          {_provenance_badge(candidate)}
           <span class='badge'>final: {f"{candidate.final_score:.3f}" if candidate.final_score is not None else "n/a"}</span>
         </div>
         <table class='facts'>
@@ -189,7 +203,11 @@ def _candidate_card(candidate: MediaCandidate, *, show_reason: bool = False) -> 
           <tr><th>Attribution</th><td>{_esc(candidate.attribution_text)}</td></tr>
           <tr><th>Creator</th><td>{_esc(candidate.creator)}</td></tr>
           <tr><th>Query</th><td>{_esc(candidate.search_query)}</td></tr>
+          <tr><th>Discovered via</th><td>{_esc(candidate.discovery_method.value)}</td></tr>
           <tr><th>Dimensions</th><td>{_esc(candidate.width)} x {_esc(candidate.height)}</td></tr>
+          <tr><th>Source date</th><td>{_esc(candidate.date)}</td></tr>
+          <tr><th>Provenance</th><td>{_esc(candidate.provenance.detail if candidate.provenance else None)}</td></tr>
+          <tr><th>Analysis window</th><td>{_esc(f"{candidate.analysis_window_start_s:.1f}s + {candidate.analysis_window_seconds:.1f}s of {candidate.original_duration:.1f}s" if candidate.analysis_window_seconds else None)}</td></tr>
         </table>
         {components}
         {raw}
@@ -220,6 +238,21 @@ def render_html(report: RunReport) -> str:
         f"<td>{s.candidates_kept}</td><td>{s.elapsed_s:.2f}s</td>"
         f"<td>{_esc('; '.join(s.errors) if s.errors else None)}</td></tr>"
         for s in report.provider_stats
+    )
+    discovery_rows = (
+        "".join(
+            f"<tr><td>{_esc(method)}</td><td>{values.get('discovered', 0)}</td>"
+            f"<td>{values.get('eligible', 0)}</td><td>{values.get('accepted', 0)}</td></tr>"
+            for method, values in sorted(report.discovery_summary.items())
+        )
+        or "<tr><td colspan='4' class='muted'>none</td></tr>"
+    )
+    provenance_rows = (
+        "".join(
+            f"<tr><td>{_esc(status)}</td><td>{count}</td></tr>"
+            for status, count in sorted(report.provenance_summary.items())
+        )
+        or "<tr><td colspan='2' class='muted'>not evaluated for this topic</td></tr>"
     )
     accepted = "".join(_candidate_card(c) for c in report.accepted) or "<p>No accepted media.</p>"
     uncertain = "".join(_candidate_card(c) for c in report.uncertain) or "<p>None.</p>"
@@ -335,6 +368,15 @@ def render_html(report: RunReport) -> str:
         <th>normalized</th><th>used</th><th>time</th><th>errors</th></tr>
     {provider_rows}
   </table>
+
+  <h2>Discovery method</h2>
+  <table class='providers'>
+    <tr><th>method</th><th>discovered</th><th>eligible</th><th>accepted</th></tr>
+    {discovery_rows}
+  </table>
+
+  <h2>Provenance verification</h2>
+  <table class='providers'><tr><th>status</th><th>candidates</th></tr>{provenance_rows}</table>
 
   <h2>Gates and thresholds</h2>
   <table class='providers'><tr><th>parameter</th><th>value</th></tr>{threshold_rows}</table>

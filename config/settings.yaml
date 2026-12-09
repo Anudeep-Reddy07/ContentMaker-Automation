@@ -63,6 +63,7 @@ download:
     video:
       - video/mp4
       - video/webm
+      - video/ogg
       - video/quicktime
   sniff_content: true
   min_image_width: 400
@@ -70,10 +71,27 @@ download:
   min_video_width: 480
   min_video_height: 270
   min_video_duration_s: 2.0
+  # A video longer than this is not rejected: a bounded segment is downloaded
+  # and analysed instead. The visual gates and byte budgets are unchanged.
   max_video_duration_s: 180.0
+  # Sources up to this long are eligible for bounded segment extraction (the
+  # 3-hour restored Apollo 11 moonwalk is 10950 s). Frames are still scored by
+  # the unchanged visual gates.
+  max_video_source_duration_s: 14400.0
+  video_segment_seconds: 120.0
+  video_segment_start_ratio: 0.1
   allow_private_networks: false
   # Per-host politeness for downloads.
   min_interval_s: 0.25
+
+# Metadata/provenance corroboration for historical events, people, landmarks and
+# named incidents. CLIP alone cannot tell which medieval illustration depicts
+# which event, so these topics require the asset's own records to name it.
+provenance:
+  enabled: true
+  categories: [History, Stories]
+  authentic_min_terms: 1
+  min_term_length: 4
 
 validation:
   max_aspect_ratio: 4.0

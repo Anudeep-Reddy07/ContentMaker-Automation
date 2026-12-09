@@ -25,6 +25,7 @@ from core.exceptions import (
 )
 from core.logging import get_logger, register_secret
 from core.schemas import (
+    DiscoveryMethod,
     LicenseInfo,
     LicenseStatus,
     MediaCandidate,
@@ -73,6 +74,10 @@ class BaseProvider(abc.ABC):
     @property
     def timeout_s(self) -> float:
         return self.settings.discovery.provider_timeout_s
+
+    @property
+    def max_queries(self) -> int | None:
+        return self.cfg.max_queries
 
     # -- HTTP helpers ----------------------------------------------------
     async def _throttle(self) -> None:
@@ -180,6 +185,8 @@ class BaseProvider(abc.ABC):
         mime_type: str | None = None,
         id_hint: str | None = None,
         license_override: LicenseInfo | None = None,
+        discovery_method: DiscoveryMethod = DiscoveryMethod.MEDIA_API,
+        date: str | None = None,
     ) -> MediaCandidate:
         decision = None
         if license_override is None:
@@ -208,7 +215,9 @@ class BaseProvider(abc.ABC):
             candidate_id=stable_id(self.name, id_hint or media_url),
             provider=self.name,
             media_type=media_type,
+            discovery_method=discovery_method,
             title=_clean_text(title),
+            date=_clean_text(date, limit=120),
             description=_clean_text(description),
             tags=[t for t in (tags or []) if t][:24],
             media_url=media_url,

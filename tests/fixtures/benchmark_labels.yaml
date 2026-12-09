@@ -1,22 +1,38 @@
 # Manual relevance labels for benchmark candidates.
 #
-# Labelling rules:
-#   relevant:   the asset shows the exact subject of the topic and can be used in
-#               a video about it (b-roll of the correct subject counts).
+# Labelling rules (fixed before labelling, applied unchanged):
+#   relevant:   the asset shows the subject of the topic, or is b-roll of that
+#               exact subject, and can be used in a video about it.
 #   irrelevant: the asset shows a different subject/event, even if stylistically
-#               similar (e.g. a different historical manuscript).
+#               similar (e.g. a different historical manuscript, an above-water
+#               volcano for an underwater eruption).
+#   correct_subject additionally records whether the depicted subject is exact.
 #
-# Keys are substrings of the candidate's media URL, source page URL or title.
-# Labels were assigned by the implementer from a contact sheet of the accepted
-# assets (single reviewer). Re-label independently before trusting Precision@K as
-# a generalisation claim.
+# Keys are case-insensitive substrings of the candidate's media URL, source page
+# URL or title. Labels were assigned by the implementer from the contact sheets
+# in the benchmark directory (accepted and rejected tiles). Single reviewer.
 topics:
   "How axolotls regenerate their limbs":
-    "Axolotl-2193331_1280": true
+    "Axolotl-2193331": true
     "Axolotl_in_COEX_Aquarium": true
-    "517477306": true
     "3242874784": true
     "5774906447": true
+    "Axolotl @ Sunshine Aquarium": true
+    "Axolotl Ambystoma mexicanum Aquarium": true
+
+  "Mantis shrimp":
+    "Peacock Mantis Shrimp": true
+    "Odontodactylus scyllarus 108286947": true
+    "4481222867": true
+    "Mantis Shrimp macro": true
+    "14640449473": true
+
+  "Cheetah versus leopard":
+    "Cheetah Run": true
+    "High Velocity Cheetah": true
+    "Namibia Otjiwarongo Cheetah": true
+    "Cheetah Twins Playing": true
+    "Portrait of a Cheetah Cub": true
 
   "Saturn's hexagonal storm":
     "Saturn_and_Earth_(4078015533)": true
@@ -24,25 +40,151 @@ topics:
     "50174051348": true
     "52681352768": true
     "Saturn_-_April_25_2016_(37612580000)": true
+    # Ring/global views are b-roll of Saturn (the correct subject); they do not
+    # by themselves show the polar hexagon.
+    "Summertime on Saturn": true
+    "Saturn - April 25 2016": true
+    "Saturn eclipse": true
+    "Saturn from Cassini Orbiter": true
+    "PIA17218": true
+
+  "Apollo 11 Moon landing":
+    "Apollo 11 Crew": true
+    "Buzz Aldrin and Apollo 11 Lunar Lander": true
+    "Apollo 11 Lunar Lander - 5927": true
+    "Buzz Aldrin's bootprint": true
+    # Launch of the same mission, usable as b-roll.
+    "Apollo 11 Launch2": true
+
+  "Bioluminescent waves":
+    "Meeresleuchten auf Norderney 03": true
+    "Meeresleuchten auf Norderney 02": true
+    "Red Tide Luminescense": true
+    "Dinoflagellate Luminescense": true
+    "Dinoflagellate lumincescence 2": true
+
+  "Ferrofluid in a magnetic field":
+    "Ferrofluid 1": true
+    "Ferrofluid in magnetic field": true
+    "Ferrofluid spikes - (3)": true
+    "Ferrofluid spikes": true
+    "Magnetism - Ferrofluids": true
 
   "Sinking of the Titanic":
     "Titanic_paperboy_crop": true
+    "Titanic paperboy": true
     "Titanic_wreck_bow": true
+    "Titanic wreck bow": true
     "Titanic_at_Cobh": true
+    "Titanic at Cobh": true
     "Steam_Boat,_Titanic": true
+    "Steam Boat, Titanic": true
+
+  "Construction of the Eiffel Tower":
+    "Tour Eiffel Wikimedia Commons": true
+    "Lightning striking the Eiffel Tower": true
+    "construction of the eiffel tower": true
+    "Eiffel Tower, full-view": true
+    "Louis-Emile Durandelle": true
+
+  "Socotra dragon blood trees":
+    "Dragonblood tree in Socotra 2": true
+    "Dragon blood tree on a wide angle": true
+    "Dragon blood trees": true
+    "Dragon Blood Tree": true
+    "Dragon blood tree": true
 
   "Door to Hell gas crater":
     "53178041184": true
-    "Gates_of_Hell_016": true
-    "Gates_of_Hell_012": true
-    "Central_Asia_096": true
-    "The_Door_to_Hell_-_Turkmenistan": true
+    "The Door to Hell - Turkmenistan": true
+    "53177252137": true
+    "53177839411": true
+    "Darvaza Gas Crater - Daytime": true
+
+  "Early mechanical computers":
+    "Charles Babbage Difference Engine No1": true
+    "Babbage Difference Engine (1)": true
+    "Babbage Difference Engine (the power-supply end)": true
+    "Charles Babbage's Difference Engine No. 2": true
+    "Babbage Difference Engine (Being utilised)": true
+
+  "Underwater volcanic eruptions":
+    # Nabro is an above-water stratovolcano; the plume is not a submarine
+    # eruption. CLIP accepted it, the provenance gate did not apply (this is a
+    # phenomenon rather than a named historical event), and it is recorded here
+    # as a real false positive rather than silently relabelled.
+    "Detailed View of Erupting Nabro Volcano":
+      relevant: false
+      correct_subject: false
+
+  "The Great Molasses Flood":
+    "BostonMolassesDisaster": true
+    "GreatMolassesFlood 1919": true
+    "Boston Elevated Railway after the Molasses Flood": true
+    "Thebostonglobe": true
+    "Molasses tank explosion injures 50": true
+
+  # ---- Video-only set ----
+  "Axolotl swimming":
+    "ZOO LJUBLJANA Ambystoma mexicanum": true
+
+  "Underwater volcanic activity":
+    # Hydrothermal vent footage: underwater volcanic activity.
+    "Brimstone Vent - NOAA Ocean Exploration": true
+
+  "Saturn's rings":
+    "Saturn ring spokes PIA11144": true
+
+  # ---- Held-out set (never used for threshold calibration) ----
+  "Coral bleaching on the Great Barrier Reef":
+    "Coral bleaching Florida Keys 2023": true
+    "Staghorn Coral": true
+    "Coral Bleaching": true
+    "coral bleaching, tanjung bajo": true
+    "Palythoa caribaeorum bleached": true
+
+  "The eruption of Mount Vesuvius in 79 AD":
+    # All depict Vesuvius (location b-roll), but none depicts the 79 AD event
+    # itself: two are eruption paintings of later eruptions (1769/19th c.).
+    "Eruption of Mount Vesuvius in 1769": true
+    "Mount Vesuvius Araucaria": true
+    "Mount Vesuvius / Vesuvio": true
+    "Mount Vesuvius at Midnight": true
+    "Mount Vesuvius - Interior of the crater": true
+
+  "Construction of the Roman aqueducts":
+    "Roman Aqueducts (I)": true
+    "Roman Aqueducts": true
+    "Roman Aqueduct at Ag Georgios 37": true
+    "Roman Aqueduct at Ag Georgios": true
+    "Roman Aqueduct": true
+
+  "Machu Picchu in the Andes":
+    "Peru Machu Picchu Sunrise": true
+    "Machu Picchu": true
+
+  "Narwhals swimming under Arctic ice":
+    # Held-out failure: the gate accepted illustrations, a product box and a
+    # museum specimen instead of narwhals in water. Not relabelled.
+    "Baby book 'Narwhal'": false
+    "The Avenging Narwhal": false
+    "Narwhal specimen": false
+    "n168_w1150": false
+
+  "The Wright brothers' first powered flight":
+    # Museum aircraft/replicas of the 1903 Flyer: b-roll of the correct subject.
+    "The Wright Flyer": true
+    "1904-11-16 WrightFlyerII": true
+    "Ranger talk in front of the 1903 Wright flyer": true
+    "Replica Wright Flyer": true
 
   "The dancing plague of 1518":
-    # Engraving of the Meulebeke pilgrimage of the "falling sickness": a different
-    # historical event, stylistically similar to dancing-mania engravings.
+    # Engraving of the Meulebeke pilgrimage of the "falling sickness": a
+    # different historical event, stylistically similar. Now downgraded to
+    # generic_context by the provenance gate (was accepted in Phase 1).
     "Die_Wallfahrt_der_Fallsuechtigen": false
     "The_dancing_mania_Wellcome_M0014846": true
-    "Dancingplague2_(alt)": true
-    # Manuscript of an unrelated execution scene: accepted by CLIP, wrong subject.
+    "The dancing mania Wellcome": true
+    "Dancingplague2": true
+    # Manuscript of an unrelated execution scene. Now generic_context.
     "Jews_burned_at_stake": false

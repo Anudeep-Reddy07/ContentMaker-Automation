@@ -1,0 +1,50 @@
+# Held-out evaluation topics.
+#
+# None of these topics, and none of their images, were used for threshold
+# calibration (see tests/fixtures/calibration_manifest.yaml) or for the original
+# 15-topic benchmark. They are evaluated with the frozen production thresholds.
+#
+# Run with:
+#   uv run python -m scripts.benchmark --topics-file tests/heldout_topics.yaml \
+#       --evaluation-set heldout
+
+topics:
+  - category: Nature
+    topic: Coral bleaching on the Great Barrier Reef
+    subject: coral bleaching
+    difficulty: medium
+    notes: Underwater imagery; confusable with healthy colourful reef photos.
+
+  - category: History
+    topic: The eruption of Mount Vesuvius in 79 AD
+    subject: Mount Vesuvius
+    difficulty: hard
+    notes: Eruption/ruins imagery; must not accept generic volcano photos.
+    provenance: required
+
+  - category: History
+    topic: Construction of the Roman aqueducts
+    subject: Roman aqueduct
+    difficulty: medium
+    notes: Specific Roman masonry; modern viaducts are the false positive.
+    provenance: required
+
+  - category: Geography
+    topic: Machu Picchu in the Andes
+    subject: Machu Picchu
+    difficulty: medium
+    notes: Landmark; other Inca/Andean ruins are confusable.
+    provenance: required
+
+  - category: Animals
+    topic: Narwhals swimming under Arctic ice
+    subject: narwhal
+    difficulty: hard
+    notes: Scarce imagery; beluga whales are the main confusable.
+
+  - category: History
+    topic: The Wright brothers' first powered flight
+    subject: Wright Flyer
+    difficulty: hard
+    notes: 1903 photographs/engravings of a specific aircraft and event.
+    provenance: required

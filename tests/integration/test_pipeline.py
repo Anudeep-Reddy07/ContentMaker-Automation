@@ -24,6 +24,7 @@ from core.schemas import (
     stable_id,
 )
 from media.downloader import DownloadResult, SafeDownloader
+from media.segment_extractor import SegmentResult
 from tests.conftest import StubEmbeddingEngine, blended, sha256_of, unit
 
 SUBJECT_TERMS = ("axolotl", "ambystoma")
@@ -432,6 +433,163 @@ async def test_reports_and_database_are_written(config, tmp_path, patched_downlo
     with sqlite3.connect(config.database_path) as connection:
         rows = connection.execute("SELECT run_id, status FROM runs").fetchall()
     assert rows and rows[0][1] in {"completed", "insufficient_media"}
+
+
+async def test_empty_provider_stops_after_three_queries(config):
+    provider = FakeProvider("cleveland", [])
+    pipeline = Phase1Pipeline(
+        config,
+        PipelineOptions(topic="How axolotls regenerate their limbs", category="Animals"),
+        providers={"cleveland": provider},
+        engine=StubEmbeddingEngine(subject_terms=SUBJECT_TERMS),
+    )
+    queries = [
+        __import__("core.schemas", fromlist=["SearchQuery"]).SearchQuery(text=f"query {i}")
+        for i in range(8)
+    ]
+    result = await pipeline._search_provider("cleveland", provider, queries, budget=20)
+    assert provider.calls == 3
+    assert result.candidates == []
+    assert result.stats.queries_sent == 3
+
+
+async def test_provenance_gate_downgrades_generic_historical_illustration(
+    config, tmp_path, patched_downloads
+):
+    generic = make_image(tmp_path, "generic.jpg", 21)
+    authentic = make_image(tmp_path, "authentic.jpg", 22)
+    url_generic = "https://example.org/generic-manuscript.jpg"
+    url_authentic = "https://example.org/dancing-mania.jpg"
+    patched_downloads.update({url_generic: generic, url_authentic: authentic})
+    providers = {
+        "wikimedia": FakeProvider(
+            "wikimedia",
+            [
+                make_candidate(
+                    "wikimedia",
+                    url_generic,
+                    title="Medieval manuscript of a crowd",
+                ),
+                make_candidate(
+                    "wikimedia",
+                    url_authentic,
+                    title="Dancing mania engraving 1518",
+                ),
+            ],
+        )
+    }
+    engine = StubEmbeddingEngine(
+        subject_terms=("dancing", "plague"),
+        image_vectors={"generic.jpg": unit(0), "authentic.jpg": unit(0)},
+    )
+    report, _ = await Phase1Pipeline(
+        config,
+        PipelineOptions(topic="The dancing plague of 1518", category="Stories", max_results=5),
+        providers=providers,
+        engine=engine,
+    ).run()
+
+    # Both look correct to CLIP; only the metadata-corroborated one is accepted.
+    assert report.counts["accepted"] == 1
+    assert report.accepted[0].title == "Dancing mania engraving 1518"
+    assert report.accepted[0].provenance.status.value == "authentic"
+    uncertain = [c for c in report.uncertain if c.title == "Medieval manuscript of a crowd"]
+    assert uncertain and uncertain[0].provenance.status.value == "generic_context"
+    assert "provenance_unverified" in (uncertain[0].rejection_reasons or [])
+    assert report.provenance_summary.get("authentic") == 1
+    assert report.provenance_summary.get("generic_context") == 1
+
+
+async def test_provenance_gate_rejects_unrelated_metadata(config, tmp_path, patched_downloads):
+    image = make_image(tmp_path, "party.jpg", 23)
+    url = "https://example.org/dance-party.jpg"
+    patched_downloads[url] = image
+    providers = {
+        "wikimedia": FakeProvider(
+            "wikimedia",
+            [make_candidate("wikimedia", url, title="Modern dance party in a nightclub")],
+        )
+    }
+    engine = StubEmbeddingEngine(
+        subject_terms=("dancing", "plague"), image_vectors={"party.jpg": unit(0)}
+    )
+    report, _ = await Phase1Pipeline(
+        config,
+        PipelineOptions(topic="The dancing plague of 1518", category="Stories"),
+        providers=providers,
+        engine=engine,
+    ).run()
+    assert report.counts["accepted"] == 0
+    assert any("provenance_mismatch" in (c.rejection_reasons or []) for c in report.rejected)
+
+
+async def test_api_only_skips_web_discovery(config, tmp_path, patched_downloads):
+    image = make_image(tmp_path, "good1.jpg", 24)
+    url = "https://example.org/good.jpg"
+    patched_downloads[url] = image
+    providers = {
+        "wikimedia": FakeProvider("wikimedia", [make_candidate("wikimedia", url)]),
+        "web:pixnio": FakeProvider("web:pixnio", [make_candidate("web:pixnio", url)]),
+    }
+    engine = StubEmbeddingEngine(subject_terms=SUBJECT_TERMS, image_vectors={"good1.jpg": unit(0)})
+    report, _ = await Phase1Pipeline(
+        config,
+        PipelineOptions(
+            topic="How axolotls regenerate their limbs",
+            category="Animals",
+            disable_web_discovery=True,
+        ),
+        providers=providers,
+        engine=engine,
+    ).run()
+    assert all(not stat.provider.startswith("web:") for stat in report.provider_stats)
+    assert any("web discovery disabled" in warning for warning in report.warnings)
+    assert set(report.discovery_summary) == {"media_api"}
+
+
+async def test_long_video_uses_bounded_segment(config, tmp_path, monkeypatch, sample_video):
+    url = "https://example.org/long-video.mp4"
+    candidate = make_candidate("wikimedia", url, media_type=MediaType.VIDEO, title="Axolotl")
+    candidate.duration = 600.0
+    captured: dict[str, float] = {}
+
+    async def fake_segment(
+        downloader, segment_url, *, out_dir, start_s, duration_s, max_bytes, timeout_s=180
+    ):
+        captured.update(start_s=start_s, duration_s=duration_s, max_bytes=max_bytes)
+        target = Path(out_dir) / "segment.mp4"
+        shutil.copy(sample_video, target)
+        return SegmentResult(
+            path=target,
+            url=segment_url,
+            sha256=sha256_of(target),
+            size_bytes=target.stat().st_size,
+            mime_type="video/mp4",
+            start_s=start_s,
+            requested_seconds=duration_s,
+        )
+
+    monkeypatch.setattr("core.pipeline.extract_http_segment", fake_segment)
+    providers = {"wikimedia": FakeProvider("wikimedia", [candidate])}
+    engine = StubEmbeddingEngine(subject_terms=SUBJECT_TERMS)
+    report, _ = await Phase1Pipeline(
+        config,
+        PipelineOptions(
+            topic="How axolotls regenerate their limbs",
+            category="Animals",
+            media_type="video",
+            max_results=3,
+        ),
+        providers=providers,
+        engine=engine,
+    ).run()
+
+    assert captured["duration_s"] == config.settings.download.video_segment_seconds
+    analyzed = [c for c in report.accepted + report.uncertain + report.rejected if c.local_path]
+    assert analyzed
+    assert analyzed[0].original_duration == 600.0
+    assert analyzed[0].analysis_window_seconds is not None
+    assert analyzed[0].analysis_window_seconds <= 2.5
 
 
 async def test_pipeline_timeout_is_enforced(config, monkeypatch):

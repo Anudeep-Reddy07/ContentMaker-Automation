@@ -52,6 +52,26 @@ providers:
     max_pages: 1
     min_interval_s: 0.4
 
+  # Non-stock open-access museum APIs (keyless, documented). These add
+  # subject-specific historical/scientific imagery that the stock APIs lack.
+  cleveland:
+    enabled: true
+    requires_key: false
+    base_url: https://openaccess-api.clevelandart.org/api
+    page_size: 20
+    max_pages: 1
+    max_queries: 4
+    min_interval_s: 0.4
+
+  smk:
+    enabled: true
+    requires_key: false
+    base_url: https://api.smk.dk/api/v1/art/search/
+    page_size: 20
+    max_pages: 1
+    max_queries: 4
+    min_interval_s: 0.4
+
 # Registry of approved websites for general web media extraction.
 #
 # Only sites listed here are crawled, and only their documented (or configured)
@@ -68,7 +88,9 @@ web_registry:
   max_pages_per_site: 1
   request_delay_s: 1.0
   # JavaScript rendering is opt-in per site and requires Playwright browsers.
-  allow_js_rendering: false
+  # Enabled so the disabled-by-default commons_media_search site can be used to
+  # validate the Playwright path; no enabled site renders JS by default.
+  allow_js_rendering: true
   sites:
     - name: internet_archive
       enabled: true
@@ -78,8 +100,54 @@ web_registry:
       license_rule: internet_archive_metadata
       allowed_media_types: [image, video]
       max_results_per_query: 10
+      # Per-query latency is high (search + per-item metadata); four query
+      # variants are enough to decide whether the archive has material.
+      max_queries: 4
     # Example of an HTML search page adapter. Disabled by default because its
     # media licensing is only verifiable page-by-page.
+    # Pixnio's site license permits commercial reuse, but its robots.txt
+    # disallows query-string URLs (``Disallow: /*?``), so its search page may
+    # not be crawled. It is recorded here as evaluated-and-rejected rather than
+    # bypassed; the pipeline reports zero assets for it.
+    - name: pixnio
+      enabled: false
+      adapter: html_search_page
+      search_url_template: "https://pixnio.com/?s={query}"
+      render_js: false
+      license_rule: page_metadata
+      allowed_domains: [pixnio.com]
+      allowed_media_types: [image]
+      max_results_per_query: 10
+
+    # Ordinary webpage scraping path, used only for the scraping-vs-API
+    # comparison (enable with --enable-sites). Wikimedia's search page is
+    # robots-allowed and server-rendered, but its page-level license is
+    # CC BY-SA, which the license gate rejects: the scraper works, the assets
+    # are not reusable.
+    - name: commons_search
+      enabled: false
+      adapter: html_search_page
+      search_url_template: "https://commons.wikimedia.org/w/index.php?search={query}&title=Special:MediaSearch&type=image"
+      render_js: false
+      license_rule: page_metadata
+      allowed_domains: [commons.wikimedia.org]
+      allowed_media_types: [image]
+      max_results_per_query: 8
+      max_queries: 2
+
+    # Playwright path, used only to validate that JavaScript rendering works.
+    # Same site and same licensing outcome (CC BY-SA page license -> rejected).
+    - name: commons_media_search
+      enabled: false
+      adapter: html_search_page
+      search_url_template: "https://commons.wikimedia.org/w/index.php?search={query}&title=Special:MediaSearch&type=image"
+      render_js: true
+      license_rule: page_metadata
+      allowed_domains: [commons.wikimedia.org]
+      allowed_media_types: [image]
+      max_results_per_query: 8
+      max_queries: 2
+
     - name: example_approved_site
       enabled: false
       adapter: html_search_page

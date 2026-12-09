@@ -17,6 +17,7 @@ from core.schemas import (
     FrameAnalysis,
     LicenseStatus,
     MediaCandidate,
+    ProvenanceStatus,
     RejectionReason,
     SubjectStatus,
     ValidationStatus,
@@ -107,6 +108,7 @@ class Ranker:
         *,
         identity_sensitive: bool,
         video: VideoAggregate | None = None,
+        provenance_sensitive: bool = False,
     ) -> GateOutcome:
         reasons: list[str] = []
         detail = None
@@ -152,6 +154,17 @@ class Ranker:
             elif video.subject_score < required_subject and identity_sensitive:
                 reasons.append(RejectionReason.SUBJECT_UNCERTAIN.value)
 
+        # Provenance is an independent gate: it can reject a visually plausible
+        # illustration that the record attributes to a different subject.
+        provenance = candidate.provenance
+        if (
+            provenance_sensitive
+            and provenance is not None
+            and provenance.status == ProvenanceStatus.UNRELATED
+        ):
+            reasons.append(RejectionReason.PROVENANCE_MISMATCH.value)
+            detail = detail or provenance.detail
+
         if reasons:
             for reason in dict.fromkeys(reasons):
                 candidate.add_rejection(reason, detail)
@@ -166,6 +179,23 @@ class Ranker:
                 Decision.UNCERTAIN,
                 [RejectionReason.SUBJECT_UNCERTAIN.value],
                 "identity could not be confirmed for an identity-sensitive topic",
+            )
+
+        # On historical/named topics a generic contextual illustration is not an
+        # authentic depiction of the event. It is surfaced for review, never
+        # accepted as the subject.
+        if provenance_sensitive and (
+            provenance is None or provenance.status == ProvenanceStatus.GENERIC_CONTEXT
+        ):
+            note = provenance.detail if provenance is not None else "no provenance check ran"
+            candidate.add_rejection(
+                RejectionReason.PROVENANCE_UNVERIFIED,
+                f"subject not corroborated by metadata: {note}",
+            )
+            return GateOutcome(
+                Decision.UNCERTAIN,
+                [RejectionReason.PROVENANCE_UNVERIFIED.value],
+                "metadata does not identify the specific historical subject",
             )
 
         return GateOutcome(Decision.ACCEPTED, [], None)

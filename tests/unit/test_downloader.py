@@ -130,3 +130,41 @@ async def test_empty_body_rejected(downloader):
         with pytest.raises(DownloadError, match="empty"):
             await downloader.download("https://93.184.216.34/empty.jpg", media_type=MediaType.IMAGE)
     await downloader.aclose()
+
+
+async def test_rate_limited_download_is_retried(config, tmp_path):
+    """Wikimedia upload hosts answer 429 on bursty video downloads."""
+    config.settings.http.retries = 1
+    config.settings.http.backoff_base_s = 0.0
+    client = httpx.AsyncClient(follow_redirects=False)
+    downloader = SafeDownloader(config.settings, client=client, temp_dir=tmp_path / "dl")
+    url = "https://93.184.216.34/clip.png"
+    with respx.mock(assert_all_called=False) as mock:
+        route = mock.get(url).mock(
+            side_effect=[
+                httpx.Response(429, headers={"retry-after": "0"}),
+                httpx.Response(200, content=png_bytes(), headers={"content-type": "image/png"}),
+            ]
+        )
+        result = await downloader.download(url, media_type=MediaType.IMAGE)
+    await downloader.aclose()
+    assert route.call_count == 2
+    assert result.mime_type == "image/png"
+
+
+async def test_ogg_video_is_normalised_and_extension_matches(downloader):
+    url = "https://93.184.216.34/clip.ogv"
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get(url).mock(
+            return_value=httpx.Response(
+                200,
+                content=b"OggS" + b"\x00" * 200,
+                headers={"content-type": "application/ogg"},
+            )
+        )
+        result = await downloader.download(
+            url, media_type=MediaType.VIDEO, expected_mime="application/ogg"
+        )
+    await downloader.aclose()
+    assert result.mime_type == "video/ogg"
+    assert result.path.suffix == ".ogv"

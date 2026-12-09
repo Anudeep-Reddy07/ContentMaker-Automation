@@ -1,0 +1,40 @@
+# Video-only validation topics.
+#
+# Run with:
+#   uv run python -m scripts.benchmark --topics-file tests/video_topics.yaml \
+#       --media-type video --max-results 5 --evaluation-set video
+
+topics:
+  - category: Animals
+    topic: Axolotl swimming
+    subject: axolotl
+    difficulty: medium
+    notes: Keyless video is scarce; underwater footage should be the only accept.
+
+  - category: Animals
+    topic: Mantis shrimp
+    difficulty: medium
+    notes: A previous run accepted nothing and rejected an animated cartoon.
+
+  - category: Space
+    topic: Apollo 11 Moon landing
+    subject: Apollo 11
+    difficulty: medium
+    notes: NASA videos are unverified by policy; Wikimedia/IA footage only.
+
+  - category: Science
+    topic: Ferrofluid in a magnetic field
+    difficulty: hard
+    notes: Short experiment clips; should not accept ink-in-water footage.
+
+  - category: Nature
+    topic: Underwater volcanic activity
+    subject: underwater volcanic eruption
+    difficulty: hard
+    notes: Submarine footage is rare; above-water lava is the false positive.
+
+  - category: Space
+    topic: Saturn's rings
+    subject: Saturn
+    difficulty: medium
+    notes: NASA video is rejected by licence policy; animations are confusable.

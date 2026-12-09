@@ -44,12 +44,20 @@ class WikimediaProvider(BaseProvider):
     async def search(
         self, query: str, *, limit: int, media_type: MediaType | None = None
     ) -> list[MediaCandidate]:
+        # Commons search is text ranked; without a filetype clause a video query
+        # returns mostly still images which are then filtered out, so video
+        # retrieval effectively returned nothing (found in Phase 1.1).
+        search_terms = query
+        if media_type == MediaType.VIDEO:
+            search_terms = f"{query} filetype:video"
+        elif media_type == MediaType.IMAGE:
+            search_terms = f"{query} filetype:bitmap"
         params = {
             "action": "query",
             "format": "json",
             "formatversion": "2",
             "generator": "search",
-            "gsrsearch": query,
+            "gsrsearch": search_terms,
             "gsrnamespace": "6",
             "gsrlimit": str(min(max(limit, 1), 50)),
             "prop": "imageinfo",
@@ -74,6 +82,10 @@ class WikimediaProvider(BaseProvider):
             return None
         info = infos[0]
         mime = (info.get("mime") or "").lower()
+        if mime == "application/ogg":
+            # Commons reports Theora videos (.ogv) as application/ogg; the
+            # downloader validates the same normalised MIME after sniffing.
+            mime = "video/ogg"
         if mime in IMAGE_MIMES:
             kind = MediaType.IMAGE
         elif mime in VIDEO_MIMES:

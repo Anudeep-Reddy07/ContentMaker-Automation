@@ -1,6 +1,6 @@
 name: phase1-test
 
-# Manual execution only until Phase 1 is validated. No schedule.
+# Manual execution only. No schedule.
 on:
   workflow_dispatch:
     inputs:
@@ -32,13 +32,35 @@ on:
         type: boolean
         default: false
       benchmark_group:
-        description: "Benchmark batch number (1-based), used to stay inside resource limits"
+        description: "Benchmark batch number (1-based)"
         required: false
         default: "1"
       benchmark_groups:
         description: "Total number of benchmark batches"
         required: false
         default: "1"
+      evaluation_set:
+        description: "Label for the evaluation set (main, heldout, video, scrape)"
+        required: false
+        default: "main"
+      topics_file:
+        description: "Topic YAML for benchmark mode"
+        required: false
+        default: "tests/benchmark_topics.yaml"
+      api_only:
+        description: "Disable approved-site/web discovery (API-only comparison)"
+        required: false
+        type: boolean
+        default: false
+      enable_sites:
+        description: "Comma-separated normally-disabled web sites to enable (e.g. commons_search)"
+        required: false
+        default: ""
+      install_playwright:
+        description: "Install Chromium for the Playwright rendering path"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,12 +75,13 @@ env:
   PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
   CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
   UV_LINK_MODE: copy
+  PYTHONUNBUFFERED: "1"
 
 jobs:
   phase1:
     name: Phase 1 pipeline (CPU)
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -72,15 +95,25 @@ jobs:
       - name: Set up Python 3.12
         run: uv python install 3.12
 
-      - name: Install dependencies (locked)
-        run: uv sync --frozen --all-groups
-
       - name: Install system media libraries
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg libgl1 libglib2.0-0
           ffmpeg -version | head -1
           ffprobe -version | head -1
+
+      - name: Install dependencies (locked, timed)
+        run: |
+          start=$(date +%s)
+          uv sync --frozen --all-groups
+          echo "dependency_install_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install Playwright Chromium (optional)
+        if: ${{ inputs.install_playwright }}
+        run: |
+          start=$(date +%s)
+          uv run playwright install --with-deps chromium
+          echo "playwright_install_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Restore model cache
         id: model-cache
@@ -89,9 +122,13 @@ jobs:
           path: models/clip-vit-base-patch32
           key: clip-onnx-${{ hashFiles('config/settings.yaml') }}-v1
 
-      - name: Download and verify CLIP model
+      - name: Download and verify CLIP model (timed)
         run: |
+          start=$(date +%s)
           uv run python -m scripts.setup_models --json --record | tee model-info.json
+          echo "model_download_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_STEP_SUMMARY"
+          echo "model_cache_hit=${{ steps.model-cache.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
+          du -sm models/clip-vit-base-patch32 >> "$GITHUB_STEP_SUMMARY"
 
       - name: Record environment
         run: |
@@ -102,26 +139,106 @@ jobs:
             echo "- cpu: $(nproc) vCPU"
             echo "- memory: $(free -m | awk '/Mem:/ {print $2" MB"}')"
             echo "- disk: $(df -h / | awk 'NR==2 {print $4}') free"
+            echo "- inference: local ONNX Runtime only (no external inference API)"
+            echo "- providers without keys: PEXELS_API_KEY set=${{ secrets.PEXELS_API_KEY != '' }}, PIXABAY_API_KEY set=${{ secrets.PIXABAY_API_KEY != '' }}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify CPU-only inference configuration
+        run: |
+          uv run python - <<'PY'
+          import onnxruntime as ort
+          from core.config import load_config
+
+          config = load_config()
+          assert config.settings.vision.execution_provider == "CPUExecutionProvider"
+          available = ort.get_available_providers()
+          print("onnxruntime providers:", available)
+          assert "CPUExecutionProvider" in available
+          print("configured provider:", config.settings.vision.execution_provider)
+          PY
 
       - name: Run Phase 1 (single topic)
         if: ${{ !inputs.benchmark_mode }}
         run: |
+          start=$(date +%s)
           uv run python -m scripts.run_phase1 \
             --topic "${{ inputs.topic }}" \
             --category "${{ inputs.category }}" \
             --context "${{ inputs.context }}" \
             --max-results "${{ inputs.max_results }}" \
-            --media-type "${{ inputs.media_type }}"
+            --media-type "${{ inputs.media_type }}" \
+            ${{ inputs.api_only && '--api-only' || '' }}
+          echo "pipeline_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Run Phase 1 benchmark batch
+      - name: Run Phase 1 benchmark
         if: ${{ inputs.benchmark_mode }}
         run: |
+          start=$(date +%s)
           uv run python -m scripts.benchmark \
             --group "${{ inputs.benchmark_group }}" \
             --groups "${{ inputs.benchmark_groups }}" \
             --media-type "${{ inputs.media_type }}" \
-            --max-results "${{ inputs.max_results }}"
+            --max-results "${{ inputs.max_results }}" \
+            --topics-file "${{ inputs.topics_file }}" \
+            --evaluation-set "${{ inputs.evaluation_set }}" \
+            ${{ inputs.api_only && '--api-only' || '' }} \
+            ${{ inputs.enable_sites != '' && format('--enable-sites {0}', inputs.enable_sites) || '' }}
+          echo "benchmark_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect measurements
+        if: always()
+        run: |
+          uv run python - <<'PY'
+          import glob
+          import json
+          import os
+          import subprocess
+
+          def du_mb(path):
+              if not os.path.exists(path):
+                  return None
+              out = subprocess.run(["du", "-sm", path], capture_output=True, text=True)
+              return int(out.stdout.split()[0]) if out.returncode == 0 else None
+
+          payload = {
+              "model_cache_hit": os.environ.get("MODEL_CACHE_HIT"),
+              "model_size_mb": du_mb("models/clip-vit-base-patch32"),
+              "outputs_size_mb": du_mb("outputs"),
+              "total_repo_mb": du_mb("."),
+          }
+          perf = sorted(glob.glob("outputs/*/performance.json"), key=os.path.getmtime)
+          if perf:
+              data = json.load(open(perf[-1]))
+              payload["last_run"] = {
+                  key: data.get(key)
+                  for key in (
+                      "total_seconds",
+                      "model_init_seconds",
+                      "inference_seconds",
+                      "download_seconds",
+                      "download_bytes",
+                      "peak_rss_mb",
+                      "peak_disk_mb",
+                      "images_analyzed",
+                      "videos_analyzed",
+                      "frames_analyzed",
+                      "cpu_count",
+                  )
+              }
+              payload["last_run_stages"] = data.get("stages")
+          reports = sorted(glob.glob("outputs/benchmark-*/benchmark.json"), key=os.path.getmtime)
+          if reports:
+              payload["benchmark"] = json.load(open(reports[-1])).get("summary")
+          with open("measurements.json", "w", encoding="utf-8") as handle:
+              json.dump(payload, handle, indent=2)
+          print(json.dumps(payload, indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+              handle.write("\n### Measurements\n\n```json\n")
+              handle.write(json.dumps(payload, indent=2))
+              handle.write("\n```\n")
+          PY
+        env:
+          MODEL_CACHE_HIT: ${{ steps.model-cache.outputs.cache-hit }}
 
       - name: Upload reports and shortlisted media
         if: always()
@@ -132,6 +249,7 @@ jobs:
             outputs/**
             data/*.sqlite3
             model-info.json
+            measurements.json
           retention-days: 14
           if-no-files-found: warn
 

@@ -7,10 +7,12 @@ import httpx
 from core.config import Settings
 from core.logging import get_logger
 from scrapers.base import BaseProvider
+from scrapers.cleveland import ClevelandProvider
 from scrapers.nasa import NasaProvider
 from scrapers.openverse import OpenverseProvider
 from scrapers.pexels import PexelsProvider
 from scrapers.pixabay import PixabayProvider
+from scrapers.smk import SmkProvider
 from scrapers.web_scraper import build_site_providers
 from scrapers.wikimedia import WikimediaProvider
 
@@ -20,6 +22,8 @@ PROVIDER_CLASSES: dict[str, type[BaseProvider]] = {
     "wikimedia": WikimediaProvider,
     "openverse": OpenverseProvider,
     "nasa": NasaProvider,
+    "cleveland": ClevelandProvider,
+    "smk": SmkProvider,
     "pexels": PexelsProvider,
     "pixabay": PixabayProvider,
 }
@@ -67,10 +71,12 @@ def provider_cfg_for_web(cfg):  # type: ignore[no-untyped-def]
 __all__ = [
     "PROVIDER_CLASSES",
     "BaseProvider",
+    "ClevelandProvider",
     "NasaProvider",
     "OpenverseProvider",
     "PexelsProvider",
     "PixabayProvider",
+    "SmkProvider",
     "WikimediaProvider",
     "build_providers",
 ]

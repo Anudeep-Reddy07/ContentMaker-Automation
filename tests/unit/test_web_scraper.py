@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 
+from media.licensing import classify_license
 from scrapers.web_scraper import detect_page_license, extract_media_refs
 
 HTML = """
@@ -89,8 +90,21 @@ def test_license_detected_from_meta():
     assert url.endswith("by/4.0/")
 
 
+def test_license_detected_from_microdata_itemprop():
+    html = '<meta itemprop="license" content="https://pixnio.com/license">'
+    name, url = detect_page_license(html)
+    assert name is None
+    assert url == "https://pixnio.com/license"
+
+
 def test_missing_license_returns_none():
     assert detect_page_license("<p>all rights reserved</p>") == (None, None)
+
+
+def test_pixnio_site_license_is_verified():
+    decision = classify_license(None, "https://pixnio.com/license")
+    assert decision.status.value == "verified"
+    assert decision.family == "pixnio_license"
 
 
 def test_jsonld_nested_objects_are_walked():
@@ -106,3 +120,96 @@ def test_jsonld_nested_objects_are_walked():
     urls = {r.url: r.kind.value for r in refs}
     assert urls.get("https://example.org/z.jpg") == "image"
     assert urls.get("https://example.org/z.mp4") == "video"
+
+
+# -- Internet Archive adapter: media-type scoping -------------------------
+import httpx  # noqa: E402
+import pytest  # noqa: E402
+import respx  # noqa: E402
+
+from core.config import ProviderConfig, SiteConfig, WebRegistry, load_config  # noqa: E402
+from core.schemas import MediaType  # noqa: E402
+from scrapers.web_scraper import SiteDiscoveryProvider  # noqa: E402
+
+
+def _archive_provider(client):
+    site = SiteConfig(
+        name="internet_archive",
+        adapter="internet_archive",
+        search_base="https://archive.org",
+        max_queries=4,
+    )
+    return SiteDiscoveryProvider(
+        ProviderConfig(base_url="https://archive.org"),
+        load_config().settings,
+        client,
+        site=site,
+        registry=WebRegistry(sites=[site]),
+    )
+
+
+async def test_archive_video_query_is_scoped_to_movies():
+    async with httpx.AsyncClient() as client:
+        provider = _archive_provider(client)
+        with respx.mock(assert_all_called=False) as mock:
+            route = mock.get("https://archive.org/advancedsearch.php").mock(
+                return_value=httpx.Response(200, json={"response": {"docs": []}})
+            )
+            await provider.search("axolotl swimming", limit=5, media_type=MediaType.VIDEO)
+        query = route.calls[0].request.url.params["q"]
+    assert "mediatype:movies" in query
+    assert "mediatype:image" not in query
+
+
+async def test_archive_image_query_is_scoped_to_images():
+    async with httpx.AsyncClient() as client:
+        provider = _archive_provider(client)
+        with respx.mock(assert_all_called=False) as mock:
+            route = mock.get("https://archive.org/advancedsearch.php").mock(
+                return_value=httpx.Response(200, json={"response": {"docs": []}})
+            )
+            await provider.search("titanic", limit=5, media_type=MediaType.IMAGE)
+        query = route.calls[0].request.url.params["q"]
+    assert "mediatype:image" in query
+    assert "movies" not in query
+
+
+async def test_archive_video_uses_item_length_for_segmentation():
+    """IA reports runtime as ``length``; without it large movies hit the byte cap."""
+    async with httpx.AsyncClient() as client:
+        provider = _archive_provider(client)
+        with respx.mock(assert_all_called=False) as mock:
+            mock.get("https://archive.org/advancedsearch.php").mock(
+                return_value=httpx.Response(
+                    200,
+                    json={
+                        "response": {
+                            "docs": [
+                                {
+                                    "identifier": "item1",
+                                    "title": "Brimstone Vent",
+                                    "licenseurl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                                }
+                            ]
+                        }
+                    },
+                )
+            )
+            mock.get("https://archive.org/metadata/item1").mock(
+                return_value=httpx.Response(
+                    200,
+                    json={
+                        "files": [
+                            {
+                                "name": "clip.mp4",
+                                "format": "MPEG4",
+                                "size": "9000000",
+                                "length": "102.2",
+                            }
+                        ]
+                    },
+                )
+            )
+            candidates = await provider.search("vent", limit=5, media_type=MediaType.VIDEO)
+    assert len(candidates) == 1
+    assert candidates[0].duration == pytest.approx(102.2)

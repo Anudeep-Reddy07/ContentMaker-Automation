@@ -35,10 +35,27 @@ EXTENSION_BY_MIME = {
     "image/gif": ".gif",
     "video/mp4": ".mp4",
     "video/webm": ".webm",
+    "video/ogg": ".ogv",
     "video/quicktime": ".mov",
 }
 
 SUPPORTED_VIDEO_CODECS = {"h264", "vp8", "vp9", "av1", "hevc", "mpeg4", "theora"}
+
+
+class LongVideoError(MediaValidationError):
+    """Raised when a valid video exceeds the full-analysis duration limit.
+
+    The pipeline catches this and retries with a bounded segment instead of
+    rejecting the asset outright.
+    """
+
+    def __init__(self, duration: float, limit: float) -> None:
+        super().__init__(
+            f"video is too long ({duration:.1f}s, limit {limit:.1f}s); "
+            "a bounded segment can be analysed instead"
+        )
+        self.duration = duration
+        self.limit = limit
 
 
 def extension_for_mime(mime: str) -> str | None:
@@ -64,6 +81,10 @@ def sniff_mime(head: bytes) -> str | None:
         return "video/mp4"
     if head.startswith(b"\x1a\x45\xdf\xa3"):
         return "video/webm"
+    if head.startswith(b"OggS"):
+        # Ogg Theora is common for public-domain NASA footage on Commons.
+        # Audio-only Ogg is rejected later: ffprobe finds no video stream.
+        return "video/ogg"
     if head.startswith(b"%PDF"):
         return "application/pdf"
     return None
@@ -173,7 +194,7 @@ def validate_video(path: Path, settings: Settings) -> VideoInfo:
     if duration < limit.min_video_duration_s:
         raise MediaValidationError(f"video is too short ({duration:.1f}s)")
     if duration > limit.max_video_duration_s:
-        raise MediaValidationError(f"video is too long ({duration:.1f}s)")
+        raise LongVideoError(duration, limit.max_video_duration_s)
     if width < limit.min_video_width or height < limit.min_video_height:
         raise MediaValidationError(f"video resolution {width}x{height} is too low")
 

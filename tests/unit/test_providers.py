@@ -8,12 +8,15 @@ import respx
 
 from core.config import ProviderConfig, load_config
 from core.exceptions import ProviderRateLimited, UnsafeURLError
-from core.schemas import LicenseStatus, MediaType
+from core.schemas import DiscoveryMethod, LicenseStatus, MediaType
 from media.downloader import SafeDownloader
+from scrapers import build_providers
+from scrapers.cleveland import ClevelandProvider
 from scrapers.nasa import NasaProvider
 from scrapers.openverse import OpenverseProvider
 from scrapers.pexels import PexelsProvider
 from scrapers.pixabay import PixabayProvider
+from scrapers.smk import SmkProvider
 from scrapers.wikimedia import WikimediaProvider
 
 SETTINGS = load_config().settings
@@ -77,6 +80,33 @@ WIKIMEDIA_PAYLOAD = {
                     }
                 ],
             },
+        ]
+    }
+}
+
+WIKIMEDIA_VIDEO_PAYLOAD = {
+    "query": {
+        "pages": [
+            {
+                "pageid": 9,
+                "ns": 6,
+                "title": "File:Apollo 11.ogv",
+                "imageinfo": [
+                    {
+                        "user": "NASA",
+                        "size": 42000000,
+                        "width": 640,
+                        "height": 480,
+                        "duration": 74.6,
+                        "url": "https://upload.wikimedia.org/apollo11.ogv",
+                        "descriptionurl": "https://commons.wikimedia.org/wiki/File:Apollo_11.ogv",
+                        "mime": "application/ogg",
+                        "extmetadata": {
+                            "LicenseShortName": {"value": "Public domain"},
+                        },
+                    }
+                ],
+            }
         ]
     }
 }
@@ -202,6 +232,25 @@ async def test_wikimedia_parses_license_and_preview(client):
     assert first.preview_url.endswith("a-thumb.jpg")
     assert first.license_info.requires_attribution is True
     assert candidates[1].license_status == LicenseStatus.INCOMPATIBLE
+
+
+async def test_wikimedia_video_search_filters_filetype_and_maps_ogg(client):
+    """Video queries must ask Commons for videos; .ogv must not be dropped."""
+    cfg = ProviderConfig(base_url="https://commons.wikimedia.org/w/api.php")
+    provider = WikimediaProvider(cfg, SETTINGS, client)
+    with respx.mock(assert_all_called=False) as mock:
+        route = mock.get("https://commons.wikimedia.org/w/api.php").mock(
+            return_value=httpx.Response(200, json=WIKIMEDIA_VIDEO_PAYLOAD)
+        )
+        candidates = await provider.search("apollo 11", limit=5, media_type=MediaType.VIDEO)
+    await client.aclose()
+
+    searched = route.calls[0].request.url.params["gsrsearch"]
+    assert "filetype:video" in searched
+    assert len(candidates) == 1
+    assert candidates[0].media_type == MediaType.VIDEO
+    assert candidates[0].mime_type == "video/ogg"
+    assert candidates[0].duration == pytest.approx(74.6)
 
 
 async def test_openverse_maps_license(client):
@@ -347,6 +396,103 @@ async def test_pixabay_parses_photo(monkeypatch, client):
     assert len(candidates) == 1
     assert candidates[0].width == 1920
     assert candidates[0].license_status == LicenseStatus.VERIFIED
+
+
+SMK_PAYLOAD = {
+    "found": 2,
+    "items": [
+        {
+            "id": "1170023372_object",
+            "object_number": "KKSgb12522",
+            "public_domain": True,
+            "titles": [{"title": "Horsens", "type": "beskrivelse", "language": "dansk"}],
+            "image_thumbnail": "https://iip-thumb.smk.dk/iiif/jp2/x.jpg/full/!1024,/0/default.jpg",
+            "image_native": "https://api.smk.dk/api/v1/download/abc/KKSgb12522.jpg",
+            "image_width": 1024,
+            "image_height": 800,
+            "image_mime_type": "image/jpeg",
+            "production_date": [{"period": "1823"}],
+            "production": [{"creator": "Lange, Søren L."}],
+            "object_names": [{"name": "Maleri"}],
+            "content_subject": [{"name": "heste"}],
+            "frontend_url": "https://open.smk.dk/artwork/image/KKSgb12522",
+        },
+        {
+            "id": "x",
+            "public_domain": False,
+            "image_thumbnail": "https://iip-thumb.smk.dk/iiif/jp2/y.jpg",
+        },
+    ],
+}
+
+CLEVELAND_PAYLOAD = {
+    "data": [
+        {
+            "id": 123,
+            "title": "Axolotl study",
+            "creation_date": "1880",
+            "share_license_status": "CC0",
+            "type": "Drawing",
+            "url": "https://clevelandart.org/art/123",
+            "creators": [{"description": "An Artist"}],
+            "images": {
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/123.jpg",
+                    "width": 1200,
+                    "height": 900,
+                },
+                "print": {"url": "https://openaccess-cdn.clevelandart.org/123_print.jpg"},
+            },
+        },
+        {
+            "id": 124,
+            "title": "All rights reserved work",
+            "share_license_status": "Copyrighted",
+            "images": {"web": {"url": "https://openaccess-cdn.clevelandart.org/124.jpg"}},
+        },
+    ]
+}
+
+
+async def test_smk_accepts_only_public_domain(client):
+    cfg = ProviderConfig(base_url="https://api.smk.dk/api/v1/art/search/")
+    provider = SmkProvider(cfg, SETTINGS, client)
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.smk.dk/api/v1/art/search/").mock(
+            return_value=httpx.Response(200, json=SMK_PAYLOAD)
+        )
+        candidates = await provider.search("horses", limit=5)
+    await client.aclose()
+    assert len(candidates) == 1
+    candidate = candidates[0]
+    assert candidate.license_status == LicenseStatus.VERIFIED
+    assert candidate.discovery_method == DiscoveryMethod.MEDIA_API
+    assert candidate.creator == "Lange, Søren L."
+    assert candidate.date == "1823"
+    assert candidate.media_url.startswith("https://iip-thumb.smk.dk/")
+
+
+async def test_cleveland_accepts_only_cc0(client):
+    cfg = ProviderConfig(base_url="https://openaccess-api.clevelandart.org/api")
+    provider = ClevelandProvider(cfg, SETTINGS, client)
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://openaccess-api.clevelandart.org/api/artworks/").mock(
+            return_value=httpx.Response(200, json=CLEVELAND_PAYLOAD)
+        )
+        candidates = await provider.search("axolotl", limit=5)
+    await client.aclose()
+    assert len(candidates) == 1
+    assert candidates[0].license_status == LicenseStatus.VERIFIED
+    assert candidates[0].creator == "An Artist"
+    assert candidates[0].width == 1200
+
+
+async def test_site_providers_build_with_query_cap(client):
+    config = load_config()
+    providers = build_providers(config.settings, client, config)
+    assert "web:internet_archive" in providers
+    assert providers["web:internet_archive"].max_queries == 4
+    assert "cleveland" in providers and "smk" in providers
 
 
 async def test_rate_limit_raises_after_retries(client):

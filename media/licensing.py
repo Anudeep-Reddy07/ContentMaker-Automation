@@ -118,6 +118,10 @@ def classify_license(
         ("pexels license", "pexels_license", "pexels.com/license"),
         ("pixabay license", "pixabay_license", "pixabay.com/service/license"),
         ("pixabay content license", "pixabay_license", "pixabay.com/service/license"),
+        # Pixnio's site license states the images are free for personal and
+        # commercial use, in the public domain. It is the site's own licence
+        # page (declared per item), not a Creative Commons deed.
+        ("pixnio license", "pixnio_license", "pixnio.com/license"),
     ):
         if provider_name in haystack or (url_fragment and url_fragment in url):
             return LicenseDecision(
