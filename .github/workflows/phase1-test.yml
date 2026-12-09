@@ -1,0 +1,142 @@
+name: phase1-test
+
+# Manual execution only until Phase 1 is validated. No schedule.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topic to gather media for"
+        required: true
+        default: "How axolotls regenerate their limbs"
+      category:
+        description: "Category (Animals, Space, Science, History, Geography, Technology, Nature, Stories)"
+        required: false
+        default: "Animals"
+      context:
+        description: "Additional disambiguating context"
+        required: false
+        default: ""
+      max_results:
+        description: "Maximum accepted results"
+        required: false
+        default: "5"
+      media_type:
+        description: "Media type"
+        required: false
+        type: choice
+        default: image
+        options: [image, video, both]
+      benchmark_mode:
+        description: "Run the benchmark instead of a single topic"
+        required: false
+        type: boolean
+        default: false
+      benchmark_group:
+        description: "Benchmark batch number (1-based), used to stay inside resource limits"
+        required: false
+        default: "1"
+      benchmark_groups:
+        description: "Total number of benchmark batches"
+        required: false
+        default: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase1-test-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Optional provider keys. Missing values only disable those providers.
+  PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+  PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+  CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+  UV_LINK_MODE: copy
+
+jobs:
+  phase1:
+    name: Phase 1 pipeline (CPU)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies (locked)
+        run: uv sync --frozen --all-groups
+
+      - name: Install system media libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg libgl1 libglib2.0-0
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
+
+      - name: Restore model cache
+        id: model-cache
+        uses: actions/cache@v4
+        with:
+          path: models/clip-vit-base-patch32
+          key: clip-onnx-${{ hashFiles('config/settings.yaml') }}-v1
+
+      - name: Download and verify CLIP model
+        run: |
+          uv run python -m scripts.setup_models --json --record | tee model-info.json
+
+      - name: Record environment
+        run: |
+          {
+            echo "### Environment"
+            echo "- runner: ${{ runner.os }} / ${{ runner.arch }}"
+            echo "- python: $(uv run python --version)"
+            echo "- cpu: $(nproc) vCPU"
+            echo "- memory: $(free -m | awk '/Mem:/ {print $2" MB"}')"
+            echo "- disk: $(df -h / | awk 'NR==2 {print $4}') free"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run Phase 1 (single topic)
+        if: ${{ !inputs.benchmark_mode }}
+        run: |
+          uv run python -m scripts.run_phase1 \
+            --topic "${{ inputs.topic }}" \
+            --category "${{ inputs.category }}" \
+            --context "${{ inputs.context }}" \
+            --max-results "${{ inputs.max_results }}" \
+            --media-type "${{ inputs.media_type }}"
+
+      - name: Run Phase 1 benchmark batch
+        if: ${{ inputs.benchmark_mode }}
+        run: |
+          uv run python -m scripts.benchmark \
+            --group "${{ inputs.benchmark_group }}" \
+            --groups "${{ inputs.benchmark_groups }}" \
+            --media-type "${{ inputs.media_type }}" \
+            --max-results "${{ inputs.max_results }}"
+
+      - name: Upload reports and shortlisted media
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-output-${{ github.run_id }}
+          path: |
+            outputs/**
+            data/*.sqlite3
+            model-info.json
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Clean temporary resources
+        if: always()
+        run: |
+          rm -rf outputs/*/_tmp || true
+          df -h / | tail -1

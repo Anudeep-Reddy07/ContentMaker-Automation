@@ -1,0 +1,141 @@
+"""Wikimedia Commons provider (MediaWiki action API, no key required).
+
+Docs: https://commons.wikimedia.org/w/api.php?action=help&modules=query+imageinfo
+
+Commons hosts media under many license templates. Licensing is decided per file
+from ``extmetadata``; a file with no recognisable license is rejected.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from core.logging import get_logger
+from core.schemas import MediaCandidate, MediaType
+from scrapers.base import BaseProvider
+
+logger = get_logger(__name__)
+
+IMAGE_MIMES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
+VIDEO_MIMES = {"video/webm", "video/ogg", "video/mp4", "application/ogg"}
+
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _strip_html(value: str) -> str:
+    return " ".join(_TAG_RE.sub(" ", value).split())
+
+
+def _meta(extmetadata: dict[str, Any], key: str) -> str | None:
+    entry = extmetadata.get(key)
+    if not isinstance(entry, dict):
+        return None
+    raw = entry.get("value")
+    if raw is None:
+        return None
+    text = _strip_html(str(raw)).strip()
+    return text or None
+
+
+class WikimediaProvider(BaseProvider):
+    name = "wikimedia"
+
+    async def search(
+        self, query: str, *, limit: int, media_type: MediaType | None = None
+    ) -> list[MediaCandidate]:
+        params = {
+            "action": "query",
+            "format": "json",
+            "formatversion": "2",
+            "generator": "search",
+            "gsrsearch": query,
+            "gsrnamespace": "6",
+            "gsrlimit": str(min(max(limit, 1), 50)),
+            "prop": "imageinfo",
+            "iiprop": "url|size|mime|extmetadata|user",
+            "iiurlwidth": "800",
+        }
+        payload = await self._get_json(self.cfg.base_url, params)
+        pages = payload.get("query", {}).get("pages", []) or []
+        candidates: list[MediaCandidate] = []
+        for page in pages:
+            candidate = self._parse_page(page, query, media_type)
+            if candidate is not None:
+                candidates.append(candidate)
+        logger.debug("wikimedia: %d/%d items usable for %r", len(candidates), len(pages), query)
+        return candidates[:limit]
+
+    def _parse_page(
+        self, page: dict[str, Any], query: str, media_type: MediaType | None
+    ) -> MediaCandidate | None:
+        infos = page.get("imageinfo") or []
+        if not infos:
+            return None
+        info = infos[0]
+        mime = (info.get("mime") or "").lower()
+        if mime in IMAGE_MIMES:
+            kind = MediaType.IMAGE
+        elif mime in VIDEO_MIMES:
+            kind = MediaType.VIDEO
+        else:
+            return None  # PDF/SVG/TIFF/DjVu and friends are out of scope
+        if media_type is not None and kind != media_type:
+            return None
+
+        url = info.get("url")
+        if not url:
+            return None
+
+        ext = info.get("extmetadata") or {}
+        title = page.get("title") or ""
+        title = re.sub(r"^File:", "", title)
+        title = re.sub(r"\.(jpe?g|png|webp|gif|webm|ogv|ogg|mp4)$", "", title, flags=re.I)
+
+        license_short = _meta(ext, "LicenseShortName")
+        license_url = _meta(ext, "LicenseUrl")
+        usage_terms = _meta(ext, "UsageTerms")
+        attribution_required = _meta(ext, "AttributionRequired")
+        copyrighted = _meta(ext, "Copyrighted")
+        artist = _meta(ext, "Artist") or _meta(ext, "Credit") or info.get("user")
+        description = _meta(ext, "ImageDescription")
+        categories = _meta(ext, "Categories") or ""
+
+        if license_short is None and usage_terms:
+            license_short = usage_terms
+        if license_short is None and copyrighted and copyrighted.lower() == "true":
+            license_short = "All rights reserved"
+
+        candidate = self.build_candidate(
+            media_url=url,
+            media_type=kind,
+            search_query=query,
+            license_name=license_short,
+            license_url=license_url,
+            creator=artist,
+            title=title or _meta(ext, "ObjectName"),
+            description=description,
+            tags=[c for c in categories.split("|") if c][:12],
+            preview_url=info.get("thumburl") or url,
+            source_page_url=info.get("descriptionurl"),
+            width=info.get("width"),
+            height=info.get("height"),
+            duration=_float(info.get("duration")),
+            file_size=info.get("size"),
+            mime_type=mime,
+            id_hint=page.get("title") or url,
+        )
+        if (
+            attribution_required
+            and attribution_required.lower() == "true"
+            and candidate.license_info is not None
+        ):
+            candidate.license_info.requires_attribution = True
+        return candidate
+
+
+def _float(value: Any) -> float | None:
+    try:
+        return float(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None

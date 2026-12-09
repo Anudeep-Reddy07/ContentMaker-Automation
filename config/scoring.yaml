@@ -1,0 +1,60 @@
+# Scoring configuration.
+#
+# Component scores are all normalized to 0..1 (see docs/SCORING.md).
+# Raw CLIP cosine similarities are kept for diagnostics and are NOT probabilities.
+version: 1
+
+weights:
+  semantic_relevance: 0.40
+  subject_accuracy: 0.30
+  visual_quality: 0.15
+  composition: 0.10
+  uniqueness: 0.05
+
+# Mandatory gates, evaluated before weighted ranking. A candidate can never
+# outrank a failed gate.
+gates:
+  require_license_verified: true
+  semantic_relevance_min: 0.668
+  subject_min: 0.602
+  subject_margin_min: 0.0047
+  quality_min: 0.20
+  identity_sensitive_subject_min: 0.602
+  # Videos must have a minimum share of frames that individually pass the
+  # semantic gate, and must not be carried by a single good frame.
+  video:
+    frame_pass_ratio_min: 0.4
+    frame_semantic_min: 0.45
+    percentile: 0.25
+
+# Linear min-max mapping from CLIP cosine similarity to the 0..1 semantic scale.
+# Bounds are derived from labelled samples by scripts/calibrate_thresholds.py.
+normalization:
+  clip_similarity:
+    min: 0.2659
+    max: 0.3377
+    # "prior" = hand-set from experience; "calibrated" = fitted on labelled samples.
+    source: calibrated
+  margin_scale: 0.04  # cosine margin mapped onto the 0..1 subject scale
+
+aggregation:
+  # Video semantic score = weighted combination of frame statistics.
+  video_semantic:
+    mean: 0.5
+    p25: 0.3
+    min: 0.2
+  # Subject consistency across frames is penalised when frames disagree.
+  video_subject_consistency_weight: 0.25
+
+uniqueness:
+  # Score for a near-duplicate that survived deduplication because it was kept
+  # as the best representative.
+  best_representative: 1.0
+  near_duplicate_penalty: 0.5
+
+calibration:
+  status: calibrated
+  derived_at: 2026-12-08
+  samples: 33
+  method: "clip bounds: median negative topic similarity -> p75 positive topic similarity; semantic gate: mapped positive p10; subject gate: max(TPR-FPR) over labelled samples"
+  notes: "Calibrated on 17 positive and 16 confusable-negative images; semantic gate from positive p10 topic similarity; subject gate from balanced accuracy (gain 1.0)."

@@ -1,0 +1,48 @@
+# Manual relevance labels for benchmark candidates.
+#
+# Labelling rules:
+#   relevant:   the asset shows the exact subject of the topic and can be used in
+#               a video about it (b-roll of the correct subject counts).
+#   irrelevant: the asset shows a different subject/event, even if stylistically
+#               similar (e.g. a different historical manuscript).
+#
+# Keys are substrings of the candidate's media URL, source page URL or title.
+# Labels were assigned by the implementer from a contact sheet of the accepted
+# assets (single reviewer). Re-label independently before trusting Precision@K as
+# a generalisation claim.
+topics:
+  "How axolotls regenerate their limbs":
+    "Axolotl-2193331_1280": true
+    "Axolotl_in_COEX_Aquarium": true
+    "517477306": true
+    "3242874784": true
+    "5774906447": true
+
+  "Saturn's hexagonal storm":
+    "Saturn_and_Earth_(4078015533)": true
+    "details-PIA01966": true
+    "50174051348": true
+    "52681352768": true
+    "Saturn_-_April_25_2016_(37612580000)": true
+
+  "Sinking of the Titanic":
+    "Titanic_paperboy_crop": true
+    "Titanic_wreck_bow": true
+    "Titanic_at_Cobh": true
+    "Steam_Boat,_Titanic": true
+
+  "Door to Hell gas crater":
+    "53178041184": true
+    "Gates_of_Hell_016": true
+    "Gates_of_Hell_012": true
+    "Central_Asia_096": true
+    "The_Door_to_Hell_-_Turkmenistan": true
+
+  "The dancing plague of 1518":
+    # Engraving of the Meulebeke pilgrimage of the "falling sickness": a different
+    # historical event, stylistically similar to dancing-mania engravings.
+    "Die_Wallfahrt_der_Fallsuechtigen": false
+    "The_dancing_mania_Wellcome_M0014846": true
+    "Dancingplague2_(alt)": true
+    # Manuscript of an unrelated execution scene: accepted by CLIP, wrong subject.
+    "Jews_burned_at_stake": false

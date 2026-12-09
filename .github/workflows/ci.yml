@@ -1,0 +1,76 @@
+name: ci
+
+# Offline CI: no live providers, no model download, no API keys.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: lint, tests, config validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install system dependencies (FFmpeg for validator tests)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Install dependencies (locked)
+        run: uv sync --frozen --all-groups
+
+      - name: Format check
+        run: uv run ruff format --check .
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Configuration validation
+        run: |
+          uv run python - <<'PY'
+          from core.config import load_config
+          from discovery.query_builder import build_query_plan
+
+          config = load_config()
+          assert config.usable_providers() >= {"wikimedia", "openverse", "nasa"}, "keyless providers missing"
+          plan = build_query_plan(
+              topic="How axolotls regenerate their limbs",
+              vocabulary=config.vocabulary,
+              category="Animals",
+          )
+          assert plan.queries and plan.queries[0].text == "axolotl"
+          print(f"config ok: hash={config.config_hash()} providers={config.usable_providers()}")
+          PY
+
+      - name: Unit tests
+        run: uv run pytest tests/unit -q --junitxml=reports/unit.xml
+
+      - name: Integration tests (mocked, offline)
+        run: uv run pytest tests/integration -q --junitxml=reports/integration.xml
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: reports/
+          retention-days: 7
+          if-no-files-found: ignore

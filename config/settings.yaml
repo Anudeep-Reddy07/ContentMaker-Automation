@@ -1,0 +1,114 @@
+# Phase 1 runtime configuration.
+# Paths are resolved relative to the repository root unless absolute.
+app:
+  name: content-automation
+  # Identifies this bot to media providers. Providers may ask for a contact address.
+  user_agent: "ContentAutomationPhase1/0.1 (media research; phase1 benchmark)"
+  contact_email_env: CONTACT_EMAIL
+  output_dir: outputs
+  data_dir: data
+  models_dir: models
+  cleanup_temp: true
+  log_level: INFO
+
+# Starting budgets for a single topic run. These are assumptions to be validated
+# by benchmarking, not guarantees.
+limits:
+  max_search_candidates: 120
+  max_image_candidates: 60
+  max_video_candidates: 12
+  max_frames_per_video: 5
+  max_concurrent_requests: 6
+  max_image_size_mb: 15
+  max_video_size_mb: 50
+  max_final_results: 10
+  pipeline_timeout_minutes: 20
+  max_preview_downloads: 80
+
+http:
+  connect_timeout_s: 10.0
+  read_timeout_s: 30.0
+  total_timeout_s: 120.0
+  max_redirects: 5
+  retries: 2
+  backoff_base_s: 1.5
+  max_retry_after_s: 20.0
+
+discovery:
+  page_size: 20
+  max_pages_per_query: 2
+  max_queries: 8
+  provider_timeout_s: 40.0
+  # Relative initial share of the candidate budget. Unused capacity is
+  # redistributed to providers that still have results.
+  provider_budget_weights:
+    wikimedia: 1.0
+    openverse: 1.0
+    nasa: 0.7
+    internet_archive: 0.7
+    pexels: 0.6
+    pixabay: 0.6
+  min_relevant_results: 3
+  max_refinement_rounds: 1
+
+download:
+  prefer_preview: true
+  allowed_schemes: [http, https]
+  allowed_mime_types:
+    image:
+      - image/jpeg
+      - image/png
+      - image/webp
+      - image/gif
+    video:
+      - video/mp4
+      - video/webm
+      - video/quicktime
+  sniff_content: true
+  min_image_width: 400
+  min_image_height: 300
+  min_video_width: 480
+  min_video_height: 270
+  min_video_duration_s: 2.0
+  max_video_duration_s: 180.0
+  allow_private_networks: false
+  # Per-host politeness for downloads.
+  min_interval_s: 0.25
+
+validation:
+  max_aspect_ratio: 4.0
+  min_aspect_ratio: 0.25
+  max_pixels: 80000000
+  # Frame hashes closer than this Hamming distance are treated as duplicates.
+  image_phash_distance: 6
+  video_frame_phash_distance: 8
+
+vision:
+  enabled: true
+  model_id: Xenova/clip-vit-base-patch32
+  # Pinned commit of the Hugging Face repository (MIT licensed ONNX export of
+  # OpenAI CLIP ViT-B/32).
+  revision: 6b7c523703ae26e39be4b03774966f8571c7f523
+  model_name: CLIP ViT-B/32
+  model_license: MIT
+  model_dir: models/clip-vit-base-patch32
+  hf_base_url: https://huggingface.co
+  files:
+    onnx/vision_model.onnx: fd6e1402a588279d1723c7534d4bcba5bc0b14b47dfab0e46f8c47b8270d7d40
+    onnx/text_model.onnx: 3f6571f5bad13a97c469c1622e1cfc4d9aef78b79fdbfcff804ca357bfada8cc
+    config.json: null
+    preprocessor_config.json: null
+    tokenizer.json: null
+  image_size: 224
+  image_mean: [0.48145466, 0.4578275, 0.40821073]
+  image_std: [0.26862954, 0.26130258, 0.27577711]
+  intra_op_threads: 2
+  inter_op_threads: 1
+  image_batch_size: 8
+  execution_provider: CPUExecutionProvider
+  max_embedding_cache_entries: 20000
+
+database:
+  path: data/phase1.sqlite3
+  # License metadata is refreshed after this many days rather than trusted forever.
+  license_cache_ttl_days: 7

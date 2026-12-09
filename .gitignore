@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Environment / secrets
+.env
+.env.local
+
+# Model weights (downloaded and verified by scripts/setup_models.py)
+models/*/
+!models/.gitkeep
+
+# Pipeline output and runtime data
+outputs/*
+!outputs/.gitkeep
+data/*
+!data/.gitkeep
+
+# Scratch
+*.log
+tmp/
+.onnx_download/

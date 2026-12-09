@@ -1,0 +1,87 @@
+# Real-world benchmark topics for Phase 1.
+#
+# `difficulty` reflects expected media availability and ambiguity:
+#   easy   - many eligible images on keyless providers
+#   medium - eligible media exists but needs precise queries
+#   hard   - scarce or ambiguous media; a low yield here is a true result, not a bug
+#
+# Run with: uv run python -m scripts.benchmark --all
+
+topics:
+  - category: Animals
+    topic: How axolotls regenerate their limbs
+    subject: axolotl
+    difficulty: easy
+    notes: Common in aquariums; confusable with tiger salamanders.
+
+  - category: Animals
+    topic: Mantis shrimp
+    difficulty: medium
+    notes: Frequently confused with lobsters and other shrimp.
+
+  - category: Animals
+    topic: Cheetah versus leopard
+    subject: cheetah
+    difficulty: medium
+    notes: Tests exact-species discrimination against close look-alikes.
+
+  - category: Space
+    topic: Saturn's hexagonal storm
+    subject: Saturn
+    difficulty: medium
+    notes: Mostly NASA imagery; wrong-planet results are a real failure mode.
+
+  - category: Space
+    topic: Apollo 11 Moon landing
+    difficulty: medium
+    notes: Must not accept Artemis/SpaceX launches.
+
+  - category: Science
+    topic: Bioluminescent waves
+    difficulty: medium
+    notes: Neon/UV party photos are the main false positive.
+
+  - category: Science
+    topic: Ferrofluid in a magnetic field
+    difficulty: hard
+    notes: Limited eligible imagery; ink-in-water confusions.
+
+  - category: History
+    topic: Sinking of the Titanic
+    difficulty: easy
+    notes: Historical photos and engravings are legitimate media here.
+
+  - category: History
+    topic: Construction of the Eiffel Tower
+    difficulty: medium
+    notes: Must be the Eiffel Tower, not any iron tower.
+
+  - category: Geography
+    topic: Socotra dragon blood trees
+    difficulty: medium
+    notes: Dracaena cinnabari canopy is distinctive but rare.
+
+  - category: Geography
+    topic: Door to Hell gas crater
+    difficulty: medium
+    notes: Darvaza crater; industrial flares are a false positive.
+
+  - category: Technology
+    topic: Early mechanical computers
+    difficulty: hard
+    notes: Should return engines/gears, not laptops.
+
+  - category: Nature
+    topic: Underwater volcanic eruptions
+    difficulty: hard
+    notes: Submarine eruptions are rarely photographed.
+
+  - category: Stories
+    topic: The Great Molasses Flood
+    difficulty: hard
+    notes: 1919 Boston; very limited eligible media.
+
+  - category: Stories
+    topic: The dancing plague of 1518
+    difficulty: hard
+    notes: Only period engravings; modern dance photos must be rejected.

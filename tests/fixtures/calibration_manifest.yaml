@@ -1,0 +1,184 @@
+# Labelled calibration samples for CLIP threshold derivation.
+#
+# Labels come from the Commons file titles (species / object named in the file
+# name) and were visually verified on a contact sheet before use.
+#
+# positive = the exact subject of the topic
+# negative = a visually confusable but *different* subject (the failure mode the
+#            subject gate exists to catch)
+#
+# These samples are used for calibration only. They are NOT reused as the
+# final evaluation set.
+samples:
+  # ---- Axolotl vs tiger salamander ----
+  - topic: How axolotls regenerate their limbs
+    category: Animals
+    subject: axolotl
+    label: positive
+    file: File:Axolotl Ambystoma mexicanum Aquarium Liège 30012016 1.jpg
+  - topic: How axolotls regenerate their limbs
+    category: Animals
+    subject: axolotl
+    label: positive
+    file: File:Axolotl Ambystoma mexicanum Aquarium Liège 30012016 2.jpg
+  - topic: How axolotls regenerate their limbs
+    category: Animals
+    subject: axolotl
+    label: positive
+    file: File:Axolotl Ambystoma mexicanum Aquarium Liège 30012016 3.jpg
+  - topic: How axolotls regenerate their limbs
+    category: Animals
+    subject: axolotl
+    label: positive
+    file: File:Ambystoma mexicanum at Vancouver Aquarium.jpg
+  - topic: How axolotls regenerate their limbs
+    category: Animals
+    subject: axolotl
+    label: positive
+    file: File:Ambystoma mexicanum in an aquarium.jpg
+  - topic: How axolotls regenerate their limbs
+    category: Animals
+    subject: axolotl
+    label: negative
+    file: File:Ambystoma tigrinum 94895869.jpg
+  - topic: How axolotls regenerate their limbs
+    category: Animals
+    subject: axolotl
+    label: negative
+    file: File:Ambystoma tigrinum 19981384.jpg
+  - topic: How axolotls regenerate their limbs
+    category: Animals
+    subject: axolotl
+    label: negative
+    file: File:Tiger Salamander (Ambystoma tigrinum).jpg
+  - topic: How axolotls regenerate their limbs
+    category: Animals
+    subject: axolotl
+    label: negative
+    file: File:Ambystoma tigrinum 114582066.jpg
+
+  # ---- Saturn vs Jupiter ----
+  - topic: Saturn's hexagonal storm
+    category: Space
+    subject: Saturn
+    label: positive
+    file: File:Saturn eclipse.jpg
+  - topic: Saturn's hexagonal storm
+    category: Space
+    subject: Saturn
+    label: positive
+    file: File:Saturn from Cassini Orbiter (2004-10-06).jpg
+  - topic: Saturn's hexagonal storm
+    category: Space
+    subject: Saturn
+    label: positive
+    file: File:Saturn during Equinox.jpg
+  - topic: Saturn's hexagonal storm
+    category: Space
+    subject: Saturn
+    label: positive
+    file: File:Top view of the rings of Saturn by Cassini - October 10, 2013.jpg
+  - topic: Saturn's hexagonal storm
+    category: Space
+    subject: Saturn
+    label: negative
+    file: File:PIA21972 Jupiter Blues.jpg
+  - topic: Saturn's hexagonal storm
+    category: Space
+    subject: Saturn
+    label: negative
+    file: File:PIA22946-Jupiter-RedSpot-JunoSpacecraft-20190212.jpg
+  - topic: Saturn's hexagonal storm
+    category: Space
+    subject: Saturn
+    label: negative
+    file: File:JUNO - PIA13746.jpg
+  - topic: Saturn's hexagonal storm
+    category: Space
+    subject: Saturn
+    label: negative
+    file: File:(PIA20701) Juno on Jupiter's Doorstep.jpg
+
+  # ---- Titanic vs modern cruise ship ----
+  - topic: Sinking of the Titanic
+    category: History
+    subject: Titanic
+    label: positive
+    file: File:RMS Titanic 3.jpg
+  - topic: Sinking of the Titanic
+    category: History
+    subject: Titanic
+    label: positive
+    file: File:RMS Titanic ready for launch, 1911.jpg
+  - topic: Sinking of the Titanic
+    category: History
+    subject: Titanic
+    label: positive
+    file: File:Titanic wreck bow.jpg
+  - topic: Sinking of the Titanic
+    category: History
+    subject: Titanic
+    label: positive
+    file: File:RMS Titanic sea trials April 2, 1912 (cropped).jpg
+  - topic: Sinking of the Titanic
+    category: History
+    subject: Titanic
+    label: negative
+    file: File:Anthem of the Seas (ship, 2015) at Liverpool 2021-6.jpg
+  - topic: Sinking of the Titanic
+    category: History
+    subject: Titanic
+    label: negative
+    file: File:Vision of The Seas cruise ship by Royal Caribbean International, in Alaska, USA.jpg
+  - topic: Sinking of the Titanic
+    category: History
+    subject: Titanic
+    label: negative
+    file: File:A cruise ship near Kochi sea mouth.jpg
+  - topic: Sinking of the Titanic
+    category: History
+    subject: Titanic
+    label: negative
+    file: File:Margaritaville at Sea Paradise 2025-08-03.jpg
+
+  # ---- Eiffel Tower vs Tokyo Tower ----
+  - topic: Construction of the Eiffel Tower
+    category: History
+    subject: Eiffel Tower
+    label: positive
+    file: File:Tour Eiffel Wikimedia Commons.jpg
+  - topic: Construction of the Eiffel Tower
+    category: History
+    subject: Eiffel Tower
+    label: positive
+    file: File:Louis-Emile Durandelle, The Eiffel Tower - State of the Construction, 1888.jpg
+  - topic: Construction of the Eiffel Tower
+    category: History
+    subject: Eiffel Tower
+    label: positive
+    file: File:Paris - The Eiffel Tower in spring - 2307.jpg
+  - topic: Construction of the Eiffel Tower
+    category: History
+    subject: Eiffel Tower
+    label: positive
+    file: File:Tour eiffel at sunrise from the trocadero.jpg
+  - topic: Construction of the Eiffel Tower
+    category: History
+    subject: Eiffel Tower
+    label: negative
+    file: File:Tokyo Tower at night 2.JPG
+  - topic: Construction of the Eiffel Tower
+    category: History
+    subject: Eiffel Tower
+    label: negative
+    file: File:Tokyo Tower, Minato City.jpg
+  - topic: Construction of the Eiffel Tower
+    category: History
+    subject: Eiffel Tower
+    label: negative
+    file: File:Tokyo Tower-20091017-RM-102813.jpg
+  - topic: Construction of the Eiffel Tower
+    category: History
+    subject: Eiffel Tower
+    label: negative
+    file: File:Tokyo Tower-20091017-RM-103413.jpg

@@ -1,0 +1,90 @@
+# Media provider registry.
+#
+# `enabled` combined with credential availability decides whether a provider is
+# queried. A provider that needs a key and does not have one is reported as
+# "skipped" and never raises.
+providers:
+  wikimedia:
+    enabled: true
+    requires_key: false
+    base_url: https://commons.wikimedia.org/w/api.php
+    page_size: 20
+    max_pages: 2
+    min_interval_s: 0.5
+    # Commons hosts many license templates; only these families are accepted.
+    accepted_license_families: [public_domain, cc0, cc_by]
+
+  openverse:
+    enabled: true
+    requires_key: false
+    base_url: https://api.openverse.org/v1
+    page_size: 20
+    max_pages: 2
+    min_interval_s: 0.5
+    accepted_licenses: [cc0, pdm, by]
+
+  nasa:
+    enabled: true
+    requires_key: false
+    base_url: https://images-api.nasa.gov
+    page_size: 20
+    max_pages: 2
+    min_interval_s: 0.5
+    # NASA videos often embed third-party footage/music, so they are not
+    # accepted as reusable by default.
+    video_license_policy: unverified
+
+  pexels:
+    enabled: true
+    requires_key: true
+    key_env: PEXELS_API_KEY
+    base_url: https://api.pexels.com
+    page_size: 20
+    max_pages: 1
+    min_interval_s: 0.4
+
+  pixabay:
+    enabled: true
+    requires_key: true
+    key_env: PIXABAY_API_KEY
+    base_url: https://pixabay.com/api
+    page_size: 20
+    max_pages: 1
+    min_interval_s: 0.4
+
+# Registry of approved websites for general web media extraction.
+#
+# Only sites listed here are crawled, and only their documented (or configured)
+# search endpoints are used. Robots.txt is always obeyed. Nothing in this file
+# bypasses authentication, CAPTCHAs or anti-bot protections.
+#
+# LIMITATION: unrestricted general-web search (Google/Bing/DDG scraping) is not
+# implemented because it requires paid APIs or violates provider terms. Web
+# discovery therefore works through the search interfaces below plus the
+# documented provider APIs. This is intentional and is reported by the pipeline.
+web_registry:
+  enabled: true
+  respect_robots_txt: true
+  max_pages_per_site: 1
+  request_delay_s: 1.0
+  # JavaScript rendering is opt-in per site and requires Playwright browsers.
+  allow_js_rendering: false
+  sites:
+    - name: internet_archive
+      enabled: true
+      adapter: internet_archive
+      # Documented keyless search endpoint.
+      search_base: https://archive.org
+      license_rule: internet_archive_metadata
+      allowed_media_types: [image, video]
+      max_results_per_query: 10
+    # Example of an HTML search page adapter. Disabled by default because its
+    # media licensing is only verifiable page-by-page.
+    - name: example_approved_site
+      enabled: false
+      adapter: html_search_page
+      search_url_template: "https://example.org/search?q={query}"
+      render_js: false
+      license_rule: page_metadata
+      allowed_domains: [example.org]
+      max_results_per_query: 5

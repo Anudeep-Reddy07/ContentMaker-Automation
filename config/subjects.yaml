@@ -1,0 +1,165 @@
+# Deterministic subject vocabulary.
+#
+# Used by discovery/query_builder.py to build precise, subject-focused queries
+# and by vision/semantic_scorer.py to build contrastive prompt sets. No LLM is
+# involved. Entries are matched by keyword against the topic (longest keyword
+# wins). Topics with no entry fall back to heuristic subject extraction.
+#
+# `confusables` are visually similar subjects that CLIP must distinguish. They
+# become negative prompts and drive the subject-margin gate.
+subjects:
+  - keywords: [axolotl, ambystoma mexicanum]
+    subject: axolotl
+    canonical: Ambystoma mexicanum
+    aliases: [axolotl salamander, mexican walking fish]
+    confusables: [tiger salamander, common newt, frog, generic salamander, lizard]
+    queries: [axolotl underwater close-up, axolotl regenerating limb, axolotl aquarium]
+    identity_sensitive: true
+
+  - keywords: [mantis shrimp, stomatopod]
+    subject: mantis shrimp
+    canonical: Odontodactylus scyllarus
+    aliases: [peacock mantis shrimp, stomatopod]
+    confusables: [lobster, crayfish, prawn, shrimp cocktail, praying mantis insect]
+    queries: [peacock mantis shrimp close-up, mantis shrimp burrow, mantis shrimp reef]
+    identity_sensitive: true
+
+  - keywords: [cheetah, leopard, acinonyx jubatus]
+    subject: cheetah
+    canonical: Acinonyx jubatus
+    aliases: [cheetah run]
+    confusables: [leopard, jaguar, cougar, serval, ocelot]
+    queries: [cheetah sprinting, cheetah face close-up, cheetah spotted coat]
+    identity_sensitive: true
+
+  - keywords: [saturn]
+    subject: Saturn
+    canonical: Saturn (planet)
+    aliases: [saturn ring system]
+    confusables: [jupiter, neptune, uranus, saturn car brand, saturn rocket]
+    queries: [Saturn north pole hexagon storm, Cassini Saturn hexagon, Saturn rings close-up]
+    identity_sensitive: true
+
+  - keywords: [apollo 11, apollo mission, moon landing]
+    subject: Apollo 11
+    canonical: Apollo 11 (1969)
+    aliases: [apollo 11 lunar module eagle, apollo 11 astronauts]
+    confusables: [artemis launch, spacex rocket launch, generic rocket launch, space shuttle]
+    queries: [Apollo 11 lunar module Eagle, astronaut on the Moon 1969, Apollo 11 plaque]
+    identity_sensitive: true
+
+  - keywords: [bioluminescent, bioluminescence, glowing waves]
+    subject: bioluminescent waves
+    canonical: Noctiluca scintillans bioluminescence
+    aliases: [sea sparkle, red tide glow]
+    confusables: [neon light painting, glow stick, ultraviolet club lighting, fireworks]
+    queries: [bioluminescent waves at night, glowing blue surf, dinoflagellate bloom]
+    identity_sensitive: true
+
+  - keywords: [ferrofluid]
+    subject: ferrofluid
+    canonical: ferrofluid
+    aliases: [magnetic liquid, magnetic ferrofluid spikes]
+    confusables: [ink in water, oil droplets, mercury, slime toy]
+    queries: [ferrofluid spikes magnetic field, ferrofluid close-up, ferrofluid sculptural shapes]
+    identity_sensitive: true
+
+  - keywords: [titanic]
+    subject: Titanic
+    canonical: RMS Titanic
+    aliases: [titanic wreck, rms titanic]
+    confusables: [generic cruise ship, queen mary, modern ocean liner, cargo ship]
+    queries: [RMS Titanic ship, Titanic wreck bow, Titanic sinking newspaper]
+    identity_sensitive: true
+
+  - keywords: [eiffel tower]
+    subject: Eiffel Tower
+    canonical: Eiffel Tower
+    aliases: [tour eiffel, eiffel]
+    confusables: [generic radio tower, tokyo tower, blackpool tower, construction crane]
+    queries: [Eiffel Tower construction 1888, Eiffel Tower iron lattice, Eiffel Tower Paris]
+    identity_sensitive: true
+
+  - keywords: [socotra, dragon blood tree, dracaena cinnabari]
+    subject: Socotra dragon blood tree
+    canonical: Dracaena cinnabari
+    aliases: [dragon's blood tree, socotra island]
+    confusables: [umbrella tree, acacia tree, baobab, generic desert plant]
+    queries: [Dracaena cinnabari Socotra, dragon blood tree canopy, Socotra island landscape]
+    identity_sensitive: true
+
+  - keywords: [door to hell, darvaza]
+    subject: Door to Hell gas crater
+    canonical: Darvaza gas crater
+    aliases: [darvaza crater, gates of hell turkmenistan]
+    confusables: [volcanic lava flow, campfire, industrial flare stack, sunset desert]
+    queries: [Darvaza gas crater night, Door to Hell Turkmenistan, gas crater flames]
+    identity_sensitive: true
+
+  - keywords: [mechanical computer, difference engine, analytical engine, babbage]
+    subject: early mechanical computer
+    canonical: Charles Babbage difference engine
+    aliases: [difference engine, analytical engine, enigma machine]
+    confusables: [modern desktop computer, laptop, server rack, calculator]
+    queries: [Babbage difference engine, mechanical calculating machine gears, Analytical Engine replica]
+    identity_sensitive: true
+
+  - keywords: [underwater volcanic eruption, submarine volcano, submarine eruption]
+    subject: underwater volcanic eruption
+    canonical: submarine eruption
+    aliases: [submarine volcano, seafloor eruption]
+    confusables: [above-water volcano, lava on land, geyser, smoke stack]
+    queries: [submarine volcanic eruption plume, underwater volcano lava, seafloor vent eruption]
+    identity_sensitive: true
+
+  - keywords: [molasses flood, molasses]
+    subject: Great Molasses Flood
+    canonical: Great Molasses Flood of 1919
+    aliases: [boston molasses flood]
+    confusables: [chocolate fountain, syrup pouring, modern street scene]
+    queries: [Great Molasses Flood 1919 wreckage, molasses tank rupture Boston, Boston North End 1919]
+    identity_sensitive: true
+
+  - keywords: [dancing plague, dancing mania]
+    subject: dancing plague of 1518
+    canonical: Dancing plague of 1518
+    aliases: [dancing mania, choreomania]
+    confusables: [modern dance party, ballet performance, disco crowd]
+    queries: [dancing plague 1518 engraving, medieval Strasbourg manuscript, choreomania illustration]
+    identity_sensitive: true
+
+# Categories whose media usually needs exact identity (a specific species,
+# mission, ship or building). Used as a default when a subject entry is absent.
+identity_sensitive_categories:
+  - Space
+  - History
+  - Geography
+  - Animals
+  - Technology
+
+# Generic negative prompts appended for every topic. Category-specific
+# additions avoid rejecting legitimate historical artwork.
+generic_negatives:
+  - watermark
+  - text overlay
+  - screenshot of a website
+  - logo
+  - chart or graph
+  - blurry photo
+  - solid color background
+  - unrelated object
+
+category_negatives:
+  Science:
+    - cartoon diagram
+    - spreadsheet
+  Animals:
+    - zoo enclosure sign
+    - animal toy
+  History:
+    - modern tourist crowd
+    - reenactment costume
+  Stories:
+    - modern news studio
+  Technology:
+    - laptop on a desk
