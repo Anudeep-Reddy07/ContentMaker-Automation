@@ -1,0 +1,635 @@
+{
+  "tables": {
+    "llm_cache": [],
+    "production_status": [],
+    "research_sources": [],
+    "selection_history": [
+      {
+        "id": 1,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.118476+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "id": 2,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.118755+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "feb9f76ca0a1aa2439f4944b"
+      },
+      {
+        "id": 3,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.118942+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "fd79c42fe6dc9130ec2f9c74"
+      },
+      {
+        "id": 4,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.119110+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "adc06ba975aa981bb1bce2c9"
+      },
+      {
+        "id": 5,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.119340+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "5f5b808715873e98eca197af"
+      },
+      {
+        "id": 6,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.119441+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "60aba80c7f46383e87ccb939"
+      },
+      {
+        "id": 7,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.121069+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "023d5c8de2a35df5d2ac65ca"
+      },
+      {
+        "id": 8,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.121202+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "2384389c1798009398310f96"
+      },
+      {
+        "id": 9,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.121288+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "7d5f4430984b5715a486cc5a"
+      },
+      {
+        "id": 10,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.121366+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "ef4b12cb3d9994e167d2b469"
+      },
+      {
+        "id": 11,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.121444+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "ee27a3825d360bbb5f929e1f"
+      },
+      {
+        "id": 12,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.121513+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "56bcb26dc8887fa9f5b7147d"
+      },
+      {
+        "id": 13,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.122973+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
+      },
+      {
+        "id": 14,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.123052+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "d3ebc8a58d008cf7e0ecf642"
+      },
+      {
+        "id": 15,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.123116+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "b259bf19ca0842247fe4991e"
+      },
+      {
+        "id": 16,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:06:25.123174+00:00\"}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "819dbe63151e0a72e6158ddd"
+      },
+      {
+        "id": 17,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.088246+00:00\"}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "50cb92910cfcfdb08063059d"
+      },
+      {
+        "id": 18,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.088646+00:00\"}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "27220291b13c3a0f75c5ff1b"
+      },
+      {
+        "id": 19,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.088738+00:00\"}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "3aa18e535d4a5d67ffdd3535"
+      },
+      {
+        "id": 20,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.088811+00:00\"}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "b33bac902fd9cf19bddb5bf2"
+      },
+      {
+        "id": 21,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.088881+00:00\"}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "c4f7e161a0601b07ed467f92"
+      },
+      {
+        "id": 22,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.088945+00:00\"}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "e0e35d2d44fe555824bc4c95"
+      },
+      {
+        "id": 23,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.090723+00:00\"}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "a944a0f520fe650fb33df0d0"
+      },
+      {
+        "id": 24,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.090845+00:00\"}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "ae346030eb8ce88bd17d6daa"
+      },
+      {
+        "id": 25,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.090951+00:00\"}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "e69487f7cf6e3f9f3ade93b6"
+      },
+      {
+        "id": 26,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.091046+00:00\"}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "d8f8efbcb8ae13f42f77969d"
+      },
+      {
+        "id": 27,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.091105+00:00\"}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "2ddf7bd37e27d211df7a4884"
+      }
+    ],
+    "topic_discovery_history": [
+      {
+        "id": 1,
+        "payload": "{\"topic_id\": \"123d508b7840c384fd72635f\", \"title\": \"Meat-eating dinosaurs may have eaten very differently than we thought\", \"category\": \"Animals\", \"description\": \"Meat-eating dinosaurs may have used their razor-sharp teeth more like steak knives than daggers. Experiments revealed that pulling their curved, serrated teeth backward through flesh required about one-third less force than biting straight down. The findings suggest that these prehistoric predators used their powerful necks to slice through meat with remarkable efficiency.\", \"primary_subject\": \"Meat-eating dinosaurs may have eaten very differently than we thought\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261207182501.htm\", \"discovered_at\": \"2026-12-10T17:06:21.694434+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "id": 2,
+        "payload": "{\"topic_id\": \"feb9f76ca0a1aa2439f4944b\", \"title\": \"NASA\\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\", \"category\": \"Science\", \"description\": \"NASA\\u2019s Europa Clipper captured spectacular infrared and crescent views of Earth during a flyby that accelerated its journey to Jupiter. The encounter provided a valuable test of the spacecraft\\u2019s ability to investigate Europa\\u2019s icy shell and search for conditions that could support extraterrestrial life.\", \"primary_subject\": \"NASA\\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209235641.htm\", \"discovered_at\": \"2026-12-10T17:06:21.237049+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "feb9f76ca0a1aa2439f4944b"
+      },
+      {
+        "id": 3,
+        "payload": "{\"topic_id\": \"fd79c42fe6dc9130ec2f9c74\", \"title\": \"NASA\\u2019s Space Station Research Advances Future Moon, Mars Infrastructure\", \"category\": \"Space\", \"description\": \"Getting humans to the Moon and Mars is one challenge. Staying there is another, requiring new ways to build habitats, manufacture materials, and repair equipment far from Earth. The International Space Station provides a unique environment to test technology outside of Earth\\u2019s gravity and protective atmosphere, helping advance the tools and capabilities future explorers will [&#8230;]\", \"primary_subject\": \"NASA\\u2019s Space Station Research Advances Future Moon, Mars Infrastructure\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.nasa.gov/missions/station/iss-research/nasas-space-station-research-advances-future-moon-mars-infrastructure/\", \"discovered_at\": \"2026-12-10T17:06:21.464973+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "fd79c42fe6dc9130ec2f9c74"
+      },
+      {
+        "id": 4,
+        "payload": "{\"topic_id\": \"adc06ba975aa981bb1bce2c9\", \"title\": \"Mysterious snake collected in 1965 turns out to be an entirely new species\", \"category\": \"Animals\", \"description\": \"A mysterious snake specimen collected in 1965 has turned out to be an entirely new species of garter snake. A university student\\u2019s keen observation launched a multiyear investigation involving expeditions to Mexico, detailed physical measurements, and DNA analysis. The newly identified species inhabits Mexico\\u2019s cloud forests, where it may already be threatened by habitat loss and climate change.\", \"primary_subject\": \"Mysterious snake collected in 1965 turns out to be an entirely new species\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261207182458.htm\", \"discovered_at\": \"2026-12-10T17:06:21.694475+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "adc06ba975aa981bb1bce2c9"
+      },
+      {
+        "id": 5,
+        "payload": "{\"topic_id\": \"5f5b808715873e98eca197af\", \"title\": \"Our obsession with perfect sleep may be what\\u2019s keeping us awake\", \"category\": \"Science\", \"description\": \"A fascinating exploration of 3,000 years of sleep history uncovers bizarre remedies, dangerous treatments, and surprising myths that challenge our assumptions about how humans should sleep. Researchers reveal that our ancestors struggled with insomnia just as we do today, offering a reassuring perspective on our modern obsession with perfect sleep.\", \"primary_subject\": \"Our obsession with perfect sleep may be what\\u2019s keeping us awake\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209235634.htm\", \"discovered_at\": \"2026-12-10T17:06:21.237103+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "5f5b808715873e98eca197af"
+      },
+      {
+        "id": 6,
+        "payload": "{\"topic_id\": \"60aba80c7f46383e87ccb939\", \"title\": \"Replica Spacesuit at Embassy of Italy\", \"category\": \"Space\", \"description\": \"A spacesuit replica is seen at Italian Space Day at the Embassy of Italy in Washington, Tuesday, Dec. 8, 2026. NASA Administrator Jared Isaacman and Ambassador and Special Commissioner Mario Cospito of the Italian Space Agency signed an agreement for the Multi-Purpose Habitation module at the event, formalizing Italy&#8217;s role in supporting NASA&#8217;s Moon Base [&#8230;]\", \"primary_subject\": \"Replica Spacesuit at Embassy of Italy\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.nasa.gov/image-article/replica-spacesuit-at-embassy-of-italy/\", \"discovered_at\": \"2026-12-10T17:06:21.464984+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "60aba80c7f46383e87ccb939"
+      },
+      {
+        "id": 7,
+        "payload": "{\"topic_id\": \"023d5c8de2a35df5d2ac65ca\", \"title\": \"Eagles hunting human-sized baboons could rewrite the story of our evolution\", \"category\": \"Animals\", \"description\": \"Researchers have discovered that eagles prey on adult baboons large enough to rival some of our early human ancestors, overturning long-held assumptions about primate predators. The findings suggest that deadly threats from above may have helped shape the evolution of human cooperation and communication.\", \"primary_subject\": \"Eagles hunting human-sized baboons could rewrite the story of our evolution\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261202080908.htm\", \"discovered_at\": \"2026-12-10T17:06:21.694494+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "023d5c8de2a35df5d2ac65ca"
+      },
+      {
+        "id": 8,
+        "payload": "{\"topic_id\": \"2384389c1798009398310f96\", \"title\": \"Astronomers discover the first known \\u201cdisappearing planet\\u201d\", \"category\": \"Science\", \"description\": \"Astronomers have discovered the first known \\u201cdisappearing planet,\\u201d a giant, scorching world whose orbit is being dramatically tilted by the gravity of an unseen neighbor. The planet will likely remain hidden from transit observations for decades, offering surprising clues about how giant planets form and migrate.\", \"primary_subject\": \"Astronomers discover the first known \\u201cdisappearing planet\\u201d\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209060225.htm\", \"discovered_at\": \"2026-12-10T17:06:21.237125+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "2384389c1798009398310f96"
+      },
+      {
+        "id": 9,
+        "payload": "{\"topic_id\": \"7d5f4430984b5715a486cc5a\", \"title\": \"NASA\\u2019s HiCAM Project Advances Aircraft Manufacturing Technologies\", \"category\": \"Space\", \"description\": \"NASA\\u2019s Hi-Rate Composite Aircraft Manufacturing (HiCAM) project reached a key milestone in advancing faster aircraft production when its manufacturing teams reached agreement on designs for large-scale wing and fuselage demonstrations planned for 2028 and 2029.&#160; The progress was highlighted during a technical review and working group meetings held Nov. 3-5 at NASA\\u2019s Langley Research Center [&#8230;]\", \"primary_subject\": \"NASA\\u2019s HiCAM Project Advances Aircraft Manufacturing Technologies\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.nasa.gov/centers-and-facilities/langley/nasas-hicam-project-advances-aircraft-manufacturing-technologies/\", \"discovered_at\": \"2026-12-10T17:06:21.464991+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "7d5f4430984b5715a486cc5a"
+      },
+      {
+        "id": 10,
+        "payload": "{\"topic_id\": \"ef4b12cb3d9994e167d2b469\", \"title\": \"Scientists discover fish from the 1800s still swimming in an American river\", \"category\": \"Animals\", \"description\": \"Scientists have discovered that blue suckers swimming in Montana\\u2019s Missouri River can live for more than 130 years, making them some of North America\\u2019s longest-lived vertebrates. Remarkably, some of these fish have been alive since the dawn of the automobile, but their extraordinary longevity may be concealing a dangerous decline in reproduction.\", \"primary_subject\": \"Scientists discover fish from the 1800s still swimming in an American river\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261201200715.htm\", \"discovered_at\": \"2026-12-10T17:06:21.694511+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "ef4b12cb3d9994e167d2b469"
+      },
+      {
+        "id": 11,
+        "payload": "{\"topic_id\": \"ee27a3825d360bbb5f929e1f\", \"title\": \"AI uncovers hidden Ozempic side effects in 400,000 Reddit posts\", \"category\": \"Science\", \"description\": \"Scientists used AI to analyze more than 400,000 Reddit posts, uncovering potentially overlooked symptoms among users of popular weight-loss and diabetes drugs such as Ozempic, Wegovy, Mounjaro, and Zepbound. Patients reported menstrual irregularities, chills, hot flashes, and other symptoms that may be underrepresented in clinical trials and official safety documents. Fatigue was also surprisingly common, ranking as the second most frequently reported complaint.\", \"primary_subject\": \"AI uncovers hidden Ozempic side effects in 400,000 Reddit posts\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209015451.htm\", \"discovered_at\": \"2026-12-10T17:06:21.237143+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "ee27a3825d360bbb5f929e1f"
+      },
+      {
+        "id": 12,
+        "payload": "{\"topic_id\": \"56bcb26dc8887fa9f5b7147d\", \"title\": \"APOD: 2026 December 10 \\u2013 Toward the Galactic Center Roman\", \"category\": \"Space\", \"description\": \"APOD Science APOD APOD: 2026 December 10 \\u2013\\u2026 Today\\u2019s APOD Archive Submissions Index Search Calendar RSS Education About Discuss \\u00a0 APOD Astronomy Picture of the Day Discover the cosmos! Each day a different image or photograph of our fascinating universe is featured, along with a brief explanation written by a professional astronomer. Toward the Galactic [&#8230;]\", \"primary_subject\": \"APOD: 2026 December 10 \\u2013 Toward the Galactic Center Roman\", \"discovery_source\": \"rss\", \"source_url\": \"https://science.nasa.gov/image-article/apod-2026-december-10-toward-the-galactic-center-with-roman/\", \"discovered_at\": \"2026-12-10T17:06:21.465002+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "56bcb26dc8887fa9f5b7147d"
+      },
+      {
+        "id": 13,
+        "payload": "{\"topic_id\": \"e3ebdf9fc6badf2cf72ea9bf\", \"title\": \"Anti-predator adaptation\", \"category\": \"Animals\", \"description\": \"Anti-predator adaptations are mechanisms developed through evolution that assist prey organisms in their constant struggle against predators. Throughout the animal kingdom, adaptations have evolved for every stage of this struggle, namely by avoiding detection, warding off attack, fighting back, or escaping when found.\\nThe first line of defence consists in avoiding detection, through mechanisms such as camouflage, masquerade, apostatic selection, living underground, or nocturnality.\\nAlternatively, prey animals may ward off attack, whether by advertising the presence of strong defences in aposematism, by mimicking animals which do possess such defences, by startling the attacker, by signalling to the predator that pursuit is not worthwhile, by distraction, by using defensive structures such as spines, and by living in a group. Members of groups are at reduced risk of predation, despite the increased conspicuousness of a group, through improved vigilance, predator confusion, and the likelihood that the predator will attack some other individual.\", \"primary_subject\": \"Anti-predator adaptation\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Anti-predator_adaptation\", \"discovered_at\": \"2026-12-10T17:06:22.830897+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
+      },
+      {
+        "id": 14,
+        "payload": "{\"topic_id\": \"d3ebc8a58d008cf7e0ecf642\", \"title\": \"Timeline of scientific discoveries\", \"category\": \"Science\", \"description\": \"The timeline below shows the date of publication of possible major scientific breakthroughs, theories and discoveries, along with the discoverer.  This article discounts mere speculation as discovery, although imperfect reasoned arguments, arguments based on elegance/simplicity, and numerically/experimentally verified conjectures qualify (as otherwise no scientific discovery before the late 19th century would count). The timeline begins at the Bronze Age, as it is difficult to give even estimates for the timing of events prior to this, such as of the discovery of counting, natural numbers and arithmetic.\\nTo avoid overlap with timeline of historic inventions, the timeline does not list examples of documentation for manufactured substances and devices unless they reveal a more fundamental leap in the theoretical ideas in a field.\", \"primary_subject\": \"Timeline of scientific discoveries\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Timeline_of_scientific_discoveries\", \"discovered_at\": \"2026-12-10T17:06:22.386778+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "d3ebc8a58d008cf7e0ecf642"
+      },
+      {
+        "id": 15,
+        "payload": "{\"topic_id\": \"b259bf19ca0842247fe4991e\", \"title\": \"Astronomical Almanac\", \"category\": \"Space\", \"description\": \"The Astronomical Almanac is an almanac published by the United Kingdom Hydrographic Office and the United States Naval Observatory; it also includes data supplied by many scientists from around the world. On page vii, the listed major contributors to its various Sections are: H.M Nautical Almanac Office, United Kingdom Hydrographic Office; the Nautical Almanac Office, United States Naval Observatory; the Jet Propulsion Laboratory, California Institute of Technology; the IAU Standards Of Fundamental Astronomy (SOFA) initiative; the Institut de M\\u00e9canique C\\u00e9leste et des Calcul des \\u00c9ph\\u00e9merides, Paris Observatory; and the Minor Planet Center, Cambridge, Massachusetts.\\nIt is a worldwide resource for fundamental astronomical data. Its authors describe it as a reference product that maintains international standards, so it has to incorporate and explain new procedures adopted by the International Astronomical Union; the 2006 edition, published in January 2005, was the first to implement the IAU 2000 resolutions on precession-nutation, the Celestial Intermediate Origin and the Earth Rotation Angle. The almanac largely contains Solar System ephemerides and catalogs of selected stellar and extragalactic objects. Its ephemerides are based on the JPL Solar System integration \\\"DE440\\\". The material appears in sections, each section addressing a specific astronomical category. The book also includes references to the material, explanations, and examples. It used to be available up to one year in advance of its date, however the current 2024 edition became available only one month in advance; in December 2023.\\nThe Astronomical Almanac Online was a companion website to the printed volume, maintained by HM Nautical Almanac Office. It did not duplicate all the data in the book, but extende\", \"primary_subject\": \"Astronomical Almanac\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Astronomical_Almanac\", \"discovered_at\": \"2026-12-10T17:06:22.622226+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "b259bf19ca0842247fe4991e"
+      },
+      {
+        "id": 16,
+        "payload": "{\"topic_id\": \"819dbe63151e0a72e6158ddd\", \"title\": \"Discovery (observation)\", \"category\": \"Science\", \"description\": \"Discovery is the act of detecting something new, or something previously unrecognized as meaningful. In the sciences and other academic disciplines, discovery is the observation of new phenomena, new actions, or new events and involves providing new reasoning to explain the knowledge gathered through such observations, using knowledge previously acquired through abstract thought and from everyday experiences. \\nSome discoveries represent a radical breakthrough in knowledge or technology. Others are based on earlier discoveries, collaborations or ideas. In such cases, the process of discovery requires at least the awareness that an existing concept or method could be modified or transformed. New discoveries are made using various senses, and are usually added to pre-existing knowledge. Questioning plays a key role in discovery; discoveries are often made due to questions. Some discoveries lead to the invention of objects, processes, or techniques.\", \"primary_subject\": \"Discovery (observation)\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Discovery_(observation)\", \"discovered_at\": \"2026-12-10T17:06:22.681316+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validation",
+        "topic_id": "819dbe63151e0a72e6158ddd"
+      },
+      {
+        "id": 17,
+        "payload": "{\"topic_id\": \"123d508b7840c384fd72635f\", \"title\": \"Meat-eating dinosaurs may have eaten very differently than we thought\", \"category\": \"Animals\", \"description\": \"Meat-eating dinosaurs may have used their razor-sharp teeth more like steak knives than daggers. Experiments revealed that pulling their curved, serrated teeth backward through flesh required about one-third less force than biting straight down. The findings suggest that these prehistoric predators used their powerful necks to slice through meat with remarkable efficiency.\", \"primary_subject\": \"Meat-eating dinosaurs may have eaten very differently than we thought\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261207182501.htm\", \"discovered_at\": \"2026-12-10T17:14:45.895571+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "id": 18,
+        "payload": "{\"topic_id\": \"feb9f76ca0a1aa2439f4944b\", \"title\": \"NASA\\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\", \"category\": \"Science\", \"description\": \"NASA\\u2019s Europa Clipper captured spectacular infrared and crescent views of Earth during a flyby that accelerated its journey to Jupiter. The encounter provided a valuable test of the spacecraft\\u2019s ability to investigate Europa\\u2019s icy shell and search for conditions that could support extraterrestrial life.\", \"primary_subject\": \"NASA\\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209235641.htm\", \"discovered_at\": \"2026-12-10T17:14:45.878802+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "feb9f76ca0a1aa2439f4944b"
+      },
+      {
+        "id": 19,
+        "payload": "{\"topic_id\": \"fd79c42fe6dc9130ec2f9c74\", \"title\": \"NASA\\u2019s Space Station Research Advances Future Moon, Mars Infrastructure\", \"category\": \"Space\", \"description\": \"Getting humans to the Moon and Mars is one challenge. Staying there is another, requiring new ways to build habitats, manufacture materials, and repair equipment far from Earth. The International Space Station provides a unique environment to test technology outside of Earth\\u2019s gravity and protective atmosphere, helping advance the tools and capabilities future explorers will [&#8230;]\", \"primary_subject\": \"NASA\\u2019s Space Station Research Advances Future Moon, Mars Infrastructure\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.nasa.gov/missions/station/iss-research/nasas-space-station-research-advances-future-moon-mars-infrastructure/\", \"discovered_at\": \"2026-12-10T17:14:44.837519+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "fd79c42fe6dc9130ec2f9c74"
+      },
+      {
+        "id": 20,
+        "payload": "{\"topic_id\": \"adc06ba975aa981bb1bce2c9\", \"title\": \"Mysterious snake collected in 1965 turns out to be an entirely new species\", \"category\": \"Animals\", \"description\": \"A mysterious snake specimen collected in 1965 has turned out to be an entirely new species of garter snake. A university student\\u2019s keen observation launched a multiyear investigation involving expeditions to Mexico, detailed physical measurements, and DNA analysis. The newly identified species inhabits Mexico\\u2019s cloud forests, where it may already be threatened by habitat loss and climate change.\", \"primary_subject\": \"Mysterious snake collected in 1965 turns out to be an entirely new species\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261207182458.htm\", \"discovered_at\": \"2026-12-10T17:14:45.895595+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "adc06ba975aa981bb1bce2c9"
+      },
+      {
+        "id": 21,
+        "payload": "{\"topic_id\": \"5f5b808715873e98eca197af\", \"title\": \"Our obsession with perfect sleep may be what\\u2019s keeping us awake\", \"category\": \"Science\", \"description\": \"A fascinating exploration of 3,000 years of sleep history uncovers bizarre remedies, dangerous treatments, and surprising myths that challenge our assumptions about how humans should sleep. Researchers reveal that our ancestors struggled with insomnia just as we do today, offering a reassuring perspective on our modern obsession with perfect sleep.\", \"primary_subject\": \"Our obsession with perfect sleep may be what\\u2019s keeping us awake\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209235634.htm\", \"discovered_at\": \"2026-12-10T17:14:45.878855+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "5f5b808715873e98eca197af"
+      },
+      {
+        "id": 22,
+        "payload": "{\"topic_id\": \"60aba80c7f46383e87ccb939\", \"title\": \"Replica Spacesuit at Embassy of Italy\", \"category\": \"Space\", \"description\": \"A spacesuit replica is seen at Italian Space Day at the Embassy of Italy in Washington, Tuesday, Dec. 8, 2026. NASA Administrator Jared Isaacman and Ambassador and Special Commissioner Mario Cospito of the Italian Space Agency signed an agreement for the Multi-Purpose Habitation module at the event, formalizing Italy&#8217;s role in supporting NASA&#8217;s Moon Base [&#8230;]\", \"primary_subject\": \"Replica Spacesuit at Embassy of Italy\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.nasa.gov/image-article/replica-spacesuit-at-embassy-of-italy/\", \"discovered_at\": \"2026-12-10T17:14:44.837535+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "60aba80c7f46383e87ccb939"
+      },
+      {
+        "id": 23,
+        "payload": "{\"topic_id\": \"023d5c8de2a35df5d2ac65ca\", \"title\": \"Eagles hunting human-sized baboons could rewrite the story of our evolution\", \"category\": \"Animals\", \"description\": \"Researchers have discovered that eagles prey on adult baboons large enough to rival some of our early human ancestors, overturning long-held assumptions about primate predators. The findings suggest that deadly threats from above may have helped shape the evolution of human cooperation and communication.\", \"primary_subject\": \"Eagles hunting human-sized baboons could rewrite the story of our evolution\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261202080908.htm\", \"discovered_at\": \"2026-12-10T17:14:45.895610+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "023d5c8de2a35df5d2ac65ca"
+      },
+      {
+        "id": 24,
+        "payload": "{\"topic_id\": \"2384389c1798009398310f96\", \"title\": \"Astronomers discover the first known \\u201cdisappearing planet\\u201d\", \"category\": \"Science\", \"description\": \"Astronomers have discovered the first known \\u201cdisappearing planet,\\u201d a giant, scorching world whose orbit is being dramatically tilted by the gravity of an unseen neighbor. The planet will likely remain hidden from transit observations for decades, offering surprising clues about how giant planets form and migrate.\", \"primary_subject\": \"Astronomers discover the first known \\u201cdisappearing planet\\u201d\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209060225.htm\", \"discovered_at\": \"2026-12-10T17:14:45.878875+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "2384389c1798009398310f96"
+      },
+      {
+        "id": 25,
+        "payload": "{\"topic_id\": \"7d5f4430984b5715a486cc5a\", \"title\": \"NASA\\u2019s HiCAM Project Advances Aircraft Manufacturing Technologies\", \"category\": \"Space\", \"description\": \"NASA\\u2019s Hi-Rate Composite Aircraft Manufacturing (HiCAM) project reached a key milestone in advancing faster aircraft production when its manufacturing teams reached agreement on designs for large-scale wing and fuselage demonstrations planned for 2028 and 2029.&#160; The progress was highlighted during a technical review and working group meetings held Nov. 3-5 at NASA\\u2019s Langley Research Center [&#8230;]\", \"primary_subject\": \"NASA\\u2019s HiCAM Project Advances Aircraft Manufacturing Technologies\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.nasa.gov/centers-and-facilities/langley/nasas-hicam-project-advances-aircraft-manufacturing-technologies/\", \"discovered_at\": \"2026-12-10T17:14:44.837543+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "7d5f4430984b5715a486cc5a"
+      },
+      {
+        "id": 26,
+        "payload": "{\"topic_id\": \"ef4b12cb3d9994e167d2b469\", \"title\": \"Scientists discover fish from the 1800s still swimming in an American river\", \"category\": \"Animals\", \"description\": \"Scientists have discovered that blue suckers swimming in Montana\\u2019s Missouri River can live for more than 130 years, making them some of North America\\u2019s longest-lived vertebrates. Remarkably, some of these fish have been alive since the dawn of the automobile, but their extraordinary longevity may be concealing a dangerous decline in reproduction.\", \"primary_subject\": \"Scientists discover fish from the 1800s still swimming in an American river\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261201200715.htm\", \"discovered_at\": \"2026-12-10T17:14:45.895622+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "ef4b12cb3d9994e167d2b469"
+      },
+      {
+        "id": 27,
+        "payload": "{\"topic_id\": \"ee27a3825d360bbb5f929e1f\", \"title\": \"AI uncovers hidden Ozempic side effects in 400,000 Reddit posts\", \"category\": \"Science\", \"description\": \"Scientists used AI to analyze more than 400,000 Reddit posts, uncovering potentially overlooked symptoms among users of popular weight-loss and diabetes drugs such as Ozempic, Wegovy, Mounjaro, and Zepbound. Patients reported menstrual irregularities, chills, hot flashes, and other symptoms that may be underrepresented in clinical trials and official safety documents. Fatigue was also surprisingly common, ranking as the second most frequently reported complaint.\", \"primary_subject\": \"AI uncovers hidden Ozempic side effects in 400,000 Reddit posts\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209015451.htm\", \"discovered_at\": \"2026-12-10T17:14:45.878894+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "ee27a3825d360bbb5f929e1f"
+      },
+      {
+        "id": 28,
+        "payload": "{\"topic_id\": \"56bcb26dc8887fa9f5b7147d\", \"title\": \"APOD: 2026 December 10 \\u2013 Toward the Galactic Center Roman\", \"category\": \"Space\", \"description\": \"APOD Science APOD APOD: 2026 December 10 \\u2013\\u2026 Today\\u2019s APOD Archive Submissions Index Search Calendar RSS Education About Discuss \\u00a0 APOD Astronomy Picture of the Day Discover the cosmos! Each day a different image or photograph of our fascinating universe is featured, along with a brief explanation written by a professional astronomer. Toward the Galactic [&#8230;]\", \"primary_subject\": \"APOD: 2026 December 10 \\u2013 Toward the Galactic Center Roman\", \"discovery_source\": \"rss\", \"source_url\": \"https://science.nasa.gov/image-article/apod-2026-december-10-toward-the-galactic-center-with-roman/\", \"discovered_at\": \"2026-12-10T17:14:44.837550+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "56bcb26dc8887fa9f5b7147d"
+      },
+      {
+        "id": 29,
+        "payload": "{\"topic_id\": \"50cb92910cfcfdb08063059d\", \"title\": \"One of the world\\u2019s largest insects is making an incredible comeback\", \"category\": \"Animals\", \"description\": \"Once driven to the brink of extinction, one of the world\\u2019s heaviest insects is making a remarkable recovery in New Zealand. Conservationists have released more than 11,000 giant w\\u0113t\\u0101 into the wild, establishing new populations and offering hope for other endangered insects.\", \"primary_subject\": \"One of the world\\u2019s largest insects is making an incredible comeback\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/11/261130075024.htm\", \"discovered_at\": \"2026-12-10T17:14:45.895636+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "50cb92910cfcfdb08063059d"
+      },
+      {
+        "id": 30,
+        "payload": "{\"topic_id\": \"27220291b13c3a0f75c5ff1b\", \"title\": \"A popular superfood could help fight vitamin B12 deficiency\", \"category\": \"Science\", \"description\": \"By manipulating light conditions, scientists have transformed spirulina into a sustainable source of biologically active vitamin B12 that rivals beef. The breakthrough could help tackle a widespread nutritional deficiency affecting over a billion people while reducing reliance on meat and dairy.\", \"primary_subject\": \"A popular superfood could help fight vitamin B12 deficiency\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209014632.htm\", \"discovered_at\": \"2026-12-10T17:14:45.878911+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "27220291b13c3a0f75c5ff1b"
+      },
+      {
+        "id": 31,
+        "payload": "{\"topic_id\": \"b259bf19ca0842247fe4991e\", \"title\": \"Astronomical Almanac\", \"category\": \"Space\", \"description\": \"The Astronomical Almanac is an almanac published by the United Kingdom Hydrographic Office and the United States Naval Observatory; it also includes data supplied by many scientists from around the world. On page vii, the listed major contributors to its various Sections are: H.M Nautical Almanac Office, United Kingdom Hydrographic Office; the Nautical Almanac Office, United States Naval Observatory; the Jet Propulsion Laboratory, California Institute of Technology; the IAU Standards Of Fundamental Astronomy (SOFA) initiative; the Institut de M\\u00e9canique C\\u00e9leste et des Calcul des \\u00c9ph\\u00e9merides, Paris Observatory; and the Minor Planet Center, Cambridge, Massachusetts.\\nIt is a worldwide resource for fundamental astronomical data. Its authors describe it as a reference product that maintains international standards, so it has to incorporate and explain new procedures adopted by the International Astronomical Union; the 2006 edition, published in January 2005, was the first to implement the IAU 2000 resolutions on precession-nutation, the Celestial Intermediate Origin and the Earth Rotation Angle. The almanac largely contains Solar System ephemerides and catalogs of selected stellar and extragalactic objects. Its ephemerides are based on the JPL Solar System integration \\\"DE440\\\". The material appears in sections, each section addressing a specific astronomical category. The book also includes references to the material, explanations, and examples. It used to be available up to one year in advance of its date, however the current 2024 edition became available only one month in advance; in December 2023.\\nThe Astronomical Almanac Online was a companion website to the printed volume, maintained by HM Nautical Almanac Office. It did not duplicate all the data in the book, but extende\", \"primary_subject\": \"Astronomical Almanac\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Astronomical_Almanac\", \"discovered_at\": \"2026-12-10T17:14:45.940200+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "b259bf19ca0842247fe4991e"
+      },
+      {
+        "id": 32,
+        "payload": "{\"topic_id\": \"3aa18e535d4a5d67ffdd3535\", \"title\": \"Two gorillas form an ingenious \\u201cliving ladder\\u201d to outsmart an electric fence\", \"category\": \"Animals\", \"description\": \"Two female gorillas have surprised researchers by repeatedly forming a \\u201cliving ladder\\u201d to reach food that neither could access alone. One willingly positions herself as a platform while the other climbs onto her back to reach overhead branches. Remarkably, the gorillas rarely display close social bonds and do not always share the rewards of their teamwork.\", \"primary_subject\": \"Two gorillas form an ingenious \\u201cliving ladder\\u201d to outsmart an electric fence\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/11/261130075010.htm\", \"discovered_at\": \"2026-12-10T17:14:45.895650+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "3aa18e535d4a5d67ffdd3535"
+      },
+      {
+        "id": 33,
+        "payload": "{\"topic_id\": \"b33bac902fd9cf19bddb5bf2\", \"title\": \"Robot submarine makes a record-breaking volcanic discovery in Earth\\u2019s deepest ocean trench\", \"category\": \"Science\", \"description\": \"An expedition to the Mariana Trench has uncovered evidence of the deepest explosive underwater volcanic eruptions ever recorded. Scientists discovered volcanic rocks in an unexpected location where conditions are generally considered unfavorable for magma formation.\", \"primary_subject\": \"Robot submarine makes a record-breaking volcanic discovery in Earth\\u2019s deepest ocean trench\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261208005148.htm\", \"discovered_at\": \"2026-12-10T17:14:45.878930+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "b33bac902fd9cf19bddb5bf2"
+      },
+      {
+        "id": 34,
+        "payload": "{\"topic_id\": \"c4f7e161a0601b07ed467f92\", \"title\": \"New chronology (Fomenko)\", \"category\": \"Space\", \"description\": \"The new chronology is a pseudohistorical theory which argues that events generally attributed to the ancient civilizations of Rome, Greece and Egypt, among others, actually occurred during the Middle Ages, more than a thousand years later. The theory further proposes that world history prior to 1600 AD was centered around a global empire called Great Tartaria and has been widely falsified to suit the interests of a number of different conspirators, including the Vatican, the Holy Roman Empire, and the Russian House of Romanov. The theory was first developed from the 1970s on by the Russian mathematician Anatoly Fomenko with others, and became more widely known in the 1990s after being promoted by the chess grandmaster Garry Kasparov. Reception from mainstream scholars has been universally negative.\", \"primary_subject\": \"New chronology (Fomenko)\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/New_chronology_(Fomenko)\", \"discovered_at\": \"2026-12-10T17:14:46.521667+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "c4f7e161a0601b07ed467f92"
+      },
+      {
+        "id": 35,
+        "payload": "{\"topic_id\": \"e0e35d2d44fe555824bc4c95\", \"title\": \"Scientists discover something unexpected in 1,000-year-old melon seeds\", \"category\": \"Animals\", \"description\": \"Ancient melon seeds recovered from a medieval Chinese port reveal that melons grown centuries ago were likely far less sweet than modern varieties and originated in South Asia. Their jade-green flesh also hints at a remarkable connection between the evolution of crops and ancient Chinese artistic traditions.\", \"primary_subject\": \"Scientists discover something unexpected in 1,000-year-old melon seeds\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/11/261128014306.htm\", \"discovered_at\": \"2026-12-10T17:14:45.895661+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "e0e35d2d44fe555824bc4c95"
+      },
+      {
+        "id": 36,
+        "payload": "{\"topic_id\": \"a944a0f520fe650fb33df0d0\", \"title\": \"One earthquake can trigger another thousands of miles away. Now we may know why\", \"category\": \"Science\", \"description\": \"Scientists have uncovered a potential explanation for how major earthquakes can trigger seismic activity thousands of miles away. Simulations suggest that passing seismic waves can increase fluid pressure inside geological faults, gradually weakening them without directly causing a rupture. This vulnerability can persist long after the waves have passed, potentially explaining mysterious delayed earthquakes.\", \"primary_subject\": \"One earthquake can trigger another thousands of miles away. Now we may know why\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261208005146.htm\", \"discovered_at\": \"2026-12-10T17:14:45.878950+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "a944a0f520fe650fb33df0d0"
+      },
+      {
+        "id": 37,
+        "payload": "{\"topic_id\": \"ae346030eb8ce88bd17d6daa\", \"title\": \"Ephemeris\", \"category\": \"Space\", \"description\": \"In astronomy and celestial navigation, an ephemeris (; pl.\\u2009ephemerides ; from Latin  ephemeris 'diary', from Ancient Greek  \\u1f10\\u03c6\\u03b7\\u03bc\\u03b5\\u03c1\\u03af\\u03c2 (eph\\u0113mer\\u00eds) 'diary, journal') is a book with tables that gives the trajectory of naturally occurring astronomical objects and artificial satellites in the sky, i.e., the position (and possibly velocity) over time. Historically, positions were given as printed tables of values, given at regular intervals of date and time. The calculation of these tables was one of the first applications of mechanical computers. Modern ephemerides are often provided in electronic form. However, printed ephemerides are still produced, as they are useful when computational devices are not available.\\nThe astronomical position calculated from an ephemeris is often given in the spherical polar coordinate system of right ascension and declination, together with the distance from the origin if applicable. Some of the astronomical phenomena of interest to astronomers are eclipses, apparent retrograde motion/planetary stations, planetary ingresses, sidereal time, positions for the mean and true nodes of the moon, the phases of the Moon, and the positions of minor celestial bodies such as Chiron.\\nEphemerides are used in celestial navigation and astronomy. They are also used by astrologers. GPS signals include ephemeris data used to calculate the position of satellites in orbit.\\n\\n\", \"primary_subject\": \"Ephemeris\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Ephemeris\", \"discovered_at\": \"2026-12-10T17:14:46.826654+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "ae346030eb8ce88bd17d6daa"
+      },
+      {
+        "id": 38,
+        "payload": "{\"topic_id\": \"e69487f7cf6e3f9f3ade93b6\", \"title\": \"Scientists discover a microscopic \\u201cdragon ball\\u201d inside a mysterious deep-sea creature\", \"category\": \"Animals\", \"description\": \"A mysterious deep-sea creature has evolved a remarkable cellular structure that houses nutrient-producing bacteria, allowing it to survive in environments almost entirely devoid of oxygen. The discovery of this specialized organelle, nicknamed the \\u201cdragon ball,\\u201d could reveal new insights into the evolution of complex life.\", \"primary_subject\": \"Scientists discover a microscopic \\u201cdragon ball\\u201d inside a mysterious deep-sea creature\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/11/261128014301.htm\", \"discovered_at\": \"2026-12-10T17:14:45.895677+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "e69487f7cf6e3f9f3ade93b6"
+      },
+      {
+        "id": 39,
+        "payload": "{\"topic_id\": \"d8f8efbcb8ae13f42f77969d\", \"title\": \"Man starts seeing his cat\\u2019s eyes on human faces after brain surgery\", \"category\": \"Science\", \"description\": \"A rare neurological condition causes a man to see features of his cat on human faces, revealing a surprising way in which the brain blends memory with reality. Scientists are using AI to recreate his extraordinary visual experiences and better understand the brain\\u2019s mysterious face-processing mechanisms.\", \"primary_subject\": \"Man starts seeing his cat\\u2019s eyes on human faces after brain surgery\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261208005142.htm\", \"discovered_at\": \"2026-12-10T17:14:45.878973+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "d8f8efbcb8ae13f42f77969d"
+      },
+      {
+        "id": 40,
+        "payload": "{\"topic_id\": \"2ddf7bd37e27d211df7a4884\", \"title\": \"A Wet Turnaround for the Four Corners\", \"category\": \"Space\", \"description\": \"Satellite-based groundwater maps show how quickly fall rains reversed drought in much of the Southwest.\", \"primary_subject\": \"A Wet Turnaround for the Four Corners\", \"discovery_source\": \"rss\", \"source_url\": \"https://science.nasa.gov/earth/earth-observatory/a-wet-turnaround-for-the-four-corners/\", \"discovered_at\": \"2026-12-10T17:14:44.837556+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-live-validated",
+        "topic_id": "2ddf7bd37e27d211df7a4884"
+      }
+    ],
+    "topic_media": [],
+    "topic_scores": [],
+    "topics": [
+      {
+        "normalized_subject": "meat eating dinosaurs may have eaten very differently than we thought",
+        "normalized_title": "meat eating dinosaurs may have eaten very differently than we thought",
+        "payload": "{\"topic_id\":\"123d508b7840c384fd72635f\",\"title\":\"Meat-eating dinosaurs may have eaten very differently than we thought\",\"category\":\"Animals\",\"description\":\"Meat-eating dinosaurs may have used their razor-sharp teeth more like steak knives than daggers. Experiments revealed that pulling their curved, serrated teeth backward through flesh required about one-third less force than biting straight down. The findings suggest that these prehistoric predators used their powerful necks to slice through meat with remarkable efficiency.\",\"primary_subject\":\"Meat-eating dinosaurs may have eaten very differently than we thought\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261207182501.htm\",\"discovered_at\":\"2026-12-10T17:06:21.694434+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.118367+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.118367+00:00",
+        "state": "deferred",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "normalized_subject": "nasa s jupiter bound europa clipper spacecraft reveals a hidden side of earth",
+        "normalized_title": "nasa s jupiter bound europa clipper spacecraft reveals a hidden side of earth",
+        "payload": "{\"topic_id\":\"feb9f76ca0a1aa2439f4944b\",\"title\":\"NASA\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\",\"category\":\"Science\",\"description\":\"NASA\u2019s Europa Clipper captured spectacular infrared and crescent views of Earth during a flyby that accelerated its journey to Jupiter. The encounter provided a valuable test of the spacecraft\u2019s ability to investigate Europa\u2019s icy shell and search for conditions that could support extraterrestrial life.\",\"primary_subject\":\"NASA\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261209235641.htm\",\"discovered_at\":\"2026-12-10T17:06:21.237049+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.118677+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.118677+00:00",
+        "state": "deferred",
+        "topic_id": "feb9f76ca0a1aa2439f4944b"
+      },
+      {
+        "normalized_subject": "nasa s space station research advances future moon mars infrastructure",
+        "normalized_title": "nasa s space station research advances future moon mars infrastructure",
+        "payload": "{\"topic_id\":\"fd79c42fe6dc9130ec2f9c74\",\"title\":\"NASA\u2019s Space Station Research Advances Future Moon, Mars Infrastructure\",\"category\":\"Space\",\"description\":\"Getting humans to the Moon and Mars is one challenge. Staying there is another, requiring new ways to build habitats, manufacture materials, and repair equipment far from Earth. The International Space Station provides a unique environment to test technology outside of Earth\u2019s gravity and protective atmosphere, helping advance the tools and capabilities future explorers will [&#8230;]\",\"primary_subject\":\"NASA\u2019s Space Station Research Advances Future Moon, Mars Infrastructure\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.nasa.gov/missions/station/iss-research/nasas-space-station-research-advances-future-moon-mars-infrastructure/\",\"discovered_at\":\"2026-12-10T17:06:21.464973+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.118879+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.118879+00:00",
+        "state": "deferred",
+        "topic_id": "fd79c42fe6dc9130ec2f9c74"
+      },
+      {
+        "normalized_subject": "mysterious snake collected in 1965 turns out to be an entirely new species",
+        "normalized_title": "mysterious snake collected in 1965 turns out to be an entirely new species",
+        "payload": "{\"topic_id\":\"adc06ba975aa981bb1bce2c9\",\"title\":\"Mysterious snake collected in 1965 turns out to be an entirely new species\",\"category\":\"Animals\",\"description\":\"A mysterious snake specimen collected in 1965 has turned out to be an entirely new species of garter snake. A university student\u2019s keen observation launched a multiyear investigation involving expeditions to Mexico, detailed physical measurements, and DNA analysis. The newly identified species inhabits Mexico\u2019s cloud forests, where it may already be threatened by habitat loss and climate change.\",\"primary_subject\":\"Mysterious snake collected in 1965 turns out to be an entirely new species\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261207182458.htm\",\"discovered_at\":\"2026-12-10T17:06:21.694475+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.119049+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.119049+00:00",
+        "state": "deferred",
+        "topic_id": "adc06ba975aa981bb1bce2c9"
+      },
+      {
+        "normalized_subject": "our obsession with perfect sleep may be what s keeping us awake",
+        "normalized_title": "our obsession with perfect sleep may be what s keeping us awake",
+        "payload": "{\"topic_id\":\"5f5b808715873e98eca197af\",\"title\":\"Our obsession with perfect sleep may be what\u2019s keeping us awake\",\"category\":\"Science\",\"description\":\"A fascinating exploration of 3,000 years of sleep history uncovers bizarre remedies, dangerous treatments, and surprising myths that challenge our assumptions about how humans should sleep. Researchers reveal that our ancestors struggled with insomnia just as we do today, offering a reassuring perspective on our modern obsession with perfect sleep.\",\"primary_subject\":\"Our obsession with perfect sleep may be what\u2019s keeping us awake\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261209235634.htm\",\"discovered_at\":\"2026-12-10T17:06:21.237103+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.119275+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.119275+00:00",
+        "state": "deferred",
+        "topic_id": "5f5b808715873e98eca197af"
+      },
+      {
+        "normalized_subject": "replica spacesuit at embassy of italy",
+        "normalized_title": "replica spacesuit at embassy of italy",
+        "payload": "{\"topic_id\":\"60aba80c7f46383e87ccb939\",\"title\":\"Replica Spacesuit at Embassy of Italy\",\"category\":\"Space\",\"description\":\"A spacesuit replica is seen at Italian Space Day at the Embassy of Italy in Washington, Tuesday, Dec. 8, 2026. NASA Administrator Jared Isaacman and Ambassador and Special Commissioner Mario Cospito of the Italian Space Agency signed an agreement for the Multi-Purpose Habitation module at the event, formalizing Italy&#8217;s role in supporting NASA&#8217;s Moon Base [&#8230;]\",\"primary_subject\":\"Replica Spacesuit at Embassy of Italy\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.nasa.gov/image-article/replica-spacesuit-at-embassy-of-italy/\",\"discovered_at\":\"2026-12-10T17:06:21.464984+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.119410+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.119410+00:00",
+        "state": "deferred",
+        "topic_id": "60aba80c7f46383e87ccb939"
+      },
+      {
+        "normalized_subject": "eagles hunting human sized baboons could rewrite the story of our evolution",
+        "normalized_title": "eagles hunting human sized baboons could rewrite the story of our evolution",
+        "payload": "{\"topic_id\":\"023d5c8de2a35df5d2ac65ca\",\"title\":\"Eagles hunting human-sized baboons could rewrite the story of our evolution\",\"category\":\"Animals\",\"description\":\"Researchers have discovered that eagles prey on adult baboons large enough to rival some of our early human ancestors, overturning long-held assumptions about primate predators. The findings suggest that deadly threats from above may have helped shape the evolution of human cooperation and communication.\",\"primary_subject\":\"Eagles hunting human-sized baboons could rewrite the story of our evolution\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261202080908.htm\",\"discovered_at\":\"2026-12-10T17:06:21.694494+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.121023+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.121023+00:00",
+        "state": "deferred",
+        "topic_id": "023d5c8de2a35df5d2ac65ca"
+      },
+      {
+        "normalized_subject": "astronomers discover the first known disappearing planet",
+        "normalized_title": "astronomers discover the first known disappearing planet",
+        "payload": "{\"topic_id\":\"2384389c1798009398310f96\",\"title\":\"Astronomers discover the first known \u201cdisappearing planet\u201d\",\"category\":\"Science\",\"description\":\"Astronomers have discovered the first known \u201cdisappearing planet,\u201d a giant, scorching world whose orbit is being dramatically tilted by the gravity of an unseen neighbor. The planet will likely remain hidden from transit observations for decades, offering surprising clues about how giant planets form and migrate.\",\"primary_subject\":\"Astronomers discover the first known \u201cdisappearing planet\u201d\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261209060225.htm\",\"discovered_at\":\"2026-12-10T17:06:21.237125+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.121147+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.121147+00:00",
+        "state": "deferred",
+        "topic_id": "2384389c1798009398310f96"
+      },
+      {
+        "normalized_subject": "nasa s hicam project advances aircraft manufacturing technologies",
+        "normalized_title": "nasa s hicam project advances aircraft manufacturing technologies",
+        "payload": "{\"topic_id\":\"7d5f4430984b5715a486cc5a\",\"title\":\"NASA\u2019s HiCAM Project Advances Aircraft Manufacturing Technologies\",\"category\":\"Space\",\"description\":\"NASA\u2019s Hi-Rate Composite Aircraft Manufacturing (HiCAM) project reached a key milestone in advancing faster aircraft production when its manufacturing teams reached agreement on designs for large-scale wing and fuselage demonstrations planned for 2028 and 2029.&#160; The progress was highlighted during a technical review and working group meetings held Nov. 3-5 at NASA\u2019s Langley Research Center [&#8230;]\",\"primary_subject\":\"NASA\u2019s HiCAM Project Advances Aircraft Manufacturing Technologies\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.nasa.gov/centers-and-facilities/langley/nasas-hicam-project-advances-aircraft-manufacturing-technologies/\",\"discovered_at\":\"2026-12-10T17:06:21.464991+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.121257+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.121257+00:00",
+        "state": "deferred",
+        "topic_id": "7d5f4430984b5715a486cc5a"
+      },
+      {
+        "normalized_subject": "scientists discover fish from the 1800s still swimming in an american river",
+        "normalized_title": "scientists discover fish from the 1800s still swimming in an american river",
+        "payload": "{\"topic_id\":\"ef4b12cb3d9994e167d2b469\",\"title\":\"Scientists discover fish from the 1800s still swimming in an American river\",\"category\":\"Animals\",\"description\":\"Scientists have discovered that blue suckers swimming in Montana\u2019s Missouri River can live for more than 130 years, making them some of North America\u2019s longest-lived vertebrates. Remarkably, some of these fish have been alive since the dawn of the automobile, but their extraordinary longevity may be concealing a dangerous decline in reproduction.\",\"primary_subject\":\"Scientists discover fish from the 1800s still swimming in an American river\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261201200715.htm\",\"discovered_at\":\"2026-12-10T17:06:21.694511+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.121339+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.121339+00:00",
+        "state": "deferred",
+        "topic_id": "ef4b12cb3d9994e167d2b469"
+      },
+      {
+        "normalized_subject": "ai uncovers hidden ozempic side effects in 400 000 reddit posts",
+        "normalized_title": "ai uncovers hidden ozempic side effects in 400 000 reddit posts",
+        "payload": "{\"topic_id\":\"ee27a3825d360bbb5f929e1f\",\"title\":\"AI uncovers hidden Ozempic side effects in 400,000 Reddit posts\",\"category\":\"Science\",\"description\":\"Scientists used AI to analyze more than 400,000 Reddit posts, uncovering potentially overlooked symptoms among users of popular weight-loss and diabetes drugs such as Ozempic, Wegovy, Mounjaro, and Zepbound. Patients reported menstrual irregularities, chills, hot flashes, and other symptoms that may be underrepresented in clinical trials and official safety documents. Fatigue was also surprisingly common, ranking as the second most frequently reported complaint.\",\"primary_subject\":\"AI uncovers hidden Ozempic side effects in 400,000 Reddit posts\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261209015451.htm\",\"discovered_at\":\"2026-12-10T17:06:21.237143+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.121411+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.121411+00:00",
+        "state": "deferred",
+        "topic_id": "ee27a3825d360bbb5f929e1f"
+      },
+      {
+        "normalized_subject": "apod 2026 december 10 toward the galactic center roman",
+        "normalized_title": "apod 2026 december 10 toward the galactic center roman",
+        "payload": "{\"topic_id\":\"56bcb26dc8887fa9f5b7147d\",\"title\":\"APOD: 2026 December 10 \u2013 Toward the Galactic Center Roman\",\"category\":\"Space\",\"description\":\"APOD Science APOD APOD: 2026 December 10 \u2013\u2026 Today\u2019s APOD Archive Submissions Index Search Calendar RSS Education About Discuss \u00a0 APOD Astronomy Picture of the Day Discover the cosmos! Each day a different image or photograph of our fascinating universe is featured, along with a brief explanation written by a professional astronomer. Toward the Galactic [&#8230;]\",\"primary_subject\":\"APOD: 2026 December 10 \u2013 Toward the Galactic Center Roman\",\"discovery_source\":\"rss\",\"source_url\":\"https://science.nasa.gov/image-article/apod-2026-december-10-toward-the-galactic-center-with-roman/\",\"discovered_at\":\"2026-12-10T17:06:21.465002+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.121486+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.121486+00:00",
+        "state": "deferred",
+        "topic_id": "56bcb26dc8887fa9f5b7147d"
+      },
+      {
+        "normalized_subject": "anti predator adaptation",
+        "normalized_title": "anti predator adaptation",
+        "payload": "{\"topic_id\":\"e3ebdf9fc6badf2cf72ea9bf\",\"title\":\"Anti-predator adaptation\",\"category\":\"Animals\",\"description\":\"Anti-predator adaptations are mechanisms developed through evolution that assist prey organisms in their constant struggle against predators. Throughout the animal kingdom, adaptations have evolved for every stage of this struggle, namely by avoiding detection, warding off attack, fighting back, or escaping when found.\\nThe first line of defence consists in avoiding detection, through mechanisms such as camouflage, masquerade, apostatic selection, living underground, or nocturnality.\\nAlternatively, prey animals may ward off attack, whether by advertising the presence of strong defences in aposematism, by mimicking animals which do possess such defences, by startling the attacker, by signalling to the predator that pursuit is not worthwhile, by distraction, by using defensive structures such as spines, and by living in a group. Members of groups are at reduced risk of predation, despite the increased conspicuousness of a group, through improved vigilance, predator confusion, and the likelihood that the predator will attack some other individual.\",\"primary_subject\":\"Anti-predator adaptation\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Anti-predator_adaptation\",\"discovered_at\":\"2026-12-10T17:06:22.830897+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.122941+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.122941+00:00",
+        "state": "deferred",
+        "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
+      },
+      {
+        "normalized_subject": "timeline of scientific discoveries",
+        "normalized_title": "timeline of scientific discoveries",
+        "payload": "{\"topic_id\":\"d3ebc8a58d008cf7e0ecf642\",\"title\":\"Timeline of scientific discoveries\",\"category\":\"Science\",\"description\":\"The timeline below shows the date of publication of possible major scientific breakthroughs, theories and discoveries, along with the discoverer.  This article discounts mere speculation as discovery, although imperfect reasoned arguments, arguments based on elegance/simplicity, and numerically/experimentally verified conjectures qualify (as otherwise no scientific discovery before the late 19th century would count). The timeline begins at the Bronze Age, as it is difficult to give even estimates for the timing of events prior to this, such as of the discovery of counting, natural numbers and arithmetic.\\nTo avoid overlap with timeline of historic inventions, the timeline does not list examples of documentation for manufactured substances and devices unless they reveal a more fundamental leap in the theoretical ideas in a field.\",\"primary_subject\":\"Timeline of scientific discoveries\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Timeline_of_scientific_discoveries\",\"discovered_at\":\"2026-12-10T17:06:22.386778+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.123026+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.123026+00:00",
+        "state": "deferred",
+        "topic_id": "d3ebc8a58d008cf7e0ecf642"
+      },
+      {
+        "normalized_subject": "astronomical almanac",
+        "normalized_title": "astronomical almanac",
+        "payload": "{\"topic_id\":\"b259bf19ca0842247fe4991e\",\"title\":\"Astronomical Almanac\",\"category\":\"Space\",\"description\":\"The Astronomical Almanac is an almanac published by the United Kingdom Hydrographic Office and the United States Naval Observatory; it also includes data supplied by many scientists from around the world. On page vii, the listed major contributors to its various Sections are: H.M Nautical Almanac Office, United Kingdom Hydrographic Office; the Nautical Almanac Office, United States Naval Observatory; the Jet Propulsion Laboratory, California Institute of Technology; the IAU Standards Of Fundamental Astronomy (SOFA) initiative; the Institut de M\u00e9canique C\u00e9leste et des Calcul des \u00c9ph\u00e9merides, Paris Observatory; and the Minor Planet Center, Cambridge, Massachusetts.\\nIt is a worldwide resource for fundamental astronomical data. Its authors describe it as a reference product that maintains international standards, so it has to incorporate and explain new procedures adopted by the International Astronomical Union; the 2006 edition, published in January 2005, was the first to implement the IAU 2000 resolutions on precession-nutation, the Celestial Intermediate Origin and the Earth Rotation Angle. The almanac largely contains Solar System ephemerides and catalogs of selected stellar and extragalactic objects. Its ephemerides are based on the JPL Solar System integration \\\"DE440\\\". The material appears in sections, each section addressing a specific astronomical category. The book also includes references to the material, explanations, and examples. It used to be available up to one year in advance of its date, however the current 2024 edition became available only one month in advance; in December 2023.\\nThe Astronomical Almanac Online was a companion website to the printed volume, maintained by HM Nautical Almanac Office. It did not duplicate all the data in the book, but extende\",\"primary_subject\":\"Astronomical Almanac\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Astronomical_Almanac\",\"discovered_at\":\"2026-12-10T17:06:22.622226+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.123090+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.123090+00:00",
+        "state": "deferred",
+        "topic_id": "b259bf19ca0842247fe4991e"
+      },
+      {
+        "normalized_subject": "discovery observation",
+        "normalized_title": "discovery observation",
+        "payload": "{\"topic_id\":\"819dbe63151e0a72e6158ddd\",\"title\":\"Discovery (observation)\",\"category\":\"Science\",\"description\":\"Discovery is the act of detecting something new, or something previously unrecognized as meaningful. In the sciences and other academic disciplines, discovery is the observation of new phenomena, new actions, or new events and involves providing new reasoning to explain the knowledge gathered through such observations, using knowledge previously acquired through abstract thought and from everyday experiences. \\nSome discoveries represent a radical breakthrough in knowledge or technology. Others are based on earlier discoveries, collaborations or ideas. In such cases, the process of discovery requires at least the awareness that an existing concept or method could be modified or transformed. New discoveries are made using various senses, and are usually added to pre-existing knowledge. Questioning plays a key role in discovery; discoveries are often made due to questions. Some discoveries lead to the invention of objects, processes, or techniques.\",\"primary_subject\":\"Discovery (observation)\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Discovery_(observation)\",\"discovered_at\":\"2026-12-10T17:06:22.681316+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.123152+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:06:25.123152+00:00",
+        "state": "deferred",
+        "topic_id": "819dbe63151e0a72e6158ddd"
+      },
+      {
+        "normalized_subject": "one of the world s largest insects is making an incredible comeback",
+        "normalized_title": "one of the world s largest insects is making an incredible comeback",
+        "payload": "{\"topic_id\":\"50cb92910cfcfdb08063059d\",\"title\":\"One of the world\u2019s largest insects is making an incredible comeback\",\"category\":\"Animals\",\"description\":\"Once driven to the brink of extinction, one of the world\u2019s heaviest insects is making a remarkable recovery in New Zealand. Conservationists have released more than 11,000 giant w\u0113t\u0101 into the wild, establishing new populations and offering hope for other endangered insects.\",\"primary_subject\":\"One of the world\u2019s largest insects is making an incredible comeback\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/11/261130075024.htm\",\"discovered_at\":\"2026-12-10T17:14:45.895636+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:14:49.088094+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:14:49.088094+00:00",
+        "state": "deferred",
+        "topic_id": "50cb92910cfcfdb08063059d"
+      },
+      {
+        "normalized_subject": "a popular superfood could help fight vitamin b12 deficiency",
+        "normalized_title": "a popular superfood could help fight vitamin b12 deficiency",
+        "payload": "{\"topic_id\":\"27220291b13c3a0f75c5ff1b\",\"title\":\"A popular superfood could help fight vitamin B12 deficiency\",\"category\":\"Science\",\"description\":\"By manipulating light conditions, scientists have transformed spirulina into a sustainable source of biologically active vitamin B12 that rivals beef. The breakthrough could help tackle a widespread nutritional deficiency affecting over a billion people while reducing reliance on meat and dairy.\",\"primary_subject\":\"A popular superfood could help fight vitamin B12 deficiency\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261209014632.htm\",\"discovered_at\":\"2026-12-10T17:14:45.878911+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:14:49.088590+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:14:49.088590+00:00",
+        "state": "deferred",
+        "topic_id": "27220291b13c3a0f75c5ff1b"
+      },
+      {
+        "normalized_subject": "two gorillas form an ingenious living ladder to outsmart an electric fence",
+        "normalized_title": "two gorillas form an ingenious living ladder to outsmart an electric fence",
+        "payload": "{\"topic_id\":\"3aa18e535d4a5d67ffdd3535\",\"title\":\"Two gorillas form an ingenious \u201cliving ladder\u201d to outsmart an electric fence\",\"category\":\"Animals\",\"description\":\"Two female gorillas have surprised researchers by repeatedly forming a \u201cliving ladder\u201d to reach food that neither could access alone. One willingly positions herself as a platform while the other climbs onto her back to reach overhead branches. Remarkably, the gorillas rarely display close social bonds and do not always share the rewards of their teamwork.\",\"primary_subject\":\"Two gorillas form an ingenious \u201cliving ladder\u201d to outsmart an electric fence\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/11/261130075010.htm\",\"discovered_at\":\"2026-12-10T17:14:45.895650+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:14:49.088705+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:14:49.088705+00:00",
+        "state": "deferred",
+        "topic_id": "3aa18e535d4a5d67ffdd3535"
+      },
+      {
+        "normalized_subject": "robot submarine makes a record breaking volcanic discovery in earth s deepest ocean trench",
+        "normalized_title": "robot submarine makes a record breaking volcanic discovery in earth s deepest ocean trench",
+        "payload": "{\"topic_id\":\"b33bac902fd9cf19bddb5bf2\",\"title\":\"Robot submarine makes a record-breaking volcanic discovery in Earth\u2019s deepest ocean trench\",\"category\":\"Science\",\"description\":\"An expedition to the Mariana Trench has uncovered evidence of the deepest explosive underwater volcanic eruptions ever recorded. Scientists discovered volcanic rocks in an unexpected location where conditions are generally considered unfavorable for magma formation.\",\"primary_subject\":\"Robot submarine makes a record-breaking volcanic discovery in Earth\u2019s deepest ocean trench\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261208005148.htm\",\"discovered_at\":\"2026-12-10T17:14:45.878930+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:14:49.088784+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:14:49.088784+00:00",
+        "state": "deferred",
+        "topic_id": "b33bac902fd9cf19bddb5bf2"
+      },
+      {
+        "normalized_subject": "new chronology fomenko",
+        "normalized_title": "new chronology fomenko",
+        "payload": "{\"topic_id\":\"c4f7e161a0601b07ed467f92\",\"title\":\"New chronology (Fomenko)\",\"category\":\"Space\",\"description\":\"The new chronology is a pseudohistorical theory which argues that events generally attributed to the ancient civilizations of Rome, Greece and Egypt, among others, actually occurred during the Middle Ages, more than a thousand years later. The theory further proposes that world history prior to 1600 AD was centered around a global empire called Great Tartaria and has been widely falsified to suit the interests of a number of different conspirators, including the Vatican, the Holy Roman Empire, and the Russian House of Romanov. The theory was first developed from the 1970s on by the Russian mathematician Anatoly Fomenko with others, and became more widely known in the 1990s after being promoted by the chess grandmaster Garry Kasparov. Reception from mainstream scholars has been universally negative.\",\"primary_subject\":\"New chronology (Fomenko)\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/New_chronology_(Fomenko)\",\"discovered_at\":\"2026-12-10T17:14:46.521667+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:14:49.088854+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:14:49.088854+00:00",
+        "state": "deferred",
+        "topic_id": "c4f7e161a0601b07ed467f92"
+      },
+      {
+        "normalized_subject": "scientists discover something unexpected in 1 000 year old melon seeds",
+        "normalized_title": "scientists discover something unexpected in 1 000 year old melon seeds",
+        "payload": "{\"topic_id\":\"e0e35d2d44fe555824bc4c95\",\"title\":\"Scientists discover something unexpected in 1,000-year-old melon seeds\",\"category\":\"Animals\",\"description\":\"Ancient melon seeds recovered from a medieval Chinese port reveal that melons grown centuries ago were likely far less sweet than modern varieties and originated in South Asia. Their jade-green flesh also hints at a remarkable connection between the evolution of crops and ancient Chinese artistic traditions.\",\"primary_subject\":\"Scientists discover something unexpected in 1,000-year-old melon seeds\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/11/261128014306.htm\",\"discovered_at\":\"2026-12-10T17:14:45.895661+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:14:49.088921+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:14:49.088921+00:00",
+        "state": "deferred",
+        "topic_id": "e0e35d2d44fe555824bc4c95"
+      },
+      {
+        "normalized_subject": "one earthquake can trigger another thousands of miles away now we may know why",
+        "normalized_title": "one earthquake can trigger another thousands of miles away now we may know why",
+        "payload": "{\"topic_id\":\"a944a0f520fe650fb33df0d0\",\"title\":\"One earthquake can trigger another thousands of miles away. Now we may know why\",\"category\":\"Science\",\"description\":\"Scientists have uncovered a potential explanation for how major earthquakes can trigger seismic activity thousands of miles away. Simulations suggest that passing seismic waves can increase fluid pressure inside geological faults, gradually weakening them without directly causing a rupture. This vulnerability can persist long after the waves have passed, potentially explaining mysterious delayed earthquakes.\",\"primary_subject\":\"One earthquake can trigger another thousands of miles away. Now we may know why\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261208005146.htm\",\"discovered_at\":\"2026-12-10T17:14:45.878950+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:14:49.090689+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:14:49.090689+00:00",
+        "state": "deferred",
+        "topic_id": "a944a0f520fe650fb33df0d0"
+      },
+      {
+        "normalized_subject": "ephemeris",
+        "normalized_title": "ephemeris",
+        "payload": "{\"topic_id\":\"ae346030eb8ce88bd17d6daa\",\"title\":\"Ephemeris\",\"category\":\"Space\",\"description\":\"In astronomy and celestial navigation, an ephemeris (; pl.\u2009ephemerides ; from Latin  ephemeris 'diary', from Ancient Greek  \u1f10\u03c6\u03b7\u03bc\u03b5\u03c1\u03af\u03c2 (eph\u0113mer\u00eds) 'diary, journal') is a book with tables that gives the trajectory of naturally occurring astronomical objects and artificial satellites in the sky, i.e., the position (and possibly velocity) over time. Historically, positions were given as printed tables of values, given at regular intervals of date and time. The calculation of these tables was one of the first applications of mechanical computers. Modern ephemerides are often provided in electronic form. However, printed ephemerides are still produced, as they are useful when computational devices are not available.\\nThe astronomical position calculated from an ephemeris is often given in the spherical polar coordinate system of right ascension and declination, together with the distance from the origin if applicable. Some of the astronomical phenomena of interest to astronomers are eclipses, apparent retrograde motion/planetary stations, planetary ingresses, sidereal time, positions for the mean and true nodes of the moon, the phases of the Moon, and the positions of minor celestial bodies such as Chiron.\\nEphemerides are used in celestial navigation and astronomy. They are also used by astrologers. GPS signals include ephemeris data used to calculate the position of satellites in orbit.\\n\\n\",\"primary_subject\":\"Ephemeris\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Ephemeris\",\"discovered_at\":\"2026-12-10T17:14:46.826654+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:14:49.090800+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:14:49.090800+00:00",
+        "state": "deferred",
+        "topic_id": "ae346030eb8ce88bd17d6daa"
+      },
+      {
+        "normalized_subject": "scientists discover a microscopic dragon ball inside a mysterious deep sea creature",
+        "normalized_title": "scientists discover a microscopic dragon ball inside a mysterious deep sea creature",
+        "payload": "{\"topic_id\":\"e69487f7cf6e3f9f3ade93b6\",\"title\":\"Scientists discover a microscopic \u201cdragon ball\u201d inside a mysterious deep-sea creature\",\"category\":\"Animals\",\"description\":\"A mysterious deep-sea creature has evolved a remarkable cellular structure that houses nutrient-producing bacteria, allowing it to survive in environments almost entirely devoid of oxygen. The discovery of this specialized organelle, nicknamed the \u201cdragon ball,\u201d could reveal new insights into the evolution of complex life.\",\"primary_subject\":\"Scientists discover a microscopic \u201cdragon ball\u201d inside a mysterious deep-sea creature\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/11/261128014301.htm\",\"discovered_at\":\"2026-12-10T17:14:45.895677+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:14:49.090913+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:14:49.090913+00:00",
+        "state": "deferred",
+        "topic_id": "e69487f7cf6e3f9f3ade93b6"
+      },
+      {
+        "normalized_subject": "man starts seeing his cat s eyes on human faces after brain surgery",
+        "normalized_title": "man starts seeing his cat s eyes on human faces after brain surgery",
+        "payload": "{\"topic_id\":\"d8f8efbcb8ae13f42f77969d\",\"title\":\"Man starts seeing his cat\u2019s eyes on human faces after brain surgery\",\"category\":\"Science\",\"description\":\"A rare neurological condition causes a man to see features of his cat on human faces, revealing a surprising way in which the brain blends memory with reality. Scientists are using AI to recreate his extraordinary visual experiences and better understand the brain\u2019s mysterious face-processing mechanisms.\",\"primary_subject\":\"Man starts seeing his cat\u2019s eyes on human faces after brain surgery\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261208005142.htm\",\"discovered_at\":\"2026-12-10T17:14:45.878973+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:14:49.091021+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:14:49.091021+00:00",
+        "state": "deferred",
+        "topic_id": "d8f8efbcb8ae13f42f77969d"
+      },
+      {
+        "normalized_subject": "a wet turnaround for the four corners",
+        "normalized_title": "a wet turnaround for the four corners",
+        "payload": "{\"topic_id\":\"2ddf7bd37e27d211df7a4884\",\"title\":\"A Wet Turnaround for the Four Corners\",\"category\":\"Space\",\"description\":\"Satellite-based groundwater maps show how quickly fall rains reversed drought in much of the Southwest.\",\"primary_subject\":\"A Wet Turnaround for the Four Corners\",\"discovery_source\":\"rss\",\"source_url\":\"https://science.nasa.gov/earth/earth-observatory/a-wet-turnaround-for-the-four-corners/\",\"discovered_at\":\"2026-12-10T17:14:44.837556+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:14:49.091083+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:14:49.091083+00:00",
+        "state": "deferred",
+        "topic_id": "2ddf7bd37e27d211df7a4884"
+      }
+    ],
+    "verified_claims": []
+  },
+  "version": 1
+}
