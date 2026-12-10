@@ -172,6 +172,91 @@
         "payload": "{\"url\": \"https://oceanexplorer.noaa.gov/about/who-we-are/\", \"title\": \"Who We Are\", \"publisher\": \"NOAA\", \"credible\": true, \"publication_date\": \"2026-12-08\", \"retrieved_at\": \"2026-12-10T17:31:35.704656+00:00\", \"canonical_url\": \"https://oceanexplorer.noaa.gov/about/who-we-are/\", \"author\": null}",
         "topic_id": "1c6f6840875e87c7ce769432",
         "url": "https://oceanexplorer.noaa.gov/about/who-we-are/"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Mantis_shrimp\", \"title\": \"Mantis shrimp\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2003-08-16\", \"retrieved_at\": \"2026-12-10T17:48:33.902192+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Mantis_shrimp\", \"author\": \"Authority control databases International GND National United States France BnF data Japan Israel Other Yale LUX\", \"relevance\": 1.0, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "8fbbf5f26af696a92af20270",
+        "url": "https://en.wikipedia.org/wiki/Mantis_shrimp"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10807375/fullTextXML\", \"title\": \"Multifunctionality in Nature: Structure-Function Relationships in Biological Materials.\", \"publisher\": \"Multidisciplinary Digital Publishing Institute  (MDPI)\", \"credible\": true, \"publication_date\": \"2023-07-02\", \"retrieved_at\": \"2026-12-10T17:48:53.136675+00:00\", \"canonical_url\": \"https://doi.org/10.3390/biomimetics8030284\", \"author\": \"Zhong J, Huang W, Zhou H.\", \"relevance\": 1.0, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.3390/biomimetics8030284\", \"references\": []}",
+        "topic_id": "8fbbf5f26af696a92af20270",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10807375/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6204534/fullTextXML\", \"title\": \"Biomechanical Design of the Mantis Shrimp Saddle: A Biomineralized Spring Used for Rapid Raptorial Strikes.\", \"publisher\": \"Elsevier\", \"credible\": true, \"publication_date\": \"2018-10-18\", \"retrieved_at\": \"2026-12-10T17:49:11.891008+00:00\", \"canonical_url\": \"https://doi.org/10.1016/j.isci.2018.08.022\", \"author\": \"Tadayon M, Amini S, Wang Z, Miserez A.\", \"relevance\": 1.0, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1016/j.isci.2018.08.022\", \"references\": []}",
+        "topic_id": "8fbbf5f26af696a92af20270",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6204534/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13771507/fullTextXML\", \"title\": \"Breaking the Strength-Deformability Tradeoff in Lattice Metamaterials by Mantis Shrimp Saddle-Inspired Topological Design.\", \"publisher\": \"Wiley\", \"credible\": true, \"publication_date\": \"2026-11-15\", \"retrieved_at\": \"2026-12-10T17:49:13.433076+00:00\", \"canonical_url\": \"https://doi.org/10.1002/advs.78757\", \"author\": \"Wu H, Jiang Y, Hu W, Yang S, Ye J, Ruan T, Zheng J, Zhu S, Zhu J, Wu H.\", \"relevance\": 0.82, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1002/advs.78757\", \"references\": []}",
+        "topic_id": "8fbbf5f26af696a92af20270",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13771507/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13666058/fullTextXML\", \"title\": \"Spectral tuning and signaling of diverse and far red-sensitive rhodopsins in mantis shrimp eyes.\", \"publisher\": \"American Association for the Advancement of Science\", \"credible\": true, \"publication_date\": \"2026-10-14\", \"retrieved_at\": \"2026-12-10T17:49:36.286907+00:00\", \"canonical_url\": \"https://doi.org/10.1126/sciadv.aef5666\", \"author\": \"Brouillon C, Pushkarev A, Li\\u00e9nard MA, Hwang S, Munhoven A, McDowell R, Lucas RJ, Porter M, Sun H, Hegemann P.\", \"relevance\": 0.88, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1126/sciadv.aef5666\", \"references\": []}",
+        "topic_id": "8fbbf5f26af696a92af20270",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13666058/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12925138/fullTextXML\", \"title\": \"Mantis shrimp saddle-mimetic amorphous calcium (zinc) phosphate/chitin scaffolds with superior mechanical properties and bioactivity for bone regeneration.\", \"publisher\": \"KeAi Publishing\", \"credible\": true, \"publication_date\": \"2026-02-12\", \"retrieved_at\": \"2026-12-10T17:49:58.675996+00:00\", \"canonical_url\": \"https://doi.org/10.1016/j.bioactmat.2026.02.001\", \"author\": \"Zhao Z, Gao J, Vecchio KS, Cao L, Liu X, Wang H, Yang R, Tang P, Li M, Zhang X.\", \"relevance\": 0.88, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1016/j.bioactmat.2026.02.001\", \"references\": []}",
+        "topic_id": "8fbbf5f26af696a92af20270",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12925138/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Axolotl\", \"title\": \"Axolotl\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2003-05-28\", \"retrieved_at\": \"2026-12-10T17:50:44.239311+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Axolotl\", \"author\": \"Authority control databases International GND National United States Czech Republic Israel Other Yale LUX\", \"relevance\": 0.925, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "05cf089eb5a3159a11edbc1e",
+        "url": "https://en.wikipedia.org/wiki/Axolotl"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13395908/fullTextXML\", \"title\": \"Neoteny and Evolutionary Strategy: Reconsidering Developmental Arrest in the Axolotl and the Olm.\", \"publisher\": \"Acta biotheoretica\", \"credible\": true, \"publication_date\": \"2026-07-23\", \"retrieved_at\": \"2026-12-10T17:50:57.416137+00:00\", \"canonical_url\": \"https://doi.org/10.1007/s10441-026-09535-6\", \"author\": \"Mussies M.\", \"relevance\": 0.925, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1007/s10441-026-09535-6\", \"references\": []}",
+        "topic_id": "05cf089eb5a3159a11edbc1e",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13395908/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13043310/fullTextXML\", \"title\": \"The adrenal stress response involves distinct dynamics of both cortisol and corticosterone in the axolotl salamander.\", \"publisher\": \"Lab animal\", \"credible\": true, \"publication_date\": \"2026-03-02\", \"retrieved_at\": \"2026-12-10T17:51:06.201915+00:00\", \"canonical_url\": \"https://doi.org/10.1038/s41684-026-01692-y\", \"author\": \"Dittrich A, Andersson SA, Winkel EAB, Savage A, Blair SJ, Dooling KE, Wagner AC, Whited JL, Williams CJA, Lauridsen H.\", \"relevance\": 1.0, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1038/s41684-026-01692-y\", \"references\": []}",
+        "topic_id": "05cf089eb5a3159a11edbc1e",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13043310/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13837175/fullTextXML\", \"title\": \"Abstract Supplement: Basic Science and Pathogenesis.\", \"publisher\": \"Wiley\", \"credible\": true, \"publication_date\": \"2026-12-01\", \"retrieved_at\": \"2026-12-10T17:51:14.212832+00:00\", \"canonical_url\": \"https://doi.org/10.1002/alz71965_008886\", \"author\": \"Strickland Z, Smith ED, Giasson B, Lewis J.\", \"relevance\": 0.775, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1002/alz71965_008886\", \"references\": []}",
+        "topic_id": "05cf089eb5a3159a11edbc1e",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13837175/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13797006/fullTextXML\", \"title\": \"Reframing of Limb Morphogenesis Focusing on FGF8-SHH Relationship.\", \"publisher\": \"Development, growth & differentiation\", \"credible\": true, \"publication_date\": \"2026-12-01\", \"retrieved_at\": \"2026-12-10T17:51:26.119681+00:00\", \"canonical_url\": \"https://doi.org/10.1111/dgd.70084\", \"author\": \"Satoh A, Furukawa S, Yamamoto S, Nakayama H, Ohashi A.\", \"relevance\": 0.85, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1111/dgd.70084\", \"references\": []}",
+        "topic_id": "05cf089eb5a3159a11edbc1e",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13797006/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13464225/fullTextXML\", \"title\": \"Protocol for non-invasive genotyping of axolotls using skin swabbing.\", \"publisher\": \"Elsevier\", \"credible\": true, \"publication_date\": \"2026-08-04\", \"retrieved_at\": \"2026-12-10T17:52:29.305213+00:00\", \"canonical_url\": \"https://doi.org/10.1016/j.xpro.2026.104760\", \"author\": \"Arbanas LI, Rodrigo Albors A.\", \"relevance\": 0.775, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1016/j.xpro.2026.104760\", \"references\": []}",
+        "topic_id": "05cf089eb5a3159a11edbc1e",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13464225/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Octopus\", \"title\": \"Octopus\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2002-01-02\", \"retrieved_at\": \"2026-12-10T17:52:57.504004+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Octopus\", \"author\": \"Authority control databases\", \"relevance\": 1.0, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "5633c9b8af6d089859afcbec",
+        "url": "https://en.wikipedia.org/wiki/Octopus"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12838968/fullTextXML\", \"title\": \"Design and Experimental Study of Octopus-Inspired Soft Underwater Robot with Integrated Walking and Swimming Modes.\", \"publisher\": \"Multidisciplinary Digital Publishing Institute  (MDPI)\", \"credible\": true, \"publication_date\": \"2026-01-09\", \"retrieved_at\": \"2026-12-10T17:53:21.593664+00:00\", \"canonical_url\": \"https://doi.org/10.3390/biomimetics11010059\", \"author\": \"Dai X, Chi X, Pan L, Zhou H, Wu Q, Hu Z, Wang J.\", \"relevance\": 1.0, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.3390/biomimetics11010059\", \"references\": []}",
+        "topic_id": "5633c9b8af6d089859afcbec",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12838968/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13700834/fullTextXML\", \"title\": \"Temporal Dynamics of Reproductive Activity and Sexual Group Maturity of &lt;i&gt;Octopus minor&lt;/i&gt; in the Deukryang Bay, Southern Coast of Korea.\", \"publisher\": \"Multidisciplinary Digital Publishing Institute  (MDPI)\", \"credible\": true, \"publication_date\": \"2026-10-16\", \"retrieved_at\": \"2026-12-10T17:54:06.176977+00:00\", \"canonical_url\": \"https://doi.org/10.3390/ani16203267\", \"author\": \"Kim SJ, Kim HJ, Shin SR, Kim SH, Jin YG, Lee JS.\", \"relevance\": 0.775, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.3390/ani16203267\", \"references\": []}",
+        "topic_id": "5633c9b8af6d089859afcbec",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13700834/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13669787/fullTextXML\", \"title\": \"Diversity and divergence of two sympatric, sibling octopus species.\", \"publisher\": \"Oxford University Press\", \"credible\": true, \"publication_date\": \"2026-10-01\", \"retrieved_at\": \"2026-12-10T17:54:36.035491+00:00\", \"canonical_url\": \"https://doi.org/10.1093/molbev/msag248\", \"author\": \"Coffing GC, Tittes S, Small ST, Kern AD.\", \"relevance\": 0.775, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1093/molbev/msag248\", \"references\": []}",
+        "topic_id": "5633c9b8af6d089859afcbec",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13669787/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13841661/fullTextXML\", \"title\": \"4D-Printed Octopus-Inspired Microneedle Patch With Spatially Programmed Shape-Memory Responses for Robust Tissue Adhesion and Active Withdrawal.\", \"publisher\": \"Wiley\", \"credible\": true, \"publication_date\": \"2026-12-06\", \"retrieved_at\": \"2026-12-10T17:54:50.499701+00:00\", \"canonical_url\": \"https://doi.org/10.1002/advs.79158\", \"author\": \"Nam G, Zhu J, Yoon S, Han D.\", \"relevance\": 0.775, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1002/advs.79158\", \"references\": []}",
+        "topic_id": "5633c9b8af6d089859afcbec",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13841661/fullTextXML"
       }
     ],
     "selection_history": [
@@ -468,6 +553,60 @@
         "payload": "{\"state\": \"deferred\", \"reason\": \"Groq unavailable or invalid structured response\", \"at\": \"2026-12-10T17:31:38.195123+00:00\"}",
         "run_id": "phase2-48604664467-1",
         "topic_id": "1c6f6840875e87c7ce769432"
+      },
+      {
+        "id": 50,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-10T17:48:16.668667+00:00\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "id": 51,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-10T17:48:16.668873+00:00\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "id": 52,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"http: HTTP 413; provider_code=rate_limit_exceeded\", \"at\": \"2026-12-10T17:49:58.786809+00:00\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "id": 53,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-10T17:49:58.791716+00:00\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "id": 54,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-10T17:49:58.791929+00:00\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "id": 55,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"budget: request/token budget exhausted\", \"at\": \"2026-12-10T17:52:29.340749+00:00\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "id": 56,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-10T17:52:29.346786+00:00\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "5633c9b8af6d089859afcbec"
+      },
+      {
+        "id": 57,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-10T17:52:29.346958+00:00\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "5633c9b8af6d089859afcbec"
+      },
+      {
+        "id": 58,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"budget: request/token budget exhausted\", \"at\": \"2026-12-10T17:54:50.636172+00:00\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "5633c9b8af6d089859afcbec"
       }
     ],
     "topic_discovery_history": [
@@ -830,6 +969,42 @@
         "payload": "{\"topic_id\": \"27220291b13c3a0f75c5ff1b\", \"title\": \"A popular superfood could help fight vitamin B12 deficiency\", \"category\": \"Nature\", \"description\": \"By manipulating light conditions, scientists have transformed spirulina into a sustainable source of biologically active vitamin B12 that rivals beef. The breakthrough could help tackle a widespread nutritional deficiency affecting over a billion people while reducing reliance on meat and dairy.\", \"primary_subject\": \"A popular superfood could help fight vitamin B12 deficiency\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209014632.htm\", \"discovered_at\": \"2026-12-10T17:29:45.564493+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
         "run_id": "phase2-48604664467-1",
         "topic_id": "27220291b13c3a0f75c5ff1b"
+      },
+      {
+        "id": 61,
+        "payload": "{\"topic_id\": \"05cf089eb5a3159a11edbc1e\", \"title\": \"Axolotl\", \"category\": \"Animals\", \"description\": \"The axolotl ( ; from Classical Nahuatl: \\u0101x\\u014dl\\u014dtl [a\\u02d0\\u02c8\\u0283o\\u02d0lo\\u02d0t\\u026c] ; Ambystoma mexicanum) is a species of mole salamander. It is neotenic, reaching sexual maturity without undergoing metamorphosis, and the adults remain fully aquatic with obvious external gills. Axolotls may be difficult to distinguish from the larval stage of other neotenic adult mole salamanders, in particular the tiger salamander, or other species such as mudpuppies.\\nAxolotls originally inhabited a system of interconnected wetlands and lakes in the highlands of Mexico. They were known to inhabit the smaller lakes of Xochimilco and Chalco and are presumed to have inhabited the larger lakes of Texcoco and Zumpango. The desiccation of these lakes, initiated by the Aztecs and accelerated during the 20th century, has led to the destruction of much of the axolotl's natural habitat, an area now largely occupied by Mexico City. Wild axolotls have been driven to near extinction by the introduction of invasive species such as tilapia and carp; with a decreasing population of around 50 to 1,000 adult individuals, the species has been assessed as critically endangered by the International Union for Conservation of Nature (IUCN) and is listed under Appendix II of the Convention on International Trade in Endangered Species (CITES).\\nThere currently exists a large captive population of axolotls, with specimens used extensively in scientific research because of their unusual ability to regenerate body parts, including limbs, gills and parts of their eyes and brains. The species is also used as a model organism. As aquarium technology has developed, axolotls have become a common exhibit in zoos and public aquariums, as well as an occasional pet in home aquariums. The axolotl is a popular subject in contemporary culture, in\", \"primary_subject\": \"Axolotl\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Axolotl\", \"discovered_at\": \"2026-12-10T17:48:09.872515+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "id": 62,
+        "payload": "{\"topic_id\": \"8fbbf5f26af696a92af20270\", \"title\": \"Mantis shrimp\", \"category\": \"Animals\", \"description\": \"Mantis shrimp are carnivorous marine crustaceans of the order Stomatopoda (from Ancient Greek  \\u03c3\\u03c4\\u03cc\\u03bc\\u03b1 (st\\u00f3ma) 'mouth' and  \\u03c0\\u03bf\\u03cd\\u03c2 (po\\u00fas) 'foot'). Stomatopods branched off from other members of the class Malacostraca around 400 million years ago, with more than 520 extant species of mantis shrimp known. All living species are in the suborder Unipeltata, which arose around 250 million years ago. They are among the most important predators in many shallow, tropical and subtropical marine habitats. Despite being common in their habitats, they are poorly understood, as many species spend most of their lives sheltering in burrows and holes.\\nDubbed \\\"sea locusts\\\" by ancient Assyrians, \\\"prawn killers\\\" in Australia, and now sometimes referred to as \\\"thumb splitters\\\" due to their ability to inflict painful wounds if handled incautiously, mantis shrimp possess powerful raptorial appendages that are used to attack and kill prey either by spearing, stunning, or dismembering; the shape of these appendages is often used to classify them into groups: extant mantis shrimp either have appendages which form heavily mineralized \\\"clubs\\\" that can strike with great power, or they have sharp, grasping forelimbs used to swiftly seize prey (similar to those of mantises, hence their common name).\", \"primary_subject\": \"Mantis shrimp\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Mantis_shrimp\", \"discovered_at\": \"2026-12-10T17:48:09.990853+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "id": 63,
+        "payload": "{\"topic_id\": \"5633c9b8af6d089859afcbec\", \"title\": \"Octopus\", \"category\": \"Animals\", \"description\": \"An octopus (pl.: octopuses or octopodes) is a soft-bodied, eight-limbed mollusc of the order Octopoda (, ok-TOP-\\u0259-d\\u0259). The order consists of some 300 species and is grouped within the class Cephalopoda with squids, cuttlefish, and nautiloids. Like other cephalopods, an octopus is bilaterally symmetric with two eyes and a beaked mouth at the centre point of the eight limbs. An octopus can radically deform its shape, enabling it to squeeze through small gaps. They trail their appendages behind them as they swim backwards. The siphon is used for respiration and locomotion (by water jet propulsion). Octopuses have a complex nervous system and excellent sight, and are among the most intelligent and behaviourally diverse invertebrates.\\nOctopuses inhabit various ocean habitats, including coral reefs, pelagic waters, and the seabed; some live in the intertidal zone and others at abyssal depths. Most species grow quickly, mature early, and are short-lived. In most species, the male uses a specially-adapted arm to deliver sperm directly into the female's mantle cavity, after which he becomes senescent and dies, while the female deposits fertilised eggs in a den and cares for them until they hatch, after which she also dies. They are predators and hunt crustaceans, bivalves, gastropods and fish. Strategies to defend themselves against their own predators include expelling ink, camouflage, and threat displays, the ability to jet quickly through the water and hide, and deceit. All octopuses are venomous, but only the blue-ringed octopuses are known to be deadly to humans.\\nOctopuses appear in mythology as sea monsters such as the kraken of Norway and the Akkorokamui of the Ainu, and possibly the Gorgons of ancient Greece. A battle with an octopus appears in Victor Hugo's book Toilers\", \"primary_subject\": \"Octopus\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Octopus\", \"discovered_at\": \"2026-12-10T17:48:10.099763+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "5633c9b8af6d089859afcbec"
+      },
+      {
+        "id": 64,
+        "payload": "{\"topic_id\": \"123d508b7840c384fd72635f\", \"title\": \"Meat-eating dinosaurs may have eaten very differently than we thought\", \"category\": \"Animals\", \"description\": \"Meat-eating dinosaurs may have used their razor-sharp teeth more like steak knives than daggers. Experiments revealed that pulling their curved, serrated teeth backward through flesh required about one-third less force than biting straight down. The findings suggest that these prehistoric predators used their powerful necks to slice through meat with remarkable efficiency.\", \"primary_subject\": \"Meat-eating dinosaurs may have eaten very differently than we thought\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261207182501.htm\", \"discovered_at\": \"2026-12-10T17:48:09.708191+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "id": 65,
+        "payload": "{\"topic_id\": \"adc06ba975aa981bb1bce2c9\", \"title\": \"Mysterious snake collected in 1965 turns out to be an entirely new species\", \"category\": \"Animals\", \"description\": \"A mysterious snake specimen collected in 1965 has turned out to be an entirely new species of garter snake. A university student\\u2019s keen observation launched a multiyear investigation involving expeditions to Mexico, detailed physical measurements, and DNA analysis. The newly identified species inhabits Mexico\\u2019s cloud forests, where it may already be threatened by habitat loss and climate change.\", \"primary_subject\": \"Mysterious snake collected in 1965 turns out to be an entirely new species\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261207182458.htm\", \"discovered_at\": \"2026-12-10T17:48:09.708222+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "adc06ba975aa981bb1bce2c9"
+      },
+      {
+        "id": 66,
+        "payload": "{\"topic_id\": \"023d5c8de2a35df5d2ac65ca\", \"title\": \"Eagles hunting human-sized baboons could rewrite the story of our evolution\", \"category\": \"Animals\", \"description\": \"Researchers have discovered that eagles prey on adult baboons large enough to rival some of our early human ancestors, overturning long-held assumptions about primate predators. The findings suggest that deadly threats from above may have helped shape the evolution of human cooperation and communication.\", \"primary_subject\": \"Eagles hunting human-sized baboons could rewrite the story of our evolution\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261202080908.htm\", \"discovered_at\": \"2026-12-10T17:48:09.708236+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48608369130-1",
+        "topic_id": "023d5c8de2a35df5d2ac65ca"
       }
     ],
     "topic_media": [],
@@ -1130,6 +1305,30 @@
         "retry_at": "2026-12-11T17:29:51.644811+00:00",
         "state": "deferred",
         "topic_id": "1d31cb86368aec4d61a85819"
+      },
+      {
+        "normalized_subject": "axolotl",
+        "normalized_title": "axolotl",
+        "payload": "{\"topic_id\":\"05cf089eb5a3159a11edbc1e\",\"title\":\"Axolotl\",\"category\":\"Animals\",\"description\":\"The axolotl ( ; from Classical Nahuatl: \u0101x\u014dl\u014dtl [a\u02d0\u02c8\u0283o\u02d0lo\u02d0t\u026c] ; Ambystoma mexicanum) is a species of mole salamander. It is neotenic, reaching sexual maturity without undergoing metamorphosis, and the adults remain fully aquatic with obvious external gills. Axolotls may be difficult to distinguish from the larval stage of other neotenic adult mole salamanders, in particular the tiger salamander, or other species such as mudpuppies.\\nAxolotls originally inhabited a system of interconnected wetlands and lakes in the highlands of Mexico. They were known to inhabit the smaller lakes of Xochimilco and Chalco and are presumed to have inhabited the larger lakes of Texcoco and Zumpango. The desiccation of these lakes, initiated by the Aztecs and accelerated during the 20th century, has led to the destruction of much of the axolotl's natural habitat, an area now largely occupied by Mexico City. Wild axolotls have been driven to near extinction by the introduction of invasive species such as tilapia and carp; with a decreasing population of around 50 to 1,000 adult individuals, the species has been assessed as critically endangered by the International Union for Conservation of Nature (IUCN) and is listed under Appendix II of the Convention on International Trade in Endangered Species (CITES).\\nThere currently exists a large captive population of axolotls, with specimens used extensively in scientific research because of their unusual ability to regenerate body parts, including limbs, gills and parts of their eyes and brains. The species is also used as a model organism. As aquarium technology has developed, axolotls have become a common exhibit in zoos and public aquariums, as well as an occasional pet in home aquariums. The axolotl is a popular subject in contemporary culture, in\",\"primary_subject\":\"Axolotl\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Axolotl\",\"discovered_at\":\"2026-12-10T17:48:09.872515+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.85,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"budget: request/token budget exhausted\",\"retry_at\":\"2026-12-11T17:52:29.340637+00:00\",\"popularity\":0,\"narrative_angle\":\"What keeps axolotls from metamorphosing into terrestrial salamanders?\",\"research_query\":\"Axolotl neoteny hormone mechanism\"}",
+        "retry_at": "2026-12-11T17:52:29.340637+00:00",
+        "state": "deferred",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "normalized_subject": "mantis shrimp",
+        "normalized_title": "mantis shrimp",
+        "payload": "{\"topic_id\":\"8fbbf5f26af696a92af20270\",\"title\":\"Mantis shrimp\",\"category\":\"Animals\",\"description\":\"Mantis shrimp are carnivorous marine crustaceans of the order Stomatopoda (from Ancient Greek  \u03c3\u03c4\u03cc\u03bc\u03b1 (st\u00f3ma) 'mouth' and  \u03c0\u03bf\u03cd\u03c2 (po\u00fas) 'foot'). Stomatopods branched off from other members of the class Malacostraca around 400 million years ago, with more than 520 extant species of mantis shrimp known. All living species are in the suborder Unipeltata, which arose around 250 million years ago. They are among the most important predators in many shallow, tropical and subtropical marine habitats. Despite being common in their habitats, they are poorly understood, as many species spend most of their lives sheltering in burrows and holes.\\nDubbed \\\"sea locusts\\\" by ancient Assyrians, \\\"prawn killers\\\" in Australia, and now sometimes referred to as \\\"thumb splitters\\\" due to their ability to inflict painful wounds if handled incautiously, mantis shrimp possess powerful raptorial appendages that are used to attack and kill prey either by spearing, stunning, or dismembering; the shape of these appendages is often used to classify them into groups: extant mantis shrimp either have appendages which form heavily mineralized \\\"clubs\\\" that can strike with great power, or they have sharp, grasping forelimbs used to swiftly seize prey (similar to those of mantises, hence their common name).\",\"primary_subject\":\"Mantis shrimp\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Mantis_shrimp\",\"discovered_at\":\"2026-12-10T17:48:09.990853+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.9,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"http: HTTP 413; provider_code=rate_limit_exceeded\",\"retry_at\":\"2026-12-11T17:49:58.786699+00:00\",\"popularity\":0,\"narrative_angle\":\"How does a mantis shrimp\u2019s club strike deliver a punch faster than a bullet?\",\"research_query\":\"Mantis shrimp club spring mechanism\"}",
+        "retry_at": "2026-12-11T17:49:58.786699+00:00",
+        "state": "deferred",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "normalized_subject": "octopus",
+        "normalized_title": "octopus",
+        "payload": "{\"topic_id\":\"5633c9b8af6d089859afcbec\",\"title\":\"Octopus\",\"category\":\"Animals\",\"description\":\"An octopus (pl.: octopuses or octopodes) is a soft-bodied, eight-limbed mollusc of the order Octopoda (, ok-TOP-\u0259-d\u0259). The order consists of some 300 species and is grouped within the class Cephalopoda with squids, cuttlefish, and nautiloids. Like other cephalopods, an octopus is bilaterally symmetric with two eyes and a beaked mouth at the centre point of the eight limbs. An octopus can radically deform its shape, enabling it to squeeze through small gaps. They trail their appendages behind them as they swim backwards. The siphon is used for respiration and locomotion (by water jet propulsion). Octopuses have a complex nervous system and excellent sight, and are among the most intelligent and behaviourally diverse invertebrates.\\nOctopuses inhabit various ocean habitats, including coral reefs, pelagic waters, and the seabed; some live in the intertidal zone and others at abyssal depths. Most species grow quickly, mature early, and are short-lived. In most species, the male uses a specially-adapted arm to deliver sperm directly into the female's mantle cavity, after which he becomes senescent and dies, while the female deposits fertilised eggs in a den and cares for them until they hatch, after which she also dies. They are predators and hunt crustaceans, bivalves, gastropods and fish. Strategies to defend themselves against their own predators include expelling ink, camouflage, and threat displays, the ability to jet quickly through the water and hide, and deceit. All octopuses are venomous, but only the blue-ringed octopuses are known to be deadly to humans.\\nOctopuses appear in mythology as sea monsters such as the kraken of Norway and the Akkorokamui of the Ainu, and possibly the Gorgons of ancient Greece. A battle with an octopus appears in Victor Hugo's book Toilers\",\"primary_subject\":\"Octopus\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Octopus\",\"discovered_at\":\"2026-12-10T17:48:10.099763+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"budget: request/token budget exhausted\",\"retry_at\":\"2026-12-11T17:54:50.636079+00:00\",\"popularity\":0,\"narrative_angle\":\"How does an octopus\u2019s siphon create a jet that propels it faster than a car?\",\"research_query\":\"Octopus siphon jet propulsion\"}",
+        "retry_at": "2026-12-11T17:54:50.636079+00:00",
+        "state": "deferred",
+        "topic_id": "5633c9b8af6d089859afcbec"
       }
     ],
     "verified_claims": []
