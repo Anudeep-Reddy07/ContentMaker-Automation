@@ -10,6 +10,7 @@ from database.connection import Database
 from database.repository import Repository
 from topics.config import load
 from topics.discovery import Discovery
+from topics.http import USER_AGENT
 from topics.llm import Groq
 from topics.media import Media
 from topics.models import Topic, identity
@@ -51,13 +52,14 @@ async def run(args):
         )
         store = Store(db, engine=engine, semantic_threshold=settings.semantic_duplicate_threshold)
         async with httpx.AsyncClient(
-            headers={"User-Agent": core.settings.app.user_agent}, follow_redirects=False
+            headers={"User-Agent": USER_AGENT}, follow_redirects=False
         ) as client:
             llm = Groq(client, settings, db)
             discovery = Discovery(client, settings)
             researcher = Researcher(
                 Retriever(client, settings, core.settings), llm, settings, store
             )
+            researcher.retriever.wikipedia = discovery.wikipedia
             pipeline = Pipeline(
                 settings,
                 store,

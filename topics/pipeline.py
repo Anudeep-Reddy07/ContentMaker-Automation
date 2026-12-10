@@ -8,8 +8,8 @@ import time
 import uuid
 from pathlib import Path
 
-from topics.llm import Deferred
-from topics.models import Assessments, now
+from topics.assessment import assess
+from topics.models import now
 
 
 def score(assessment, media, reliability, weights):
@@ -60,6 +60,9 @@ class Pipeline:
             [],
         )
         self.errors = []
+        self.assessments = {}
+        self.media_results = {}
+        self.research_attempts = 0
         self.started = time.perf_counter()
         self.full_runs = 0
 
@@ -78,7 +81,16 @@ class Pipeline:
     def checkpoint(self):
         metrics = dict(
             discovered=len(self.discovered),
+            shortlisted=len(self.shortlisted),
+            assessed=len(self.assessments),
+            research_attempted=self.research_attempts,
             researched=len(self.researched),
+            research_verified=sum(r["accepted"] for r in self.researched),
+            media_preflight=sum("preflight" in r for r in self.media_results.values()),
+            media_verified=sum(
+                r.get("accepted_assets", 0) >= self.settings.min_assets
+                for r in self.media_results.values()
+            ),
             selected=len(self.selected),
             full_media_runs=self.full_runs,
             total_seconds=time.perf_counter() - self.started,
@@ -94,6 +106,15 @@ class Pipeline:
             ("selected_topics", self.selected),
             ("rejected_topics", self.rejected),
             ("performance", metrics),
+            ("assessments", self.assessments),
+            ("media_results", self.media_results),
+            (
+                "http_diagnostics",
+                getattr(getattr(self.discovery, "wikipedia", None), "events", [])
+                if hasattr(self.discovery, "wikipedia")
+                and isinstance(getattr(self.discovery.wikipedia, "events", None), list)
+                else [],
+            ),
         ]:
             self.write(self.path / (name + ".json"), data)
         (self.path / "report.html").write_text(
@@ -103,6 +124,10 @@ class Pipeline:
             + "".join("<p>" + html.escape(p["topic"]["title"]) + "</p>" for p in self.selected)
             + "<h2>Deferred / rejected</h2><pre>"
             + html.escape(json.dumps(self.rejected, indent=2))
+            + "</pre><h2>Research evidence and retrieval diagnostics</h2><pre>"
+            + html.escape(json.dumps(self.researched, indent=2))
+            + "</pre><h2>Provider and media outcomes</h2><pre>"
+            + html.escape(json.dumps(self.media_results, indent=2))
             + "</pre>"
         )
 
@@ -138,31 +163,27 @@ class Pipeline:
             assessed = []
             for start in range(0, len(fresh), 6):
                 batch = fresh[start : start + 6]
-                try:
-                    response = await self.llm.ask(
-                        "Assess each topic for a general educational audience and a <=60 second story. Exclude graphic, sexual, hateful, dangerous instructional content, unsupported sensational claims, broad multi-part topics and topics without a clear central subject. Scores are subjective editorial judgments, not probabilities. Return exactly one item per supplied topic ID.",
-                        [t.model_dump() for t in batch],
-                        Assessments,
+                mapping, invalid = await assess(self.llm, batch)
+                for topic in batch:
+                    if topic.topic_id not in mapping:
+                        self.defer(topic, invalid[topic.topic_id])
+                        continue
+                    a = mapping[topic.topic_id]
+                    topic.primary_subject, topic.curiosity_score = a.primary_subject, a.curiosity
+                    topic.narrative_angle, topic.research_query = (
+                        a.narrative_angle,
+                        a.research_query,
                     )
-                    if sorted(a.topic_id for a in response.items) != sorted(
-                        t.topic_id for t in batch
+                    self.assessments[topic.topic_id] = a.model_dump()
+                    if (
+                        not a.suitable
+                        or a.short_form < self.settings.min_short_form
+                        or a.curiosity < self.settings.min_curiosity
                     ):
-                        raise Deferred("assessment IDs do not match input batch")
-                    mapping = {a.topic_id: a for a in response.items}
-                    for topic in batch:
-                        a = mapping[topic.topic_id]
-                        topic.primary_subject, topic.curiosity_score = (
-                            a.primary_subject,
-                            a.curiosity,
-                        )
-                        if not a.suitable or a.short_form < self.settings.min_short_form:
-                            self.transition(topic, "rejected", a.reason)
-                            self.rejected.append(topic.model_dump(mode="json"))
-                        else:
-                            assessed.append((topic, a))
-                except Deferred as exc:
-                    for topic in batch:
-                        self.defer(topic, str(exc))
+                        self.transition(topic, "rejected", a.reason)
+                        self.rejected.append(topic.model_dump(mode="json"))
+                    else:
+                        assessed.append((topic, a))
                 self.checkpoint()
             assessed.sort(
                 key=lambda pair: score(pair[1], 0, 0, self.settings.weights)["total"], reverse=True
@@ -188,6 +209,7 @@ class Pipeline:
                 self.shortlisted.append(topic.model_dump(mode="json"))
                 try:
                     self.transition(topic, "researching")
+                    self.research_attempts += 1
                     research = await self.researcher.run(topic)
                     topic.research_status = (
                         "verified" if research.accepted else "insufficient_evidence"
@@ -195,10 +217,15 @@ class Pipeline:
                     self.researched.append(research.model_dump(mode="json"))
                     if not research.accepted:
                         # Missing/access-blocked evidence is retryable; disputes remain explicit.
-                        self.defer(topic, "central claims lack two independent credible sources")
+                        self.defer(
+                            topic,
+                            research.failure_reason
+                            or "central claims lack two independent credible sources",
+                        )
                         continue
                     self.transition(topic, "researched")
                     preflight = await self.media.preflight(topic, research.claims)
+                    self.media_results[topic.topic_id] = dict(preflight=preflight)
                     scores = score(
                         assessment,
                         min(1, preflight["eligible_estimate"] / 6),
@@ -213,7 +240,7 @@ class Pipeline:
                         continue
                     ready.append((topic, assessment, research, scores))
                 except Exception as exc:
-                    self.defer(topic, str(exc) if isinstance(exc, Deferred) else type(exc).__name__)
+                    self.defer(topic, str(exc))
                 finally:
                     self.checkpoint()
             ready.sort(key=lambda item: item[3]["total"], reverse=True)
@@ -227,6 +254,12 @@ class Pipeline:
                 self.full_runs += 1
                 try:
                     assets = await self.media.retrieve(topic, research.claims)
+                    self.media_results.setdefault(topic.topic_id, {})["accepted_assets"] = len(
+                        assets
+                    )
+                    detail = getattr(self.media, "last_report", None)
+                    if isinstance(detail, dict):
+                        self.media_results[topic.topic_id]["retrieval"] = detail
                     topic.media_status = (
                         "verified"
                         if len(assets) >= self.settings.min_assets
@@ -262,7 +295,7 @@ class Pipeline:
                     self.write(self.path / "topic_packages" / (topic.topic_id + ".json"), package)
                     self.selected.append(package)
                 except Exception as exc:
-                    self.defer(topic, str(exc) if isinstance(exc, Deferred) else type(exc).__name__)
+                    self.defer(topic, str(exc))
                 finally:
                     self.checkpoint()
             return self.path

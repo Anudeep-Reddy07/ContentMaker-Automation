@@ -58,6 +58,8 @@ class Topic(Model):
     reason: str | None = None
     retry_at: str | None = None
     popularity: int = 0
+    narrative_angle: str = ""
+    research_query: str = ""
 
 
 class Assessment(Model):
@@ -69,6 +71,7 @@ class Assessment(Model):
     suitable: bool
     reason: str
     narrative_angle: str
+    research_query: str = ""
 
 
 class Assessments(Model):
@@ -86,6 +89,10 @@ class Source(Model):
     canonical_url: str
     links: list[str] = Field(default_factory=list)
     author: str | None = None
+    relevance: float = 0
+    source_kind: str = "article"
+    origin_id: str | None = None
+    references: list[str] = Field(default_factory=list)
 
 
 class Citation(Model):
@@ -123,3 +130,5 @@ class Research(Model):
     claims: list[Claim]
     accepted: bool
     errors: list[str] = Field(default_factory=list)
+    retrieval_log: list[dict] = Field(default_factory=list)
+    failure_reason: str | None = None

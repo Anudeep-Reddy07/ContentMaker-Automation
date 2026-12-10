@@ -1,0 +1,78 @@
+"""Per-entry assessment recovery with short run-local IDs."""
+
+from collections import Counter
+
+from pydantic import Field, ValidationError
+
+from topics.llm import Deferred
+from topics.models import Assessment, Model
+
+
+class AssessmentBatch(Model):
+    # Validate entries separately so one malformed score never discards its peers.
+    items: list[dict] = Field(default_factory=list)
+
+
+INSTRUCTION = """Act as an educational YouTube Shorts editor. Use the supplied short IDs exactly.
+Choose one specific curiosity-driven question or surprising mechanism explainable in 45-60 seconds.
+For a broad subject, propose a narrow angle grounded in the supplied background, not invented facts.
+The primary_subject must be a concrete visually recognizable entity (e.g. axolotl, not regeneration).
+Reject routine appointments, fellowships, meetings, product/institutional announcements, generic overviews,
+low-interest daily news, health advice, dangerous instructions and unverified sensational claims.
+Reject if you cannot describe a clear surprising payoff in one sentence or it needs multiple stories.
+Scores are editorial judgments, not probabilities: .8+ curiosity requires an unusual, memorable payoff;
+.5 is ordinary educational background; below .5 is routine news. Be selective.
+Return items with topic_id, primary_subject, curiosity (0..1), novelty (0..1), short_form (0..1),
+suitable (boolean), reason, narrative_angle (a specific question/premise, not a script),
+research_query (subject plus the key mechanism, at most 10 words).
+Do not invent quotations, evidence or source URLs. Return one item per input ID."""
+
+
+async def assess(llm, topics):
+    mapping = {f"T{i + 1}": topic for i, topic in enumerate(topics)}
+    pending, valid, errors = dict(mapping), {}, {}
+    for _attempt in range(2):
+        if not pending:
+            break
+        try:
+            response = await llm.ask(
+                INSTRUCTION,
+                [
+                    dict(
+                        topic_id=key,
+                        title=t.title,
+                        description=t.description[:1400],
+                        category=t.category,
+                    )
+                    for key, t in pending.items()
+                ],
+                AssessmentBatch,
+            )
+        except Deferred as exc:
+            for key in pending:
+                errors[mapping[key].topic_id] = str(exc)
+            break
+        # Accept original IDs only as a backwards-compatible exact identity; never positional guessing.
+        reverse = {t.topic_id: key for key, t in pending.items()}
+        items = [item.model_dump() if isinstance(item, Model) else item for item in response.items]
+        counts = Counter(reverse.get(item.get("topic_id"), item.get("topic_id")) for item in items)
+        for item in items:
+            key = reverse.get(item.get("topic_id"), item.get("topic_id"))
+            if key not in pending or counts[key] != 1:
+                continue
+            try:
+                value = Assessment.model_validate(dict(item, topic_id=mapping[key].topic_id))
+            except ValidationError as exc:
+                errors[mapping[key].topic_id] = "assessment schema: " + str(
+                    exc.errors(include_input=False)[:2]
+                )
+                continue
+            valid[value.topic_id] = value
+            errors.pop(value.topic_id, None)
+            pending.pop(key)
+    for key in pending:
+        errors.setdefault(
+            mapping[key].topic_id,
+            "assessment missing, duplicate or invalid ID after bounded recovery",
+        )
+    return valid, errors

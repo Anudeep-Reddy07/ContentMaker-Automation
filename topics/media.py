@@ -41,6 +41,7 @@ def distinct_accepted(candidates):
 class Media:
     def __init__(self, config, repository, client, run_id):
         self.config, self.repository, self.client, self.run_id = config, repository, client, run_id
+        self.last_report = {}
         self.providers = build_providers(config.settings, client, config)
 
     async def preflight(self, topic, claims):
@@ -69,6 +70,14 @@ class Media:
         return dict(
             eligible_estimate=len(candidates),
             candidates=list(candidates.values()),
+            providers={
+                name: dict(
+                    enabled=cfg.enabled,
+                    available=name in self.providers,
+                    requires_key=cfg.requires_key,
+                )
+                for name, cfg in self.config.providers.providers.items()
+            },
             errors=errors,
             queries=queries(topic, claims),
         )
@@ -87,6 +96,12 @@ class Media:
             ),
             repository=self.repository,
         ).run()
+        self.last_report = dict(
+            counts=getattr(report, "counts", {}),
+            provider_stats=[s.model_dump() for s in getattr(report, "provider_stats", [])],
+            gates=getattr(report, "gate_summary", {}),
+            warnings=getattr(report, "warnings", []),
+        )
         assets = distinct_accepted(report.accepted)
         result = []
         for asset in assets:

@@ -6,6 +6,7 @@ from urllib.parse import quote
 
 import feedparser
 
+from topics.http import Wikipedia, failure
 from topics.models import Topic, identity
 
 WIKI = "https://en.wikipedia.org/w/api.php"
@@ -15,13 +16,10 @@ class Discovery:
     def __init__(self, client, settings):
         self.client, self.settings = client, settings
         self.errors = []
+        self.wikipedia = Wikipedia(client)
 
     async def wiki(self, **params):
-        response = await self.client.get(
-            WIKI, params={"format": "json", "formatversion": 2, **params}, timeout=25
-        )
-        response.raise_for_status()
-        return response.json()
+        return await self.wikipedia.query(**params)
 
     async def article(self, title, category, source="wikipedia", popularity=0):
         data = await self.wiki(
@@ -73,7 +71,14 @@ class Discovery:
                             )
                         )
             except Exception as exc:
-                self.errors.append(f"{name} RSS: {type(exc).__name__}")
+                self.errors.append(f"{name} RSS: {failure(exc, feed)}")
+        for title in cfg.evergreen[: max(1, limit // 2)]:
+            try:
+                item = await self.article(title, name)
+                if item:
+                    topics.append(item)
+            except Exception as exc:
+                self.errors.append(f"{name} evergreen: {failure(exc)}")
         topics.extend(feed_topics[: max(1, limit // 2)])
         for seed in cfg.wikipedia:
             if len(topics) >= limit:
@@ -97,7 +102,7 @@ class Discovery:
                     if topic:
                         topics.append(topic)
             except Exception as exc:
-                self.errors.append(f"{name} Wikipedia: {type(exc).__name__}")
+                self.errors.append(f"{name} Wikipedia: {failure(exc, WIKI)}")
         known = {t.topic_id for t in topics}
         topics.extend(t for t in feed_topics if t.topic_id not in known)
         return list({t.topic_id: t for t in topics}.values())[:limit]
@@ -129,5 +134,5 @@ class Discovery:
                 if topic.title in popular:
                     topic.classification, topic.popularity = "trending", popular[topic.title]
         except Exception as exc:
-            self.errors.append(f"Pageviews: {type(exc).__name__}")
+            self.errors.append(f"Pageviews: {failure(exc, url)}")
         return list({t.topic_id: t for t in topics}.values())[:count]

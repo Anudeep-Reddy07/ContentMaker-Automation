@@ -1,12 +1,14 @@
 model: openai/gpt-oss-20b
 categories:
   Animals:
+    evergreen: [Axolotl, Mantis shrimp, Octopus]
     wikipedia: [Animal adaptations, Unusual mammals, Animal intelligence]
     feeds: [https://www.sciencedaily.com/rss/plants_animals/animals.xml]
   Science:
     wikipedia: [Scientific discoveries, Physical phenomena]
     feeds: [https://www.sciencedaily.com/rss/top/science.xml]
   Space:
+    evergreen: [Enceladus, Olympus Mons, Venus]
     wikipedia: [Astronomical phenomena, Moons of Saturn]
     feeds: [https://www.nasa.gov/feed/]
   Technology:
@@ -18,6 +20,7 @@ categories:
   Geography:
     wikipedia: [Extreme points of Earth, Landforms]
   Nature:
+    evergreen: [Bioluminescence, Giant sequoia, Tardigrade]
     wikipedia: [Natural phenomena, Bioluminescent organisms]
     feeds: [https://www.sciencedaily.com/rss/earth_climate.xml]
   Unusual facts:

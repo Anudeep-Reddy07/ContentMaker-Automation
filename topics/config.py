@@ -11,6 +11,7 @@ from topics.models import Model
 
 class Category(Model):
     wikipedia: list[str]
+    evergreen: list[str] = Field(default_factory=list)
     feeds: list[str] = Field(default_factory=list)
 
 
@@ -27,6 +28,9 @@ class Settings(Model):
     completion_tokens: int = Field(default=3000, ge=500, le=8000)
     source_limit: int = Field(default=6, ge=2, le=12)
     min_assets: int = Field(default=3, ge=3)
+    min_curiosity: float = Field(default=0.65, ge=0, le=1)
+    index_requests: int = Field(default=2, ge=0, le=4)
+    research_timeout_s: int = Field(default=240, ge=30, le=600)
     min_short_form: float = Field(default=0.6, ge=0, le=1)
     semantic_duplicate_threshold: float = Field(default=0.96, ge=0, le=1)
     weights: dict[str, float] = Field(

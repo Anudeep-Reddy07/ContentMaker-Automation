@@ -24,17 +24,21 @@ class Store:
             self.save(topic)
 
     def duplicate(self, topic):
-        rows = self.db.query("SELECT * FROM topics")
-        for row in rows:
-            retry = row["retry_at"]
-            # Retryable discoveries resume the same identity after cooldown.
+        rows = []
+        for row in self.db.query("SELECT * FROM topics"):
+            # Cooldown applies to the topic, not just its current spelling/ID.
             if (
-                row["topic_id"] == topic.topic_id
-                and row["state"] in {"deferred", "failed"}
-                and retry
-                and retry <= now()
+                row["state"] in {"deferred", "failed"}
+                and row["retry_at"]
+                and row["retry_at"] <= now()
             ):
                 continue
+            if row["state"] == "discovered":
+                discovered = Topic.model_validate_json(row["payload"]).discovered_at
+                if datetime.now(UTC) - datetime.fromisoformat(discovered) >= timedelta(hours=24):
+                    continue
+            rows.append(row)
+        for row in rows:
             title, subject = normalize(topic.title), normalize(topic.primary_subject)
             if (
                 title == row["normalized_title"]
@@ -42,17 +46,6 @@ class Store:
                 or SequenceMatcher(None, title, row["normalized_title"]).ratio() >= 0.9
             ):
                 return row["topic_id"]
-        if self.engine and rows:
-            rows = [
-                r
-                for r in rows
-                if not (
-                    r["topic_id"] == topic.topic_id
-                    and r["state"] in {"deferred", "failed"}
-                    and r["retry_at"]
-                    and r["retry_at"] <= now()
-                )
-            ]
         if self.engine and rows:
             vectors = self.engine.encode_texts(
                 [topic.title] + [json.loads(r["payload"])["title"] for r in rows]

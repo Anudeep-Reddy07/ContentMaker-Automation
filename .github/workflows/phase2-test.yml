@@ -99,6 +99,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: phase2-${{ github.run_id }}-${{ github.run_attempt }}
-          path: outputs/phase2-*/
+          path: |
+            outputs/phase2-*/
+            outputs/phase2-*/execution.log
+          include-hidden-files: true
           retention-days: 14
           if-no-files-found: warn

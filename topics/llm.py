@@ -1,4 +1,4 @@
-"""One bounded Groq JSON client. No fallback provider or synthetic responses."""
+"""One bounded, observable Groq JSON client; no paid-service fallback."""
 
 import asyncio
 import hashlib
@@ -6,10 +6,13 @@ import json
 import os
 
 import httpx
+from pydantic import ValidationError
 
 
 class Deferred(RuntimeError):
-    pass
+    def __init__(self, message, code="deferred"):
+        self.code = code
+        super().__init__(f"{code}: {message}" if code != "deferred" else message)
 
 
 class Groq:
@@ -18,29 +21,35 @@ class Groq:
     def __init__(self, client, settings, db):
         self.client, self.settings, self.db = client, settings, db
         self.requests = self.tokens = self.reserved_tokens = self.cache_hits = 0
+        self.model_checks = 0
         self.validated = False
         self.usage = []
+        self.attempts = []
 
     @property
     def headers(self):
         key = os.getenv("GROQ_API_KEY")
         if not key:
-            raise Deferred("GROQ_API_KEY is not configured")
+            raise Deferred("GROQ_API_KEY is not configured", "credentials")
         return {"Authorization": "Bearer " + key}
 
     async def validate_model(self):
         if self.validated:
             return
+        headers = self.headers
         try:
-            response = await self.client.get(
-                self.base + "/models", headers=self.headers, timeout=20
-            )
+            self.model_checks += 1
+            response = await self.client.get(self.base + "/models", headers=headers, timeout=20)
             response.raise_for_status()
             if self.settings.model not in {m["id"] for m in response.json()["data"]}:
-                raise Deferred("configured Groq model is unavailable; set GROQ_MODEL")
+                raise Deferred("configured Groq model is unavailable; set GROQ_MODEL", "model")
             self.validated = True
+        except httpx.HTTPStatusError as exc:
+            raise Deferred(f"model endpoint HTTP {exc.response.status_code}", "model_http") from exc
+        except httpx.TimeoutException as exc:
+            raise Deferred("model endpoint timeout", "timeout") from exc
         except (httpx.HTTPError, ValueError, KeyError) as exc:
-            raise Deferred("Groq model availability check failed") from exc
+            raise Deferred("model availability response failed", "model_response") from exc
 
     async def ask(self, instruction, payload, schema):
         system = (
@@ -54,19 +63,37 @@ class Groq:
         key = hashlib.sha256((self.settings.model + system + user).encode()).hexdigest()
         cached = self.db.query("SELECT payload FROM llm_cache WHERE cache_key=?", (key,))
         if cached:
-            self.cache_hits += 1
-            return schema.model_validate_json(cached[0]["payload"])
+            try:
+                result = schema.model_validate_json(cached[0]["payload"])
+                self.cache_hits += 1
+                return result
+            except ValidationError:
+                pass
         await self.validate_model()
-        # UTF-8 bytes are a conservative upper bound for tokenized input; include framing.
-        reservation = len((system + user).encode()) + self.settings.completion_tokens + 256
+        cap = self.settings.completion_tokens
+        feedback = ""
+        last = None
         for attempt in range(3):
+            reservation = len((system + user + feedback).encode()) + cap + 256
             if (
                 self.requests >= self.settings.request_budget
                 or self.reserved_tokens + reservation > self.settings.token_budget
             ):
-                raise Deferred("Groq request/token budget exhausted")
+                raise Deferred("request/token budget exhausted", "budget")
             self.requests += 1
             self.reserved_tokens += reservation
+            event = dict(
+                request=self.requests,
+                attempt=attempt + 1,
+                schema=schema.__name__,
+                status=None,
+                outcome="pending",
+                reported_tokens=None,
+                reserved_tokens=reservation,
+            )
+            self.attempts.append(event)
+            delay = 2**attempt
+            retry = True
             try:
                 response = await self.client.post(
                     self.base + "/chat/completions",
@@ -74,54 +101,113 @@ class Groq:
                     json={
                         "model": self.settings.model,
                         "messages": [
-                            {"role": "system", "content": system},
+                            {"role": "system", "content": system + feedback},
                             {"role": "user", "content": user},
                         ],
                         "response_format": {"type": "json_object"},
-                        "max_completion_tokens": self.settings.completion_tokens,
+                        "max_completion_tokens": cap,
                         "temperature": 0,
                     },
                     timeout=60,
                 )
-                if response.status_code == 429 or response.status_code >= 500:
-                    delay = response.headers.get("retry-after", "2")
-                    try:
-                        delay = min(20, max(0, float(delay)))
-                    except ValueError:
-                        delay = 2
-                    if attempt < 2:
-                        await asyncio.sleep(delay)
-                        continue
-                response.raise_for_status()
-                body = response.json()
+                event["status"] = response.status_code
+                event["request_id"] = response.headers.get("x-request-id")
+                try:
+                    body = response.json()
+                except ValueError:
+                    body = {}
+                if not isinstance(body, dict):
+                    raise Deferred("response envelope is not a JSON object", "json")
                 used = body.get("usage", {}).get("total_tokens")
                 if isinstance(used, int) and used >= 0:
                     self.tokens += used
                     self.reserved_tokens += used - reservation
-                self.usage.append(body.get("usage", {}))
-                result = schema.model_validate_json(body["choices"][0]["message"]["content"])
+                    event["reported_tokens"] = used
+                    event["reserved_tokens"] = 0
+                    self.usage.append(body["usage"])
+                elif response.status_code in {401, 403, 404, 429}:
+                    # Explicit rejection before inference. Other unknown usage stays reserved.
+                    self.reserved_tokens -= reservation
+                    event["reported_tokens"] = 0
+                    event["reserved_tokens"] = 0
+                if response.status_code == 429:
+                    try:
+                        delay = max(0, float(response.headers.get("retry-after", "2")))
+                    except ValueError:
+                        delay = 2
+                    retry = delay <= 20
+                    raise Deferred("HTTP 429; retry-after=" + str(delay), "rate_limit")
+                if response.status_code >= 400:
+                    retry = response.status_code >= 500
+                    detail = body.get("error", {})
+                    event["provider_code"] = (
+                        detail.get("code") if isinstance(detail, dict) else None
+                    )
+                    if event["provider_code"] == "json_validate_failed":
+                        retry = True
+                        raise Deferred(
+                            "provider could not generate valid JSON; usage unknown unless reported",
+                            "json",
+                        )
+                    raise Deferred(
+                        f"HTTP {response.status_code}; provider_code={event.get('provider_code')}",
+                        "http",
+                    )
+                choices = body.get("choices", [])
+                if not choices:
+                    raise Deferred("missing choices in response", "json")
+                choice = choices[0]
+                event["finish_reason"] = choice.get("finish_reason")
+                if choice.get("finish_reason") == "length":
+                    cap = min(8000, cap * 2)
+                    raise Deferred("completion reached token limit", "truncation")
+                content = choice.get("message", {}).get("content")
+                try:
+                    parsed = json.loads(content)
+                except (ValueError, TypeError) as exc:
+                    raise Deferred("completion is not valid JSON", "json") from exc
+                try:
+                    result = schema.model_validate(parsed)
+                except ValidationError as exc:
+                    details = [
+                        {"loc": e["loc"], "type": e["type"]}
+                        for e in exc.errors(include_input=False)[:6]
+                    ]
+                    feedback = "\nCorrect the previous schema errors: " + json.dumps(details)
+                    raise Deferred(json.dumps(details), "schema") from exc
+                event["outcome"] = "success"
                 with self.db.cursor() as cur:
                     cur.execute(
                         "INSERT OR REPLACE INTO llm_cache VALUES (?,?)",
                         (key, result.model_dump_json()),
                     )
                 return result
-            except (httpx.TimeoutException, httpx.TransportError) as exc:
-                if attempt < 2:
-                    await asyncio.sleep(2**attempt)
-                    continue
-                raise Deferred("Groq transport failed") from exc
-            except (httpx.HTTPError, ValueError, KeyError, IndexError) as exc:
-                raise Deferred("Groq unavailable or invalid structured response") from exc
-        raise Deferred("Groq retries exhausted")
+            except httpx.TimeoutException:
+                last = Deferred("completion timed out; usage unknown", "timeout")
+            except httpx.TransportError:
+                last = Deferred("transport failed; usage unknown", "transport")
+            except asyncio.CancelledError:
+                event["outcome"] = "cancelled_unknown_usage"
+                raise
+            except Deferred as exc:
+                last = exc
+            event["outcome"] = last.code
+            event["detail"] = str(last)
+            if not retry or attempt == 2:
+                raise last
+            await asyncio.sleep(min(delay, 20))
+        raise last
 
     def metrics(self):
         return dict(
             model=self.settings.model,
             model_verified=self.validated,
+            model_checks=self.model_checks,
             requests=self.requests,
             tokens=self.tokens,
             charged_or_reserved_tokens=self.reserved_tokens,
+            unknown_usage_attempts=sum(e["reported_tokens"] is None for e in self.attempts),
             cache_hits=self.cache_hits,
             usage=self.usage,
+            attempts=self.attempts,
         )
