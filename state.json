@@ -2,7 +2,178 @@
   "tables": {
     "llm_cache": [],
     "production_status": [],
-    "research_sources": [],
+    "research_sources": [
+      {
+        "payload": "{\"url\": \"https://www.smithsonianmag.com/history/this-best-selling-1579-book-offered-advice-on-just-about-everything-from-weight-loss-to-alchemy-to-killing-bugs-180989942/\", \"title\": \"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\", \"publisher\": \"Smithsonian\", \"credible\": true, \"publication_date\": \"2026-12-07\", \"retrieved_at\": \"2026-12-10T17:29:53.729102+00:00\", \"canonical_url\": \"https://www.smithsonianmag.com/history/this-best-selling-1579-book-offered-advice-on-just-about-everything-from-weight-loss-to-alchemy-to-killing-bugs-180989942/\", \"author\": \"James Fox; The Conversation\"}",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1",
+        "url": "https://www.smithsonianmag.com/history/this-best-selling-1579-book-offered-advice-on-just-about-everything-from-weight-loss-to-alchemy-to-killing-bugs-180989942/"
+      },
+      {
+        "payload": "{\"url\": \"https://www.smithsonianmag.com/category/smart-news/\", \"title\": \"Smart News\", \"publisher\": \"Smithsonian\", \"credible\": true, \"publication_date\": \"2026-12-10\", \"retrieved_at\": \"2026-12-10T17:30:08.916349+00:00\", \"canonical_url\": \"https://www.smithsonianmag.com/category/smart-news/\", \"author\": \"Smithsonian Magazine\"}",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1",
+        "url": "https://www.smithsonianmag.com/category/smart-news/"
+      },
+      {
+        "payload": "{\"url\": \"https://www.smithsonianmag.com/category/history/\", \"title\": \"History\", \"publisher\": \"Smithsonian\", \"credible\": true, \"publication_date\": \"2026-12-04\", \"retrieved_at\": \"2026-12-10T17:30:10.041014+00:00\", \"canonical_url\": \"https://www.smithsonianmag.com/category/history/\", \"author\": \"Smithsonian Magazine\"}",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1",
+        "url": "https://www.smithsonianmag.com/category/history/"
+      },
+      {
+        "payload": "{\"url\": \"https://www.smithsonianmag.com/category/science-nature/\", \"title\": \"Science\", \"publisher\": \"Smithsonian\", \"credible\": true, \"publication_date\": \"2026-11-30\", \"retrieved_at\": \"2026-12-10T17:30:11.141507+00:00\", \"canonical_url\": \"https://www.smithsonianmag.com/category/science-nature/\", \"author\": \"Smithsonian Magazine\"}",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1",
+        "url": "https://www.smithsonianmag.com/category/science-nature/"
+      },
+      {
+        "payload": "{\"url\": \"https://www.smithsonianmag.com/category/innovation/\", \"title\": \"Innovation\", \"publisher\": \"Smithsonian\", \"credible\": true, \"publication_date\": \"2026-11-13\", \"retrieved_at\": \"2026-12-10T17:30:12.266692+00:00\", \"canonical_url\": \"https://www.smithsonianmag.com/category/innovation/\", \"author\": \"Smithsonian Magazine\"}",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1",
+        "url": "https://www.smithsonianmag.com/category/innovation/"
+      },
+      {
+        "payload": "{\"url\": \"https://www.smithsonianmag.com/category/arts-culture/\", \"title\": \"Arts & Culture\", \"publisher\": \"Smithsonian\", \"credible\": true, \"publication_date\": \"2026-11-20\", \"retrieved_at\": \"2026-12-10T17:30:13.356145+00:00\", \"canonical_url\": \"https://www.smithsonianmag.com/category/arts-culture/\", \"author\": \"Smithsonian Magazine\"}",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1",
+        "url": "https://www.smithsonianmag.com/category/arts-culture/"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Extremes_on_Earth\", \"title\": \"Extremes on Earth\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2004-06-19\", \"retrieved_at\": \"2026-12-10T17:30:15.427489+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Extremes_on_Earth\", \"author\": null}",
+        "topic_id": "d28dc0819c044cb5800d2509",
+        "url": "https://en.wikipedia.org/wiki/Extremes_on_Earth"
+      },
+      {
+        "payload": "{\"url\": \"https://www.nationalgeographic.com/science/article/new-height-of-mount-everest-announced-by-china-and-nepal\", \"title\": \"Mount Everest is more than two feet taller, China and Nepal announce\", \"publisher\": \"National Geographic\", \"credible\": true, \"publication_date\": \"2021-09-02\", \"retrieved_at\": \"2026-12-10T17:30:18.909002+00:00\", \"canonical_url\": \"https://www.nationalgeographic.com/science/article/new-height-of-mount-everest-announced-by-china-and-nepal\", \"author\": \"Freddie Wilkinson\"}",
+        "topic_id": "d28dc0819c044cb5800d2509",
+        "url": "https://www.nationalgeographic.com/science/article/new-height-of-mount-everest-announced-by-china-and-nepal"
+      },
+      {
+        "payload": "{\"url\": \"https://www.bbc.com/news/science-environment-50753113\", \"title\": \"Denman Glacier: Deepest point on land found in Antarctica\", \"publisher\": \"BBC\", \"credible\": true, \"publication_date\": \"2019-12-12\", \"retrieved_at\": \"2026-12-10T17:30:20.362960+00:00\", \"canonical_url\": \"https://www.bbc.com/news/science-environment-50753113\", \"author\": \"Jonathan Amos\"}",
+        "topic_id": "d28dc0819c044cb5800d2509",
+        "url": "https://www.bbc.com/news/science-environment-50753113"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2013/01/130127134210.htm\", \"title\": \"Cities affect temperatures for thousands of miles\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-08\", \"retrieved_at\": \"2026-12-10T17:30:31.393398+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2013/01/130127134210.htm\", \"author\": null}",
+        "topic_id": "d28dc0819c044cb5800d2509",
+        "url": "https://www.sciencedaily.com/releases/2013/01/130127134210.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://oceanservice.noaa.gov/facts/nemo.html\", \"title\": \"Where is Point Nemo?\", \"publisher\": \"NOAA\", \"credible\": true, \"publication_date\": \"2013-06-01\", \"retrieved_at\": \"2026-12-10T17:30:37.746405+00:00\", \"canonical_url\": \"https://oceanservice.noaa.gov/facts/nemo.html\", \"author\": \"US Department; National Oceanic; Atmospheric Administration\"}",
+        "topic_id": "d28dc0819c044cb5800d2509",
+        "url": "https://oceanservice.noaa.gov/facts/nemo.html"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261209235651.htm\", \"title\": \"Modern cars emit less pollution, but their exhaust holds a toxic surprise\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-10\", \"retrieved_at\": \"2026-12-10T17:30:41.421335+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2026/12/261209235651.htm\", \"author\": null}",
+        "topic_id": "f9be45ca5f7ac971f485b13e",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261209235651.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/newsfeeds.htm\", \"title\": \"RSS Newsfeeds\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-11-26\", \"retrieved_at\": \"2026-12-10T17:30:42.744753+00:00\", \"canonical_url\": \"https://www.sciencedaily.com\", \"author\": null}",
+        "topic_id": "f9be45ca5f7ac971f485b13e",
+        "url": "https://www.sciencedaily.com/newsfeeds.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/news/matter_energy/\", \"title\": \"Matter & Energy News\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-10\", \"retrieved_at\": \"2026-12-10T17:30:43.998165+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/news/matter_energy/\", \"author\": null}",
+        "topic_id": "f9be45ca5f7ac971f485b13e",
+        "url": "https://www.sciencedaily.com/news/matter_energy/"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/news/matter_energy/chemistry/\", \"title\": \"Chemistry News\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-10\", \"retrieved_at\": \"2026-12-10T17:30:45.248027+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/news/matter_energy/chemistry/\", \"author\": null}",
+        "topic_id": "f9be45ca5f7ac971f485b13e",
+        "url": "https://www.sciencedaily.com/news/matter_energy/chemistry/"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/news/matter_energy/energy_and_resources/\", \"title\": \"Energy and Resources News\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-10\", \"retrieved_at\": \"2026-12-10T17:30:46.507724+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/news/matter_energy/energy_and_resources/\", \"author\": null}",
+        "topic_id": "f9be45ca5f7ac971f485b13e",
+        "url": "https://www.sciencedaily.com/news/matter_energy/energy_and_resources/"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/news/matter_energy/automotive_and_transportation/\", \"title\": \"Automotive and Transportation News\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-10\", \"retrieved_at\": \"2026-12-10T17:30:47.759384+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/news/matter_energy/automotive_and_transportation/\", \"author\": null}",
+        "topic_id": "f9be45ca5f7ac971f485b13e",
+        "url": "https://www.sciencedaily.com/news/matter_energy/automotive_and_transportation/"
+      },
+      {
+        "payload": "{\"url\": \"https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331\", \"title\": \"Tom\\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\", \"publisher\": \"MIT\", \"credible\": true, \"publication_date\": \"2026-03-31\", \"retrieved_at\": \"2026-12-10T17:30:49.247545+00:00\", \"canonical_url\": \"https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331\", \"author\": \"Franklin Hadley; Institute\"}",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535",
+        "url": "https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331"
+      },
+      {
+        "payload": "{\"url\": \"https://news.mit.edu/topic/machine-learning\", \"title\": \"Machine learning\", \"publisher\": \"MIT\", \"credible\": true, \"publication_date\": \"2026-11-19\", \"retrieved_at\": \"2026-12-10T17:30:55.143360+00:00\", \"canonical_url\": \"https://news.mit.edu/topic/machine-learning\", \"author\": null}",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535",
+        "url": "https://news.mit.edu/topic/machine-learning"
+      },
+      {
+        "payload": "{\"url\": \"https://news.mit.edu/topic/sustainability\", \"title\": \"Sustainability\", \"publisher\": \"MIT\", \"credible\": true, \"publication_date\": \"2026-10-30\", \"retrieved_at\": \"2026-12-10T17:30:56.750516+00:00\", \"canonical_url\": \"https://news.mit.edu/topic/sustainability\", \"author\": null}",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535",
+        "url": "https://news.mit.edu/topic/sustainability"
+      },
+      {
+        "payload": "{\"url\": \"https://news.mit.edu/topic/startups\", \"title\": \"Startups\", \"publisher\": \"MIT\", \"credible\": true, \"publication_date\": \"2026-08-31\", \"retrieved_at\": \"2026-12-10T17:30:57.900360+00:00\", \"canonical_url\": \"https://news.mit.edu/topic/startups\", \"author\": null}",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535",
+        "url": "https://news.mit.edu/topic/startups"
+      },
+      {
+        "payload": "{\"url\": \"https://news.mit.edu/topic/black-holes\", \"title\": \"Black holes\", \"publisher\": \"MIT\", \"credible\": true, \"publication_date\": \"2025-02-18\", \"retrieved_at\": \"2026-12-10T17:30:59.021557+00:00\", \"canonical_url\": \"https://news.mit.edu/topic/black-holes\", \"author\": null}",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535",
+        "url": "https://news.mit.edu/topic/black-holes"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Survival_skills\", \"title\": \"Survival skills\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2004-10-22\", \"retrieved_at\": \"2026-12-10T17:31:00.511267+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Survival_skills\", \"author\": \"Authority control databases International FAST National United States Japan Spain Poland Other NARA\"}",
+        "topic_id": "358b523469d9e397f6325d48",
+        "url": "https://en.wikipedia.org/wiki/Survival_skills"
+      },
+      {
+        "payload": "{\"url\": \"https://www.usgs.gov/water-science-school/science/water-you-water-and-human-body?qt-science_center_objects=0\", \"title\": \"The Water in You: Water and the Human Body\", \"publisher\": \"USGS\", \"credible\": true, \"publication_date\": \"2019-05-22\", \"retrieved_at\": \"2026-12-10T17:31:05.137076+00:00\", \"canonical_url\": \"https://www.usgs.gov/water-science-school/science/water-you-water-and-human-body\", \"author\": null}",
+        "topic_id": "358b523469d9e397f6325d48",
+        "url": "https://www.usgs.gov/water-science-school/science/water-you-water-and-human-body?qt-science_center_objects=0"
+      },
+      {
+        "payload": "{\"url\": \"https://www.usgs.gov/science/science-explorer\", \"title\": \"Science Explorer\", \"publisher\": \"USGS\", \"credible\": true, \"publication_date\": \"2007-01-01\", \"retrieved_at\": \"2026-12-10T17:31:10.043010+00:00\", \"canonical_url\": \"https://www.usgs.gov/science/science-explorer\", \"author\": null}",
+        "topic_id": "358b523469d9e397f6325d48",
+        "url": "https://www.usgs.gov/science/science-explorer"
+      },
+      {
+        "payload": "{\"url\": \"https://www.usgs.gov/science/science-explorer/biology\", \"title\": \"Biology\", \"publisher\": \"USGS\", \"credible\": true, \"publication_date\": \"2016-04-12\", \"retrieved_at\": \"2026-12-10T17:31:12.631444+00:00\", \"canonical_url\": \"https://www.usgs.gov/science/science-explorer/biology\", \"author\": null}",
+        "topic_id": "358b523469d9e397f6325d48",
+        "url": "https://www.usgs.gov/science/science-explorer/biology"
+      },
+      {
+        "payload": "{\"url\": \"https://www.usgs.gov/science/science-explorer/climate\", \"title\": \"Climate\", \"publisher\": \"USGS\", \"credible\": true, \"publication_date\": \"2023-04-27\", \"retrieved_at\": \"2026-12-10T17:31:15.648896+00:00\", \"canonical_url\": \"https://www.usgs.gov/science/science-explorer/climate\", \"author\": null}",
+        "topic_id": "358b523469d9e397f6325d48",
+        "url": "https://www.usgs.gov/science/science-explorer/climate"
+      },
+      {
+        "payload": "{\"url\": \"https://www.usgs.gov/science/science-explorer/coasts\", \"title\": \"Coasts\", \"publisher\": \"USGS\", \"credible\": true, \"publication_date\": null, \"retrieved_at\": \"2026-12-10T17:31:18.336999+00:00\", \"canonical_url\": \"https://www.usgs.gov/science/science-explorer/coasts\", \"author\": null}",
+        "topic_id": "358b523469d9e397f6325d48",
+        "url": "https://www.usgs.gov/science/science-explorer/coasts"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Exploration\", \"title\": \"Exploration\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2023-01-23\", \"retrieved_at\": \"2026-12-10T17:31:19.979308+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Exploration\", \"author\": null}",
+        "topic_id": "1c6f6840875e87c7ce769432",
+        "url": "https://en.wikipedia.org/wiki/Exploration"
+      },
+      {
+        "payload": "{\"url\": \"https://oceanexplorer.noaa.gov/ocean-fact/explored/\", \"title\": \"How much of the ocean has been explored?\", \"publisher\": \"NOAA\", \"credible\": true, \"publication_date\": \"2026-04-20\", \"retrieved_at\": \"2026-12-10T17:31:23.457162+00:00\", \"canonical_url\": \"https://oceanexplorer.noaa.gov/ocean-fact/explored/\", \"author\": null}",
+        "topic_id": "1c6f6840875e87c7ce769432",
+        "url": "https://oceanexplorer.noaa.gov/ocean-fact/explored/"
+      },
+      {
+        "payload": "{\"url\": \"https://www.bbc.com/news/blogs-trending-39353851\", \"title\": \"The daredevils feeding a dangerous Russian craze\", \"publisher\": \"BBC\", \"credible\": true, \"publication_date\": \"2017-03-23\", \"retrieved_at\": \"2026-12-10T17:31:28.253500+00:00\", \"canonical_url\": \"https://www.bbc.com/news/blogs-trending-39353851\", \"author\": \"Lucy Ash\"}",
+        "topic_id": "1c6f6840875e87c7ce769432",
+        "url": "https://www.bbc.com/news/blogs-trending-39353851"
+      },
+      {
+        "payload": "{\"url\": \"https://oceanexplorer.noaa.gov/about/\", \"title\": \"About\", \"publisher\": \"NOAA\", \"credible\": true, \"publication_date\": \"2026-04-17\", \"retrieved_at\": \"2026-12-10T17:31:33.078489+00:00\", \"canonical_url\": \"https://oceanexplorer.noaa.gov/about/\", \"author\": null}",
+        "topic_id": "1c6f6840875e87c7ce769432",
+        "url": "https://oceanexplorer.noaa.gov/about/"
+      },
+      {
+        "payload": "{\"url\": \"https://oceanexplorer.noaa.gov/about/what-we-do/\", \"title\": \"Our Mission\", \"publisher\": \"NOAA\", \"credible\": true, \"publication_date\": \"2026-05-11\", \"retrieved_at\": \"2026-12-10T17:31:34.639270+00:00\", \"canonical_url\": \"https://oceanexplorer.noaa.gov/about/what-we-do/\", \"author\": null}",
+        "topic_id": "1c6f6840875e87c7ce769432",
+        "url": "https://oceanexplorer.noaa.gov/about/what-we-do/"
+      },
+      {
+        "payload": "{\"url\": \"https://oceanexplorer.noaa.gov/about/who-we-are/\", \"title\": \"Who We Are\", \"publisher\": \"NOAA\", \"credible\": true, \"publication_date\": \"2026-12-08\", \"retrieved_at\": \"2026-12-10T17:31:35.704656+00:00\", \"canonical_url\": \"https://oceanexplorer.noaa.gov/about/who-we-are/\", \"author\": null}",
+        "topic_id": "1c6f6840875e87c7ce769432",
+        "url": "https://oceanexplorer.noaa.gov/about/who-we-are/"
+      }
+    ],
     "selection_history": [
       {
         "id": 1,
@@ -165,6 +336,138 @@
         "payload": "{\"state\": \"deferred\", \"reason\": \"GROQ_API_KEY is not configured\", \"at\": \"2026-12-10T17:14:49.091105+00:00\"}",
         "run_id": "phase2-live-validated",
         "topic_id": "2ddf7bd37e27d211df7a4884"
+      },
+      {
+        "id": 28,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment IDs do not match input batch\", \"at\": \"2026-12-10T17:29:51.644479+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "12dd1bd714de4e1374f7633b"
+      },
+      {
+        "id": 29,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment IDs do not match input batch\", \"at\": \"2026-12-10T17:29:51.644694+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "2b47fae2db3f4cc2b91b3941"
+      },
+      {
+        "id": 30,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment IDs do not match input batch\", \"at\": \"2026-12-10T17:29:51.644775+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "6af65c6181d6634ae97cfded"
+      },
+      {
+        "id": 31,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment IDs do not match input batch\", \"at\": \"2026-12-10T17:29:51.644843+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "1d31cb86368aec4d61a85819"
+      },
+      {
+        "id": 32,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-10T17:29:52.338799+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1"
+      },
+      {
+        "id": 33,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-10T17:29:52.339029+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1"
+      },
+      {
+        "id": 34,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims lack two independent credible sources\", \"at\": \"2026-12-10T17:30:13.358318+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1"
+      },
+      {
+        "id": 35,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-10T17:30:13.361880+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "d28dc0819c044cb5800d2509"
+      },
+      {
+        "id": 36,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-10T17:30:13.361993+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "d28dc0819c044cb5800d2509"
+      },
+      {
+        "id": 37,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"Groq unavailable or invalid structured response\", \"at\": \"2026-12-10T17:30:39.748727+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "d28dc0819c044cb5800d2509"
+      },
+      {
+        "id": 38,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-10T17:30:39.753751+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "f9be45ca5f7ac971f485b13e"
+      },
+      {
+        "id": 39,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-10T17:30:39.753868+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "f9be45ca5f7ac971f485b13e"
+      },
+      {
+        "id": 40,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims lack two independent credible sources\", \"at\": \"2026-12-10T17:30:47.769900+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "f9be45ca5f7ac971f485b13e"
+      },
+      {
+        "id": 41,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-10T17:30:47.774986+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535"
+      },
+      {
+        "id": 42,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-10T17:30:47.775088+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535"
+      },
+      {
+        "id": 43,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims lack two independent credible sources\", \"at\": \"2026-12-10T17:30:59.023430+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535"
+      },
+      {
+        "id": 44,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-10T17:30:59.028801+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "358b523469d9e397f6325d48"
+      },
+      {
+        "id": 45,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-10T17:30:59.028898+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "358b523469d9e397f6325d48"
+      },
+      {
+        "id": 46,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims lack two independent credible sources\", \"at\": \"2026-12-10T17:31:18.340147+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "358b523469d9e397f6325d48"
+      },
+      {
+        "id": 47,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-10T17:31:18.346339+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "1c6f6840875e87c7ce769432"
+      },
+      {
+        "id": 48,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-10T17:31:18.346467+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "1c6f6840875e87c7ce769432"
+      },
+      {
+        "id": 49,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"Groq unavailable or invalid structured response\", \"at\": \"2026-12-10T17:31:38.195123+00:00\"}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "1c6f6840875e87c7ce769432"
       }
     ],
     "topic_discovery_history": [
@@ -407,6 +710,126 @@
         "payload": "{\"topic_id\": \"2ddf7bd37e27d211df7a4884\", \"title\": \"A Wet Turnaround for the Four Corners\", \"category\": \"Space\", \"description\": \"Satellite-based groundwater maps show how quickly fall rains reversed drought in much of the Southwest.\", \"primary_subject\": \"A Wet Turnaround for the Four Corners\", \"discovery_source\": \"rss\", \"source_url\": \"https://science.nasa.gov/earth/earth-observatory/a-wet-turnaround-for-the-four-corners/\", \"discovered_at\": \"2026-12-10T17:14:44.837556+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
         "run_id": "phase2-live-validated",
         "topic_id": "2ddf7bd37e27d211df7a4884"
+      },
+      {
+        "id": 41,
+        "payload": "{\"topic_id\": \"123d508b7840c384fd72635f\", \"title\": \"Meat-eating dinosaurs may have eaten very differently than we thought\", \"category\": \"Animals\", \"description\": \"Meat-eating dinosaurs may have used their razor-sharp teeth more like steak knives than daggers. Experiments revealed that pulling their curved, serrated teeth backward through flesh required about one-third less force than biting straight down. The findings suggest that these prehistoric predators used their powerful necks to slice through meat with remarkable efficiency.\", \"primary_subject\": \"Meat-eating dinosaurs may have eaten very differently than we thought\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261207182501.htm\", \"discovered_at\": \"2026-12-10T17:29:45.498624+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "id": 42,
+        "payload": "{\"topic_id\": \"feb9f76ca0a1aa2439f4944b\", \"title\": \"NASA\\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\", \"category\": \"Nature\", \"description\": \"NASA\\u2019s Europa Clipper captured spectacular infrared and crescent views of Earth during a flyby that accelerated its journey to Jupiter. The encounter provided a valuable test of the spacecraft\\u2019s ability to investigate Europa\\u2019s icy shell and search for conditions that could support extraterrestrial life.\", \"primary_subject\": \"NASA\\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209235641.htm\", \"discovered_at\": \"2026-12-10T17:29:45.564482+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "feb9f76ca0a1aa2439f4944b"
+      },
+      {
+        "id": 43,
+        "payload": "{\"topic_id\": \"fd79c42fe6dc9130ec2f9c74\", \"title\": \"NASA\\u2019s Space Station Research Advances Future Moon, Mars Infrastructure\", \"category\": \"Space\", \"description\": \"Getting humans to the Moon and Mars is one challenge. Staying there is another, requiring new ways to build habitats, manufacture materials, and repair equipment far from Earth. The International Space Station provides a unique environment to test technology outside of Earth\\u2019s gravity and protective atmosphere, helping advance the tools and capabilities future explorers will [&#8230;]\", \"primary_subject\": \"NASA\\u2019s Space Station Research Advances Future Moon, Mars Infrastructure\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.nasa.gov/missions/station/iss-research/nasas-space-station-research-advances-future-moon-mars-infrastructure/\", \"discovered_at\": \"2026-12-10T17:29:45.203287+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "fd79c42fe6dc9130ec2f9c74"
+      },
+      {
+        "id": 44,
+        "payload": "{\"topic_id\": \"5fae8737b9e4c7cf0c3d4535\", \"title\": \"Tom\\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\", \"category\": \"Technology\", \"description\": \"The electrical engineering and nanotechnology leader will guide the US Army-sponsored research center as it advances next-generation materials, electronics, and photonics for national security.\", \"primary_subject\": \"Tom\\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\", \"discovery_source\": \"rss\", \"source_url\": \"https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331\", \"discovered_at\": \"2026-12-10T17:29:45.242562+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535"
+      },
+      {
+        "id": 45,
+        "payload": "{\"topic_id\": \"bfe7a4c2f097aa7ac898a1c1\", \"title\": \"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\", \"category\": \"History\", \"description\": \"Centuries before social media popularized doomscrolling, Thomas Lupton's \\\"A Thousand Notable Things\\\" captivated readers with its short, easily digestible nuggets of wisdom\", \"primary_subject\": \"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.smithsonianmag.com/history/this-best-selling-1579-book-offered-advice-on-just-about-everything-from-weight-loss-to-alchemy-to-killing-bugs-180989942/\", \"discovered_at\": \"2026-12-10T17:29:45.324972+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1"
+      },
+      {
+        "id": 46,
+        "payload": "{\"topic_id\": \"d28dc0819c044cb5800d2509\", \"title\": \"Extremes on Earth\", \"category\": \"Geography\", \"description\": \"This article lists extreme locations on Earth that hold geographical records or are otherwise known for their geophysical or meteorological superlatives. All of these locations are Earth-wide extremes; extremes of individual continents or countries are not listed.\\n\\n\", \"primary_subject\": \"Extremes on Earth\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Extremes_on_Earth\", \"discovered_at\": \"2026-12-10T17:29:45.302812+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "d28dc0819c044cb5800d2509"
+      },
+      {
+        "id": 47,
+        "payload": "{\"topic_id\": \"f9be45ca5f7ac971f485b13e\", \"title\": \"Modern cars emit less pollution, but their exhaust holds a toxic surprise\", \"category\": \"Nature\", \"description\": \"Researchers have uncovered a hidden trade-off in cleaner vehicle technology: as overall emissions decline, potentially harmful chemicals can account for a growing share of exhaust. Surprisingly, one tested hybrid produced substantially more of certain toxic pollutants and higher estimated health risks than a comparable conventional car under specific driving conditions.\", \"primary_subject\": \"Modern cars emit less pollution, but their exhaust holds a toxic surprise\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209235651.htm\", \"discovered_at\": \"2026-12-10T17:29:45.564447+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "f9be45ca5f7ac971f485b13e"
+      },
+      {
+        "id": 48,
+        "payload": "{\"topic_id\": \"358b523469d9e397f6325d48\", \"title\": \"Survival skills\", \"category\": \"Real-life stories\", \"description\": \"Survival skills are techniques used to sustain life in any type of natural environment or built environment. These techniques are meant to provide basic necessities for human life, including water, food, and shelter. Survival skills also support proper knowledge and interactions with animals and plants to promote the sustaining of life over time.\\nSurvival skills are basic ideas and abilities that ancient people invented and passed down for thousands of years. Today, survival skills are often associated with surviving in a disaster situation.\\nOutdoor activities such as hiking, backpacking, horseback riding, fishing, and hunting all require basic wilderness survival skills, especially to handle emergencies. Individuals who practice survival skills as a type of outdoor recreation or hobby may describe themselves as survivalists. Survival skills are often used by people living off-grid lifestyles such as homesteaders. Bushcraft and primitive living are most often self-implemented but require many of the same skills.\\n\\n\", \"primary_subject\": \"Survival skills\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Survival_skills\", \"discovered_at\": \"2026-12-10T17:29:45.304948+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "358b523469d9e397f6325d48"
+      },
+      {
+        "id": 49,
+        "payload": "{\"topic_id\": \"1c6f6840875e87c7ce769432\", \"title\": \"Exploration\", \"category\": \"Human achievements\", \"description\": \"Exploration is the process of exploring, an activity which has some expectation of discovery. Organised exploration is largely a human activity, but exploratory activity is common to most organisms capable of directed locomotion and the ability to learn, and has been described in, amongst others, social insects foraging behaviour, where feedback from returning individuals affects the activity of other members of the group.\", \"primary_subject\": \"Exploration\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Exploration\", \"discovered_at\": \"2026-12-10T17:29:45.294936+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "1c6f6840875e87c7ce769432"
+      },
+      {
+        "id": 50,
+        "payload": "{\"topic_id\": \"adc06ba975aa981bb1bce2c9\", \"title\": \"Mysterious snake collected in 1965 turns out to be an entirely new species\", \"category\": \"Animals\", \"description\": \"A mysterious snake specimen collected in 1965 has turned out to be an entirely new species of garter snake. A university student\\u2019s keen observation launched a multiyear investigation involving expeditions to Mexico, detailed physical measurements, and DNA analysis. The newly identified species inhabits Mexico\\u2019s cloud forests, where it may already be threatened by habitat loss and climate change.\", \"primary_subject\": \"Mysterious snake collected in 1965 turns out to be an entirely new species\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261207182458.htm\", \"discovered_at\": \"2026-12-10T17:29:45.498698+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "adc06ba975aa981bb1bce2c9"
+      },
+      {
+        "id": 51,
+        "payload": "{\"topic_id\": \"5f5b808715873e98eca197af\", \"title\": \"Our obsession with perfect sleep may be what\\u2019s keeping us awake\", \"category\": \"Science\", \"description\": \"A fascinating exploration of 3,000 years of sleep history uncovers bizarre remedies, dangerous treatments, and surprising myths that challenge our assumptions about how humans should sleep. Researchers reveal that our ancestors struggled with insomnia just as we do today, offering a reassuring perspective on our modern obsession with perfect sleep.\", \"primary_subject\": \"Our obsession with perfect sleep may be what\\u2019s keeping us awake\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209235634.htm\", \"discovered_at\": \"2026-12-10T17:29:45.449620+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "5f5b808715873e98eca197af"
+      },
+      {
+        "id": 52,
+        "payload": "{\"topic_id\": \"60aba80c7f46383e87ccb939\", \"title\": \"Replica Spacesuit at Embassy of Italy\", \"category\": \"Space\", \"description\": \"A spacesuit replica is seen at Italian Space Day at the Embassy of Italy in Washington, Tuesday, Dec. 8, 2026. NASA Administrator Jared Isaacman and Ambassador and Special Commissioner Mario Cospito of the Italian Space Agency signed an agreement for the Multi-Purpose Habitation module at the event, formalizing Italy&#8217;s role in supporting NASA&#8217;s Moon Base [&#8230;]\", \"primary_subject\": \"Replica Spacesuit at Embassy of Italy\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.nasa.gov/image-article/replica-spacesuit-at-embassy-of-italy/\", \"discovered_at\": \"2026-12-10T17:29:45.203318+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "60aba80c7f46383e87ccb939"
+      },
+      {
+        "id": 53,
+        "payload": "{\"topic_id\": \"12dd1bd714de4e1374f7633b\", \"title\": \"2023-2024 Accenture Fellows advance technology at the crossroads of business and society\", \"category\": \"Technology\", \"description\": \"The MIT and Accenture Convergence Initiative for Industry and Technology announces new graduate fellows.\", \"primary_subject\": \"2023-2024 Accenture Fellows advance technology at the crossroads of business and society\", \"discovery_source\": \"rss\", \"source_url\": \"https://news.mit.edu/2023/accenture-fellows-advance-technology-crossroads-business-society-0919\", \"discovered_at\": \"2026-12-10T17:29:45.242586+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "12dd1bd714de4e1374f7633b"
+      },
+      {
+        "id": 54,
+        "payload": "{\"topic_id\": \"2b47fae2db3f4cc2b91b3941\", \"title\": \"Agatha Christie Disappeared for 11 Days in December 1926. What Really Happened When the Beloved Novelist Went Missing?\", \"category\": \"History\", \"description\": \"The best-selling fiction author of all time vanished on this day 100 years ago. The simplest explanation may be the correct one: Christie herself maintained that she'd suffered from memory loss at a time of great emotional stress\", \"primary_subject\": \"Agatha Christie Disappeared for 11 Days in December 1926. What Really Happened When the Beloved Novelist Went Missing?\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.smithsonianmag.com/history/agatha-christie-disappeared-for-11-days-in-december-1926-what-really-happened-when-the-beloved-novelist-went-missing-180989926/\", \"discovered_at\": \"2026-12-10T17:29:45.324992+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "2b47fae2db3f4cc2b91b3941"
+      },
+      {
+        "id": 55,
+        "payload": "{\"topic_id\": \"023d5c8de2a35df5d2ac65ca\", \"title\": \"Eagles hunting human-sized baboons could rewrite the story of our evolution\", \"category\": \"Animals\", \"description\": \"Researchers have discovered that eagles prey on adult baboons large enough to rival some of our early human ancestors, overturning long-held assumptions about primate predators. The findings suggest that deadly threats from above may have helped shape the evolution of human cooperation and communication.\", \"primary_subject\": \"Eagles hunting human-sized baboons could rewrite the story of our evolution\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261202080908.htm\", \"discovered_at\": \"2026-12-10T17:29:45.498710+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "023d5c8de2a35df5d2ac65ca"
+      },
+      {
+        "id": 56,
+        "payload": "{\"topic_id\": \"2384389c1798009398310f96\", \"title\": \"Astronomers discover the first known \\u201cdisappearing planet\\u201d\", \"category\": \"Science\", \"description\": \"Astronomers have discovered the first known \\u201cdisappearing planet,\\u201d a giant, scorching world whose orbit is being dramatically tilted by the gravity of an unseen neighbor. The planet will likely remain hidden from transit observations for decades, offering surprising clues about how giant planets form and migrate.\", \"primary_subject\": \"Astronomers discover the first known \\u201cdisappearing planet\\u201d\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209060225.htm\", \"discovered_at\": \"2026-12-10T17:29:45.449630+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "2384389c1798009398310f96"
+      },
+      {
+        "id": 57,
+        "payload": "{\"topic_id\": \"7d5f4430984b5715a486cc5a\", \"title\": \"NASA\\u2019s HiCAM Project Advances Aircraft Manufacturing Technologies\", \"category\": \"Space\", \"description\": \"NASA\\u2019s Hi-Rate Composite Aircraft Manufacturing (HiCAM) project reached a key milestone in advancing faster aircraft production when its manufacturing teams reached agreement on designs for large-scale wing and fuselage demonstrations planned for 2028 and 2029.&#160; The progress was highlighted during a technical review and working group meetings held Nov. 3-5 at NASA\\u2019s Langley Research Center [&#8230;]\", \"primary_subject\": \"NASA\\u2019s HiCAM Project Advances Aircraft Manufacturing Technologies\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.nasa.gov/centers-and-facilities/langley/nasas-hicam-project-advances-aircraft-manufacturing-technologies/\", \"discovered_at\": \"2026-12-10T17:29:45.203329+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "7d5f4430984b5715a486cc5a"
+      },
+      {
+        "id": 58,
+        "payload": "{\"topic_id\": \"6af65c6181d6634ae97cfded\", \"title\": \"Q&A: Energy studies at MIT and the next generation of energy leaders\", \"category\": \"Technology\", \"description\": \"Abigail Ostriker \\u201916 and Addison Stark SM \\u201910, PhD \\u201915 share how their experiences with MIT\\u2019s energy programs connect them to the global energy community.\", \"primary_subject\": \"Q&A: Energy studies at MIT and the next generation of energy leaders\", \"discovery_source\": \"rss\", \"source_url\": \"https://news.mit.edu/2020/3-questions-energy-studies-mit-next-generation-energy-leaders-0518\", \"discovered_at\": \"2026-12-10T17:29:45.242595+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "6af65c6181d6634ae97cfded"
+      },
+      {
+        "id": 59,
+        "payload": "{\"topic_id\": \"1d31cb86368aec4d61a85819\", \"title\": \"How a German Journalist Uncovered His Grandfather's Role in the Massacre of 25,000 Jews During World War II\", \"category\": \"History\", \"description\": \"Lorenz Hemicker learned that his paternal grandfather, Ernst, had overseen the digging of the pits where the Nazis and their Latvian collaborators shot the victims of the 1941 Rumbula Massacre\", \"primary_subject\": \"How a German Journalist Uncovered His Grandfather's Role in the Massacre of 25,000 Jews During World War II\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.smithsonianmag.com/history/how-german-journalist-discovered-his-grandfathers-role-in-the-massacre-of-25000-jews-during-world-war-ii-180989921/\", \"discovered_at\": \"2026-12-10T17:29:45.325002+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "1d31cb86368aec4d61a85819"
+      },
+      {
+        "id": 60,
+        "payload": "{\"topic_id\": \"27220291b13c3a0f75c5ff1b\", \"title\": \"A popular superfood could help fight vitamin B12 deficiency\", \"category\": \"Nature\", \"description\": \"By manipulating light conditions, scientists have transformed spirulina into a sustainable source of biologically active vitamin B12 that rivals beef. The breakthrough could help tackle a widespread nutritional deficiency affecting over a billion people while reducing reliance on meat and dairy.\", \"primary_subject\": \"A popular superfood could help fight vitamin B12 deficiency\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209014632.htm\", \"discovered_at\": \"2026-12-10T17:29:45.564493+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0}",
+        "run_id": "phase2-48604664467-1",
+        "topic_id": "27220291b13c3a0f75c5ff1b"
       }
     ],
     "topic_media": [],
@@ -627,6 +1050,86 @@
         "retry_at": "2026-12-11T17:14:49.091083+00:00",
         "state": "deferred",
         "topic_id": "2ddf7bd37e27d211df7a4884"
+      },
+      {
+        "normalized_subject": "tom\u00e1s palacios named director of the institute for soldier nanotechnologies",
+        "normalized_title": "tom\u00e1s palacios named director of the institute for soldier nanotechnologies",
+        "payload": "{\"topic_id\":\"5fae8737b9e4c7cf0c3d4535\",\"title\":\"Tom\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\",\"category\":\"Technology\",\"description\":\"The electrical engineering and nanotechnology leader will guide the US Army-sponsored research center as it advances next-generation materials, electronics, and photonics for national security.\",\"primary_subject\":\"Tom\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\",\"discovery_source\":\"rss\",\"source_url\":\"https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331\",\"discovered_at\":\"2026-12-10T17:29:45.242562+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-11T17:30:59.023354+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:30:59.023354+00:00",
+        "state": "deferred",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535"
+      },
+      {
+        "normalized_subject": "this best selling 1579 book offered advice on just about everything from weight loss to alchemy to killing bugs",
+        "normalized_title": "this best selling 1579 book offered advice on just about everything from weight loss to alchemy to killing bugs",
+        "payload": "{\"topic_id\":\"bfe7a4c2f097aa7ac898a1c1\",\"title\":\"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\",\"category\":\"History\",\"description\":\"Centuries before social media popularized doomscrolling, Thomas Lupton's \\\"A Thousand Notable Things\\\" captivated readers with its short, easily digestible nuggets of wisdom\",\"primary_subject\":\"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.smithsonianmag.com/history/this-best-selling-1579-book-offered-advice-on-just-about-everything-from-weight-loss-to-alchemy-to-killing-bugs-180989942/\",\"discovered_at\":\"2026-12-10T17:29:45.324972+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-11T17:30:13.358240+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:30:13.358240+00:00",
+        "state": "deferred",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1"
+      },
+      {
+        "normalized_subject": "extremes on earth",
+        "normalized_title": "extremes on earth",
+        "payload": "{\"topic_id\":\"d28dc0819c044cb5800d2509\",\"title\":\"Extremes on Earth\",\"category\":\"Geography\",\"description\":\"This article lists extreme locations on Earth that hold geographical records or are otherwise known for their geophysical or meteorological superlatives. All of these locations are Earth-wide extremes; extremes of individual continents or countries are not listed.\\n\\n\",\"primary_subject\":\"Extremes on Earth\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Extremes_on_Earth\",\"discovered_at\":\"2026-12-10T17:29:45.302812+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"Groq unavailable or invalid structured response\",\"retry_at\":\"2026-12-11T17:30:39.748566+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:30:39.748566+00:00",
+        "state": "deferred",
+        "topic_id": "d28dc0819c044cb5800d2509"
+      },
+      {
+        "normalized_subject": "modern cars emit less pollution but their exhaust holds a toxic surprise",
+        "normalized_title": "modern cars emit less pollution but their exhaust holds a toxic surprise",
+        "payload": "{\"topic_id\":\"f9be45ca5f7ac971f485b13e\",\"title\":\"Modern cars emit less pollution, but their exhaust holds a toxic surprise\",\"category\":\"Nature\",\"description\":\"Researchers have uncovered a hidden trade-off in cleaner vehicle technology: as overall emissions decline, potentially harmful chemicals can account for a growing share of exhaust. Surprisingly, one tested hybrid produced substantially more of certain toxic pollutants and higher estimated health risks than a comparable conventional car under specific driving conditions.\",\"primary_subject\":\"Modern cars emit less pollution, but their exhaust holds a toxic surprise\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261209235651.htm\",\"discovered_at\":\"2026-12-10T17:29:45.564447+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-11T17:30:47.769814+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:30:47.769814+00:00",
+        "state": "deferred",
+        "topic_id": "f9be45ca5f7ac971f485b13e"
+      },
+      {
+        "normalized_subject": "survival skills",
+        "normalized_title": "survival skills",
+        "payload": "{\"topic_id\":\"358b523469d9e397f6325d48\",\"title\":\"Survival skills\",\"category\":\"Real-life stories\",\"description\":\"Survival skills are techniques used to sustain life in any type of natural environment or built environment. These techniques are meant to provide basic necessities for human life, including water, food, and shelter. Survival skills also support proper knowledge and interactions with animals and plants to promote the sustaining of life over time.\\nSurvival skills are basic ideas and abilities that ancient people invented and passed down for thousands of years. Today, survival skills are often associated with surviving in a disaster situation.\\nOutdoor activities such as hiking, backpacking, horseback riding, fishing, and hunting all require basic wilderness survival skills, especially to handle emergencies. Individuals who practice survival skills as a type of outdoor recreation or hobby may describe themselves as survivalists. Survival skills are often used by people living off-grid lifestyles such as homesteaders. Bushcraft and primitive living are most often self-implemented but require many of the same skills.\\n\\n\",\"primary_subject\":\"Survival skills\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Survival_skills\",\"discovered_at\":\"2026-12-10T17:29:45.304948+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-11T17:31:18.340073+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:31:18.340073+00:00",
+        "state": "deferred",
+        "topic_id": "358b523469d9e397f6325d48"
+      },
+      {
+        "normalized_subject": "exploration",
+        "normalized_title": "exploration",
+        "payload": "{\"topic_id\":\"1c6f6840875e87c7ce769432\",\"title\":\"Exploration\",\"category\":\"Human achievements\",\"description\":\"Exploration is the process of exploring, an activity which has some expectation of discovery. Organised exploration is largely a human activity, but exploratory activity is common to most organisms capable of directed locomotion and the ability to learn, and has been described in, amongst others, social insects foraging behaviour, where feedback from returning individuals affects the activity of other members of the group.\",\"primary_subject\":\"Exploration\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Exploration\",\"discovered_at\":\"2026-12-10T17:29:45.294936+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.5,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"Groq unavailable or invalid structured response\",\"retry_at\":\"2026-12-11T17:31:38.194963+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:31:38.194963+00:00",
+        "state": "deferred",
+        "topic_id": "1c6f6840875e87c7ce769432"
+      },
+      {
+        "normalized_subject": "2023 2024 accenture fellows advance technology at the crossroads of business and society",
+        "normalized_title": "2023 2024 accenture fellows advance technology at the crossroads of business and society",
+        "payload": "{\"topic_id\":\"12dd1bd714de4e1374f7633b\",\"title\":\"2023-2024 Accenture Fellows advance technology at the crossroads of business and society\",\"category\":\"Technology\",\"description\":\"The MIT and Accenture Convergence Initiative for Industry and Technology announces new graduate fellows.\",\"primary_subject\":\"2023-2024 Accenture Fellows advance technology at the crossroads of business and society\",\"discovery_source\":\"rss\",\"source_url\":\"https://news.mit.edu/2023/accenture-fellows-advance-technology-crossroads-business-society-0919\",\"discovered_at\":\"2026-12-10T17:29:45.242586+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment IDs do not match input batch\",\"retry_at\":\"2026-12-11T17:29:51.644402+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:29:51.644402+00:00",
+        "state": "deferred",
+        "topic_id": "12dd1bd714de4e1374f7633b"
+      },
+      {
+        "normalized_subject": "agatha christie disappeared for 11 days in december 1926 what really happened when the beloved novelist went missing",
+        "normalized_title": "agatha christie disappeared for 11 days in december 1926 what really happened when the beloved novelist went missing",
+        "payload": "{\"topic_id\":\"2b47fae2db3f4cc2b91b3941\",\"title\":\"Agatha Christie Disappeared for 11 Days in December 1926. What Really Happened When the Beloved Novelist Went Missing?\",\"category\":\"History\",\"description\":\"The best-selling fiction author of all time vanished on this day 100 years ago. The simplest explanation may be the correct one: Christie herself maintained that she'd suffered from memory loss at a time of great emotional stress\",\"primary_subject\":\"Agatha Christie Disappeared for 11 Days in December 1926. What Really Happened When the Beloved Novelist Went Missing?\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.smithsonianmag.com/history/agatha-christie-disappeared-for-11-days-in-december-1926-what-really-happened-when-the-beloved-novelist-went-missing-180989926/\",\"discovered_at\":\"2026-12-10T17:29:45.324992+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment IDs do not match input batch\",\"retry_at\":\"2026-12-11T17:29:51.644654+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:29:51.644654+00:00",
+        "state": "deferred",
+        "topic_id": "2b47fae2db3f4cc2b91b3941"
+      },
+      {
+        "normalized_subject": "q a energy studies at mit and the next generation of energy leaders",
+        "normalized_title": "q a energy studies at mit and the next generation of energy leaders",
+        "payload": "{\"topic_id\":\"6af65c6181d6634ae97cfded\",\"title\":\"Q&A: Energy studies at MIT and the next generation of energy leaders\",\"category\":\"Technology\",\"description\":\"Abigail Ostriker \u201916 and Addison Stark SM \u201910, PhD \u201915 share how their experiences with MIT\u2019s energy programs connect them to the global energy community.\",\"primary_subject\":\"Q&A: Energy studies at MIT and the next generation of energy leaders\",\"discovery_source\":\"rss\",\"source_url\":\"https://news.mit.edu/2020/3-questions-energy-studies-mit-next-generation-energy-leaders-0518\",\"discovered_at\":\"2026-12-10T17:29:45.242595+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment IDs do not match input batch\",\"retry_at\":\"2026-12-11T17:29:51.644741+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:29:51.644741+00:00",
+        "state": "deferred",
+        "topic_id": "6af65c6181d6634ae97cfded"
+      },
+      {
+        "normalized_subject": "how a german journalist uncovered his grandfather s role in the massacre of 25 000 jews during world war ii",
+        "normalized_title": "how a german journalist uncovered his grandfather s role in the massacre of 25 000 jews during world war ii",
+        "payload": "{\"topic_id\":\"1d31cb86368aec4d61a85819\",\"title\":\"How a German Journalist Uncovered His Grandfather's Role in the Massacre of 25,000 Jews During World War II\",\"category\":\"History\",\"description\":\"Lorenz Hemicker learned that his paternal grandfather, Ernst, had overseen the digging of the pits where the Nazis and their Latvian collaborators shot the victims of the 1941 Rumbula Massacre\",\"primary_subject\":\"How a German Journalist Uncovered His Grandfather's Role in the Massacre of 25,000 Jews During World War II\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.smithsonianmag.com/history/how-german-journalist-discovered-his-grandfathers-role-in-the-massacre-of-25000-jews-during-world-war-ii-180989921/\",\"discovered_at\":\"2026-12-10T17:29:45.325002+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment IDs do not match input batch\",\"retry_at\":\"2026-12-11T17:29:51.644811+00:00\",\"popularity\":0}",
+        "retry_at": "2026-12-11T17:29:51.644811+00:00",
+        "state": "deferred",
+        "topic_id": "1d31cb86368aec4d61a85819"
       }
     ],
     "verified_claims": []
