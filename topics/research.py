@@ -2,6 +2,7 @@
 
 import asyncio
 import re
+import unicodedata
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
@@ -193,6 +194,11 @@ def independent_count(sources):
 
 
 def verify(draft, sources, review):
+    def evidence_text(text):
+        # Whitespace/Unicode normalization only: changing a sign, decimal or
+        # punctuation must not turn a fabricated quotation into a match.
+        return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text)).strip()
+
     documents = {s.url: s for s in sources}
     claims = []
     for index, item in enumerate(draft.claims):
@@ -203,7 +209,7 @@ def verify(draft, sources, review):
         ]:
             for j, citation in enumerate(citations):
                 doc = documents.get(citation.url)
-                if doc is None or normalize(citation.excerpt) not in normalize(doc.text):
+                if doc is None or evidence_text(citation.excerpt) not in evidence_text(doc.text):
                     raise Deferred("invalid citation URL or excerpt")
                 if f"{index}:{kind}:{j}" in allowed:
                     output.append(citation)

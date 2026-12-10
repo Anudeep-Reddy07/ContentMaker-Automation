@@ -436,3 +436,12 @@ def test_shared_doi_is_one_origin():
     a, b = evidence()
     a.links = b.links = ["https://doi.org/10.1234/example"]
     assert independent_count([a, b]) == 1
+
+
+def test_citation_sign_changes_are_rejected():
+    data = draft()
+    docs = evidence()
+    docs[0].text = "The measured temperature was -10 degrees in the chamber."
+    data.claims[0].supporting[0].excerpt = "The measured temperature was 10 degrees in the chamber."
+    with pytest.raises(Deferred, match="invalid citation"):
+        verify(data, docs, EvidenceReview(supported_pairs=["0:s:0"], contradicted_pairs=[]))
