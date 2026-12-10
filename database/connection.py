@@ -35,6 +35,9 @@ class Database:
         with self._lock:
             self._conn.executescript(schema)
             self._conn.commit()
+            from database.migrations import migrate
+
+            migrate(self._conn)
 
     @property
     def connection(self) -> sqlite3.Connection:

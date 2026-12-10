@@ -1,0 +1,59 @@
+model: openai/gpt-oss-20b
+categories:
+  Animals:
+    wikipedia: [Animal adaptations, Unusual mammals, Animal intelligence]
+    feeds: [https://www.sciencedaily.com/rss/plants_animals/animals.xml]
+  Science:
+    wikipedia: [Scientific discoveries, Physical phenomena]
+    feeds: [https://www.sciencedaily.com/rss/top/science.xml]
+  Space:
+    wikipedia: [Astronomical phenomena, Moons of Saturn]
+    feeds: [https://www.nasa.gov/feed/]
+  Technology:
+    wikipedia: [Emerging technologies]
+    feeds: [https://news.mit.edu/rss/topic/technology]
+  History:
+    wikipedia: [Archaeological discoveries, Ancient inventions]
+    feeds: [https://www.smithsonianmag.com/rss/history/]
+  Geography:
+    wikipedia: [Extreme points of Earth, Landforms]
+  Nature:
+    wikipedia: [Natural phenomena, Bioluminescent organisms]
+    feeds: [https://www.sciencedaily.com/rss/earth_climate.xml]
+  Unusual facts:
+    wikipedia: [Biological phenomena]
+  Mysteries:
+    wikipedia: [Archaeological mysteries]
+  Real-life stories:
+    wikipedia: [Survival skills, Castaways]
+  Human achievements:
+    wikipedia: [Exploration, Space exploration]
+  Inventions and discoveries:
+    wikipedia: [Inventions, Scientific discoveries]
+# Host -> editorial organization; shared owners never count twice. Expand deliberately.
+publishers:
+  nasa.gov: NASA
+  jpl.nasa.gov: NASA
+  si.edu: Smithsonian
+  smithsonianmag.com: Smithsonian
+  noaa.gov: NOAA
+  usgs.gov: USGS
+  nps.gov: NPS
+  esa.int: ESA
+  cern.ch: CERN
+  nhm.ac.uk: Natural History Museum
+  britannica.com: Britannica
+  royal.uk: Royal Household
+  nature.com: Springer Nature
+  science.org: AAAS
+  sciencedaily.com: ScienceDaily
+  bbc.com: BBC
+  bbc.co.uk: BBC
+  reuters.com: Reuters
+  apnews.com: AP
+  mit.edu: MIT
+  harvard.edu: Harvard
+  ox.ac.uk: Oxford
+  cam.ac.uk: Cambridge
+  nationalgeographic.com: National Geographic
+  history.com: A+E

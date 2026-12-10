@@ -489,3 +489,7 @@ explicit `insufficient_media` result, with gates unchanged.
 Script generation, narration/TTS, subtitle timing, scene assembly, video rendering,
 vertical reframing, and publishing. Phase 1 deliberately stops at “here are verified,
 relevant, reusable assets, ranked, with reasons”.
+
+## Phase 2
+
+Automated topic discovery, evidence verification and media-aware selection are available through `uv run python -m scripts.run_phase2` and the manual **Phase 2 discovery and selection** workflow. See [Phase 2 setup, budgets and persistence](docs/phase2.md). Groq research needs `GROQ_API_KEY`; missing credentials safely defer research. No Phase 3 production functionality is included.

@@ -1,0 +1,104 @@
+name: Phase 2 discovery and selection
+on:
+  workflow_dispatch:
+    inputs:
+      category:
+        description: 'all or comma-separated configured categories'
+        default: all
+        type: string
+      candidates:
+        description: Candidate topics (1-100)
+        default: '24'
+        type: string
+      selected:
+        description: Final topics requested (1-10)
+        default: '3'
+        type: string
+      topic:
+        description: Optional manual topic
+        default: ''
+        type: string
+      research_budget:
+        description: Maximum topics researched (0-30)
+        default: '8'
+        type: string
+      media_budget:
+        description: Maximum full Phase 1 executions (0-10)
+        default: '4'
+        type: string
+      request_budget:
+        description: Maximum Groq requests including retries (0-100)
+        default: '30'
+        type: string
+      token_budget:
+        description: Maximum Groq tokens (conservative reservations)
+        default: '100000'
+        type: string
+permissions:
+  contents: read
+concurrency:
+  # All refs share the same durable branch. Never cancel a state writer.
+  group: phase2-persistent-state
+  cancel-in-progress: false
+jobs:
+  phase2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: write
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv python install 3.12
+      - run: uv sync --frozen --all-groups
+      - name: Restore durable history
+        id: restore
+        run: uv run python -m scripts.phase2_state restore
+      - name: System media tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libgl1 libglib2.0-0
+      - uses: actions/cache@v4
+        with:
+          path: models/clip-vit-base-patch32
+          key: clip-onnx-${{ hashFiles('config/settings.yaml') }}-v1
+      - name: Verify local model
+        if: env.GROQ_API_KEY != ''
+        run: uv run python -m scripts.setup_models --json --record
+      - name: Deterministic tests
+        run: uv run pytest
+      - name: Discover, research and select
+        env:
+          CATEGORY: ${{ inputs.category }}
+          CANDIDATES: ${{ inputs.candidates }}
+          SELECTED: ${{ inputs.selected }}
+          TOPIC: ${{ inputs.topic }}
+          RESEARCH_BUDGET: ${{ inputs.research_budget }}
+          MEDIA_BUDGET: ${{ inputs.media_budget }}
+          REQUEST_BUDGET: ${{ inputs.request_budget }}
+          TOKEN_BUDGET: ${{ inputs.token_budget }}
+        run: |
+          uv run python -m scripts.run_phase2 \
+            --category "$CATEGORY" --candidates "$CANDIDATES" --selected "$SELECTED" \
+            --topic "$TOPIC" --research-budget "$RESEARCH_BUDGET" \
+            --media-budget "$MEDIA_BUDGET" --request-budget "$REQUEST_BUDGET" \
+            --token-budget "$TOKEN_BUDGET" --run-id "phase2-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Save durable history
+        if: always() && steps.restore.outcome == 'success'
+        run: uv run python -m scripts.phase2_state save
+      - name: Upload reports and packages
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: outputs/phase2-*/
+          retention-days: 14
+          if-no-files-found: warn

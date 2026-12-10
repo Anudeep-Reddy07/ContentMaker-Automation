@@ -1,0 +1,125 @@
+"""Phase 2 contracts. Scores are editorial assessments, never probabilities."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import unicodedata
+from datetime import UTC, datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+def now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def normalize(value: str) -> str:
+    return " ".join(re.findall(r"\w+", unicodedata.normalize("NFKC", value).casefold()))
+
+
+def identity(title: str) -> str:
+    return hashlib.sha256(normalize(title).encode()).hexdigest()[:24]
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+State = Literal[
+    "discovered",
+    "shortlisted",
+    "researching",
+    "researched",
+    "media_checked",
+    "selected",
+    "deferred",
+    "rejected",
+    "failed",
+    "published",
+]
+
+
+class Topic(Model):
+    topic_id: str
+    title: str = Field(min_length=3, max_length=300)
+    category: str
+    description: str = ""
+    primary_subject: str = Field(min_length=2)
+    discovery_source: str
+    source_url: str
+    discovered_at: str = Field(default_factory=now)
+    classification: Literal["trending", "evergreen"] = "evergreen"
+    curiosity_score: float | None = None
+    research_status: str = "pending"
+    media_status: str = "pending"
+    state: State = "discovered"
+    reason: str | None = None
+    retry_at: str | None = None
+    popularity: int = 0
+
+
+class Assessment(Model):
+    topic_id: str
+    primary_subject: str = Field(min_length=2, max_length=150)
+    curiosity: float = Field(ge=0, le=1)
+    novelty: float = Field(ge=0, le=1)
+    short_form: float = Field(ge=0, le=1)
+    suitable: bool
+    reason: str
+    narrative_angle: str
+
+
+class Assessments(Model):
+    items: list[Assessment]
+
+
+class Source(Model):
+    url: str
+    title: str
+    text: str
+    publisher: str
+    credible: bool
+    publication_date: str | None = None
+    retrieved_at: str = Field(default_factory=now)
+    canonical_url: str
+    links: list[str] = Field(default_factory=list)
+    author: str | None = None
+
+
+class Citation(Model):
+    url: str
+    excerpt: str = Field(min_length=30, max_length=1200)
+
+
+class ClaimDraft(Model):
+    text: str = Field(min_length=10, max_length=600)
+    central: bool
+    supporting: list[Citation]
+    contradictory: list[Citation] = Field(default_factory=list)
+
+
+class ResearchDraft(Model):
+    claims: list[ClaimDraft] = Field(min_length=1, max_length=6)
+
+
+class Claim(ClaimDraft):
+    claim_id: str
+    verification_status: Literal["Supported", "Partially supported", "Disputed", "Unverified"]
+    confidence: Literal["high", "medium", "low"]
+    publication_dates: dict[str, str | None]
+    independent_sources: int
+
+
+class EvidenceReview(Model):
+    supported_pairs: list[str]
+    contradicted_pairs: list[str]
+
+
+class Research(Model):
+    topic_id: str
+    sources: list[Source]
+    claims: list[Claim]
+    accepted: bool
+    errors: list[str] = Field(default_factory=list)
