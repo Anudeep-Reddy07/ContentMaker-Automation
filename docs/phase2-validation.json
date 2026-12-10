@@ -1,0 +1,55 @@
+{
+  "validation_date": "2026-12-10",
+  "implementation_commit": "e1d3e13",
+  "live_run": {
+    "discovered": 24,
+    "researched": 0,
+    "selected": 0,
+    "full_media_runs": 0,
+    "total_seconds": 4.592781416955404,
+    "peak_rss_mb": 963.0,
+    "groq": {
+      "model": "openai/gpt-oss-20b",
+      "model_verified": false,
+      "requests": 0,
+      "tokens": 0,
+      "charged_or_reserved_tokens": 0,
+      "cache_hits": 0,
+      "usage": []
+    },
+    "errors": [
+      "Science Wikipedia: HTTPStatusError",
+      "Animals Wikipedia: HTTPStatusError",
+      "Space Wikipedia: HTTPStatusError",
+      "Science Wikipedia: HTTPStatusError",
+      "Animals Wikipedia: HTTPStatusError",
+      "Animals Wikipedia: HTTPStatusError"
+    ]
+  },
+  "categories": {
+    "Animals": 8,
+    "Science": 8,
+    "Space": 8
+  },
+  "remote_state": {
+    "restored_topics": 27,
+    "duplicate_checks_passed": 27,
+    "states": {
+      "deferred": 27
+    },
+    "integrity": "ok",
+    "state_files": [
+      "state.json"
+    ],
+    "state_commit": "a49ab1c7816c6410f14b7a71feddf5a285814ada"
+  },
+  "github_actions": {
+    "phase2_dispatch": "HTTP 500 on three attempts; no run created",
+    "ci_run": "https://github.com/Anudeep-Reddy07/ContentMaker-Automation/actions/runs/48601524454",
+    "ci_status_at_check": "queued",
+    "runtime_seconds": null,
+    "peak_rss_mb": null
+  },
+  "live_packages_inspected": 0,
+  "reason": "GROQ_API_KEY intentionally deferred by user; no research or selected packages fabricated"
+}
