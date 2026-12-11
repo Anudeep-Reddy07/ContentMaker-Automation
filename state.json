@@ -257,6 +257,21 @@
         "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13841661/fullTextXML\", \"title\": \"4D-Printed Octopus-Inspired Microneedle Patch With Spatially Programmed Shape-Memory Responses for Robust Tissue Adhesion and Active Withdrawal.\", \"publisher\": \"Wiley\", \"credible\": true, \"publication_date\": \"2026-12-06\", \"retrieved_at\": \"2026-12-10T17:54:50.499701+00:00\", \"canonical_url\": \"https://doi.org/10.1002/advs.79158\", \"author\": \"Nam G, Zhu J, Yoon S, Han D.\", \"relevance\": 0.775, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1002/advs.79158\", \"references\": []}",
         "topic_id": "5633c9b8af6d089859afcbec",
         "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13841661/fullTextXML"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Eleusinian_Mysteries\", \"title\": \"Eleusinian Mysteries\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2002-05-13\", \"retrieved_at\": \"2026-12-11T06:56:52.316962+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Eleusinian_Mysteries\", \"author\": \"Authority control databases National United States Israel Other Yale LUX\", \"relevance\": 0.9, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "34c48f0fb088256b94744f8a",
+        "url": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Enceladus\", \"title\": \"Enceladus\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2003-04-10\", \"retrieved_at\": \"2026-12-11T06:56:56.106209+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Enceladus\", \"author\": \"Authority control databases International GND National United States Czech Republic Israel Other Yale LUX\", \"relevance\": 0.925, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "30e94af4f02c42d2937005ac",
+        "url": "https://en.wikipedia.org/wiki/Enceladus"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Bioluminescence\", \"title\": \"Bioluminescence\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2003-03-31\", \"retrieved_at\": \"2026-12-11T06:57:02.467460+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Bioluminescence\", \"author\": \"Authority control databases International GND National United States Japan Czech Republic Israel Other Yale LUX\", \"relevance\": 0.59, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "bb5839fad5c0e0c2b10cdc9e",
+        "url": "https://en.wikipedia.org/wiki/Bioluminescence"
       }
     ],
     "selection_history": [
@@ -613,6 +628,84 @@
         "payload": "{\"state\": \"deferred\", \"reason\": \"schema: [{\\\"loc\\\": [\\\"title\\\"], \\\"type\\\": \\\"extra_forbidden\\\"}]\", \"at\": \"2026-12-11T04:53:48.030013+00:00\"}",
         "run_id": "phase2-48716515279-1",
         "topic_id": "76fd0151c5cce6fe588a617d"
+      },
+      {
+        "id": 60,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-11T06:56:44.339168+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "5bebe4b948683362feab006f"
+      },
+      {
+        "id": 61,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-11T06:56:44.339412+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "5bebe4b948683362feab006f"
+      },
+      {
+        "id": 62,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims lack two independent credible sources\", \"at\": \"2026-12-11T06:56:49.372656+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "5bebe4b948683362feab006f"
+      },
+      {
+        "id": 63,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-11T06:56:49.376158+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "34c48f0fb088256b94744f8a"
+      },
+      {
+        "id": 64,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-11T06:56:49.376330+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "34c48f0fb088256b94744f8a"
+      },
+      {
+        "id": 65,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims lack two independent credible sources\", \"at\": \"2026-12-11T06:56:52.319299+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "34c48f0fb088256b94744f8a"
+      },
+      {
+        "id": 66,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-11T06:56:52.323183+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "id": 67,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-11T06:56:52.323349+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "id": 68,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims lack two independent credible sources\", \"at\": \"2026-12-11T06:56:59.162849+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "id": 69,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-11T06:56:59.167619+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "bb5839fad5c0e0c2b10cdc9e"
+      },
+      {
+        "id": 70,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-11T06:56:59.167806+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "bb5839fad5c0e0c2b10cdc9e"
+      },
+      {
+        "id": 71,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims lack two independent credible sources\", \"at\": \"2026-12-11T06:57:02.469787+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "bb5839fad5c0e0c2b10cdc9e"
+      },
+      {
+        "id": 72,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"research budget exhausted\", \"at\": \"2026-12-11T06:57:02.474962+00:00\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "af8f827a0c20db87fdd3be7f"
       }
     ],
     "topic_discovery_history": [
@@ -1017,6 +1110,78 @@
         "payload": "{\"topic_id\": \"76fd0151c5cce6fe588a617d\", \"title\": \"How axolotls regenerate lost limbs\", \"category\": \"Animals\", \"description\": \"\", \"primary_subject\": \"How axolotls regenerate lost limbs\", \"discovery_source\": \"manual\", \"source_url\": \"https://en.wikipedia.org/wiki/How_axolotls_regenerate_lost_limbs\", \"discovered_at\": \"2026-12-11T04:53:39.536213+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
         "run_id": "phase2-48716515279-1",
         "topic_id": "76fd0151c5cce6fe588a617d"
+      },
+      {
+        "id": 68,
+        "payload": "{\"topic_id\": \"05cf089eb5a3159a11edbc1e\", \"title\": \"Axolotl\", \"category\": \"Animals\", \"description\": \"The axolotl ( ; from Classical Nahuatl: \\u0101x\\u014dl\\u014dtl [a\\u02d0\\u02c8\\u0283o\\u02d0lo\\u02d0t\\u026c] ; Ambystoma mexicanum) is a species of mole salamander. It is neotenic, reaching sexual maturity without undergoing metamorphosis, and the adults remain fully aquatic with obvious external gills. Axolotls may be difficult to distinguish from the larval stage of other neotenic adult mole salamanders, in particular the tiger salamander, or other species such as mudpuppies.\\nAxolotls originally inhabited a system of interconnected wetlands and lakes in the highlands of Mexico. They were known to inhabit the smaller lakes of Xochimilco and Chalco and are presumed to have inhabited the larger lakes of Texcoco and Zumpango. The desiccation of these lakes, initiated by the Aztecs and accelerated during the 20th century, has led to the destruction of much of the axolotl's natural habitat, an area now largely occupied by Mexico City. Wild axolotls have been driven to near extinction by the introduction of invasive species such as tilapia and carp; with a decreasing population of around 50 to 1,000 adult individuals, the species has been assessed as critically endangered by the International Union for Conservation of Nature (IUCN) and is listed under Appendix II of the Convention on International Trade in Endangered Species (CITES).\\nThere currently exists a large captive population of axolotls, with specimens used extensively in scientific research because of their unusual ability to regenerate body parts, including limbs, gills and parts of their eyes and brains. The species is also used as a model organism. As aquarium technology has developed, axolotls have become a common exhibit in zoos and public aquariums, as well as an occasional pet in home aquariums. The axolotl is a popular subject in contemporary culture, in\", \"primary_subject\": \"Axolotl\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Axolotl\", \"discovered_at\": \"2026-12-11T06:56:29.009159+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "id": 69,
+        "payload": "{\"topic_id\": \"feb9f76ca0a1aa2439f4944b\", \"title\": \"NASA\\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\", \"category\": \"Nature\", \"description\": \"NASA\\u2019s Europa Clipper captured spectacular infrared and crescent views of Earth during a flyby that accelerated its journey to Jupiter. The encounter provided a valuable test of the spacecraft\\u2019s ability to investigate Europa\\u2019s icy shell and search for conditions that could support extraterrestrial life.\", \"primary_subject\": \"NASA\\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209235641.htm\", \"discovered_at\": \"2026-12-11T06:56:28.196066+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "feb9f76ca0a1aa2439f4944b"
+      },
+      {
+        "id": 70,
+        "payload": "{\"topic_id\": \"30e94af4f02c42d2937005ac\", \"title\": \"Enceladus\", \"category\": \"Space\", \"description\": \"Enceladus is the sixth-largest moon of Saturn and the 18th largest in the Solar System. It is about 500 kilometres (310 miles) in diameter, about a tenth of that of Saturn's largest moon, Titan. It is covered by clean, freshly deposited snow hundreds of meters thick, making it one of the most reflective bodies of the Solar System. Consequently, its surface temperature at noon reaches only \\u2212198 \\u00b0C (75.1 K; \\u2212324.4 \\u00b0F), far colder than a light-absorbing body would be. Despite its small size, Enceladus has a wide variety of surface features, ranging from old, heavily cratered regions to young, tectonically deformed terrain.\\nEnceladus was discovered on August 28, 1789, by William Herschel, but little was known about it until the two Voyager spacecraft, Voyager 1 and Voyager 2, flew by Saturn in 1980 and 1981, respectively. In 2005, the spacecraft Cassini started multiple close flybys of Enceladus, revealing its surface and environment in greater detail. In particular, Cassini discovered water-rich plumes venting from the south polar region. Cryovolcanoes near the south pole shoot geyser-like jets of water vapour, molecular hydrogen, other volatiles, and solid material, including sodium chloride crystals and ice particles, into space, totalling about 200 kilograms (440 pounds) per second. More than 100 geysers have been identified. Some of the water vapour falls back as snow, now several hundred metres thick; the rest escapes and supplies most of the material making up Saturn's E ring. According to NASA scientists, the plumes are similar in composition to comets. In 2014, NASA reported that Cassini had found evidence for a large south polar subsurface ocean of liquid water with a thickness of around 10 km (6 mi). The existence of Enceladus's subsurface ocean has since been ma\", \"primary_subject\": \"Enceladus\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Enceladus\", \"discovered_at\": \"2026-12-11T06:56:29.785184+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "id": 71,
+        "payload": "{\"topic_id\": \"5fae8737b9e4c7cf0c3d4535\", \"title\": \"Tom\\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\", \"category\": \"Technology\", \"description\": \"The electrical engineering and nanotechnology leader will guide the US Army-sponsored research center as it advances next-generation materials, electronics, and photonics for national security.\", \"primary_subject\": \"Tom\\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\", \"discovery_source\": \"rss\", \"source_url\": \"https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331\", \"discovered_at\": \"2026-12-11T06:56:28.315058+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535"
+      },
+      {
+        "id": 72,
+        "payload": "{\"topic_id\": \"bfe7a4c2f097aa7ac898a1c1\", \"title\": \"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\", \"category\": \"History\", \"description\": \"Centuries before social media popularized doomscrolling, Thomas Lupton's \\\"A Thousand Notable Things\\\" captivated readers with its short, easily digestible nuggets of wisdom\", \"primary_subject\": \"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.smithsonianmag.com/history/this-best-selling-1579-book-offered-advice-on-just-about-everything-from-weight-loss-to-alchemy-to-killing-bugs-180989942/\", \"discovered_at\": \"2026-12-11T06:56:28.232075+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1"
+      },
+      {
+        "id": 73,
+        "payload": "{\"topic_id\": \"d28dc0819c044cb5800d2509\", \"title\": \"Extremes on Earth\", \"category\": \"Geography\", \"description\": \"This article lists extreme locations on Earth that hold geographical records or are otherwise known for their geophysical or meteorological superlatives. All of these locations are Earth-wide extremes; extremes of individual continents or countries are not listed.\\n\\n\", \"primary_subject\": \"Extremes on Earth\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Extremes_on_Earth\", \"discovered_at\": \"2026-12-11T06:56:29.329205+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "d28dc0819c044cb5800d2509"
+      },
+      {
+        "id": 74,
+        "payload": "{\"topic_id\": \"bb5839fad5c0e0c2b10cdc9e\", \"title\": \"Bioluminescence\", \"category\": \"Nature\", \"description\": \"Bioluminescence is the production of light by an organism as the result of a chemiluminescence reaction. It occurs in a wide variety of organisms, including marine vertebrates and invertebrates, terrestrial arthropods such as fireflies, some fungi, and microorganisms such as some bacteria and dinoflagellates. In some animals, the light is bacteriogenic, produced by symbiotic bacteria such as those from the genus Vibrio; in others, it is autogenic, produced by the animals themselves. Bioluminescence has evolved independently at least 94 times, first emerging in octocorals some 540 million years ago.\\nIn most cases, the principal chemical reaction in bioluminescence involves the reaction of a substrate called luciferin and an enzyme, called luciferase. Because these are generic names, luciferins and luciferases are often distinguished by the species or group, e.g. firefly luciferin or cypridina luciferin. In all characterized cases, the enzyme catalyzes the oxidation of the luciferin resulting in excited state oxyluciferin, which is the light emitter of the reaction. Upon their decay to the ground state they emit visible light.\\nIn some species, the luciferase requires other cofactors, such as calcium or magnesium ions, and sometimes also the energy-carrying molecule adenosine triphosphate (ATP). In evolution, luciferins vary little: one in particular, coelenterazine, is found in 11 different animal phyla, though in some of these, the animals obtain it through their diet. Conversely, luciferases vary widely between different species. Bioluminescence has arisen over 40 times in evolutionary history.\\nBoth Aristotle and Pliny the Elder mention that damp wood sometimes gives off a glow. Many centuries later Robert Boyle showed that oxygen was involved in the process, in wood, f\", \"primary_subject\": \"Bioluminescence\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Bioluminescence\", \"discovered_at\": \"2026-12-11T06:56:28.907087+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "bb5839fad5c0e0c2b10cdc9e"
+      },
+      {
+        "id": 75,
+        "payload": "{\"topic_id\": \"af8f827a0c20db87fdd3be7f\", \"title\": \"Biology\", \"category\": \"Unusual facts\", \"description\": \"Biology is the scientific study of life and living organisms. It is a broad natural science that encompasses a wide range of fields and unifying principles that explain the structure, function, growth, origin, evolution, and distribution of life. Central to biology are five fundamental themes: the cell as the basic unit of life, genes and heredity as the basis of inheritance, evolution as the driver of biological diversity, energy transformation for sustaining life processes, and homeostasis, the maintenance of internal stability.\\nBiology examines life across multiple levels of organization, from molecules and cells to organisms, population, and ecosystems. Subdisciplines include molecular biology, physiology, ecology, evolutionary biology, developmental biology, and systematics, among others. Each of these fields applies a range of methods to investigate biological phenomena, including observation, experimentation, and mathematical modeling. Modern biology is grounded in the theory of evolution by natural selection, first articulated by Charles Darwin, and in the molecular understanding of genes encoded in DNA. The discovery of the structure of DNA and advances in molecular genetics have transformed many areas of biology, leading to applications in medicine, agriculture, biotechnology, and environmental science.\\nBiologists classify organisms\\u2014from single-celled archaea and bacteria to multicellular plants, fungi, and animals\\u2014based on shared characteristics and evolutionary relationships, using taxonomic and phylogenetics.\\nApplied biology is a specialization of biology that uses its discoveries to solve concrete problems in areas such as Medicine, agriculture, environmental management, and biotechnology. Translational biology is concept akin to applied biology and linked\", \"primary_subject\": \"Biology\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Biology\", \"discovered_at\": \"2026-12-11T06:56:31.360528+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "af8f827a0c20db87fdd3be7f"
+      },
+      {
+        "id": 76,
+        "payload": "{\"topic_id\": \"34c48f0fb088256b94744f8a\", \"title\": \"Eleusinian Mysteries\", \"category\": \"Mysteries\", \"description\": \"The Eleusinian Mysteries (Greek: \\u1f18\\u03bb\\u03b5\\u03c5\\u03c3\\u03af\\u03bd\\u03b9\\u03b1 \\u039c\\u03c5\\u03c3\\u03c4\\u03ae\\u03c1\\u03b9\\u03b1, romanized: Eleus\\u00ednia Myst\\u1e17ria) were initiations held every year for the cult of Demeter and Persephone based at the Panhellenic Sanctuary of Eleusis in ancient Greece. They are considered the \\\"most famous of the secret religious rites of ancient Greece\\\". Their basis was a Bronze Age agrarian cult, and there is some evidence that they were derived from the religious practices of the Mycenaean period. The Mysteries represented the myth of the abduction of Persephone from her mother Demeter by the king of the underworld Hades, in a cycle with three phases: the descent (loss), the search, and the ascent, with the main theme being the ascent (\\u1f04\\u03bd\\u03bf\\u03b4\\u03bf\\u03c2) of Persephone and the reunion with her mother. It was a major festival during the Hellenic era, and later spread to Rome.\\nThe rites, ceremonies, and beliefs were kept secret and consistently preserved from antiquity. For the initiated, the rebirth of Persephone symbolized the eternity of life which flows from generation to generation, and they believed that they would have a reward in the afterlife. There are many paintings and pieces of pottery that depict various aspects of the Mysteries. Since the Mysteries involved visions and conjuring of an afterlife, some scholars believe that the power and longevity of the Eleusinian Mysteries, a consistent set of rites, ceremonies and experiences that spanned two millennia, came from psychedelic drugs. The name of the town, Eleusis, seems to be pre-Greek, and is likely a counterpart with Elysium and the goddess Eileithyia.\", \"primary_subject\": \"Eleusinian Mysteries\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Eleusinian_Mysteries\", \"discovered_at\": \"2026-12-11T06:56:31.587932+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "34c48f0fb088256b94744f8a"
+      },
+      {
+        "id": 77,
+        "payload": "{\"topic_id\": \"358b523469d9e397f6325d48\", \"title\": \"Survival skills\", \"category\": \"Real-life stories\", \"description\": \"Survival skills are techniques used to sustain life in any type of natural environment or built environment. These techniques are meant to provide basic necessities for human life, including water, food, and shelter. Survival skills also support proper knowledge and interactions with animals and plants to promote the sustaining of life over time.\\nSurvival skills are basic ideas and abilities that ancient people invented and passed down for thousands of years. Today, survival skills are often associated with surviving in a disaster situation.\\nOutdoor activities such as hiking, backpacking, horseback riding, fishing, and hunting all require basic wilderness survival skills, especially to handle emergencies. Individuals who practice survival skills as a type of outdoor recreation or hobby may describe themselves as survivalists. Survival skills are often used by people living off-grid lifestyles such as homesteaders. Bushcraft and primitive living are most often self-implemented but require many of the same skills.\\n\\n\", \"primary_subject\": \"Survival skills\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Survival_skills\", \"discovered_at\": \"2026-12-11T06:56:30.127199+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "358b523469d9e397f6325d48"
+      },
+      {
+        "id": 78,
+        "payload": "{\"topic_id\": \"1c6f6840875e87c7ce769432\", \"title\": \"Exploration\", \"category\": \"Human achievements\", \"description\": \"Exploration is the process of exploring, an activity which has some expectation of discovery. Organised exploration is largely a human activity, but exploratory activity is common to most organisms capable of directed locomotion and the ability to learn, and has been described in, amongst others, social insects foraging behaviour, where feedback from returning individuals affects the activity of other members of the group.\", \"primary_subject\": \"Exploration\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Exploration\", \"discovered_at\": \"2026-12-11T06:56:30.226578+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "1c6f6840875e87c7ce769432"
+      },
+      {
+        "id": 79,
+        "payload": "{\"topic_id\": \"5bebe4b948683362feab006f\", \"title\": \"Invention\", \"category\": \"Inventions and discoveries\", \"description\": \"An invention is a unique or novel device, method, composition, idea, or process. An invention may be an improvement upon a machine, product, or process for increasing efficiency or lowering cost. It may also be an entirely new concept. If an idea is unique enough either as a stand-alone invention or as a significant improvement over the work of others, it can be patented. A patent, if granted, gives the inventor a proprietary interest in the patent over a specific period of time, which can be licensed for financial gain.\\nAn inventor creates or discovers an invention. The word inventor comes from the Latin verb invenire, invent-, to find. Although inventing is closely associated with science and engineering, inventors are not necessarily engineers or scientists. Due to advances in artificial intelligence, the term \\\"inventor\\\" no longer exclusively applies to an occupation.\\nSome inventions can be patented.  The system of patents was established to encourage inventors by granting limited-term, limited monopoly on inventions determined to be sufficiently novel, non-obvious, and useful or with industrial applicability. A patent is jurisdictional, meaning that a patent only provides rights to the patent owner within the jurisdiction (Country or Countries) in which the patent was obtained. A patent provides the patent owner (who may or may not be an inventor) the right to exclude others from making, using, offering for sale, or selling an invention or importing it into the jurisdiction. The rules and requirements for patenting an invention vary by country and the process of obtaining a patent is often expensive.\\nAnother meaning of invention is cultural invention, which is an innovative set of useful social behaviours adopted by people and passed on to others. The Institute for \", \"primary_subject\": \"Invention\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Invention\", \"discovered_at\": \"2026-12-11T06:56:30.326833+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48731994872-1",
+        "topic_id": "5bebe4b948683362feab006f"
       }
     ],
     "topic_media": [],
@@ -1349,6 +1514,46 @@
         "retry_at": "2026-12-12T04:53:48.029864+00:00",
         "state": "deferred",
         "topic_id": "76fd0151c5cce6fe588a617d"
+      },
+      {
+        "normalized_subject": "enceladus plume",
+        "normalized_title": "enceladus",
+        "payload": "{\"topic_id\":\"30e94af4f02c42d2937005ac\",\"title\":\"Enceladus\",\"category\":\"Space\",\"description\":\"Enceladus is the sixth-largest moon of Saturn and the 18th largest in the Solar System. It is about 500 kilometres (310 miles) in diameter, about a tenth of that of Saturn's largest moon, Titan. It is covered by clean, freshly deposited snow hundreds of meters thick, making it one of the most reflective bodies of the Solar System. Consequently, its surface temperature at noon reaches only \u2212198 \u00b0C (75.1 K; \u2212324.4 \u00b0F), far colder than a light-absorbing body would be. Despite its small size, Enceladus has a wide variety of surface features, ranging from old, heavily cratered regions to young, tectonically deformed terrain.\\nEnceladus was discovered on August 28, 1789, by William Herschel, but little was known about it until the two Voyager spacecraft, Voyager 1 and Voyager 2, flew by Saturn in 1980 and 1981, respectively. In 2005, the spacecraft Cassini started multiple close flybys of Enceladus, revealing its surface and environment in greater detail. In particular, Cassini discovered water-rich plumes venting from the south polar region. Cryovolcanoes near the south pole shoot geyser-like jets of water vapour, molecular hydrogen, other volatiles, and solid material, including sodium chloride crystals and ice particles, into space, totalling about 200 kilograms (440 pounds) per second. More than 100 geysers have been identified. Some of the water vapour falls back as snow, now several hundred metres thick; the rest escapes and supplies most of the material making up Saturn's E ring. According to NASA scientists, the plumes are similar in composition to comets. In 2014, NASA reported that Cassini had found evidence for a large south polar subsurface ocean of liquid water with a thickness of around 10 km (6 mi). The existence of Enceladus's subsurface ocean has since been ma\",\"primary_subject\":\"Enceladus plume\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Enceladus\",\"discovered_at\":\"2026-12-11T06:56:29.785184+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-12T06:56:59.162746+00:00\",\"popularity\":0,\"narrative_angle\":\"How do Enceladus's plumes form and why are they so bright?\",\"research_query\":\"Enceladus plume formation mechanism\"}",
+        "retry_at": "2026-12-12T06:56:59.162746+00:00",
+        "state": "deferred",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "normalized_subject": "firefly lantern",
+        "normalized_title": "bioluminescence",
+        "payload": "{\"topic_id\":\"bb5839fad5c0e0c2b10cdc9e\",\"title\":\"Bioluminescence\",\"category\":\"Nature\",\"description\":\"Bioluminescence is the production of light by an organism as the result of a chemiluminescence reaction. It occurs in a wide variety of organisms, including marine vertebrates and invertebrates, terrestrial arthropods such as fireflies, some fungi, and microorganisms such as some bacteria and dinoflagellates. In some animals, the light is bacteriogenic, produced by symbiotic bacteria such as those from the genus Vibrio; in others, it is autogenic, produced by the animals themselves. Bioluminescence has evolved independently at least 94 times, first emerging in octocorals some 540 million years ago.\\nIn most cases, the principal chemical reaction in bioluminescence involves the reaction of a substrate called luciferin and an enzyme, called luciferase. Because these are generic names, luciferins and luciferases are often distinguished by the species or group, e.g. firefly luciferin or cypridina luciferin. In all characterized cases, the enzyme catalyzes the oxidation of the luciferin resulting in excited state oxyluciferin, which is the light emitter of the reaction. Upon their decay to the ground state they emit visible light.\\nIn some species, the luciferase requires other cofactors, such as calcium or magnesium ions, and sometimes also the energy-carrying molecule adenosine triphosphate (ATP). In evolution, luciferins vary little: one in particular, coelenterazine, is found in 11 different animal phyla, though in some of these, the animals obtain it through their diet. Conversely, luciferases vary widely between different species. Bioluminescence has arisen over 40 times in evolutionary history.\\nBoth Aristotle and Pliny the Elder mention that damp wood sometimes gives off a glow. Many centuries later Robert Boyle showed that oxygen was involved in the process, in wood, f\",\"primary_subject\":\"firefly lantern\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Bioluminescence\",\"discovered_at\":\"2026-12-11T06:56:28.907087+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-12T06:57:02.469698+00:00\",\"popularity\":0,\"narrative_angle\":\"How does a firefly's lantern produce light without heat?\",\"research_query\":\"firefly lantern light production mechanism\"}",
+        "retry_at": "2026-12-12T06:57:02.469698+00:00",
+        "state": "deferred",
+        "topic_id": "bb5839fad5c0e0c2b10cdc9e"
+      },
+      {
+        "normalized_subject": "jellyfish bioluminescence",
+        "normalized_title": "biology",
+        "payload": "{\"topic_id\":\"af8f827a0c20db87fdd3be7f\",\"title\":\"Biology\",\"category\":\"Unusual facts\",\"description\":\"Biology is the scientific study of life and living organisms. It is a broad natural science that encompasses a wide range of fields and unifying principles that explain the structure, function, growth, origin, evolution, and distribution of life. Central to biology are five fundamental themes: the cell as the basic unit of life, genes and heredity as the basis of inheritance, evolution as the driver of biological diversity, energy transformation for sustaining life processes, and homeostasis, the maintenance of internal stability.\\nBiology examines life across multiple levels of organization, from molecules and cells to organisms, population, and ecosystems. Subdisciplines include molecular biology, physiology, ecology, evolutionary biology, developmental biology, and systematics, among others. Each of these fields applies a range of methods to investigate biological phenomena, including observation, experimentation, and mathematical modeling. Modern biology is grounded in the theory of evolution by natural selection, first articulated by Charles Darwin, and in the molecular understanding of genes encoded in DNA. The discovery of the structure of DNA and advances in molecular genetics have transformed many areas of biology, leading to applications in medicine, agriculture, biotechnology, and environmental science.\\nBiologists classify organisms\u2014from single-celled archaea and bacteria to multicellular plants, fungi, and animals\u2014based on shared characteristics and evolutionary relationships, using taxonomic and phylogenetics.\\nApplied biology is a specialization of biology that uses its discoveries to solve concrete problems in areas such as Medicine, agriculture, environmental management, and biotechnology. Translational biology is concept akin to applied biology and linked\",\"primary_subject\":\"jellyfish bioluminescence\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Biology\",\"discovered_at\":\"2026-12-11T06:56:31.360528+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"research budget exhausted\",\"retry_at\":\"2026-12-12T06:57:02.474822+00:00\",\"popularity\":0,\"narrative_angle\":\"How does a jellyfish glow in the dark?\",\"research_query\":\"jellyfish bioluminescence mechanism\"}",
+        "retry_at": "2026-12-12T06:57:02.474822+00:00",
+        "state": "deferred",
+        "topic_id": "af8f827a0c20db87fdd3be7f"
+      },
+      {
+        "normalized_subject": "persephone",
+        "normalized_title": "eleusinian mysteries",
+        "payload": "{\"topic_id\":\"34c48f0fb088256b94744f8a\",\"title\":\"Eleusinian Mysteries\",\"category\":\"Mysteries\",\"description\":\"The Eleusinian Mysteries (Greek: \u1f18\u03bb\u03b5\u03c5\u03c3\u03af\u03bd\u03b9\u03b1 \u039c\u03c5\u03c3\u03c4\u03ae\u03c1\u03b9\u03b1, romanized: Eleus\u00ednia Myst\u1e17ria) were initiations held every year for the cult of Demeter and Persephone based at the Panhellenic Sanctuary of Eleusis in ancient Greece. They are considered the \\\"most famous of the secret religious rites of ancient Greece\\\". Their basis was a Bronze Age agrarian cult, and there is some evidence that they were derived from the religious practices of the Mycenaean period. The Mysteries represented the myth of the abduction of Persephone from her mother Demeter by the king of the underworld Hades, in a cycle with three phases: the descent (loss), the search, and the ascent, with the main theme being the ascent (\u1f04\u03bd\u03bf\u03b4\u03bf\u03c2) of Persephone and the reunion with her mother. It was a major festival during the Hellenic era, and later spread to Rome.\\nThe rites, ceremonies, and beliefs were kept secret and consistently preserved from antiquity. For the initiated, the rebirth of Persephone symbolized the eternity of life which flows from generation to generation, and they believed that they would have a reward in the afterlife. There are many paintings and pieces of pottery that depict various aspects of the Mysteries. Since the Mysteries involved visions and conjuring of an afterlife, some scholars believe that the power and longevity of the Eleusinian Mysteries, a consistent set of rites, ceremonies and experiences that spanned two millennia, came from psychedelic drugs. The name of the town, Eleusis, seems to be pre-Greek, and is likely a counterpart with Elysium and the goddess Eileithyia.\",\"primary_subject\":\"Persephone\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Eleusinian_Mysteries\",\"discovered_at\":\"2026-12-11T06:56:31.587932+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.85,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-12T06:56:52.319206+00:00\",\"popularity\":0,\"narrative_angle\":\"How does the Eleusinian Mysteries use Persephone's descent and ascent to symbolize rebirth?\",\"research_query\":\"Persephone descent symbolism\"}",
+        "retry_at": "2026-12-12T06:56:52.319206+00:00",
+        "state": "deferred",
+        "topic_id": "34c48f0fb088256b94744f8a"
+      },
+      {
+        "normalized_subject": "printing press",
+        "normalized_title": "invention",
+        "payload": "{\"topic_id\":\"5bebe4b948683362feab006f\",\"title\":\"Invention\",\"category\":\"Inventions and discoveries\",\"description\":\"An invention is a unique or novel device, method, composition, idea, or process. An invention may be an improvement upon a machine, product, or process for increasing efficiency or lowering cost. It may also be an entirely new concept. If an idea is unique enough either as a stand-alone invention or as a significant improvement over the work of others, it can be patented. A patent, if granted, gives the inventor a proprietary interest in the patent over a specific period of time, which can be licensed for financial gain.\\nAn inventor creates or discovers an invention. The word inventor comes from the Latin verb invenire, invent-, to find. Although inventing is closely associated with science and engineering, inventors are not necessarily engineers or scientists. Due to advances in artificial intelligence, the term \\\"inventor\\\" no longer exclusively applies to an occupation.\\nSome inventions can be patented.  The system of patents was established to encourage inventors by granting limited-term, limited monopoly on inventions determined to be sufficiently novel, non-obvious, and useful or with industrial applicability. A patent is jurisdictional, meaning that a patent only provides rights to the patent owner within the jurisdiction (Country or Countries) in which the patent was obtained. A patent provides the patent owner (who may or may not be an inventor) the right to exclude others from making, using, offering for sale, or selling an invention or importing it into the jurisdiction. The rules and requirements for patenting an invention vary by country and the process of obtaining a patent is often expensive.\\nAnother meaning of invention is cultural invention, which is an innovative set of useful social behaviours adopted by people and passed on to others. The Institute for \",\"primary_subject\":\"printing press\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Invention\",\"discovered_at\":\"2026-12-11T06:56:30.326833+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.9,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-12T06:56:49.372508+00:00\",\"popularity\":0,\"narrative_angle\":\"How did Gutenberg's movable type printing press change the way information was shared?\",\"research_query\":\"Gutenberg movable type mechanism\"}",
+        "retry_at": "2026-12-12T06:56:49.372508+00:00",
+        "state": "deferred",
+        "topic_id": "5bebe4b948683362feab006f"
       }
     ],
     "verified_claims": []
