@@ -1,7 +1,13 @@
 {
   "tables": {
     "llm_cache": [],
-    "production_status": [],
+    "production_status": [
+      {
+        "payload": "{}",
+        "status": "pending",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      }
+    ],
     "research_sources": [
       {
         "payload": "{\"url\": \"https://www.smithsonianmag.com/history/this-best-selling-1579-book-offered-advice-on-just-about-everything-from-weight-loss-to-alchemy-to-killing-bugs-180989942/\", \"title\": \"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\", \"publisher\": \"Smithsonian\", \"credible\": true, \"publication_date\": \"2026-12-07\", \"retrieved_at\": \"2026-12-10T17:29:53.729102+00:00\", \"canonical_url\": \"https://www.smithsonianmag.com/history/this-best-selling-1579-book-offered-advice-on-just-about-everything-from-weight-loss-to-alchemy-to-killing-bugs-180989942/\", \"author\": \"James Fox; The Conversation\"}",
@@ -87,31 +93,6 @@
         "payload": "{\"url\": \"https://www.sciencedaily.com/news/matter_energy/automotive_and_transportation/\", \"title\": \"Automotive and Transportation News\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-10\", \"retrieved_at\": \"2026-12-10T17:30:47.759384+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/news/matter_energy/automotive_and_transportation/\", \"author\": null}",
         "topic_id": "f9be45ca5f7ac971f485b13e",
         "url": "https://www.sciencedaily.com/news/matter_energy/automotive_and_transportation/"
-      },
-      {
-        "payload": "{\"url\": \"https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331\", \"title\": \"Tom\\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\", \"publisher\": \"MIT\", \"credible\": true, \"publication_date\": \"2026-03-31\", \"retrieved_at\": \"2026-12-10T17:30:49.247545+00:00\", \"canonical_url\": \"https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331\", \"author\": \"Franklin Hadley; Institute\"}",
-        "topic_id": "5fae8737b9e4c7cf0c3d4535",
-        "url": "https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331"
-      },
-      {
-        "payload": "{\"url\": \"https://news.mit.edu/topic/machine-learning\", \"title\": \"Machine learning\", \"publisher\": \"MIT\", \"credible\": true, \"publication_date\": \"2026-11-19\", \"retrieved_at\": \"2026-12-10T17:30:55.143360+00:00\", \"canonical_url\": \"https://news.mit.edu/topic/machine-learning\", \"author\": null}",
-        "topic_id": "5fae8737b9e4c7cf0c3d4535",
-        "url": "https://news.mit.edu/topic/machine-learning"
-      },
-      {
-        "payload": "{\"url\": \"https://news.mit.edu/topic/sustainability\", \"title\": \"Sustainability\", \"publisher\": \"MIT\", \"credible\": true, \"publication_date\": \"2026-10-30\", \"retrieved_at\": \"2026-12-10T17:30:56.750516+00:00\", \"canonical_url\": \"https://news.mit.edu/topic/sustainability\", \"author\": null}",
-        "topic_id": "5fae8737b9e4c7cf0c3d4535",
-        "url": "https://news.mit.edu/topic/sustainability"
-      },
-      {
-        "payload": "{\"url\": \"https://news.mit.edu/topic/startups\", \"title\": \"Startups\", \"publisher\": \"MIT\", \"credible\": true, \"publication_date\": \"2026-08-31\", \"retrieved_at\": \"2026-12-10T17:30:57.900360+00:00\", \"canonical_url\": \"https://news.mit.edu/topic/startups\", \"author\": null}",
-        "topic_id": "5fae8737b9e4c7cf0c3d4535",
-        "url": "https://news.mit.edu/topic/startups"
-      },
-      {
-        "payload": "{\"url\": \"https://news.mit.edu/topic/black-holes\", \"title\": \"Black holes\", \"publisher\": \"MIT\", \"credible\": true, \"publication_date\": \"2025-02-18\", \"retrieved_at\": \"2026-12-10T17:30:59.021557+00:00\", \"canonical_url\": \"https://news.mit.edu/topic/black-holes\", \"author\": null}",
-        "topic_id": "5fae8737b9e4c7cf0c3d4535",
-        "url": "https://news.mit.edu/topic/black-holes"
       },
       {
         "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Survival_skills\", \"title\": \"Survival skills\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2004-10-22\", \"retrieved_at\": \"2026-12-10T17:31:00.511267+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Survival_skills\", \"author\": \"Authority control databases International FAST National United States Japan Spain Poland Other NARA\"}",
@@ -204,36 +185,6 @@
         "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12925138/fullTextXML"
       },
       {
-        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Axolotl\", \"title\": \"Axolotl\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2003-05-28\", \"retrieved_at\": \"2026-12-10T17:50:44.239311+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Axolotl\", \"author\": \"Authority control databases International GND National United States Czech Republic Israel Other Yale LUX\", \"relevance\": 0.925, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
-        "topic_id": "05cf089eb5a3159a11edbc1e",
-        "url": "https://en.wikipedia.org/wiki/Axolotl"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13395908/fullTextXML\", \"title\": \"Neoteny and Evolutionary Strategy: Reconsidering Developmental Arrest in the Axolotl and the Olm.\", \"publisher\": \"Acta biotheoretica\", \"credible\": true, \"publication_date\": \"2026-07-23\", \"retrieved_at\": \"2026-12-10T17:50:57.416137+00:00\", \"canonical_url\": \"https://doi.org/10.1007/s10441-026-09535-6\", \"author\": \"Mussies M.\", \"relevance\": 0.925, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1007/s10441-026-09535-6\", \"references\": []}",
-        "topic_id": "05cf089eb5a3159a11edbc1e",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13395908/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13043310/fullTextXML\", \"title\": \"The adrenal stress response involves distinct dynamics of both cortisol and corticosterone in the axolotl salamander.\", \"publisher\": \"Lab animal\", \"credible\": true, \"publication_date\": \"2026-03-02\", \"retrieved_at\": \"2026-12-10T17:51:06.201915+00:00\", \"canonical_url\": \"https://doi.org/10.1038/s41684-026-01692-y\", \"author\": \"Dittrich A, Andersson SA, Winkel EAB, Savage A, Blair SJ, Dooling KE, Wagner AC, Whited JL, Williams CJA, Lauridsen H.\", \"relevance\": 1.0, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1038/s41684-026-01692-y\", \"references\": []}",
-        "topic_id": "05cf089eb5a3159a11edbc1e",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13043310/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13837175/fullTextXML\", \"title\": \"Abstract Supplement: Basic Science and Pathogenesis.\", \"publisher\": \"Wiley\", \"credible\": true, \"publication_date\": \"2026-12-01\", \"retrieved_at\": \"2026-12-10T17:51:14.212832+00:00\", \"canonical_url\": \"https://doi.org/10.1002/alz71965_008886\", \"author\": \"Strickland Z, Smith ED, Giasson B, Lewis J.\", \"relevance\": 0.775, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1002/alz71965_008886\", \"references\": []}",
-        "topic_id": "05cf089eb5a3159a11edbc1e",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13837175/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13797006/fullTextXML\", \"title\": \"Reframing of Limb Morphogenesis Focusing on FGF8-SHH Relationship.\", \"publisher\": \"Development, growth & differentiation\", \"credible\": true, \"publication_date\": \"2026-12-01\", \"retrieved_at\": \"2026-12-10T17:51:26.119681+00:00\", \"canonical_url\": \"https://doi.org/10.1111/dgd.70084\", \"author\": \"Satoh A, Furukawa S, Yamamoto S, Nakayama H, Ohashi A.\", \"relevance\": 0.85, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1111/dgd.70084\", \"references\": []}",
-        "topic_id": "05cf089eb5a3159a11edbc1e",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13797006/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13464225/fullTextXML\", \"title\": \"Protocol for non-invasive genotyping of axolotls using skin swabbing.\", \"publisher\": \"Elsevier\", \"credible\": true, \"publication_date\": \"2026-08-04\", \"retrieved_at\": \"2026-12-10T17:52:29.305213+00:00\", \"canonical_url\": \"https://doi.org/10.1016/j.xpro.2026.104760\", \"author\": \"Arbanas LI, Rodrigo Albors A.\", \"relevance\": 0.775, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1016/j.xpro.2026.104760\", \"references\": []}",
-        "topic_id": "05cf089eb5a3159a11edbc1e",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13464225/fullTextXML"
-      },
-      {
         "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Octopus\", \"title\": \"Octopus\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2002-01-02\", \"retrieved_at\": \"2026-12-10T17:52:57.504004+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Octopus\", \"author\": \"Authority control databases\", \"relevance\": 1.0, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
         "topic_id": "5633c9b8af6d089859afcbec",
         "url": "https://en.wikipedia.org/wiki/Octopus"
@@ -264,19 +215,44 @@
         "url": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries"
       },
       {
-        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Enceladus\", \"title\": \"Enceladus\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2003-04-10\", \"retrieved_at\": \"2026-12-11T06:56:56.106209+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Enceladus\", \"author\": \"Authority control databases International GND National United States Czech Republic Israel Other Yale LUX\", \"relevance\": 0.925, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
-        "topic_id": "30e94af4f02c42d2937005ac",
-        "url": "https://en.wikipedia.org/wiki/Enceladus"
-      },
-      {
         "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Bioluminescence\", \"title\": \"Bioluminescence\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2003-03-31\", \"retrieved_at\": \"2026-12-11T06:57:02.467460+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Bioluminescence\", \"author\": \"Authority control databases International GND National United States Japan Czech Republic Israel Other Yale LUX\", \"relevance\": 0.59, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
         "topic_id": "bb5839fad5c0e0c2b10cdc9e",
         "url": "https://en.wikipedia.org/wiki/Bioluminescence"
       },
       {
-        "payload": "{\"url\": \"https://science.nasa.gov/missions/hubble/hubble-reveals-stellar-fireworks-in-skyrocket-galaxy/\", \"title\": \"Hubble Reveals Stellar Fireworks in 'Skyrocket' Galaxy\", \"publisher\": \"NASA\", \"credible\": true, \"publication_date\": \"2016-06-28\", \"retrieved_at\": \"2026-12-11T08:49:10.287609+00:00\", \"canonical_url\": \"https://science.nasa.gov/missions/hubble/hubble-reveals-stellar-fireworks-in-skyrocket-galaxy/\", \"author\": \"Luis Espinoza; NASA Hubble Mission Team\", \"relevance\": 0.85, \"reliability_tier\": 1, \"reliability_warnings\": [], \"primary_document\": true, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Tyrannosaurus\", \"title\": \"Tyrannosaurus\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2001-08-10\", \"retrieved_at\": \"2026-12-11T10:04:01.024924+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Tyrannosaurus\", \"author\": \"Authority control databases International GND National United States Japan Israel Other Yale LUX\", \"relevance\": 0.85, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "123d508b7840c384fd72635f",
+        "url": "https://en.wikipedia.org/wiki/Tyrannosaurus"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Enceladus\", \"title\": \"Enceladus\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2003-04-10\", \"retrieved_at\": \"2026-12-11T10:04:43.835452+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Enceladus\", \"author\": \"Authority control databases International GND National United States Czech Republic Israel Other Yale LUX\", \"relevance\": 0.94, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "30e94af4f02c42d2937005ac",
+        "url": "https://en.wikipedia.org/wiki/Enceladus"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Axolotl\", \"title\": \"Axolotl\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2003-05-28\", \"retrieved_at\": \"2026-12-11T10:06:11.060447+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Axolotl\", \"author\": \"Authority control databases International GND National United States Czech Republic Israel Other Yale LUX\", \"relevance\": 0.9, \"reliability_tier\": 2, \"reliability_warnings\": [\"Wikipedia references missing or material reliability warning\"], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "05cf089eb5a3159a11edbc1e",
+        "url": "https://en.wikipedia.org/wiki/Axolotl"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Axolotl_(disambiguation)\", \"title\": \"Axolotl (disambiguation)\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2016-08-24\", \"retrieved_at\": \"2026-12-11T10:06:12.276625+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Axolotl_(disambiguation)\", \"author\": null, \"relevance\": 0.8, \"reliability_tier\": 2, \"reliability_warnings\": [\"Wikipedia references missing or material reliability warning\"], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "05cf089eb5a3159a11edbc1e",
+        "url": "https://en.wikipedia.org/wiki/Axolotl_(disambiguation)"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Axolotl_Overkill\", \"title\": \"Axolotl Overkill\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2017-01-21\", \"retrieved_at\": \"2026-12-11T10:06:13.604537+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Axolotl_Overkill\", \"author\": \"Authority control databases VIAF GND\", \"relevance\": 0.8, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "05cf089eb5a3159a11edbc1e",
+        "url": "https://en.wikipedia.org/wiki/Axolotl_Overkill"
+      },
+      {
+        "payload": "{\"url\": \"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\", \"title\": \"NASA\\u2019s Hubble Finds Extremely Distant Galaxy Through Cosmic Magnifying Glass\", \"publisher\": \"NASA\", \"credible\": true, \"publication_date\": \"2014-10-16\", \"retrieved_at\": \"2026-12-11T10:06:23.129782+00:00\", \"canonical_url\": \"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\", \"author\": \"NASA\", \"relevance\": 0.8286, \"reliability_tier\": 1, \"reliability_warnings\": [], \"primary_document\": true, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
         "topic_id": "cd7b93627025d19b1e990298",
-        "url": "https://science.nasa.gov/missions/hubble/hubble-reveals-stellar-fireworks-in-skyrocket-galaxy/"
+        "url": "https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Exoskeleton_(human)\", \"title\": \"Exoskeleton (human)\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2004-04-25\", \"retrieved_at\": \"2026-12-11T10:08:46.366774+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Exoskeleton_(human)\", \"author\": null, \"relevance\": 0.94, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "c1c9f435f8e29b88386930e9",
+        "url": "https://en.wikipedia.org/wiki/Exoskeleton_(human)"
       }
     ],
     "selection_history": [
@@ -747,6 +723,192 @@
         "payload": "{\"state\": \"deferred\", \"reason\": \"no relevant reliable retrieved evidence\", \"at\": \"2026-12-11T08:49:16.017663+00:00\"}",
         "run_id": "phase2-48748066929-1",
         "topic_id": "c1c9f435f8e29b88386930e9"
+      },
+      {
+        "id": 79,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Seeing Earth from Jupiter\\u2019s distance reveals a glowing infrared disc, a visually striking and unexpected perspective.\", \"at\": \"2026-12-11T10:03:40.320433+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "feb9f76ca0a1aa2439f4944b"
+      },
+      {
+        "id": 80,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Demonstrates a 16th\\u2011century remedy still effective against modern pests.\", \"at\": \"2026-12-11T10:03:40.320686+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1"
+      },
+      {
+        "id": 81,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment missing, duplicate or invalid ID after bounded recovery\", \"at\": \"2026-12-11T10:03:44.883231+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "bb5839fad5c0e0c2b10cdc9e"
+      },
+      {
+        "id": 82,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment missing, duplicate or invalid ID after bounded recovery\", \"at\": \"2026-12-11T10:03:44.883407+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "af8f827a0c20db87fdd3be7f"
+      },
+      {
+        "id": 83,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment missing, duplicate or invalid ID after bounded recovery\", \"at\": \"2026-12-11T10:03:44.883489+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "34c48f0fb088256b94744f8a"
+      },
+      {
+        "id": 84,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment missing, duplicate or invalid ID after bounded recovery\", \"at\": \"2026-12-11T10:03:44.883557+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "358b523469d9e397f6325d48"
+      },
+      {
+        "id": 85,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment missing, duplicate or invalid ID after bounded recovery\", \"at\": \"2026-12-11T10:03:44.883665+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "1c6f6840875e87c7ce769432"
+      },
+      {
+        "id": 86,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment missing, duplicate or invalid ID after bounded recovery\", \"at\": \"2026-12-11T10:03:44.883736+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "5bebe4b948683362feab006f"
+      },
+      {
+        "id": 87,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"The comet\\u2019s tail shows the invisible solar wind, revealing space weather.\", \"at\": \"2026-12-11T10:03:57.025963+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "d3ebc8a58d008cf7e0ecf642"
+      },
+      {
+        "id": 88,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-11T10:03:57.029187+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "id": 89,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-11T10:03:57.029303+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "id": 90,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims failed risk/evidence verification\", \"at\": \"2026-12-11T10:04:41.448737+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "id": 91,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-11T10:04:41.451307+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "id": 92,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-11T10:04:41.451416+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "id": 93,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-11T10:05:08.903855+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "id": 94,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-11T10:06:09.148712+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "id": 95,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-11T10:06:09.148850+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "id": 96,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims failed risk/evidence verification\", \"at\": \"2026-12-11T10:06:16.165668+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "id": 97,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-11T10:06:16.169646+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "cd7b93627025d19b1e990298"
+      },
+      {
+        "id": 98,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-11T10:06:16.169768+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "cd7b93627025d19b1e990298"
+      },
+      {
+        "id": 99,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-11T10:06:39.529093+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "cd7b93627025d19b1e990298"
+      },
+      {
+        "id": 100,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-11T10:08:09.933341+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535"
+      },
+      {
+        "id": 101,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-11T10:08:09.933480+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535"
+      },
+      {
+        "id": 102,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"no relevant reliable retrieved evidence\", \"at\": \"2026-12-11T10:08:42.671424+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535"
+      },
+      {
+        "id": 103,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-11T10:08:42.676107+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "c1c9f435f8e29b88386930e9"
+      },
+      {
+        "id": 104,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-11T10:08:42.676227+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "c1c9f435f8e29b88386930e9"
+      },
+      {
+        "id": 105,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"budget: request/token budget exhausted\", \"at\": \"2026-12-11T10:08:47.843885+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "c1c9f435f8e29b88386930e9"
+      },
+      {
+        "id": 106,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"research budget exhausted\", \"at\": \"2026-12-11T10:08:47.848990+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "d28dc0819c044cb5800d2509"
+      },
+      {
+        "id": 107,
+        "payload": "{\"state\": \"media_checked\", \"reason\": null, \"at\": \"2026-12-11T10:11:40.714865+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "id": 108,
+        "payload": "{\"state\": \"selected\", \"reason\": null, \"at\": \"2026-12-11T10:11:40.715309+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "id": 109,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"media or selection budget exhausted\", \"at\": \"2026-12-11T10:11:40.722582+00:00\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "cd7b93627025d19b1e990298"
       }
     ],
     "topic_discovery_history": [
@@ -1319,25 +1481,161 @@
         "payload": "{\"topic_id\": \"c1c9f435f8e29b88386930e9\", \"title\": \"Emerging technologies\", \"category\": \"Technology\", \"description\": \"Emerging technologies are technologies whose development, practical applications, or both are still largely unrealized. These technologies are generally new but also include old technologies finding new applications. Emerging technologies are often perceived as capable of changing the status quo.\\nEmerging technologies are characterized by radical novelty (in application even if not in origins), relatively fast growth, coherence, prominent impact, and uncertainty and ambiguity.\\nEmerging technologies include a variety of technologies such as information technology, nanotechnology, biotechnology, robotics, and artificial intelligence. New technological fields may result from the technological convergence of different systems evolving towards similar goals. Convergence brings previously separate technologies such as voice (and telephony features), data (and productivity applications) and video together so that they share resources and interact with each other, creating new efficiencies.\\nEmerging technologies are those technical innovations which represent progressive developments within a field for competitive advantage; converging technologies represent previously distinct fields which are in some way moving towards stronger inter-connection and similar goals. However, the opinion on the degree of the impact, status and economic viability of several emerging and converging technologies varies.\", \"primary_subject\": \"Emerging technologies\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Emerging_technologies\", \"discovered_at\": \"2026-12-11T08:48:55.513811+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
         "run_id": "phase2-48748066929-1",
         "topic_id": "c1c9f435f8e29b88386930e9"
+      },
+      {
+        "id": 96,
+        "payload": "{\"topic_id\": \"05cf089eb5a3159a11edbc1e\", \"title\": \"Axolotl\", \"category\": \"Animals\", \"original_discovery_subject\": \"Axolotl\", \"description\": \"The axolotl ( ; from Classical Nahuatl: \\u0101x\\u014dl\\u014dtl [a\\u02d0\\u02c8\\u0283o\\u02d0lo\\u02d0t\\u026c] ; Ambystoma mexicanum) is a species of mole salamander. It is neotenic, reaching sexual maturity without undergoing metamorphosis, and the adults remain fully aquatic with obvious external gills. Axolotls may be difficult to distinguish from the larval stage of other neotenic adult mole salamanders, in particular the tiger salamander, or other species such as mudpuppies.\\nAxolotls originally inhabited a system of interconnected wetlands and lakes in the highlands of Mexico. They were known to inhabit the smaller lakes of Xochimilco and Chalco and are presumed to have inhabited the larger lakes of Texcoco and Zumpango. The desiccation of these lakes, initiated by the Aztecs and accelerated during the 20th century, has led to the destruction of much of the axolotl's natural habitat, an area now largely occupied by Mexico City. Wild axolotls have been driven to near extinction by the introduction of invasive species such as tilapia and carp; with a decreasing population of around 50 to 1,000 adult individuals, the species has been assessed as critically endangered by the International Union for Conservation of Nature (IUCN) and is listed under Appendix II of the Convention on International Trade in Endangered Species (CITES).\\nThere currently exists a large captive population of axolotls, with specimens used extensively in scientific research because of their unusual ability to regenerate body parts, including limbs, gills and parts of their eyes and brains. The species is also used as a model organism. As aquarium technology has developed, axolotls have become a common exhibit in zoos and public aquariums, as well as an occasional pet in home aquariums. The axolotl is a popular subject in contemporary culture, in\", \"primary_subject\": \"Axolotl\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Axolotl\", \"discovered_at\": \"2026-12-11T10:03:28.647033+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "id": 97,
+        "payload": "{\"topic_id\": \"feb9f76ca0a1aa2439f4944b\", \"title\": \"NASA\\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\", \"category\": \"Nature\", \"original_discovery_subject\": \"NASA\\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\", \"description\": \"NASA\\u2019s Europa Clipper captured spectacular infrared and crescent views of Earth during a flyby that accelerated its journey to Jupiter. The encounter provided a valuable test of the spacecraft\\u2019s ability to investigate Europa\\u2019s icy shell and search for conditions that could support extraterrestrial life.\", \"primary_subject\": \"NASA\\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261209235641.htm\", \"discovered_at\": \"2026-12-11T10:03:27.385723+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "feb9f76ca0a1aa2439f4944b"
+      },
+      {
+        "id": 98,
+        "payload": "{\"topic_id\": \"30e94af4f02c42d2937005ac\", \"title\": \"Enceladus\", \"category\": \"Space\", \"original_discovery_subject\": \"Enceladus\", \"description\": \"Enceladus is the sixth-largest moon of Saturn and the 18th largest in the Solar System. It is about 500 kilometres (310 miles) in diameter, about a tenth of that of Saturn's largest moon, Titan. It is covered by clean, freshly deposited snow hundreds of meters thick, making it one of the most reflective bodies of the Solar System. Consequently, its surface temperature at noon reaches only \\u2212198 \\u00b0C (75.1 K; \\u2212324.4 \\u00b0F), far colder than a light-absorbing body would be. Despite its small size, Enceladus has a wide variety of surface features, ranging from old, heavily cratered regions to young, tectonically deformed terrain.\\nEnceladus was discovered on August 28, 1789, by William Herschel, but little was known about it until the two Voyager spacecraft, Voyager 1 and Voyager 2, flew by Saturn in 1980 and 1981, respectively. In 2005, the spacecraft Cassini started multiple close flybys of Enceladus, revealing its surface and environment in greater detail. In particular, Cassini discovered water-rich plumes venting from the south polar region. Cryovolcanoes near the south pole shoot geyser-like jets of water vapour, molecular hydrogen, other volatiles, and solid material, including sodium chloride crystals and ice particles, into space, totalling about 200 kilograms (440 pounds) per second. More than 100 geysers have been identified. Some of the water vapour falls back as snow, now several hundred metres thick; the rest escapes and supplies most of the material making up Saturn's E ring. According to NASA scientists, the plumes are similar in composition to comets. In 2014, NASA reported that Cassini had found evidence for a large south polar subsurface ocean of liquid water with a thickness of around 10 km (6 mi). The existence of Enceladus's subsurface ocean has since been ma\", \"primary_subject\": \"Enceladus\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Enceladus\", \"discovered_at\": \"2026-12-11T10:03:28.021938+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "id": 99,
+        "payload": "{\"topic_id\": \"5fae8737b9e4c7cf0c3d4535\", \"title\": \"Tom\\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\", \"category\": \"Technology\", \"original_discovery_subject\": \"Tom\\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\", \"description\": \"The electrical engineering and nanotechnology leader will guide the US Army-sponsored research center as it advances next-generation materials, electronics, and photonics for national security.\", \"primary_subject\": \"Tom\\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\", \"discovery_source\": \"rss\", \"source_url\": \"https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331\", \"discovered_at\": \"2026-12-11T10:03:27.365017+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "5fae8737b9e4c7cf0c3d4535"
+      },
+      {
+        "id": 100,
+        "payload": "{\"topic_id\": \"bfe7a4c2f097aa7ac898a1c1\", \"title\": \"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\", \"category\": \"History\", \"original_discovery_subject\": \"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\", \"description\": \"Centuries before social media popularized doomscrolling, Thomas Lupton's \\\"A Thousand Notable Things\\\" captivated readers with its short, easily digestible nuggets of wisdom\", \"primary_subject\": \"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.smithsonianmag.com/history/this-best-selling-1579-book-offered-advice-on-just-about-everything-from-weight-loss-to-alchemy-to-killing-bugs-180989942/\", \"discovered_at\": \"2026-12-11T10:03:27.234368+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "bfe7a4c2f097aa7ac898a1c1"
+      },
+      {
+        "id": 101,
+        "payload": "{\"topic_id\": \"d28dc0819c044cb5800d2509\", \"title\": \"Extremes on Earth\", \"category\": \"Geography\", \"original_discovery_subject\": \"Extremes on Earth\", \"description\": \"This article lists extreme locations on Earth that hold geographical records or are otherwise known for their geophysical or meteorological superlatives. All of these locations are Earth-wide extremes; extremes of individual continents or countries are not listed.\\n\\n\", \"primary_subject\": \"Extremes on Earth\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Extremes_on_Earth\", \"discovered_at\": \"2026-12-11T10:03:28.127134+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "d28dc0819c044cb5800d2509"
+      },
+      {
+        "id": 102,
+        "payload": "{\"topic_id\": \"bb5839fad5c0e0c2b10cdc9e\", \"title\": \"Bioluminescence\", \"category\": \"Nature\", \"original_discovery_subject\": \"Bioluminescence\", \"description\": \"Bioluminescence is the production of light by an organism as the result of a chemiluminescence reaction. It occurs in a wide variety of organisms, including marine vertebrates and invertebrates, terrestrial arthropods such as fireflies, some fungi, and microorganisms such as some bacteria and dinoflagellates. In some animals, the light is bacteriogenic, produced by symbiotic bacteria such as those from the genus Vibrio; in others, it is autogenic, produced by the animals themselves. Bioluminescence has evolved independently at least 94 times, first emerging in octocorals some 540 million years ago.\\nIn most cases, the principal chemical reaction in bioluminescence involves the reaction of a substrate called luciferin and an enzyme, called luciferase. Because these are generic names, luciferins and luciferases are often distinguished by the species or group, e.g. firefly luciferin or cypridina luciferin. In all characterized cases, the enzyme catalyzes the oxidation of the luciferin resulting in excited state oxyluciferin, which is the light emitter of the reaction. Upon their decay to the ground state they emit visible light.\\nIn some species, the luciferase requires other cofactors, such as calcium or magnesium ions, and sometimes also the energy-carrying molecule adenosine triphosphate (ATP). In evolution, luciferins vary little: one in particular, coelenterazine, is found in 11 different animal phyla, though in some of these, the animals obtain it through their diet. Conversely, luciferases vary widely between different species. Bioluminescence has arisen over 40 times in evolutionary history.\\nBoth Aristotle and Pliny the Elder mention that damp wood sometimes gives off a glow. Many centuries later Robert Boyle showed that oxygen was involved in the process, in wood, f\", \"primary_subject\": \"Bioluminescence\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Bioluminescence\", \"discovered_at\": \"2026-12-11T10:03:28.335498+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "bb5839fad5c0e0c2b10cdc9e"
+      },
+      {
+        "id": 103,
+        "payload": "{\"topic_id\": \"af8f827a0c20db87fdd3be7f\", \"title\": \"Biology\", \"category\": \"Unusual facts\", \"original_discovery_subject\": \"Biology\", \"description\": \"Biology is the scientific study of life and living organisms. It is a broad natural science that encompasses a wide range of fields and unifying principles that explain the structure, function, growth, origin, evolution, and distribution of life. Central to biology are five fundamental themes: the cell as the basic unit of life, genes and heredity as the basis of inheritance, evolution as the driver of biological diversity, energy transformation for sustaining life processes, and homeostasis, the maintenance of internal stability.\\nBiology examines life across multiple levels of organization, from molecules and cells to organisms, population, and ecosystems. Subdisciplines include molecular biology, physiology, ecology, evolutionary biology, developmental biology, and systematics, among others. Each of these fields applies a range of methods to investigate biological phenomena, including observation, experimentation, and mathematical modeling. Modern biology is grounded in the theory of evolution by natural selection, first articulated by Charles Darwin, and in the molecular understanding of genes encoded in DNA. The discovery of the structure of DNA and advances in molecular genetics have transformed many areas of biology, leading to applications in medicine, agriculture, biotechnology, and environmental science.\\nBiologists classify organisms\\u2014from single-celled archaea and bacteria to multicellular plants, fungi, and animals\\u2014based on shared characteristics and evolutionary relationships, using taxonomic and phylogenetics.\\nApplied biology is a specialization of biology that uses its discoveries to solve concrete problems in areas such as Medicine, agriculture, environmental management, and biotechnology. Translational biology is concept akin to applied biology and linked\", \"primary_subject\": \"Biology\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Biology\", \"discovered_at\": \"2026-12-11T10:03:30.050309+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "af8f827a0c20db87fdd3be7f"
+      },
+      {
+        "id": 104,
+        "payload": "{\"topic_id\": \"34c48f0fb088256b94744f8a\", \"title\": \"Eleusinian Mysteries\", \"category\": \"Mysteries\", \"original_discovery_subject\": \"Eleusinian Mysteries\", \"description\": \"The Eleusinian Mysteries (Greek: \\u1f18\\u03bb\\u03b5\\u03c5\\u03c3\\u03af\\u03bd\\u03b9\\u03b1 \\u039c\\u03c5\\u03c3\\u03c4\\u03ae\\u03c1\\u03b9\\u03b1, romanized: Eleus\\u00ednia Myst\\u1e17ria) were initiations held every year for the cult of Demeter and Persephone based at the Panhellenic Sanctuary of Eleusis in ancient Greece. They are considered the \\\"most famous of the secret religious rites of ancient Greece\\\". Their basis was a Bronze Age agrarian cult, and there is some evidence that they were derived from the religious practices of the Mycenaean period. The Mysteries represented the myth of the abduction of Persephone from her mother Demeter by the king of the underworld Hades, in a cycle with three phases: the descent (loss), the search, and the ascent, with the main theme being the ascent (\\u1f04\\u03bd\\u03bf\\u03b4\\u03bf\\u03c2) of Persephone and the reunion with her mother. It was a major festival during the Hellenic era, and later spread to Rome.\\nThe rites, ceremonies, and beliefs were kept secret and consistently preserved from antiquity. For the initiated, the rebirth of Persephone symbolized the eternity of life which flows from generation to generation, and they believed that they would have a reward in the afterlife. There are many paintings and pieces of pottery that depict various aspects of the Mysteries. Since the Mysteries involved visions and conjuring of an afterlife, some scholars believe that the power and longevity of the Eleusinian Mysteries, a consistent set of rites, ceremonies and experiences that spanned two millennia, came from psychedelic drugs. The name of the town, Eleusis, seems to be pre-Greek, and is likely a counterpart with Elysium and the goddess Eileithyia.\", \"primary_subject\": \"Eleusinian Mysteries\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Eleusinian_Mysteries\", \"discovered_at\": \"2026-12-11T10:03:30.258401+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "34c48f0fb088256b94744f8a"
+      },
+      {
+        "id": 105,
+        "payload": "{\"topic_id\": \"358b523469d9e397f6325d48\", \"title\": \"Survival skills\", \"category\": \"Real-life stories\", \"original_discovery_subject\": \"Survival skills\", \"description\": \"Survival skills are techniques used to sustain life in any type of natural environment or built environment. These techniques are meant to provide basic necessities for human life, including water, food, and shelter. Survival skills also support proper knowledge and interactions with animals and plants to promote the sustaining of life over time.\\nSurvival skills are basic ideas and abilities that ancient people invented and passed down for thousands of years. Today, survival skills are often associated with surviving in a disaster situation.\\nOutdoor activities such as hiking, backpacking, horseback riding, fishing, and hunting all require basic wilderness survival skills, especially to handle emergencies. Individuals who practice survival skills as a type of outdoor recreation or hobby may describe themselves as survivalists. Survival skills are often used by people living off-grid lifestyles such as homesteaders. Bushcraft and primitive living are most often self-implemented but require many of the same skills.\\n\\n\", \"primary_subject\": \"Survival skills\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Survival_skills\", \"discovered_at\": \"2026-12-11T10:03:29.093765+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "358b523469d9e397f6325d48"
+      },
+      {
+        "id": 106,
+        "payload": "{\"topic_id\": \"1c6f6840875e87c7ce769432\", \"title\": \"Exploration\", \"category\": \"Human achievements\", \"original_discovery_subject\": \"Exploration\", \"description\": \"Exploration is the process of exploring, an activity which has some expectation of discovery. Organised exploration is largely a human activity, but exploratory activity is common to most organisms capable of directed locomotion and the ability to learn, and has been described in, amongst others, social insects foraging behaviour, where feedback from returning individuals affects the activity of other members of the group.\", \"primary_subject\": \"Exploration\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Exploration\", \"discovered_at\": \"2026-12-11T10:03:29.193300+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "1c6f6840875e87c7ce769432"
+      },
+      {
+        "id": 107,
+        "payload": "{\"topic_id\": \"5bebe4b948683362feab006f\", \"title\": \"Invention\", \"category\": \"Inventions and discoveries\", \"original_discovery_subject\": \"Invention\", \"description\": \"An invention is a unique or novel device, method, composition, idea, or process. An invention may be an improvement upon a machine, product, or process for increasing efficiency or lowering cost. It may also be an entirely new concept. If an idea is unique enough either as a stand-alone invention or as a significant improvement over the work of others, it can be patented. A patent, if granted, gives the inventor a proprietary interest in the patent over a specific period of time, which can be licensed for financial gain.\\nAn inventor creates or discovers an invention. The word inventor comes from the Latin verb invenire, invent-, to find. Although inventing is closely associated with science and engineering, inventors are not necessarily engineers or scientists. Due to advances in artificial intelligence, the term \\\"inventor\\\" no longer exclusively applies to an occupation.\\nSome inventions can be patented.  The system of patents was established to encourage inventors by granting limited-term, limited monopoly on inventions determined to be sufficiently novel, non-obvious, and useful or with industrial applicability. A patent is jurisdictional, meaning that a patent only provides rights to the patent owner within the jurisdiction (Country or Countries) in which the patent was obtained. A patent provides the patent owner (who may or may not be an inventor) the right to exclude others from making, using, offering for sale, or selling an invention or importing it into the jurisdiction. The rules and requirements for patenting an invention vary by country and the process of obtaining a patent is often expensive.\\nAnother meaning of invention is cultural invention, which is an innovative set of useful social behaviours adopted by people and passed on to others. The Institute for \", \"primary_subject\": \"Invention\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Invention\", \"discovered_at\": \"2026-12-11T10:03:29.289971+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "5bebe4b948683362feab006f"
+      },
+      {
+        "id": 108,
+        "payload": "{\"topic_id\": \"123d508b7840c384fd72635f\", \"title\": \"Meat-eating dinosaurs may have eaten very differently than we thought\", \"category\": \"Animals\", \"original_discovery_subject\": \"Meat-eating dinosaurs may have eaten very differently than we thought\", \"description\": \"Meat-eating dinosaurs may have used their razor-sharp teeth more like steak knives than daggers. Experiments revealed that pulling their curved, serrated teeth backward through flesh required about one-third less force than biting straight down. The findings suggest that these prehistoric predators used their powerful necks to slice through meat with remarkable efficiency.\", \"primary_subject\": \"Meat-eating dinosaurs may have eaten very differently than we thought\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261207182501.htm\", \"discovered_at\": \"2026-12-11T10:03:27.516200+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "id": 109,
+        "payload": "{\"topic_id\": \"d3ebc8a58d008cf7e0ecf642\", \"title\": \"Timeline of scientific discoveries\", \"category\": \"Science\", \"original_discovery_subject\": \"Timeline of scientific discoveries\", \"description\": \"The timeline below shows the date of publication of possible major scientific breakthroughs, theories and discoveries, along with the discoverer.  This article discounts mere speculation as discovery, although imperfect reasoned arguments, arguments based on elegance/simplicity, and numerically/experimentally verified conjectures qualify (as otherwise no scientific discovery before the late 19th century would count). The timeline begins at the Bronze Age, as it is difficult to give even estimates for the timing of events prior to this, such as of the discovery of counting, natural numbers and arithmetic.\\nTo avoid overlap with timeline of historic inventions, the timeline does not list examples of documentation for manufactured substances and devices unless they reveal a more fundamental leap in the theoretical ideas in a field.\", \"primary_subject\": \"Timeline of scientific discoveries\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Timeline_of_scientific_discoveries\", \"discovered_at\": \"2026-12-11T10:03:32.378253+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "d3ebc8a58d008cf7e0ecf642"
+      },
+      {
+        "id": 110,
+        "payload": "{\"topic_id\": \"cd7b93627025d19b1e990298\", \"title\": \"APOD: 2026 December 11 \\u2013 Galaxies in the Furnace\", \"category\": \"Space\", \"original_discovery_subject\": \"APOD: 2026 December 11 \\u2013 Galaxies in the Furnace\", \"description\": \"APOD Science APOD APOD: 2026 December 11 \\u2013\\u2026 Today\\u2019s APOD Archive Submissions Index Search Calendar RSS Education About Discuss \\u00a0 APOD Astronomy Picture of the Day Discover the cosmos! Each day a different image or photograph of our fascinating universe is featured, along with a brief explanation written by a professional astronomer. Galaxies in the [&#8230;]\", \"primary_subject\": \"APOD: 2026 December 11 \\u2013 Galaxies in the Furnace\", \"discovery_source\": \"rss\", \"source_url\": \"https://science.nasa.gov/image-article/apod-2026-december-11-galaxies-in-the-furnace/\", \"discovered_at\": \"2026-12-11T10:03:27.311702+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "cd7b93627025d19b1e990298"
+      },
+      {
+        "id": 111,
+        "payload": "{\"topic_id\": \"c1c9f435f8e29b88386930e9\", \"title\": \"Emerging technologies\", \"category\": \"Technology\", \"original_discovery_subject\": \"Emerging technologies\", \"description\": \"Emerging technologies are technologies whose development, practical applications, or both are still largely unrealized. These technologies are generally new but also include old technologies finding new applications. Emerging technologies are often perceived as capable of changing the status quo.\\nEmerging technologies are characterized by radical novelty (in application even if not in origins), relatively fast growth, coherence, prominent impact, and uncertainty and ambiguity.\\nEmerging technologies include a variety of technologies such as information technology, nanotechnology, biotechnology, robotics, and artificial intelligence. New technological fields may result from the technological convergence of different systems evolving towards similar goals. Convergence brings previously separate technologies such as voice (and telephony features), data (and productivity applications) and video together so that they share resources and interact with each other, creating new efficiencies.\\nEmerging technologies are those technical innovations which represent progressive developments within a field for competitive advantage; converging technologies represent previously distinct fields which are in some way moving towards stronger inter-connection and similar goals. However, the opinion on the degree of the impact, status and economic viability of several emerging and converging technologies varies.\", \"primary_subject\": \"Emerging technologies\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Emerging_technologies\", \"discovered_at\": \"2026-12-11T10:03:31.525486+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48759750638-1",
+        "topic_id": "c1c9f435f8e29b88386930e9"
       }
     ],
-    "topic_media": [],
-    "topic_scores": [],
+    "topic_media": [
+      {
+        "candidate_id": "533b643a9f61c90a",
+        "payload": "{\"candidate_id\": \"533b643a9f61c90a\", \"media_url\": \"https://live.staticflickr.com/4783/40942341431_cd27ee8d33_b.jpg\", \"source_page_url\": \"https://www.flickr.com/photos/53460575@N03/40942341431\", \"license_name\": \"CC BY 2.0\", \"license_url\": \"https://creativecommons.org/licenses/by/2.0/\", \"attribution\": \"Kevin M. Gill / CC BY 2.0\", \"claim_mapping\": [{\"claim_id\": \"8b1c389df9b839d1033ba7ca\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"19458469f2f1f8e95baa75ffcd3fbc96e6e70b40e710d7fb2f605881bfc13cdf\"}",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "candidate_id": "6ea5c06376849bce",
+        "payload": "{\"candidate_id\": \"6ea5c06376849bce\", \"media_url\": \"https://images-assets.nasa.gov/image/PIA06191/PIA06191~orig.jpg\", \"source_page_url\": \"https://images.nasa.gov/details-PIA06191\", \"license_name\": \"NASA Public Domain (US Government work)\", \"license_url\": \"https://www.nasa.gov/nasa-brand-center/images-and-media/\", \"attribution\": \"NASA/JPL/Space Science Institute / NASA Public Domain (US Government work)\", \"claim_mapping\": [{\"claim_id\": \"8b1c389df9b839d1033ba7ca\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"3063ea8f9a0fda353bb452f4aa5541981c40f1ac18a1063a2827e9f2cd63d069\"}",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "candidate_id": "a7c5bc278b55cb0d",
+        "payload": "{\"candidate_id\": \"a7c5bc278b55cb0d\", \"media_url\": \"https://live.staticflickr.com/65535/52064637601_d16327154f_b.jpg\", \"source_page_url\": \"https://www.flickr.com/photos/53460575@N03/52064637601\", \"license_name\": \"CC BY 2.0\", \"license_url\": \"https://creativecommons.org/licenses/by/2.0/\", \"attribution\": \"Kevin M. Gill / CC BY 2.0\", \"claim_mapping\": [{\"claim_id\": \"8b1c389df9b839d1033ba7ca\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"44026be0e75755392723ee7196d1a464954a3be654b30386123119863d058875\"}",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "candidate_id": "efb22a39a24a16b5",
+        "payload": "{\"candidate_id\": \"efb22a39a24a16b5\", \"media_url\": \"https://images-assets.nasa.gov/image/PIA01950/PIA01950~orig.jpg\", \"source_page_url\": \"https://images.nasa.gov/details-PIA01950\", \"license_name\": \"NASA Public Domain (US Government work)\", \"license_url\": \"https://www.nasa.gov/nasa-brand-center/images-and-media/\", \"attribution\": \"NASA/JPL / NASA Public Domain (US Government work)\", \"claim_mapping\": [{\"claim_id\": \"8b1c389df9b839d1033ba7ca\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"4502efe5c33989fa3c85772f236e9e2c2c5fc0941fab310c0f431cbc0586d5c3\"}",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "candidate_id": "e0a28769ee9a7791",
+        "payload": "{\"candidate_id\": \"e0a28769ee9a7791\", \"media_url\": \"https://upload.wikimedia.org/wikipedia/commons/e/ec/Europa_and_Enceladus_%284089200573%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original\", \"source_page_url\": \"https://commons.wikimedia.org/wiki/File:Europa_and_Enceladus_(4089200573).jpg\", \"license_name\": \"CC BY 2.0\", \"license_url\": \"https://creativecommons.org/licenses/by/2.0\", \"attribution\": \"Lunar and Planetary Institute from Houston, TX, USA / CC BY 2.0\", \"claim_mapping\": [{\"claim_id\": \"8b1c389df9b839d1033ba7ca\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"6c15baeb625972ceded6d2f20f985dcf6927d03e51ebf9c1b402434e5f85a32c\"}",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "candidate_id": "8213e371793ce9d2",
+        "payload": "{\"candidate_id\": \"8213e371793ce9d2\", \"media_url\": \"https://live.staticflickr.com/65535/48545386531_60db5c2dc7_b.jpg\", \"source_page_url\": \"https://www.flickr.com/photos/53460575@N03/48545386531\", \"license_name\": \"CC BY 2.0\", \"license_url\": \"https://creativecommons.org/licenses/by/2.0/\", \"attribution\": \"Kevin M. Gill / CC BY 2.0\", \"claim_mapping\": [{\"claim_id\": \"8b1c389df9b839d1033ba7ca\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"3f7035b9e92bc58bf44b14f55b34d1cba7143447c1654d09bc077184e4ca563f\"}",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      }
+    ],
+    "topic_scores": [
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.8, \"novelty\": 0.7, \"short_form\": 1.0, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.9249999999999999, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "cd7b93627025d19b1e990298"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.8, \"novelty\": 0.8, \"short_form\": 1.0, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.9299999999999999, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      }
+    ],
     "topics": [
       {
-        "normalized_subject": "meat eating dinosaurs may have eaten very differently than we thought",
+        "normalized_subject": "tyrannosaurus rex",
         "normalized_title": "meat eating dinosaurs may have eaten very differently than we thought",
-        "payload": "{\"topic_id\":\"123d508b7840c384fd72635f\",\"title\":\"Meat-eating dinosaurs may have eaten very differently than we thought\",\"category\":\"Animals\",\"description\":\"Meat-eating dinosaurs may have used their razor-sharp teeth more like steak knives than daggers. Experiments revealed that pulling their curved, serrated teeth backward through flesh required about one-third less force than biting straight down. The findings suggest that these prehistoric predators used their powerful necks to slice through meat with remarkable efficiency.\",\"primary_subject\":\"Meat-eating dinosaurs may have eaten very differently than we thought\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261207182501.htm\",\"discovered_at\":\"2026-12-10T17:06:21.694434+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.118367+00:00\",\"popularity\":0}",
-        "retry_at": "2026-12-11T17:06:25.118367+00:00",
+        "payload": "{\"topic_id\":\"123d508b7840c384fd72635f\",\"title\":\"Meat-eating dinosaurs may have eaten very differently than we thought\",\"category\":\"Animals\",\"original_discovery_subject\":\"Meat-eating dinosaurs may have eaten very differently than we thought\",\"description\":\"Meat-eating dinosaurs may have used their razor-sharp teeth more like steak knives than daggers. Experiments revealed that pulling their curved, serrated teeth backward through flesh required about one-third less force than biting straight down. The findings suggest that these prehistoric predators used their powerful necks to slice through meat with remarkable efficiency.\",\"primary_subject\":\"Tyrannosaurus rex\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261207182501.htm\",\"discovered_at\":\"2026-12-11T10:03:27.516200+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.9,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims failed risk/evidence verification\",\"retry_at\":\"2026-12-11T11:04:41.448669+00:00\",\"popularity\":0,\"narrative_angle\":\"How did dinosaur teeth slice like steak knives?\",\"research_query\":\"Tyrannosaurus rex teeth backward slicing mechanism\"}",
+        "retry_at": "2026-12-11T11:04:41.448669+00:00",
         "state": "deferred",
         "topic_id": "123d508b7840c384fd72635f"
       },
       {
-        "normalized_subject": "nasa s jupiter bound europa clipper spacecraft reveals a hidden side of earth",
+        "normalized_subject": "earth",
         "normalized_title": "nasa s jupiter bound europa clipper spacecraft reveals a hidden side of earth",
-        "payload": "{\"topic_id\":\"feb9f76ca0a1aa2439f4944b\",\"title\":\"NASA\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\",\"category\":\"Science\",\"description\":\"NASA\u2019s Europa Clipper captured spectacular infrared and crescent views of Earth during a flyby that accelerated its journey to Jupiter. The encounter provided a valuable test of the spacecraft\u2019s ability to investigate Europa\u2019s icy shell and search for conditions that could support extraterrestrial life.\",\"primary_subject\":\"NASA\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261209235641.htm\",\"discovered_at\":\"2026-12-10T17:06:21.237049+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.118677+00:00\",\"popularity\":0}",
-        "retry_at": "2026-12-11T17:06:25.118677+00:00",
-        "state": "deferred",
+        "payload": "{\"topic_id\":\"feb9f76ca0a1aa2439f4944b\",\"title\":\"NASA\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\",\"category\":\"Nature\",\"original_discovery_subject\":\"NASA\u2019s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth\",\"description\":\"NASA\u2019s Europa Clipper captured spectacular infrared and crescent views of Earth during a flyby that accelerated its journey to Jupiter. The encounter provided a valuable test of the spacecraft\u2019s ability to investigate Europa\u2019s icy shell and search for conditions that could support extraterrestrial life.\",\"primary_subject\":\"Earth\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261209235641.htm\",\"discovered_at\":\"2026-12-11T10:03:27.385723+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Seeing Earth from Jupiter\u2019s distance reveals a glowing infrared disc, a visually striking and unexpected perspective.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"What does Earth look like from Jupiter\u2019s perspective?\",\"research_query\":\"Earth infrared appearance from space\"}",
+        "retry_at": null,
+        "state": "rejected",
         "topic_id": "feb9f76ca0a1aa2439f4944b"
       },
       {
@@ -1429,11 +1727,11 @@
         "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
       },
       {
-        "normalized_subject": "timeline of scientific discoveries",
+        "normalized_subject": "comet halley",
         "normalized_title": "timeline of scientific discoveries",
-        "payload": "{\"topic_id\":\"d3ebc8a58d008cf7e0ecf642\",\"title\":\"Timeline of scientific discoveries\",\"category\":\"Science\",\"description\":\"The timeline below shows the date of publication of possible major scientific breakthroughs, theories and discoveries, along with the discoverer.  This article discounts mere speculation as discovery, although imperfect reasoned arguments, arguments based on elegance/simplicity, and numerically/experimentally verified conjectures qualify (as otherwise no scientific discovery before the late 19th century would count). The timeline begins at the Bronze Age, as it is difficult to give even estimates for the timing of events prior to this, such as of the discovery of counting, natural numbers and arithmetic.\\nTo avoid overlap with timeline of historic inventions, the timeline does not list examples of documentation for manufactured substances and devices unless they reveal a more fundamental leap in the theoretical ideas in a field.\",\"primary_subject\":\"Timeline of scientific discoveries\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Timeline_of_scientific_discoveries\",\"discovered_at\":\"2026-12-10T17:06:22.386778+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.123026+00:00\",\"popularity\":0}",
-        "retry_at": "2026-12-11T17:06:25.123026+00:00",
-        "state": "deferred",
+        "payload": "{\"topic_id\":\"d3ebc8a58d008cf7e0ecf642\",\"title\":\"Timeline of scientific discoveries\",\"category\":\"Science\",\"original_discovery_subject\":\"Timeline of scientific discoveries\",\"description\":\"The timeline below shows the date of publication of possible major scientific breakthroughs, theories and discoveries, along with the discoverer.  This article discounts mere speculation as discovery, although imperfect reasoned arguments, arguments based on elegance/simplicity, and numerically/experimentally verified conjectures qualify (as otherwise no scientific discovery before the late 19th century would count). The timeline begins at the Bronze Age, as it is difficult to give even estimates for the timing of events prior to this, such as of the discovery of counting, natural numbers and arithmetic.\\nTo avoid overlap with timeline of historic inventions, the timeline does not list examples of documentation for manufactured substances and devices unless they reveal a more fundamental leap in the theoretical ideas in a field.\",\"primary_subject\":\"Comet Halley\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Timeline_of_scientific_discoveries\",\"discovered_at\":\"2026-12-11T10:03:32.378253+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"The comet\u2019s tail shows the invisible solar wind, revealing space weather.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"How did Comet Halley\u2019s tail reveal the invisible solar wind?\",\"research_query\":\"Comet Halley tail solar wind interaction\"}",
+        "retry_at": null,
+        "state": "rejected",
         "topic_id": "d3ebc8a58d008cf7e0ecf642"
       },
       {
@@ -1541,26 +1839,26 @@
         "topic_id": "2ddf7bd37e27d211df7a4884"
       },
       {
-        "normalized_subject": "tom\u00e1s palacios named director of the institute for soldier nanotechnologies",
+        "normalized_subject": "soldier s photonic crystal armor jacket",
         "normalized_title": "tom\u00e1s palacios named director of the institute for soldier nanotechnologies",
-        "payload": "{\"topic_id\":\"5fae8737b9e4c7cf0c3d4535\",\"title\":\"Tom\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\",\"category\":\"Technology\",\"description\":\"The electrical engineering and nanotechnology leader will guide the US Army-sponsored research center as it advances next-generation materials, electronics, and photonics for national security.\",\"primary_subject\":\"Tom\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\",\"discovery_source\":\"rss\",\"source_url\":\"https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331\",\"discovered_at\":\"2026-12-10T17:29:45.242562+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-11T17:30:59.023354+00:00\",\"popularity\":0}",
-        "retry_at": "2026-12-11T17:30:59.023354+00:00",
+        "payload": "{\"topic_id\":\"5fae8737b9e4c7cf0c3d4535\",\"title\":\"Tom\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\",\"category\":\"Technology\",\"original_discovery_subject\":\"Tom\u00e1s Palacios named director of the Institute for Soldier Nanotechnologies\",\"description\":\"The electrical engineering and nanotechnology leader will guide the US Army-sponsored research center as it advances next-generation materials, electronics, and photonics for national security.\",\"primary_subject\":\"Soldier's photonic crystal armor jacket\",\"discovery_source\":\"rss\",\"source_url\":\"https://news.mit.edu/2026/tomas-palacios-named-director-institute-soldier-nanotechnologies-0331\",\"discovered_at\":\"2026-12-11T10:03:27.365017+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"no relevant reliable retrieved evidence\",\"retry_at\":\"2026-12-11T11:08:42.671341+00:00\",\"popularity\":0,\"narrative_angle\":\"Can a soldier's jacket change color to reveal hidden damage?\",\"research_query\":\"Photonic crystal armor damage detection\"}",
+        "retry_at": "2026-12-11T11:08:42.671341+00:00",
         "state": "deferred",
         "topic_id": "5fae8737b9e4c7cf0c3d4535"
       },
       {
-        "normalized_subject": "this best selling 1579 book offered advice on just about everything from weight loss to alchemy to killing bugs",
+        "normalized_subject": "vinegar and salt bug killing solution",
         "normalized_title": "this best selling 1579 book offered advice on just about everything from weight loss to alchemy to killing bugs",
-        "payload": "{\"topic_id\":\"bfe7a4c2f097aa7ac898a1c1\",\"title\":\"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\",\"category\":\"History\",\"description\":\"Centuries before social media popularized doomscrolling, Thomas Lupton's \\\"A Thousand Notable Things\\\" captivated readers with its short, easily digestible nuggets of wisdom\",\"primary_subject\":\"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.smithsonianmag.com/history/this-best-selling-1579-book-offered-advice-on-just-about-everything-from-weight-loss-to-alchemy-to-killing-bugs-180989942/\",\"discovered_at\":\"2026-12-10T17:29:45.324972+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-11T17:30:13.358240+00:00\",\"popularity\":0}",
-        "retry_at": "2026-12-11T17:30:13.358240+00:00",
-        "state": "deferred",
+        "payload": "{\"topic_id\":\"bfe7a4c2f097aa7ac898a1c1\",\"title\":\"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\",\"category\":\"History\",\"original_discovery_subject\":\"This Best-Selling 1579 Book Offered Advice on Just About Everything, From Weight Loss to Alchemy to Killing Bugs\",\"description\":\"Centuries before social media popularized doomscrolling, Thomas Lupton's \\\"A Thousand Notable Things\\\" captivated readers with its short, easily digestible nuggets of wisdom\",\"primary_subject\":\"Vinegar and salt bug\u2011killing solution\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.smithsonianmag.com/history/this-best-selling-1579-book-offered-advice-on-just-about-everything-from-weight-loss-to-alchemy-to-killing-bugs-180989942/\",\"discovered_at\":\"2026-12-11T10:03:27.234368+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Demonstrates a 16th\u2011century remedy still effective against modern pests.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"Can a vinegar and salt mixture kill bedbugs instantly?\",\"research_query\":\"Vinegar salt bedbug kill mechanism\"}",
+        "retry_at": null,
+        "state": "rejected",
         "topic_id": "bfe7a4c2f097aa7ac898a1c1"
       },
       {
-        "normalized_subject": "extremes on earth",
+        "normalized_subject": "dallol s rainbow colored lake",
         "normalized_title": "extremes on earth",
-        "payload": "{\"topic_id\":\"d28dc0819c044cb5800d2509\",\"title\":\"Extremes on Earth\",\"category\":\"Geography\",\"description\":\"This article lists extreme locations on Earth that hold geographical records or are otherwise known for their geophysical or meteorological superlatives. All of these locations are Earth-wide extremes; extremes of individual continents or countries are not listed.\\n\\n\",\"primary_subject\":\"Extremes on Earth\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Extremes_on_Earth\",\"discovered_at\":\"2026-12-10T17:29:45.302812+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"Groq unavailable or invalid structured response\",\"retry_at\":\"2026-12-11T17:30:39.748566+00:00\",\"popularity\":0}",
-        "retry_at": "2026-12-11T17:30:39.748566+00:00",
+        "payload": "{\"topic_id\":\"d28dc0819c044cb5800d2509\",\"title\":\"Extremes on Earth\",\"category\":\"Geography\",\"original_discovery_subject\":\"Extremes on Earth\",\"description\":\"This article lists extreme locations on Earth that hold geographical records or are otherwise known for their geophysical or meteorological superlatives. All of these locations are Earth-wide extremes; extremes of individual continents or countries are not listed.\\n\\n\",\"primary_subject\":\"Dallol's rainbow\u2011colored lake\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Extremes_on_Earth\",\"discovered_at\":\"2026-12-11T10:03:28.127134+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"research budget exhausted\",\"retry_at\":\"2026-12-11T10:23:47.848899+00:00\",\"popularity\":0,\"narrative_angle\":\"What makes Dallol's lake glow like a rainbow?\",\"research_query\":\"Dallol lake glowing mechanism\"}",
+        "retry_at": "2026-12-11T10:23:47.848899+00:00",
         "state": "deferred",
         "topic_id": "d28dc0819c044cb5800d2509"
       },
@@ -1575,16 +1873,16 @@
       {
         "normalized_subject": "survival skills",
         "normalized_title": "survival skills",
-        "payload": "{\"topic_id\":\"358b523469d9e397f6325d48\",\"title\":\"Survival skills\",\"category\":\"Real-life stories\",\"description\":\"Survival skills are techniques used to sustain life in any type of natural environment or built environment. These techniques are meant to provide basic necessities for human life, including water, food, and shelter. Survival skills also support proper knowledge and interactions with animals and plants to promote the sustaining of life over time.\\nSurvival skills are basic ideas and abilities that ancient people invented and passed down for thousands of years. Today, survival skills are often associated with surviving in a disaster situation.\\nOutdoor activities such as hiking, backpacking, horseback riding, fishing, and hunting all require basic wilderness survival skills, especially to handle emergencies. Individuals who practice survival skills as a type of outdoor recreation or hobby may describe themselves as survivalists. Survival skills are often used by people living off-grid lifestyles such as homesteaders. Bushcraft and primitive living are most often self-implemented but require many of the same skills.\\n\\n\",\"primary_subject\":\"Survival skills\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Survival_skills\",\"discovered_at\":\"2026-12-10T17:29:45.304948+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-11T17:31:18.340073+00:00\",\"popularity\":0}",
-        "retry_at": "2026-12-11T17:31:18.340073+00:00",
+        "payload": "{\"topic_id\":\"358b523469d9e397f6325d48\",\"title\":\"Survival skills\",\"category\":\"Real-life stories\",\"original_discovery_subject\":\"Survival skills\",\"description\":\"Survival skills are techniques used to sustain life in any type of natural environment or built environment. These techniques are meant to provide basic necessities for human life, including water, food, and shelter. Survival skills also support proper knowledge and interactions with animals and plants to promote the sustaining of life over time.\\nSurvival skills are basic ideas and abilities that ancient people invented and passed down for thousands of years. Today, survival skills are often associated with surviving in a disaster situation.\\nOutdoor activities such as hiking, backpacking, horseback riding, fishing, and hunting all require basic wilderness survival skills, especially to handle emergencies. Individuals who practice survival skills as a type of outdoor recreation or hobby may describe themselves as survivalists. Survival skills are often used by people living off-grid lifestyles such as homesteaders. Bushcraft and primitive living are most often self-implemented but require many of the same skills.\\n\\n\",\"primary_subject\":\"Survival skills\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Survival_skills\",\"discovered_at\":\"2026-12-11T10:03:29.093765+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-11T11:03:44.883527+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": "2026-12-11T11:03:44.883527+00:00",
         "state": "deferred",
         "topic_id": "358b523469d9e397f6325d48"
       },
       {
         "normalized_subject": "exploration",
         "normalized_title": "exploration",
-        "payload": "{\"topic_id\":\"1c6f6840875e87c7ce769432\",\"title\":\"Exploration\",\"category\":\"Human achievements\",\"description\":\"Exploration is the process of exploring, an activity which has some expectation of discovery. Organised exploration is largely a human activity, but exploratory activity is common to most organisms capable of directed locomotion and the ability to learn, and has been described in, amongst others, social insects foraging behaviour, where feedback from returning individuals affects the activity of other members of the group.\",\"primary_subject\":\"Exploration\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Exploration\",\"discovered_at\":\"2026-12-10T17:29:45.294936+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.5,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"Groq unavailable or invalid structured response\",\"retry_at\":\"2026-12-11T17:31:38.194963+00:00\",\"popularity\":0}",
-        "retry_at": "2026-12-11T17:31:38.194963+00:00",
+        "payload": "{\"topic_id\":\"1c6f6840875e87c7ce769432\",\"title\":\"Exploration\",\"category\":\"Human achievements\",\"original_discovery_subject\":\"Exploration\",\"description\":\"Exploration is the process of exploring, an activity which has some expectation of discovery. Organised exploration is largely a human activity, but exploratory activity is common to most organisms capable of directed locomotion and the ability to learn, and has been described in, amongst others, social insects foraging behaviour, where feedback from returning individuals affects the activity of other members of the group.\",\"primary_subject\":\"Exploration\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Exploration\",\"discovered_at\":\"2026-12-11T10:03:29.193300+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-11T11:03:44.883592+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": "2026-12-11T11:03:44.883592+00:00",
         "state": "deferred",
         "topic_id": "1c6f6840875e87c7ce769432"
       },
@@ -1623,8 +1921,8 @@
       {
         "normalized_subject": "axolotl",
         "normalized_title": "axolotl",
-        "payload": "{\"topic_id\":\"05cf089eb5a3159a11edbc1e\",\"title\":\"Axolotl\",\"category\":\"Animals\",\"description\":\"The axolotl ( ; from Classical Nahuatl: \u0101x\u014dl\u014dtl [a\u02d0\u02c8\u0283o\u02d0lo\u02d0t\u026c] ; Ambystoma mexicanum) is a species of mole salamander. It is neotenic, reaching sexual maturity without undergoing metamorphosis, and the adults remain fully aquatic with obvious external gills. Axolotls may be difficult to distinguish from the larval stage of other neotenic adult mole salamanders, in particular the tiger salamander, or other species such as mudpuppies.\\nAxolotls originally inhabited a system of interconnected wetlands and lakes in the highlands of Mexico. They were known to inhabit the smaller lakes of Xochimilco and Chalco and are presumed to have inhabited the larger lakes of Texcoco and Zumpango. The desiccation of these lakes, initiated by the Aztecs and accelerated during the 20th century, has led to the destruction of much of the axolotl's natural habitat, an area now largely occupied by Mexico City. Wild axolotls have been driven to near extinction by the introduction of invasive species such as tilapia and carp; with a decreasing population of around 50 to 1,000 adult individuals, the species has been assessed as critically endangered by the International Union for Conservation of Nature (IUCN) and is listed under Appendix II of the Convention on International Trade in Endangered Species (CITES).\\nThere currently exists a large captive population of axolotls, with specimens used extensively in scientific research because of their unusual ability to regenerate body parts, including limbs, gills and parts of their eyes and brains. The species is also used as a model organism. As aquarium technology has developed, axolotls have become a common exhibit in zoos and public aquariums, as well as an occasional pet in home aquariums. The axolotl is a popular subject in contemporary culture, in\",\"primary_subject\":\"Axolotl\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Axolotl\",\"discovered_at\":\"2026-12-10T17:48:09.872515+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.85,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"budget: request/token budget exhausted\",\"retry_at\":\"2026-12-11T17:52:29.340637+00:00\",\"popularity\":0,\"narrative_angle\":\"What keeps axolotls from metamorphosing into terrestrial salamanders?\",\"research_query\":\"Axolotl neoteny hormone mechanism\"}",
-        "retry_at": "2026-12-11T17:52:29.340637+00:00",
+        "payload": "{\"topic_id\":\"05cf089eb5a3159a11edbc1e\",\"title\":\"Axolotl\",\"category\":\"Animals\",\"original_discovery_subject\":\"Axolotl\",\"description\":\"The axolotl ( ; from Classical Nahuatl: \u0101x\u014dl\u014dtl [a\u02d0\u02c8\u0283o\u02d0lo\u02d0t\u026c] ; Ambystoma mexicanum) is a species of mole salamander. It is neotenic, reaching sexual maturity without undergoing metamorphosis, and the adults remain fully aquatic with obvious external gills. Axolotls may be difficult to distinguish from the larval stage of other neotenic adult mole salamanders, in particular the tiger salamander, or other species such as mudpuppies.\\nAxolotls originally inhabited a system of interconnected wetlands and lakes in the highlands of Mexico. They were known to inhabit the smaller lakes of Xochimilco and Chalco and are presumed to have inhabited the larger lakes of Texcoco and Zumpango. The desiccation of these lakes, initiated by the Aztecs and accelerated during the 20th century, has led to the destruction of much of the axolotl's natural habitat, an area now largely occupied by Mexico City. Wild axolotls have been driven to near extinction by the introduction of invasive species such as tilapia and carp; with a decreasing population of around 50 to 1,000 adult individuals, the species has been assessed as critically endangered by the International Union for Conservation of Nature (IUCN) and is listed under Appendix II of the Convention on International Trade in Endangered Species (CITES).\\nThere currently exists a large captive population of axolotls, with specimens used extensively in scientific research because of their unusual ability to regenerate body parts, including limbs, gills and parts of their eyes and brains. The species is also used as a model organism. As aquarium technology has developed, axolotls have become a common exhibit in zoos and public aquariums, as well as an occasional pet in home aquariums. The axolotl is a popular subject in contemporary culture, in\",\"primary_subject\":\"Axolotl\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Axolotl\",\"discovered_at\":\"2026-12-11T10:03:28.647033+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims failed risk/evidence verification\",\"retry_at\":\"2026-12-11T11:06:16.165575+00:00\",\"popularity\":0,\"narrative_angle\":\"Why does the axolotl stay in its larval form as an adult?\",\"research_query\":\"Axolotl neoteny mechanism\"}",
+        "retry_at": "2026-12-11T11:06:16.165575+00:00",
         "state": "deferred",
         "topic_id": "05cf089eb5a3159a11edbc1e"
       },
@@ -1653,63 +1951,124 @@
         "topic_id": "76fd0151c5cce6fe588a617d"
       },
       {
-        "normalized_subject": "enceladus plume",
-        "normalized_title": "enceladus",
-        "payload": "{\"topic_id\":\"30e94af4f02c42d2937005ac\",\"title\":\"Enceladus\",\"category\":\"Space\",\"description\":\"Enceladus is the sixth-largest moon of Saturn and the 18th largest in the Solar System. It is about 500 kilometres (310 miles) in diameter, about a tenth of that of Saturn's largest moon, Titan. It is covered by clean, freshly deposited snow hundreds of meters thick, making it one of the most reflective bodies of the Solar System. Consequently, its surface temperature at noon reaches only \u2212198 \u00b0C (75.1 K; \u2212324.4 \u00b0F), far colder than a light-absorbing body would be. Despite its small size, Enceladus has a wide variety of surface features, ranging from old, heavily cratered regions to young, tectonically deformed terrain.\\nEnceladus was discovered on August 28, 1789, by William Herschel, but little was known about it until the two Voyager spacecraft, Voyager 1 and Voyager 2, flew by Saturn in 1980 and 1981, respectively. In 2005, the spacecraft Cassini started multiple close flybys of Enceladus, revealing its surface and environment in greater detail. In particular, Cassini discovered water-rich plumes venting from the south polar region. Cryovolcanoes near the south pole shoot geyser-like jets of water vapour, molecular hydrogen, other volatiles, and solid material, including sodium chloride crystals and ice particles, into space, totalling about 200 kilograms (440 pounds) per second. More than 100 geysers have been identified. Some of the water vapour falls back as snow, now several hundred metres thick; the rest escapes and supplies most of the material making up Saturn's E ring. According to NASA scientists, the plumes are similar in composition to comets. In 2014, NASA reported that Cassini had found evidence for a large south polar subsurface ocean of liquid water with a thickness of around 10 km (6 mi). The existence of Enceladus's subsurface ocean has since been ma\",\"primary_subject\":\"Enceladus plume\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Enceladus\",\"discovered_at\":\"2026-12-11T06:56:29.785184+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-12T06:56:59.162746+00:00\",\"popularity\":0,\"narrative_angle\":\"How do Enceladus's plumes form and why are they so bright?\",\"research_query\":\"Enceladus plume formation mechanism\"}",
-        "retry_at": "2026-12-12T06:56:59.162746+00:00",
-        "state": "deferred",
+        "normalized_subject": "enceladus",
+        "normalized_title": "enceladus the hidden engine of saturn s e ring",
+        "payload": "{\"topic_id\":\"30e94af4f02c42d2937005ac\",\"title\":\"Enceladus: The Hidden Engine of Saturn\u2019s E Ring\",\"category\":\"Space\",\"original_discovery_subject\":\"Enceladus\",\"description\":\"Enceladus is the sixth-largest moon of Saturn and the 18th largest in the Solar System. It is about 500 kilometres (310 miles) in diameter, about a tenth of that of Saturn's largest moon, Titan. It is covered by clean, freshly deposited snow hundreds of meters thick, making it one of the most reflective bodies of the Solar System. Consequently, its surface temperature at noon reaches only \u2212198 \u00b0C (75.1 K; \u2212324.4 \u00b0F), far colder than a light-absorbing body would be. Despite its small size, Enceladus has a wide variety of surface features, ranging from old, heavily cratered regions to young, tectonically deformed terrain.\\nEnceladus was discovered on August 28, 1789, by William Herschel, but little was known about it until the two Voyager spacecraft, Voyager 1 and Voyager 2, flew by Saturn in 1980 and 1981, respectively. In 2005, the spacecraft Cassini started multiple close flybys of Enceladus, revealing its surface and environment in greater detail. In particular, Cassini discovered water-rich plumes venting from the south polar region. Cryovolcanoes near the south pole shoot geyser-like jets of water vapour, molecular hydrogen, other volatiles, and solid material, including sodium chloride crystals and ice particles, into space, totalling about 200 kilograms (440 pounds) per second. More than 100 geysers have been identified. Some of the water vapour falls back as snow, now several hundred metres thick; the rest escapes and supplies most of the material making up Saturn's E ring. According to NASA scientists, the plumes are similar in composition to comets. In 2014, NASA reported that Cassini had found evidence for a large south polar subsurface ocean of liquid water with a thickness of around 10 km (6 mi). The existence of Enceladus's subsurface ocean has since been ma\",\"primary_subject\":\"Enceladus\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Enceladus\",\"discovered_at\":\"2026-12-11T10:03:28.021938+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"verified\",\"media_status\":\"verified\",\"state\":\"selected\",\"reason\":null,\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"How does Enceladus feed the densest part of Saturn\u2019s E ring?\",\"research_query\":\"Enceladus geysers feeding Saturn ring\"}",
+        "retry_at": null,
+        "state": "selected",
         "topic_id": "30e94af4f02c42d2937005ac"
       },
       {
-        "normalized_subject": "firefly lantern",
+        "normalized_subject": "bioluminescence",
         "normalized_title": "bioluminescence",
-        "payload": "{\"topic_id\":\"bb5839fad5c0e0c2b10cdc9e\",\"title\":\"Bioluminescence\",\"category\":\"Nature\",\"description\":\"Bioluminescence is the production of light by an organism as the result of a chemiluminescence reaction. It occurs in a wide variety of organisms, including marine vertebrates and invertebrates, terrestrial arthropods such as fireflies, some fungi, and microorganisms such as some bacteria and dinoflagellates. In some animals, the light is bacteriogenic, produced by symbiotic bacteria such as those from the genus Vibrio; in others, it is autogenic, produced by the animals themselves. Bioluminescence has evolved independently at least 94 times, first emerging in octocorals some 540 million years ago.\\nIn most cases, the principal chemical reaction in bioluminescence involves the reaction of a substrate called luciferin and an enzyme, called luciferase. Because these are generic names, luciferins and luciferases are often distinguished by the species or group, e.g. firefly luciferin or cypridina luciferin. In all characterized cases, the enzyme catalyzes the oxidation of the luciferin resulting in excited state oxyluciferin, which is the light emitter of the reaction. Upon their decay to the ground state they emit visible light.\\nIn some species, the luciferase requires other cofactors, such as calcium or magnesium ions, and sometimes also the energy-carrying molecule adenosine triphosphate (ATP). In evolution, luciferins vary little: one in particular, coelenterazine, is found in 11 different animal phyla, though in some of these, the animals obtain it through their diet. Conversely, luciferases vary widely between different species. Bioluminescence has arisen over 40 times in evolutionary history.\\nBoth Aristotle and Pliny the Elder mention that damp wood sometimes gives off a glow. Many centuries later Robert Boyle showed that oxygen was involved in the process, in wood, f\",\"primary_subject\":\"firefly lantern\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Bioluminescence\",\"discovered_at\":\"2026-12-11T06:56:28.907087+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-12T06:57:02.469698+00:00\",\"popularity\":0,\"narrative_angle\":\"How does a firefly's lantern produce light without heat?\",\"research_query\":\"firefly lantern light production mechanism\"}",
-        "retry_at": "2026-12-12T06:57:02.469698+00:00",
+        "payload": "{\"topic_id\":\"bb5839fad5c0e0c2b10cdc9e\",\"title\":\"Bioluminescence\",\"category\":\"Nature\",\"original_discovery_subject\":\"Bioluminescence\",\"description\":\"Bioluminescence is the production of light by an organism as the result of a chemiluminescence reaction. It occurs in a wide variety of organisms, including marine vertebrates and invertebrates, terrestrial arthropods such as fireflies, some fungi, and microorganisms such as some bacteria and dinoflagellates. In some animals, the light is bacteriogenic, produced by symbiotic bacteria such as those from the genus Vibrio; in others, it is autogenic, produced by the animals themselves. Bioluminescence has evolved independently at least 94 times, first emerging in octocorals some 540 million years ago.\\nIn most cases, the principal chemical reaction in bioluminescence involves the reaction of a substrate called luciferin and an enzyme, called luciferase. Because these are generic names, luciferins and luciferases are often distinguished by the species or group, e.g. firefly luciferin or cypridina luciferin. In all characterized cases, the enzyme catalyzes the oxidation of the luciferin resulting in excited state oxyluciferin, which is the light emitter of the reaction. Upon their decay to the ground state they emit visible light.\\nIn some species, the luciferase requires other cofactors, such as calcium or magnesium ions, and sometimes also the energy-carrying molecule adenosine triphosphate (ATP). In evolution, luciferins vary little: one in particular, coelenterazine, is found in 11 different animal phyla, though in some of these, the animals obtain it through their diet. Conversely, luciferases vary widely between different species. Bioluminescence has arisen over 40 times in evolutionary history.\\nBoth Aristotle and Pliny the Elder mention that damp wood sometimes gives off a glow. Many centuries later Robert Boyle showed that oxygen was involved in the process, in wood, f\",\"primary_subject\":\"Bioluminescence\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Bioluminescence\",\"discovered_at\":\"2026-12-11T10:03:28.335498+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-11T11:03:44.883147+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": "2026-12-11T11:03:44.883147+00:00",
         "state": "deferred",
         "topic_id": "bb5839fad5c0e0c2b10cdc9e"
       },
       {
-        "normalized_subject": "jellyfish bioluminescence",
+        "normalized_subject": "biology",
         "normalized_title": "biology",
-        "payload": "{\"topic_id\":\"af8f827a0c20db87fdd3be7f\",\"title\":\"Biology\",\"category\":\"Unusual facts\",\"description\":\"Biology is the scientific study of life and living organisms. It is a broad natural science that encompasses a wide range of fields and unifying principles that explain the structure, function, growth, origin, evolution, and distribution of life. Central to biology are five fundamental themes: the cell as the basic unit of life, genes and heredity as the basis of inheritance, evolution as the driver of biological diversity, energy transformation for sustaining life processes, and homeostasis, the maintenance of internal stability.\\nBiology examines life across multiple levels of organization, from molecules and cells to organisms, population, and ecosystems. Subdisciplines include molecular biology, physiology, ecology, evolutionary biology, developmental biology, and systematics, among others. Each of these fields applies a range of methods to investigate biological phenomena, including observation, experimentation, and mathematical modeling. Modern biology is grounded in the theory of evolution by natural selection, first articulated by Charles Darwin, and in the molecular understanding of genes encoded in DNA. The discovery of the structure of DNA and advances in molecular genetics have transformed many areas of biology, leading to applications in medicine, agriculture, biotechnology, and environmental science.\\nBiologists classify organisms\u2014from single-celled archaea and bacteria to multicellular plants, fungi, and animals\u2014based on shared characteristics and evolutionary relationships, using taxonomic and phylogenetics.\\nApplied biology is a specialization of biology that uses its discoveries to solve concrete problems in areas such as Medicine, agriculture, environmental management, and biotechnology. Translational biology is concept akin to applied biology and linked\",\"primary_subject\":\"jellyfish bioluminescence\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Biology\",\"discovered_at\":\"2026-12-11T06:56:31.360528+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"research budget exhausted\",\"retry_at\":\"2026-12-12T06:57:02.474822+00:00\",\"popularity\":0,\"narrative_angle\":\"How does a jellyfish glow in the dark?\",\"research_query\":\"jellyfish bioluminescence mechanism\"}",
-        "retry_at": "2026-12-12T06:57:02.474822+00:00",
+        "payload": "{\"topic_id\":\"af8f827a0c20db87fdd3be7f\",\"title\":\"Biology\",\"category\":\"Unusual facts\",\"original_discovery_subject\":\"Biology\",\"description\":\"Biology is the scientific study of life and living organisms. It is a broad natural science that encompasses a wide range of fields and unifying principles that explain the structure, function, growth, origin, evolution, and distribution of life. Central to biology are five fundamental themes: the cell as the basic unit of life, genes and heredity as the basis of inheritance, evolution as the driver of biological diversity, energy transformation for sustaining life processes, and homeostasis, the maintenance of internal stability.\\nBiology examines life across multiple levels of organization, from molecules and cells to organisms, population, and ecosystems. Subdisciplines include molecular biology, physiology, ecology, evolutionary biology, developmental biology, and systematics, among others. Each of these fields applies a range of methods to investigate biological phenomena, including observation, experimentation, and mathematical modeling. Modern biology is grounded in the theory of evolution by natural selection, first articulated by Charles Darwin, and in the molecular understanding of genes encoded in DNA. The discovery of the structure of DNA and advances in molecular genetics have transformed many areas of biology, leading to applications in medicine, agriculture, biotechnology, and environmental science.\\nBiologists classify organisms\u2014from single-celled archaea and bacteria to multicellular plants, fungi, and animals\u2014based on shared characteristics and evolutionary relationships, using taxonomic and phylogenetics.\\nApplied biology is a specialization of biology that uses its discoveries to solve concrete problems in areas such as Medicine, agriculture, environmental management, and biotechnology. Translational biology is concept akin to applied biology and linked\",\"primary_subject\":\"Biology\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Biology\",\"discovered_at\":\"2026-12-11T10:03:30.050309+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-11T11:03:44.883367+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": "2026-12-11T11:03:44.883367+00:00",
         "state": "deferred",
         "topic_id": "af8f827a0c20db87fdd3be7f"
       },
       {
-        "normalized_subject": "persephone",
+        "normalized_subject": "eleusinian mysteries",
         "normalized_title": "eleusinian mysteries",
-        "payload": "{\"topic_id\":\"34c48f0fb088256b94744f8a\",\"title\":\"Eleusinian Mysteries\",\"category\":\"Mysteries\",\"description\":\"The Eleusinian Mysteries (Greek: \u1f18\u03bb\u03b5\u03c5\u03c3\u03af\u03bd\u03b9\u03b1 \u039c\u03c5\u03c3\u03c4\u03ae\u03c1\u03b9\u03b1, romanized: Eleus\u00ednia Myst\u1e17ria) were initiations held every year for the cult of Demeter and Persephone based at the Panhellenic Sanctuary of Eleusis in ancient Greece. They are considered the \\\"most famous of the secret religious rites of ancient Greece\\\". Their basis was a Bronze Age agrarian cult, and there is some evidence that they were derived from the religious practices of the Mycenaean period. The Mysteries represented the myth of the abduction of Persephone from her mother Demeter by the king of the underworld Hades, in a cycle with three phases: the descent (loss), the search, and the ascent, with the main theme being the ascent (\u1f04\u03bd\u03bf\u03b4\u03bf\u03c2) of Persephone and the reunion with her mother. It was a major festival during the Hellenic era, and later spread to Rome.\\nThe rites, ceremonies, and beliefs were kept secret and consistently preserved from antiquity. For the initiated, the rebirth of Persephone symbolized the eternity of life which flows from generation to generation, and they believed that they would have a reward in the afterlife. There are many paintings and pieces of pottery that depict various aspects of the Mysteries. Since the Mysteries involved visions and conjuring of an afterlife, some scholars believe that the power and longevity of the Eleusinian Mysteries, a consistent set of rites, ceremonies and experiences that spanned two millennia, came from psychedelic drugs. The name of the town, Eleusis, seems to be pre-Greek, and is likely a counterpart with Elysium and the goddess Eileithyia.\",\"primary_subject\":\"Persephone\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Eleusinian_Mysteries\",\"discovered_at\":\"2026-12-11T06:56:31.587932+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.85,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-12T06:56:52.319206+00:00\",\"popularity\":0,\"narrative_angle\":\"How does the Eleusinian Mysteries use Persephone's descent and ascent to symbolize rebirth?\",\"research_query\":\"Persephone descent symbolism\"}",
-        "retry_at": "2026-12-12T06:56:52.319206+00:00",
+        "payload": "{\"topic_id\":\"34c48f0fb088256b94744f8a\",\"title\":\"Eleusinian Mysteries\",\"category\":\"Mysteries\",\"original_discovery_subject\":\"Eleusinian Mysteries\",\"description\":\"The Eleusinian Mysteries (Greek: \u1f18\u03bb\u03b5\u03c5\u03c3\u03af\u03bd\u03b9\u03b1 \u039c\u03c5\u03c3\u03c4\u03ae\u03c1\u03b9\u03b1, romanized: Eleus\u00ednia Myst\u1e17ria) were initiations held every year for the cult of Demeter and Persephone based at the Panhellenic Sanctuary of Eleusis in ancient Greece. They are considered the \\\"most famous of the secret religious rites of ancient Greece\\\". Their basis was a Bronze Age agrarian cult, and there is some evidence that they were derived from the religious practices of the Mycenaean period. The Mysteries represented the myth of the abduction of Persephone from her mother Demeter by the king of the underworld Hades, in a cycle with three phases: the descent (loss), the search, and the ascent, with the main theme being the ascent (\u1f04\u03bd\u03bf\u03b4\u03bf\u03c2) of Persephone and the reunion with her mother. It was a major festival during the Hellenic era, and later spread to Rome.\\nThe rites, ceremonies, and beliefs were kept secret and consistently preserved from antiquity. For the initiated, the rebirth of Persephone symbolized the eternity of life which flows from generation to generation, and they believed that they would have a reward in the afterlife. There are many paintings and pieces of pottery that depict various aspects of the Mysteries. Since the Mysteries involved visions and conjuring of an afterlife, some scholars believe that the power and longevity of the Eleusinian Mysteries, a consistent set of rites, ceremonies and experiences that spanned two millennia, came from psychedelic drugs. The name of the town, Eleusis, seems to be pre-Greek, and is likely a counterpart with Elysium and the goddess Eileithyia.\",\"primary_subject\":\"Eleusinian Mysteries\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Eleusinian_Mysteries\",\"discovered_at\":\"2026-12-11T10:03:30.258401+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-11T11:03:44.883454+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": "2026-12-11T11:03:44.883454+00:00",
         "state": "deferred",
         "topic_id": "34c48f0fb088256b94744f8a"
       },
       {
-        "normalized_subject": "printing press",
+        "normalized_subject": "invention",
         "normalized_title": "invention",
-        "payload": "{\"topic_id\":\"5bebe4b948683362feab006f\",\"title\":\"Invention\",\"category\":\"Inventions and discoveries\",\"description\":\"An invention is a unique or novel device, method, composition, idea, or process. An invention may be an improvement upon a machine, product, or process for increasing efficiency or lowering cost. It may also be an entirely new concept. If an idea is unique enough either as a stand-alone invention or as a significant improvement over the work of others, it can be patented. A patent, if granted, gives the inventor a proprietary interest in the patent over a specific period of time, which can be licensed for financial gain.\\nAn inventor creates or discovers an invention. The word inventor comes from the Latin verb invenire, invent-, to find. Although inventing is closely associated with science and engineering, inventors are not necessarily engineers or scientists. Due to advances in artificial intelligence, the term \\\"inventor\\\" no longer exclusively applies to an occupation.\\nSome inventions can be patented.  The system of patents was established to encourage inventors by granting limited-term, limited monopoly on inventions determined to be sufficiently novel, non-obvious, and useful or with industrial applicability. A patent is jurisdictional, meaning that a patent only provides rights to the patent owner within the jurisdiction (Country or Countries) in which the patent was obtained. A patent provides the patent owner (who may or may not be an inventor) the right to exclude others from making, using, offering for sale, or selling an invention or importing it into the jurisdiction. The rules and requirements for patenting an invention vary by country and the process of obtaining a patent is often expensive.\\nAnother meaning of invention is cultural invention, which is an innovative set of useful social behaviours adopted by people and passed on to others. The Institute for \",\"primary_subject\":\"printing press\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Invention\",\"discovered_at\":\"2026-12-11T06:56:30.326833+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.9,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims lack two independent credible sources\",\"retry_at\":\"2026-12-12T06:56:49.372508+00:00\",\"popularity\":0,\"narrative_angle\":\"How did Gutenberg's movable type printing press change the way information was shared?\",\"research_query\":\"Gutenberg movable type mechanism\"}",
-        "retry_at": "2026-12-12T06:56:49.372508+00:00",
+        "payload": "{\"topic_id\":\"5bebe4b948683362feab006f\",\"title\":\"Invention\",\"category\":\"Inventions and discoveries\",\"original_discovery_subject\":\"Invention\",\"description\":\"An invention is a unique or novel device, method, composition, idea, or process. An invention may be an improvement upon a machine, product, or process for increasing efficiency or lowering cost. It may also be an entirely new concept. If an idea is unique enough either as a stand-alone invention or as a significant improvement over the work of others, it can be patented. A patent, if granted, gives the inventor a proprietary interest in the patent over a specific period of time, which can be licensed for financial gain.\\nAn inventor creates or discovers an invention. The word inventor comes from the Latin verb invenire, invent-, to find. Although inventing is closely associated with science and engineering, inventors are not necessarily engineers or scientists. Due to advances in artificial intelligence, the term \\\"inventor\\\" no longer exclusively applies to an occupation.\\nSome inventions can be patented.  The system of patents was established to encourage inventors by granting limited-term, limited monopoly on inventions determined to be sufficiently novel, non-obvious, and useful or with industrial applicability. A patent is jurisdictional, meaning that a patent only provides rights to the patent owner within the jurisdiction (Country or Countries) in which the patent was obtained. A patent provides the patent owner (who may or may not be an inventor) the right to exclude others from making, using, offering for sale, or selling an invention or importing it into the jurisdiction. The rules and requirements for patenting an invention vary by country and the process of obtaining a patent is often expensive.\\nAnother meaning of invention is cultural invention, which is an innovative set of useful social behaviours adopted by people and passed on to others. The Institute for \",\"primary_subject\":\"Invention\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Invention\",\"discovered_at\":\"2026-12-11T10:03:29.289971+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-11T11:03:44.883704+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": "2026-12-11T11:03:44.883704+00:00",
         "state": "deferred",
         "topic_id": "5bebe4b948683362feab006f"
       },
       {
-        "normalized_subject": "starburst galaxy",
-        "normalized_title": "apod 2026 december 11 galaxies in the furnace",
-        "payload": "{\"topic_id\":\"cd7b93627025d19b1e990298\",\"title\":\"APOD: 2026 December 11 \u2013 Galaxies in the Furnace\",\"category\":\"Space\",\"description\":\"APOD Science APOD APOD: 2026 December 11 \u2013\u2026 Today\u2019s APOD Archive Submissions Index Search Calendar RSS Education About Discuss \u00a0 APOD Astronomy Picture of the Day Discover the cosmos! Each day a different image or photograph of our fascinating universe is featured, along with a brief explanation written by a professional astronomer. Galaxies in the [&#8230;]\",\"primary_subject\":\"starburst galaxy\",\"discovery_source\":\"rss\",\"source_url\":\"https://science.nasa.gov/image-article/apod-2026-december-11-galaxies-in-the-furnace/\",\"discovered_at\":\"2026-12-11T08:48:53.233286+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.85,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"invalid citation URL or excerpt\",\"retry_at\":\"2026-12-12T08:49:11.891224+00:00\",\"popularity\":0,\"narrative_angle\":\"What triggers the sudden burst of star formation in starburst galaxies?\",\"research_query\":\"starburst galaxy gas compression collision mechanism\"}",
-        "retry_at": "2026-12-12T08:49:11.891224+00:00",
+        "normalized_subject": "galaxy cluster",
+        "normalized_title": "cosmic magnifying glass how abell 2744 reveals faint early galaxies",
+        "payload": "{\"topic_id\":\"cd7b93627025d19b1e990298\",\"title\":\"Cosmic Magnifying Glass: How Abell 2744 Reveals Faint Early Galaxies\",\"category\":\"Space\",\"original_discovery_subject\":\"APOD: 2026 December 11 \u2013 Galaxies in the Furnace\",\"description\":\"APOD Science APOD APOD: 2026 December 11 \u2013\u2026 Today\u2019s APOD Archive Submissions Index Search Calendar RSS Education About Discuss \u00a0 APOD Astronomy Picture of the Day Discover the cosmos! Each day a different image or photograph of our fascinating universe is featured, along with a brief explanation written by a professional astronomer. Galaxies in the [&#8230;]\",\"primary_subject\":\"Galaxy cluster\",\"discovery_source\":\"rss\",\"source_url\":\"https://science.nasa.gov/image-article/apod-2026-december-11-galaxies-in-the-furnace/\",\"discovered_at\":\"2026-12-11T10:03:27.311702+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"verified\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"media or selection budget exhausted\",\"retry_at\":\"2026-12-11T10:26:40.722408+00:00\",\"popularity\":0,\"narrative_angle\":\"Gravitational lensing by galaxy clusters magnifies distant galaxies\",\"research_query\":\"Galaxy cluster hot gas dark matter mapping\"}",
+        "retry_at": "2026-12-11T10:26:40.722408+00:00",
         "state": "deferred",
         "topic_id": "cd7b93627025d19b1e990298"
       },
       {
-        "normalized_subject": "quantum chip",
+        "normalized_subject": "robotic exoskeleton",
         "normalized_title": "emerging technologies",
-        "payload": "{\"topic_id\":\"c1c9f435f8e29b88386930e9\",\"title\":\"Emerging technologies\",\"category\":\"Technology\",\"description\":\"Emerging technologies are technologies whose development, practical applications, or both are still largely unrealized. These technologies are generally new but also include old technologies finding new applications. Emerging technologies are often perceived as capable of changing the status quo.\\nEmerging technologies are characterized by radical novelty (in application even if not in origins), relatively fast growth, coherence, prominent impact, and uncertainty and ambiguity.\\nEmerging technologies include a variety of technologies such as information technology, nanotechnology, biotechnology, robotics, and artificial intelligence. New technological fields may result from the technological convergence of different systems evolving towards similar goals. Convergence brings previously separate technologies such as voice (and telephony features), data (and productivity applications) and video together so that they share resources and interact with each other, creating new efficiencies.\\nEmerging technologies are those technical innovations which represent progressive developments within a field for competitive advantage; converging technologies represent previously distinct fields which are in some way moving towards stronger inter-connection and similar goals. However, the opinion on the degree of the impact, status and economic viability of several emerging and converging technologies varies.\",\"primary_subject\":\"quantum chip\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Emerging_technologies\",\"discovered_at\":\"2026-12-11T08:48:55.513811+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"no relevant reliable retrieved evidence\",\"retry_at\":\"2026-12-12T08:49:16.017548+00:00\",\"popularity\":0,\"narrative_angle\":\"How does a quantum chip use qubits to compute faster than classical chips?\",\"research_query\":\"quantum chip qubits parallel computation\"}",
-        "retry_at": "2026-12-12T08:49:16.017548+00:00",
+        "payload": "{\"topic_id\":\"c1c9f435f8e29b88386930e9\",\"title\":\"Emerging technologies\",\"category\":\"Technology\",\"original_discovery_subject\":\"Emerging technologies\",\"description\":\"Emerging technologies are technologies whose development, practical applications, or both are still largely unrealized. These technologies are generally new but also include old technologies finding new applications. Emerging technologies are often perceived as capable of changing the status quo.\\nEmerging technologies are characterized by radical novelty (in application even if not in origins), relatively fast growth, coherence, prominent impact, and uncertainty and ambiguity.\\nEmerging technologies include a variety of technologies such as information technology, nanotechnology, biotechnology, robotics, and artificial intelligence. New technological fields may result from the technological convergence of different systems evolving towards similar goals. Convergence brings previously separate technologies such as voice (and telephony features), data (and productivity applications) and video together so that they share resources and interact with each other, creating new efficiencies.\\nEmerging technologies are those technical innovations which represent progressive developments within a field for competitive advantage; converging technologies represent previously distinct fields which are in some way moving towards stronger inter-connection and similar goals. However, the opinion on the degree of the impact, status and economic viability of several emerging and converging technologies varies.\",\"primary_subject\":\"Robotic exoskeleton\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Emerging_technologies\",\"discovered_at\":\"2026-12-11T10:03:31.525486+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"budget: request/token budget exhausted\",\"retry_at\":\"2026-12-11T10:23:47.843812+00:00\",\"popularity\":0,\"narrative_angle\":\"How does a robotic exoskeleton amplify human strength?\",\"research_query\":\"Robotic exoskeleton human strength amplification\"}",
+        "retry_at": "2026-12-11T10:23:47.843812+00:00",
         "state": "deferred",
         "topic_id": "c1c9f435f8e29b88386930e9"
       }
     ],
-    "verified_claims": []
+    "verified_claims": [
+      {
+        "claim_id": "6f3313f4f2955ca76e859af4",
+        "payload": "{\"text\":\"The Tyrannosaurus rex specimen Bucky was a young adult measuring 3.0 metres tall and 11 metres long.\",\"central\":true,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Tyrannosaurus\",\"excerpt\":\"The specimen, dubbed Bucky in honor of its discoverer, was a young adult, 3.0 metres (10 ft) tall and 11 metres (35 ft) long.\"}],\"contradictory\":[],\"claim_id\":\"6f3313f4f2955ca76e859af4\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Tyrannosaurus\":\"2001-08-10\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Tyrannosaurus\":2},\"independent_sources\":1}",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "claim_id": "012d55121bc832c6ca5896e8",
+        "payload": "{\"text\":\"Bucky is the first Tyrannosaurus to preserve a furcula (wishbone).\",\"central\":true,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Tyrannosaurus\",\"excerpt\":\"Bucky is the first Tyrannosaurus to be found that preserved a furcula (wishbone).\"}],\"contradictory\":[],\"claim_id\":\"012d55121bc832c6ca5896e8\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Tyrannosaurus\":\"2001-08-10\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Tyrannosaurus\":2},\"independent_sources\":1}",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "claim_id": "213f56ce8e426d0d1904f783",
+        "payload": "{\"text\":\"Tyrannosaurus rex skulls can reach up to 1.52\u202fm in length.\",\"central\":true,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Tyrannosaurus\",\"excerpt\":\"rex skulls measure up to 1.52 m (5 ft 0 in) in length.[24][26] Large fenestrae (openings) in the skull reduced weight, as in all carnivorous theropods.\"}],\"contradictory\":[],\"claim_id\":\"213f56ce8e426d0d1904f783\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Tyrannosaurus\":\"2001-08-10\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Tyrannosaurus\":2},\"independent_sources\":1}",
+        "topic_id": "123d508b7840c384fd72635f"
+      },
+      {
+        "claim_id": "35aa150d5679fb9ed80574e4",
+        "payload": "{\"text\":\"Cassini discovered water\u2011rich plumes venting from Enceladus\u2019s south polar region, ejecting about 200\u202fkg\u202fs\u207b\u00b9 and comprising more than 100 geysers.\",\"central\":false,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Enceladus\",\"excerpt\":\"In particular, Cassini discovered water-rich plumes venting from the south polar region.[21] Cryovolcanoes near the south pole shoot geyser-like jets of water vapour, molecular hydrogen, other volatiles, and solid material, including sodium chloride crystals and ice particles, into space, totalling about 200 kilograms (440 pounds) per second.[16][20][22] More than 100 geysers have been identified.[23] Some of the water vapour falls back as snow, now several hundred metres thick; the rest escapes and supplies most of the material making up Saturn's E ring.[24][25] According to NASA scientists, the plumes are similar in composition to comets.[26] In 2014, NASA reported that Cassini had found evidence for a large south polar subsurface ocean of liquid water with a thickness of around 10 km (6 mi).[27][28][29] The existence of Enceladus's subsurface ocean has since been mathematically modelled and replicated.[30]\"}],\"contradictory\":[],\"claim_id\":\"35aa150d5679fb9ed80574e4\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Enceladus\":\"2003-04-10\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Enceladus\":2},\"independent_sources\":1}",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "claim_id": "5f681fc0ddff58e16bf043cb",
+        "payload": "{\"text\":\"The water vapour from these plumes supplies most of the material that makes up Saturn\u2019s E ring.\",\"central\":false,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Enceladus\",\"excerpt\":\"In particular, Cassini discovered water-rich plumes venting from the south polar region.[21] Cryovolcanoes near the south pole shoot geyser-like jets of water vapour, molecular hydrogen, other volatiles, and solid material, including sodium chloride crystals and ice particles, into space, totalling about 200 kilograms (440 pounds) per second.[16][20][22] More than 100 geysers have been identified.[23] Some of the water vapour falls back as snow, now several hundred metres thick; the rest escapes and supplies most of the material making up Saturn's E ring.[24][25] According to NASA scientists, the plumes are similar in composition to comets.[26] In 2014, NASA reported that Cassini had found evidence for a large south polar subsurface ocean of liquid water with a thickness of around 10 km (6 mi).[27][28][29] The existence of Enceladus's subsurface ocean has since been mathematically modelled and replicated.[30]\"},{\"url\":\"https://en.wikipedia.org/wiki/Enceladus\",\"excerpt\":\"Enceladus orbits within the densest part of Saturn's E ring, the outermost of its major rings, and is the main source of the ring's material composition.[44]\"}],\"contradictory\":[],\"claim_id\":\"5f681fc0ddff58e16bf043cb\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Enceladus\":\"2003-04-10\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Enceladus\":2},\"independent_sources\":1}",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "claim_id": "8b1c389df9b839d1033ba7ca",
+        "payload": "{\"text\":\"Enceladus orbits within the densest part of Saturn\u2019s E ring and is the main source of the ring\u2019s material composition.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Enceladus\",\"excerpt\":\"Enceladus orbits within the densest part of Saturn's E ring, the outermost of its major rings, and is the main source of the ring's material composition.[44]\"}],\"contradictory\":[],\"claim_id\":\"8b1c389df9b839d1033ba7ca\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Enceladus\":\"2003-04-10\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Enceladus\":2},\"independent_sources\":1}",
+        "topic_id": "30e94af4f02c42d2937005ac"
+      },
+      {
+        "claim_id": "204a4a0b775a5b34a3d9f817",
+        "payload": "{\"text\":\"Axolotls retain their external gills into adulthood, a phenomenon known as neoteny.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Axolotl\",\"excerpt\":\"Axolotls possess features typical of salamander larvae, including external gills and a caudal fin extending from behind the head to the vent.[12][13] Unlike most salamander species, axolotls retain their external gills when they mature into adulthood.[14] This is a type of neoteny.[15]\"}],\"contradictory\":[],\"claim_id\":\"204a4a0b775a5b34a3d9f817\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Axolotl\":\"2003-05-28\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=0; independent origins=0; exact excerpt and entailment required\",\"source_tiers\":{},\"independent_sources\":0}",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "claim_id": "f83993a7943ed07238e0d1a7",
+        "payload": "{\"text\":\"Axolotls lack thyroid-stimulating hormone, preventing the production of thyroxine needed for metamorphosis, so they remain aquatic.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Axolotl\",\"excerpt\":\"The axolotl is unusual in that it has a lack of the thyroid-stimulating hormone that triggers the thyroid to produce thyroxine, which is needed for metamorphosis to take place; instead, the axolotl keeps its gills and lives in water all its life, even after becoming an adult and able to reproduce.\"}],\"contradictory\":[],\"claim_id\":\"f83993a7943ed07238e0d1a7\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Axolotl\":\"2003-05-28\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=0; independent origins=0; exact excerpt and entailment required\",\"source_tiers\":{},\"independent_sources\":0}",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "claim_id": "b0ae68918f1617e2c074c10a",
+        "payload": "{\"text\":\"Axolotls reach sexual maturity without undergoing metamorphosis.\",\"central\":false,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Axolotl\",\"excerpt\":\"The trait of reaching sexual maturity without undergoing metamorphosis is called neoteny.[34]\"},{\"url\":\"https://en.wikipedia.org/wiki/Axolotl\",\"excerpt\":\"The axolotl is unusual in that it has a lack of the thyroid-stimulating hormone that triggers the thyroid to produce thyroxine, which is needed for metamorphosis to take place; instead, the axolotl keeps its gills and lives in water all its life, even after becoming an adult and able to reproduce.\"}],\"contradictory\":[],\"claim_id\":\"b0ae68918f1617e2c074c10a\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Axolotl\":\"2003-05-28\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=0; independent origins=0; exact excerpt and entailment required\",\"source_tiers\":{},\"independent_sources\":0}",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "claim_id": "583a09521425132a58a917f3",
+        "payload": "{\"text\":\"The galaxy cluster Abell 2744 acts as a gravitational lens, producing multiple magnified images of a distant galaxy.\",\"central\":true,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\",\"excerpt\":\"The discovery was made using the lensing power of the mammoth galaxy cluster Abell 2744, nicknamed Pandora\u2019s Cluster, which produced three magnified images of the same, faint galaxy.\"},{\"url\":\"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\",\"excerpt\":\"Each magnified image makes the galaxy appear 10 times larger and brighter than it would look without the zooming qualities of the cluster.\"}],\"contradictory\":[],\"claim_id\":\"583a09521425132a58a917f3\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\":\"2014-10-16\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\":1},\"independent_sources\":1}",
+        "topic_id": "cd7b93627025d19b1e990298"
+      },
+      {
+        "claim_id": "0fc22c0e1031ca48652759ef",
+        "payload": "{\"text\":\"Each magnified image makes the galaxy appear 10 times larger and brighter than it would look without the lensing effect.\",\"central\":true,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\",\"excerpt\":\"Each magnified image makes the galaxy appear 10 times larger and brighter than it would look without the zooming qualities of the cluster.\"}],\"contradictory\":[],\"claim_id\":\"0fc22c0e1031ca48652759ef\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\":\"2014-10-16\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\":1},\"independent_sources\":1}",
+        "topic_id": "cd7b93627025d19b1e990298"
+      },
+      {
+        "claim_id": "532bba6f4cd399bf8d557773",
+        "payload": "{\"text\":\"The distant galaxy is more than 13 billion light\u2011years away, corresponding to a time about 500 million years after the Big Bang.\",\"central\":true,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\",\"excerpt\":\"The diminutive object is estimated to be more than 13 billion light-years away.\"},{\"url\":\"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\",\"excerpt\":\"\u201cThis galaxy is an example of what is suspected to be an abundant, underlying population of extremely small, faint objects that existed about 500 million years after the big bang, the beginning of the universe,\u201d explained study leader Adi Zitrin of the California Institute of Technology in Pasadena, California.\"}],\"contradictory\":[],\"claim_id\":\"532bba6f4cd399bf8d557773\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\":\"2014-10-16\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.nasa.gov/news-release/nasas-hubble-finds-extremely-distant-galaxy-through-cosmic-magnifying-glass/\":1},\"independent_sources\":1}",
+        "topic_id": "cd7b93627025d19b1e990298"
+      }
+    ]
   },
   "version": 1
 }
