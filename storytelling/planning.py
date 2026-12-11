@@ -2,6 +2,7 @@
 
 import re
 
+from storytelling.grounding import check_quantities
 from storytelling.models import WEIGHTS, Draft, Review, Settings, VisualPlan
 from storytelling.timing import captions, estimate, tokens
 from topics.package import PackageError, validate_package
@@ -34,6 +35,9 @@ def check_draft(draft, content):
         ):
             raise PackageError("invalid claim reference")
         tokens(item.text)
+        check_quantities(item.text, [content["claims"][key] for key in item.claim_ids])
+    for text in [draft.title, draft.angle]:
+        check_quantities(text, list(content["claims"].values()))
     if len({s.text.casefold() for s in draft.segments}) != len(draft.segments):
         raise PackageError("repeated narration segment")
     if any(

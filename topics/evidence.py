@@ -26,7 +26,7 @@ class EvidenceDraft(Model):
 def evidence_blocks(documents):
     blocks = {}
     for doc in documents:
-        for part in re.split(r"(?<=[.!?])\s+|\n+", doc["text"]):
+        for part in re.split(r"(?<=[.!?])\s+|(?<=\])\s+(?=[A-Z])|\n+", doc["text"]):
             if 30 <= len(part) <= 1200:
                 blocks[f"E{len(blocks) + 1}"] = Citation(url=doc["url"], excerpt=part)
     return blocks

@@ -68,6 +68,8 @@ def validate_package(package):
         try:
             allowed = {k: v for k, v in raw.items() if k in MediaCandidate.model_fields}
             asset = MediaCandidate.model_validate(allowed)
+            if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", asset.candidate_id):
+                errors.append("unsafe media identity")
             if asset.candidate_id in ids:
                 errors.append("duplicate media ID")
             ids.add(asset.candidate_id)

@@ -121,6 +121,8 @@ async def restore_media(package, root, output, core, client):
     for asset in package["accepted_media"]:
         try:
             candidate = root / asset.get("artifact_path", "missing")
+            if not candidate.resolve().is_relative_to(root.resolve()):
+                raise PackageError("asset path escapes package root")
             if not candidate.is_file():
                 requests += 1
                 await access.permitted(asset["media_url"])

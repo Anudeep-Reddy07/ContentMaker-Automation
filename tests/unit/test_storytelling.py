@@ -268,3 +268,36 @@ async def test_pipeline_ready_roundtrip_and_tampered_storyboard(tmp_path, monkey
         with pytest.raises(Exception, match="already script_ready"):
             await Pipeline(Settings(), llm, db, load_config(), None, tmp_path / "again").run(source)
         assert db.query("SELECT status FROM production_status")[0]["status"] == "script_ready"
+
+
+def test_live_excerpt_context_does_not_license_new_numbers():
+    from storytelling.grounding import check_quantities, quantities
+
+    assert quantities("about two hundred kilograms") == quantities("about 200 kilograms")
+    check_quantities("two hundred kilograms", [{"text": "about 200 kilograms"}])
+    with pytest.raises(PackageError, match="numerical"):
+        check_quantities("three hundred kilograms", [{"text": "about 200 kilograms"}])
+    d = draft()
+    d.segments[1].text = "It ejects about two hundred kilograms per second."
+    p = package()
+    p["verified_claims"][0]["supporting"][0]["excerpt"] += (
+        " It ejects about 200 kilograms per second."
+    )
+    with pytest.raises(PackageError, match="numerical"):
+        build(d, visuals(), brief(p), Settings())
+
+
+def test_evidence_blocks_split_wikipedia_citation_boundaries():
+    from topics.evidence import evidence_blocks
+
+    text = "Water-rich plumes vent from the south polar region.[21] The plumes contain ice particles and water vapour.[22]"
+    blocks = evidence_blocks([dict(url="https://en.wikipedia.org/wiki/Enceladus", text=text)])
+    assert len(blocks) == 2
+    assert all(c.excerpt in text for c in blocks.values())
+
+
+def test_asset_identifier_cannot_escape_output_directory():
+    p = package()
+    p["accepted_media"][0]["candidate_id"] = "../../escaped"
+    with pytest.raises(PackageError, match="identity"):
+        validate_package(p)
