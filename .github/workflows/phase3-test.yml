@@ -1,0 +1,102 @@
+name: Phase 3 grounded storytelling
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Phase 2 Actions run containing actual packages and media
+        default: '48759750638'
+        type: string
+      topic_id:
+        description: Optional exact topic ID
+        default: ''
+        type: string
+      max_packages:
+        description: Maximum package attempts (1-3)
+        default: '1'
+        type: string
+      target_duration:
+        description: Maximum estimated duration, including safety margin (at most 60)
+        default: '55'
+        type: string
+      enrichment:
+        description: One bounded enrichment from archived reliable evidence
+        default: true
+        type: boolean
+      request_budget:
+        description: Total Groq attempts, including retries and enrichment
+        default: '12'
+        type: string
+      token_budget:
+        description: Groq reported/reserved token cap
+        default: '25000'
+        type: string
+      revisions:
+        description: Maximum corrections (0-2)
+        default: '2'
+        type: string
+      force:
+        description: Explicitly regenerate a script already marked ready
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: phase2-persistent-state
+  cancel-in-progress: false
+jobs:
+  phase3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - run: uv sync --frozen --all-groups
+      - name: Restore durable state
+        id: restore
+        run: uv run python -m scripts.phase2_state restore
+      - name: Load actual Phase 2 artifact
+        env:
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: gh run download "$SOURCE_RUN" --dir data/phase3-input
+      - name: Deterministic tests
+        run: uv run pytest
+      - name: Generate and validate production package
+        env:
+          TOPIC_ID: ${{ inputs.topic_id }}
+          MAX_PACKAGES: ${{ inputs.max_packages }}
+          TARGET: ${{ inputs.target_duration }}
+          ENRICHMENT: ${{ inputs.enrichment }}
+          REQUESTS: ${{ inputs.request_budget }}
+          TOKENS: ${{ inputs.token_budget }}
+          REVISIONS: ${{ inputs.revisions }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          flags=()
+          if [ "$ENRICHMENT" = false ]; then flags+=(--no-enrichment); fi
+          if [ "$FORCE" = true ]; then flags+=(--force); fi
+          uv run python -m scripts.run_phase3 --input data/phase3-input \
+            --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --topic-id "$TOPIC_ID" \
+            --max-packages "$MAX_PACKAGES" --target-duration "$TARGET" \
+            --request-budget "$REQUESTS" --token-budget "$TOKENS" \
+            --revisions "$REVISIONS" "${flags[@]}"
+      - name: Save durable state
+        if: always() && steps.restore.outcome == 'success'
+        run: uv run python -m scripts.phase2_state save
+      - name: Upload storyboard, production package and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: outputs/phase3/
+          retention-days: 14
+          if-no-files-found: warn

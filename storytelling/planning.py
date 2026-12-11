@@ -1,0 +1,156 @@
+"""Deterministic storyboard construction and hard production acceptance gates."""
+
+import re
+
+from storytelling.models import WEIGHTS, Draft, Review, Settings, VisualPlan
+from storytelling.timing import captions, estimate, tokens
+from topics.package import PackageError, validate_package
+
+
+def assertions(draft):
+    result = [
+        dict(id="title", text=draft.title, claim_ids=[]),
+        dict(id="angle", text=draft.angle, claim_ids=[]),
+    ]
+    result += [dict(id=h.hook_id, text=h.text, claim_ids=h.claim_ids) for h in draft.hooks]
+    result += [dict(id=s.segment_id, text=s.text, claim_ids=s.claim_ids) for s in draft.segments]
+    return result
+
+
+def check_draft(draft, content):
+    known = set(content["claims"])
+    ids = [h.hook_id for h in draft.hooks] + [s.segment_id for s in draft.segments]
+    if len(set(ids)) != len(ids) or set(ids) & {"title", "angle"}:
+        raise PackageError("duplicate or reserved assertion ID")
+    hooks = {h.hook_id: h for h in draft.hooks}
+    if (
+        draft.selected_hook_id not in hooks
+        or draft.segments[0].text != hooks[draft.selected_hook_id].text
+    ):
+        raise PackageError("selected hook must exactly match first narration segment")
+    for item in [*draft.hooks, *draft.segments]:
+        if not set(item.claim_ids) <= known or (
+            getattr(item, "factual", True) and not item.claim_ids
+        ):
+            raise PackageError("invalid claim reference")
+        tokens(item.text)
+    if len({s.text.casefold() for s in draft.segments}) != len(draft.segments):
+        raise PackageError("repeated narration segment")
+    if any(
+        re.search(r"welcome back|today we.{0,10}talk|like and subscribe", s.text, re.I)
+        for s in draft.segments
+    ):
+        raise PackageError("generic introduction or engagement bait")
+
+
+def build(draft, visuals, content, settings):
+    check_draft(draft, content)
+    visual_map = {v.segment_id: v for v in visuals.scenes}
+    if len(visual_map) != len(visuals.scenes) or set(visual_map) != {
+        s.segment_id for s in draft.segments
+    }:
+        raise PackageError("scene coverage mismatch")
+    scenes, groups = [], []
+    clock = 0.0
+    for index, segment in enumerate(draft.segments):
+        visual = visual_map[segment.segment_id]
+        if visual.media_id not in content["media"]:
+            raise PackageError("invalid media reference")
+        asset = content["media"][visual.media_id]
+        duration = estimate(segment.text, settings.words_per_minute)
+        duration += settings.safety_seconds / len(draft.segments)
+        end = round(clock + duration, 3)
+        # Without reliable subject coordinates, preserve labels and complete aspect ratio.
+        framing = visual.framing if visual.framing in {"contain", "fit_background"} else "contain"
+        scene = dict(
+            scene_id=f"SC{index + 1}",
+            order=index + 1,
+            start=clock,
+            end=end,
+            duration=round(end - clock, 3),
+            segment_ids=[segment.segment_id],
+            narration=segment.text,
+            claim_ids=segment.claim_ids,
+            media_id=visual.media_id,
+            media_type=asset["media_type"],
+            purpose=visual.purpose,
+            depiction="contextual",
+            framing=framing,
+            framing_fallback="contain; preserve all labels; never stretch",
+            motion=dict(
+                preset=visual.motion if asset["media_type"] == "image" else "none",
+                max_scale=1.06,
+                pan_fraction=0.03,
+                scope="contained image canvas",
+            ),
+            transition=dict(
+                preset=visual.transition,
+                duration=0.15 if visual.transition == "crossfade" else 0,
+                overlap_inside_scene=True,
+            ),
+            attribution=asset["attribution"],
+            timing="provisional_until_audio",
+            subtitle_safe_area=dict(
+                top=settings.safe_top, bottom=settings.safe_bottom, sides=settings.safe_sides
+            ),
+        )
+        scenes.append(scene)
+        groups.extend(captions(segment, {w.casefold() for w in visual.emphasis_words}))
+        clock = end
+    if clock > settings.max_seconds:
+        raise PackageError(f"excessive estimated duration: {clock:.2f}s > {settings.max_seconds}s")
+    return scenes, groups, clock
+
+
+def review_result(review, draft, settings):
+    ids = {a["id"] for a in assertions(draft)}
+    decisions = {d.assertion_id: d for d in review.decisions}
+    if len(decisions) != len(review.decisions) or set(decisions) != ids:
+        raise PackageError("incomplete factual review coverage")
+    failures = [d.assertion_id + ": " + d.reason for d in review.decisions if not d.supported]
+    if failures:
+        raise PackageError("unsupported factual assertion: " + "; ".join(failures))
+    if set(review.scores) != set(WEIGHTS) or any(not 0 <= s <= 1 for s in review.scores.values()):
+        raise PackageError("invalid editorial scores")
+    total = sum(WEIGHTS[k] * v for k, v in review.scores.items())
+    if total < settings.min_quality:
+        raise PackageError("editorial quality below threshold: " + str(review.issues))
+    return dict(
+        scores=review.scores,
+        total=total,
+        issues=review.issues,
+        decisions=[d.model_dump() for d in review.decisions],
+        interpretation="Editorial heuristics; not measured audience retention",
+    )
+
+
+def validate_production(package):
+    from storytelling.content import brief
+
+    if package.get("schema_version") != 1 or package.get("validation_status") != "ready":
+        raise PackageError("production package not ready/version unsupported")
+    validate_package(package["input_package"])
+    content = package["brief"]
+    if content != brief(package["input_package"]):
+        raise PackageError("content brief differs from validated input evidence/media")
+    draft = Draft.model_validate(package["script"])
+    settings = Settings.model_validate(package["settings"])
+    visuals = VisualPlan.model_validate(package["visual_plan"])
+    expected, groups, duration = build(draft, visuals, content, settings)
+    if expected != package["scenes"] or groups != package["subtitles"]:
+        raise PackageError("timeline or subtitle coverage mismatch")
+    if duration != package["estimated_seconds"] or package["narration"] != " ".join(
+        s.text for s in draft.segments
+    ):
+        raise PackageError("narration/timing mismatch")
+    review_result(Review.model_validate(package["review"]), draft, settings)
+    full_review = Review.model_validate(package["full_review"])
+    visual_ids = {"V" + v.segment_id for v in visuals.scenes}
+    visual_decisions = [d for d in full_review.decisions if d.assertion_id in visual_ids]
+    if len(visual_decisions) != len(visual_ids) or any(not d.supported for d in visual_decisions):
+        raise PackageError("missing or unsupported visual review")
+    if package["audio"]["narration"] != package["narration"]:
+        raise PackageError("audio planning narration differs from canonical script")
+    if len({s["media_id"] for s in expected}) < min(3, len(expected)):
+        raise PackageError("insufficient visual variety")
+    return package

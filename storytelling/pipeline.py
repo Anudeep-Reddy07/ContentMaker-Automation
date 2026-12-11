@@ -1,0 +1,322 @@
+"""Checkpointed storytelling with independent evidence review and bounded correction."""
+
+import hashlib
+import html
+import json
+import resource
+import sys
+import time
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+from storytelling.content import brief, compact, enrich, restore_media
+from storytelling.models import Draft, Review, VisualPlan
+from storytelling.planning import assertions, build, check_draft, review_result, validate_production
+from topics.llm import Deferred
+from topics.models import Topic, now
+from topics.package import PackageError, validate_package
+from topics.store import Store
+
+DRAFT_PROMPT = """Write an engaging, natural spoken English short using ONLY approved claims. Choose an angle actually supported, not necessarily the proposal. Generate three distinct concise supported hook candidates H1,H2,H3; choose one. It must exactly equal first narration segment S1. Use S1,S2,... with C-number claim references. Every factual implication, even in questions/title/angle/ending, must be supported. No unsupported size comparisons, numbers, causal mechanism, superlatives or implied life. No new knowledge, generic introduction, padding or engagement bait. Spell all numbers and units as spoken words. Single fact: compact structure, roughly 25-45 words, shorter is fine. Multiple connected facts: roughly 55-95 words. Avoid repeating the hook as the conclusion. Aim for a clear payoff with no invented explanation. Pronunciation hints are optional and separate from narration. Favor visually representable facts using available assets. Do not copy source paragraphs. Return the requested schema only."""
+VISUAL_PROMPT = """Plan exactly one scene per narration segment, preserve its ID, and choose actual M-number assets. Use at least three different assets if there are three or more segments. Match subject context honestly; no invented visuals or footage. Preserve comparison labels. Prefer contain or fit_background without subject coordinates. Vary restrained motion to serve the story. No explanatory text beyond narration. emphasis_words must be words actually spoken; use sparingly. A cut or short crossfade must stay within the timeline. Do not generate code."""
+REVIEW_PROMPT = """Independently audit EVERY supplied assertion ID, including all hooks, title, angle, narration and visual purpose. Compare actual wording against approved claims AND their excerpts, not just the author's claim mapping. Mark unsupported implications, quantities, comparisons, causal mechanisms, uncertainty changes and factual questions false. Nonfactual connective language is acceptable only if it implies no unsupported fact. Visual purpose must not claim contextual images show the actual mechanism. Return one decision per ID with a specific reason. Score hook, continuity, retention, naturalness, visual, payoff, originality from zero to one as editorial heuristics. Concise single-fact stories are valid; do not require a mechanism absent from evidence. Flag unnatural repetition, filler and unsupported payoff."""
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2))
+    temporary.replace(path)
+
+
+class Pipeline:
+    def __init__(self, settings, llm, db, core, client, output):
+        self.settings, self.llm, self.db, self.core, self.client = settings, llm, db, core, client
+        self.output = Path(output)
+        self.output.mkdir(parents=True, exist_ok=True)
+        self.started = time.perf_counter()
+        self.stage = "load"
+        self.saved = {}
+        self.topic_id = None
+        self.revisions = 0
+        self.metrics = {}
+
+    def checkpoint(self, status="script_generating"):
+        self.saved.update(status=status, updated_at=now(), stage=self.stage)
+        if self.topic_id:
+            with self.db.cursor() as cursor:
+                cursor.execute(
+                    "INSERT INTO production_status(topic_id,status,payload) VALUES (?,?,?) ON CONFLICT(topic_id) DO UPDATE SET status=excluded.status,payload=excluded.payload",
+                    (self.topic_id, status, json.dumps(self.saved)),
+                )
+        with (self.output / "execution.log").open("a") as log:
+            log.write(f"{now()} {self.stage}: {status}\n")
+
+    async def call(self, key, instruction, payload, schema):
+        self.stage = key
+        self.checkpoint()
+        if key in self.saved:
+            return schema.model_validate(self.saved[key])
+        response = await self.llm.ask(instruction, payload, schema)
+        self.saved[key] = response.model_dump()
+        self.checkpoint()
+        return response
+
+    async def run(self, path, force=False):
+        try:
+            package = json.loads(Path(path).read_text())
+            validate_package(package)
+            self.topic_id = package["topic"]["topic_id"]
+            fingerprint = hashlib.sha256(json.dumps(package, sort_keys=True).encode()).hexdigest()
+            Store(self.db).save(Topic.model_validate(package["topic"])) if not self.db.query(
+                "SELECT topic_id FROM topics WHERE topic_id=?", (self.topic_id,)
+            ) else None
+            rows = self.db.query(
+                "SELECT status,payload FROM production_status WHERE topic_id=?", (self.topic_id,)
+            )
+            if rows and not force:
+                old = json.loads(rows[0]["payload"])
+                if old.get("fingerprint") == fingerprint:
+                    if rows[0]["status"] == "script_ready":
+                        raise Deferred(
+                            "already script_ready; explicit force required", "already_ready"
+                        )
+                    updated = datetime.fromisoformat(
+                        old.get("updated_at", "2000-01-01T00:00:00+00:00")
+                    )
+                    if rows[0]["status"] == "script_generating" and datetime.now(
+                        UTC
+                    ) - updated < timedelta(minutes=30):
+                        raise Deferred("active script lease; retry after thirty minutes", "lease")
+                    self.saved = old
+            self.saved["fingerprint"] = fingerprint
+            write(self.output / "input_package.json", package)
+            root = (
+                Path(path).parent.parent
+                if Path(path).parent.name == "topic_packages"
+                else Path(path).parent
+            )
+            self.stage = "media_recovery"
+            self.checkpoint()
+            package, self.metrics["media_recovery"] = await restore_media(
+                package, root, self.output, self.core, self.client
+            )
+            self.stage = "enrichment"
+            if "enriched" in self.saved:
+                package["verified_claims"] = self.saved["enriched"]
+            elif self.settings.enrichment:
+                before = self.llm.requests
+                try:
+                    package, result = await enrich(
+                        package, root / "research_results.json", self.llm
+                    )
+                    write(self.output / "enriched_claims.json", result)
+                    self.metrics["enrichment"] = result
+                except (Deferred, ValueError) as exc:
+                    self.metrics["enrichment"] = dict(
+                        error=str(exc), fallback="original approved claims"
+                    )
+                self.metrics["enrichment_requests"] = self.llm.requests - before
+                self.saved["enriched"] = package["verified_claims"]
+                self.checkpoint()
+            content = brief(package)
+            write(self.output / "content_brief.json", content)
+            payload = compact(content)
+            draft = await self.call("draft", DRAFT_PROMPT, payload, Draft)
+            quality = None
+            for revision in range(self.settings.revisions + 1):
+                try:
+                    check_draft(draft, content)
+                    visuals = await self.call(
+                        f"visuals_{revision}",
+                        VISUAL_PROMPT,
+                        dict(script=draft.model_dump(), media=payload["media"]),
+                        VisualPlan,
+                    )
+                    scenes, groups, duration = build(draft, visuals, content, self.settings)
+                    review_assertions = assertions(draft) + [
+                        dict(id="V" + v.segment_id, text=v.purpose, claim_ids=[])
+                        for v in visuals.scenes
+                    ]
+                    review = await self.call(
+                        f"review_{revision}",
+                        REVIEW_PROMPT,
+                        dict(
+                            assertions=review_assertions,
+                            claims=payload["claims"],
+                            media_policy=payload["media_policy"],
+                        ),
+                        Review,
+                    )
+                    visual_decisions = [
+                        d for d in review.decisions if d.assertion_id.startswith("V")
+                    ]
+                    if {d.assertion_id for d in visual_decisions} != {
+                        "V" + v.segment_id for v in visuals.scenes
+                    } or any(not d.supported for d in visual_decisions):
+                        raise PackageError("unsupported visual purpose")
+                    factual_review = Review(
+                        decisions=[
+                            d for d in review.decisions if not d.assertion_id.startswith("V")
+                        ],
+                        scores=review.scores,
+                        issues=review.issues,
+                    )
+                    quality = review_result(factual_review, draft, self.settings)
+                    break
+                except (PackageError, ValueError) as exc:
+                    write(
+                        self.output / f"revision-{revision}.json",
+                        dict(reason=str(exc), draft=draft.model_dump()),
+                    )
+                    if revision == self.settings.revisions:
+                        raise
+                    self.revisions += 1
+                    draft = await self.call(
+                        f"correction_{revision}",
+                        DRAFT_PROMPT
+                        + " Correct only the listed defects; preserve valid content. Shorten if over duration.",
+                        dict(
+                            brief=payload,
+                            previous=draft.model_dump(),
+                            defects=str(exc),
+                            maximum_seconds=self.settings.max_seconds,
+                        ),
+                        Draft,
+                    )
+            narration = " ".join(s.text for s in draft.segments)
+            audio = dict(
+                language="en",
+                voice_style=draft.voice,
+                words_per_minute=self.settings.words_per_minute,
+                narration=narration,
+                pronunciation_hints=draft.pronunciation_hints,
+                alignment_required=True,
+                hard_render_limit_seconds=60,
+                estimated_target_seconds=self.settings.max_seconds,
+                pauses="Use sentence punctuation; estimated timing must be replaced after audio alignment.",
+                synthesis="not generated; free local CPU TTS compatible plain text",
+            )
+            production = dict(
+                schema_version=1,
+                validation_status="ready",
+                topic_id=self.topic_id,
+                input_package=package,
+                brief=content,
+                script=draft.model_dump(),
+                visual_plan=visuals.model_dump(),
+                settings=self.settings.model_dump(),
+                narration=narration,
+                estimated_seconds=duration,
+                scenes=scenes,
+                subtitles=groups,
+                audio=audio,
+                quality=quality,
+                review=factual_review.model_dump(),
+                full_review=review.model_dump(),
+                output_format=dict(width=1080, height=1920),
+            )
+            validate_production(production)
+            for name, value in dict(
+                narrative_plan=dict(
+                    title=draft.title, angle=draft.angle, structure=draft.structure
+                ),
+                hook_candidates=[h.model_dump() for h in draft.hooks],
+                script=draft.model_dump(),
+                scene_plan=scenes,
+                subtitle_plan=groups,
+                audio_plan=audio,
+                media_manifest=content["media"],
+                quality_report=quality,
+                production_package=production,
+            ).items():
+                write(self.output / (name + ".json"), value)
+            (self.output / "narration.txt").write_text(narration + "\n")
+            self.preview(production)
+            self.saved["production_package"] = production
+            self.stage = "complete"
+            self.checkpoint("script_ready")
+            self.metrics.update(
+                status="SCRIPT_READY",
+                estimated_seconds=duration,
+                claims=len(content["claims"]),
+                scenes=len(scenes),
+                subtitle_groups=len(groups),
+            )
+            return production
+        except Exception as exc:
+            self.metrics.update(
+                status="SCRIPT_DEFERRED",
+                failed_stage=self.stage,
+                reason=str(exc),
+                failure_category=getattr(exc, "code", type(exc).__name__),
+            )
+            write(self.output / "failure.json", self.metrics)
+            if getattr(exc, "code", None) not in {"already_ready", "lease"}:
+                self.checkpoint("script_deferred")
+            (self.output / "report.html").write_text(
+                "<h1>Phase 3 deferred</h1><pre>"
+                + html.escape(json.dumps(self.metrics, indent=2))
+                + "</pre>"
+            )
+            raise
+        finally:
+            self.metrics.update(
+                total_seconds=time.perf_counter() - self.started,
+                peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+                / (1024**2 if sys.platform == "darwin" else 1024),
+                groq=self.llm.metrics(),
+                revisions=self.revisions,
+            )
+            write(self.output / "performance.json", self.metrics)
+
+    def preview(self, p):
+        def esc(value):
+            return html.escape(str(value), quote=True)
+
+        parts = [
+            '<!doctype html><meta charset="utf-8"><title>Phase 3 storyboard</title><style>body{font:17px system-ui;max-width:1100px;margin:2em auto;background:#101722;color:#eee}article{display:inline-block;vertical-align:top;width:300px;margin:15px;padding:12px;background:#202c3d}img,video{width:100%;aspect-ratio:9/16;object-fit:contain;background:#070b11}a{color:#9dcfff}pre{white-space:pre-wrap}b{color:#ffd870}</style>',
+            "<h1>"
+            + esc(p["script"]["title"])
+            + "</h1><p>Storyboard preview — not a rendered video. Timing is provisional.</p>",
+            "<p>"
+            + esc(p["narration"])
+            + "</p><p>"
+            + esc(p["estimated_seconds"])
+            + " seconds estimated</p>",
+        ]
+        for scene in p["scenes"]:
+            asset = p["brief"]["media"][scene["media_id"]]
+            tag = "img" if asset["media_type"] == "image" else "video controls"
+            parts.append(
+                "<article><"
+                + tag
+                + ' src="'
+                + esc(asset["artifact_path"])
+                + '"><h2>'
+                + esc(scene["scene_id"])
+                + "</h2><p>"
+                + esc(f"{scene['start']}–{scene['end']} s")
+                + "</p><p>"
+                + esc(scene["narration"])
+                + "</p><p>"
+                + esc(scene["framing"] + " / " + scene["motion"]["preset"] + " / contextual")
+                + "</p>"
+            )
+            for group in p["subtitles"]:
+                if group["segment_id"] in scene["segment_ids"]:
+                    parts.append(
+                        "<p>"
+                        + " ".join(
+                            "<b>" + esc(w) + "</b>" if i in group["emphasis_indices"] else esc(w)
+                            for i, w in enumerate(group["tokens"])
+                        )
+                        + "</p>"
+                    )
+            parts.append("<small>" + esc(asset["attribution"]) + "</small></article>")
+        parts.append(
+            "<h2>Approved evidence and quality review</h2><pre>"
+            + esc(json.dumps(dict(claims=p["brief"]["claims"], quality=p["quality"]), indent=2))
+            + "</pre>"
+        )
+        (self.output / "report.html").write_text("".join(parts))

@@ -1,0 +1,151 @@
+"""Evidence enrichment, compact deterministic IDs and safe asset restoration."""
+
+import hashlib
+import json
+import shutil
+
+from PIL import Image
+
+from core.schemas import MediaType
+from media.downloader import SafeDownloader
+from media.validator import sniff_mime
+from topics.config import load
+from topics.evidence import EvidenceDraft, evidence_blocks, materialize
+from topics.links import excerpt_window
+from topics.models import EvidenceReview, Source, Topic
+from topics.package import PackageError, validate_package
+from topics.research import Retriever, verify
+
+
+def brief(package):
+    return dict(
+        schema_version=1,
+        topic=package["topic"],
+        proposed_angle=package["narrative_angle"],
+        claims={f"C{i + 1}": c for i, c in enumerate(package["verified_claims"])},
+        excluded_claims=package.get("excluded_claims", []),
+        sources=package["sources"],
+        media={f"M{i + 1}": a for i, a in enumerate(package["accepted_media"])},
+    )
+
+
+def compact(content):
+    return dict(
+        subject=content["topic"]["primary_subject"],
+        category=content["topic"]["category"],
+        proposed_angle=content["proposed_angle"],
+        claims={
+            k: dict(
+                text=c["text"],
+                risk=c["risk"],
+                evidence=c["supporting"],
+                uncertainty=c.get("contradictory", []),
+            )
+            for k, c in content["claims"].items()
+        },
+        media={
+            k: {
+                f: a.get(f)
+                for f in ["title", "description", "width", "height", "duration", "media_type"]
+            }
+            for k, a in content["media"].items()
+        },
+        media_policy="All assets are contextual unless their specific fact depiction was independently verified. Preserve full images and comparison labels; do not imply footage of a mechanism.",
+    )
+
+
+async def enrich(package, research_path, llm):
+    """One extraction and one independent verification, using existing documents only."""
+    if len(package["verified_claims"]) >= 3 or not research_path.exists():
+        return package, dict(
+            attempted=False, reason="sufficient claims or no archived source bodies"
+        )
+    records = json.loads(research_path.read_text())
+    records = [r for r in records if r["topic_id"] == package["topic"]["topic_id"]]
+    sources = [Source.model_validate(s) for r in records for s in r["sources"] if s.get("credible")]
+    if not sources:
+        return package, dict(attempted=False, reason="no reliable archived documents")
+    topic = Topic.model_validate(package["topic"])
+    documents = [
+        dict(url=s.url, text=excerpt_window(s.text, topic, limit=3500)) for s in sources[:2]
+    ]
+    blocks = evidence_blocks(documents)
+    draft = materialize(
+        await llm.ask(
+            "Extract up to three connected interesting facts that add useful context to the approved facts. Prefer ordinary mechanisms over unnecessary dates, measurements or records. Classify risk honestly. Use only supplied evidence IDs. No unsupported explanation. Preserve qualifications.",
+            dict(
+                approved=[c["text"] for c in package["verified_claims"]],
+                evidence={k: v.model_dump() for k, v in blocks.items()},
+            ),
+            EvidenceDraft,
+        ),
+        blocks,
+    )
+    pairs = [
+        dict(id=f"{i}:s:{j}", claim=c.text, evidence=e.model_dump())
+        for i, c in enumerate(draft.claims)
+        for j, e in enumerate(c.supporting)
+    ]
+    pairs += [
+        dict(id=f"{i}:c:{j}", claim=c.text, evidence=e.model_dump())
+        for i, c in enumerate(draft.claims)
+        for j, e in enumerate(c.contradictory)
+    ]
+    review = await llm.ask(
+        "Check whole-claim entailment, not word overlap. List supported_pairs and contradicted_pairs IDs. Unsupported numbers, causal implications and missing qualifiers must fail.",
+        dict(pairs=pairs),
+        EvidenceReview,
+    )
+    claims = verify(draft, sources, review, "adaptive")
+    existing = {c["claim_id"] for c in package["verified_claims"]}
+    added = [
+        c.model_dump()
+        for c in claims
+        if c.verification_status == "Supported" and c.claim_id not in existing
+    ]
+    package["verified_claims"].extend(added)
+    return package, dict(
+        attempted=True,
+        added=added,
+        rejected=[c.model_dump() for c in claims if c.verification_status != "Supported"],
+    )
+
+
+async def restore_media(package, root, output, core, client):
+    """Reuse accepted files, or recover their exact bytes. Never silently replace changed content."""
+    directory = output / "media"
+    directory.mkdir(exist_ok=True)
+    downloader = SafeDownloader(core.settings, client=client, temp_dir=directory)
+    access = Retriever(client, load(), core.settings)
+    assets, errors, requests = [], [], 0
+    for asset in package["accepted_media"]:
+        try:
+            candidate = root / asset.get("artifact_path", "missing")
+            if not candidate.is_file():
+                requests += 1
+                await access.permitted(asset["media_url"])
+                result = await downloader.download(
+                    asset["media_url"], media_type=MediaType(asset["media_type"])
+                )
+                candidate = result.path
+            if candidate.stat().st_size > (50 if asset["media_type"] == "video" else 15) * 1024**2:
+                raise PackageError("asset exceeds size cap")
+            if hashlib.sha256(candidate.read_bytes()).hexdigest() != asset["content_sha256"]:
+                raise PackageError("checksum mismatch")
+            mime = sniff_mime(candidate.read_bytes()[:8192])
+            if not mime or not mime.startswith(asset["media_type"] + "/"):
+                raise PackageError("media type mismatch")
+            target = directory / (asset["candidate_id"] + candidate.suffix)
+            if candidate.resolve() != target.resolve():
+                shutil.copyfile(candidate, target)
+            item = dict(asset, artifact_path=str(target.relative_to(output)))
+            if item["media_type"] == "image":
+                with Image.open(target) as image:
+                    item["width"], item["height"] = image.size
+                    image.verify()
+            assets.append(item)
+        except Exception as exc:
+            errors.append(dict(asset=asset["candidate_id"], reason=str(exc)))
+    package["accepted_media"] = assets
+    validate_package(package)
+    return package, dict(recovery_requests=requests, errors=errors)

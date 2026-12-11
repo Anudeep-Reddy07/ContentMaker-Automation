@@ -1,0 +1,52 @@
+"""Conservative, provisional speech timing and lossless subtitle token grouping."""
+
+import re
+
+
+def tokens(text):
+    # Generation is instructed to spell numbers/units out. Do not silently change facts.
+    if re.search(r"\d|[%=<>]|\b(?:km|kg|mph)\b", text):
+        raise ValueError("spoken normalization required: spell numbers and units out")
+    return text.split()
+
+
+def estimate(text, wpm=155):
+    words = tokens(text)
+    syllable_allowance = sum(max(0, len(re.sub(r"\W", "", w)) - 8) * 0.025 for w in words)
+    pauses = len(re.findall(r"[.!?;:]", text)) * 0.25 + text.count(",") * 0.12
+    return round(len(words) * 60 / wpm + pauses + syllable_allowance, 3)
+
+
+def captions(segment, emphasis):
+    words = tokens(segment.text)
+    groups = []
+    start = 0
+    while start < len(words):
+        end = min(start + 5, len(words))
+        # Avoid splitting adjacent capitalized words (names) where possible.
+        if end < len(words) and words[end - 1][0].isupper() and words[end][0].isupper():
+            end -= 1
+        for i in range(start + 2, end):
+            if words[i - 1].endswith((",", ".", "?", "!", ";")):
+                end = i
+                break
+        selected = words[start:end]
+        indices = [i for i, w in enumerate(selected) if w.strip(".,?!:;").casefold() in emphasis]
+        groups.append(
+            dict(
+                group_id=f"{segment.segment_id}-G{len(groups) + 1}",
+                segment_id=segment.segment_id,
+                start_token=start,
+                end_token=end,
+                tokens=selected,
+                text=" ".join(selected),
+                emphasis_indices=indices,
+                animation="pop_in" if indices else "active_word",
+                scale=1.08 if indices else 1.0,
+                role="spoken_caption",
+                timing="pending_audio_alignment",
+                max_lines=2,
+            )
+        )
+        start = end
+    return groups

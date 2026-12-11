@@ -4,9 +4,9 @@ import asyncio
 from pathlib import Path
 
 from core.pipeline import Phase1Pipeline, PipelineOptions
-from core.schemas import Decision, LicenseStatus
-from media.deduplicator import Deduplicator
+from core.schemas import LicenseStatus
 from scrapers import build_providers
+from topics.assets import distinct_accepted
 
 
 def queries(topic, claims):
@@ -16,26 +16,6 @@ def queries(topic, claims):
             + [topic.primary_subject + " " + c.text for c in claims if c.central]
         )
     )[:3]
-
-
-def distinct_accepted(candidates):
-    dedup, accepted = Deduplicator(), []
-    for candidate in candidates:
-        if (
-            candidate.decision != Decision.ACCEPTED
-            or candidate.license_status != LicenseStatus.VERIFIED
-        ):
-            continue
-        if not candidate.local_path or not candidate.content_sha256 or not candidate.phash:
-            continue
-        args = dict(
-            url=candidate.media_url, content_sha256=candidate.content_sha256, phash=candidate.phash
-        )
-        if dedup.check(**args).is_duplicate:
-            continue
-        dedup.register(candidate_id=candidate.candidate_id, **args)
-        accepted.append(candidate)
-    return accepted
 
 
 class Media:
