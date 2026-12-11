@@ -31,3 +31,11 @@ Reports now include assessed/shortlisted/research-attempted/research-completed/r
 ## Validation
 
 The final live results are recorded separately after downloading the validation artifacts. No Phase 3 functionality is included.
+
+### Actual live outcomes
+
+Run 48608369130 succeeded as a workflow (7m47s elapsed; pipeline 401.24s; peak RSS 929.96 MiB). It discovered six topics, assessed/shortlisted/researched three, and selected zero. Wikipedia had no HTTP errors. Primary papers replaced navigation pages, but Groq rejected the oversized research input with HTTP 413. Reported usage was 3,591 tokens; the original accounting conservatively reserved 46,676 unknown tokens for the rejected request. This prompted bounded evidence windows and zero-inference accounting for explicit HTTP 413 rejection.
+
+The focused follow-up run 48716515279 completed in 1m15s (pipeline 8.50s; peak RSS 931.21 MiB). It used three requests and 3,317 reported tokens. All attempts failed assessment envelope validation because the model supplied an additional top-level `title`. The final correction ignores descriptive envelope metadata while preserving individual assessment validation, with a regression test. This last envelope correction has not had another live run.
+
+Neither run produced verified claims or selected packages, and neither exercised actual full media retrieval. The requested package target is **NOT MET**. Media acceptance and package inspection remain live-validation blockers. No verification or media gate was relaxed. The next bounded validation should use the corrected envelope and reduced evidence payload; further repeated campaigns were not performed. Persistent state restore/save succeeded in both workflows.

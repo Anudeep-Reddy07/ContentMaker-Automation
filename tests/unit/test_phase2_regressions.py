@@ -203,3 +203,10 @@ async def test_index_fulltext_is_actual_citable_document(monkeypatch):
     assert result.origin_id == "https://doi.org/10.1234/test"
     assert result.credible
     assert "regeneration restores" in result.text
+
+
+def test_assessment_envelope_ignores_descriptive_metadata():
+    result = AssessmentBatch.model_validate(
+        {"title": "Editorial assessments", "items": [{"topic_id": "T1"}]}
+    )
+    assert result.items == [{"topic_id": "T1"}]

@@ -2,13 +2,14 @@
 
 from collections import Counter
 
-from pydantic import Field, ValidationError
+from pydantic import ConfigDict, Field, ValidationError
 
 from topics.llm import Deferred
 from topics.models import Assessment, Model
 
 
 class AssessmentBatch(Model):
+    model_config = ConfigDict(extra="ignore")
     # Validate entries separately so one malformed score never discards its peers.
     items: list[dict] = Field(default_factory=list)
 
