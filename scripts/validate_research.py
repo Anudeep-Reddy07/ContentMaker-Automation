@@ -29,7 +29,7 @@ CASES = [
 
 async def main():
     settings, core = load(), load_config()
-    settings.request_budget, settings.token_budget = 20, 45000
+    settings.request_budget, settings.token_budget = 25, 45000
     output = Path("outputs/phase2-research-diagnostics")
     output.mkdir(parents=True, exist_ok=True)
     results = []
@@ -49,6 +49,12 @@ async def main():
                     source_url="https://en.wikipedia.org/wiki/" + quote(subject.replace(" ", "_")),
                     discovery_source="diagnostic",
                 )
+                topic.research_query = {
+                    "Printing press": "Gutenberg movable type printing",
+                    "Enceladus": "Enceladus water plumes",
+                    "Firefly": "firefly bioluminescence light production",
+                }.get(subject, subject)
+                topic.narrative_angle = topic.research_query
                 store.save(topic)
                 started = time.perf_counter()
                 before = llm.tokens

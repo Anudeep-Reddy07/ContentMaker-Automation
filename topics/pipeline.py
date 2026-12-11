@@ -149,6 +149,7 @@ class Pipeline:
             )
             fresh = []
             for topic in topics:
+                topic.original_discovery_subject = topic.original_discovery_subject or topic.title
                 if self.store.discover(topic, self.run_id):
                     fresh.append(topic)
                 else:
@@ -275,7 +276,15 @@ class Pipeline:
                     self.store.scores(topic.topic_id, scores)
                     self.transition(topic, "selected")
                     package = dict(
-                        schema_version=1,
+                        schema_version=2,
+                        editorial_assessment=assessment.model_dump(),
+                        visual_subject=topic.primary_subject,
+                        duration_target_seconds=60,
+                        research_performance={
+                            "sources": len(research.sources),
+                            "claims": len(research.claims),
+                        },
+                        media_performance=self.media_results.get(topic.topic_id, {}),
                         topic=topic.model_dump(mode="json"),
                         verified_claims=[
                             c.model_dump()

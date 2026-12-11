@@ -13,7 +13,10 @@ def risk_floor(text):
         return "disputed"
     if re.search(r"\b(today|recently|newly|this year)\b", value):
         return "recent"
-    if re.search(r"\d|\b(first|largest|fastest|oldest|only|record|faster than)\b", value):
+    if re.search(
+        r"\d|\b(first|largest|fastest|oldest|only|record|faster than|most|hundred|hundreds|thousand|million|billion|percent|third|half|three|four|five|six|seven|eight|nine|ten)\b",
+        value,
+    ):
         return "quantitative"
     return "ordinary"
 

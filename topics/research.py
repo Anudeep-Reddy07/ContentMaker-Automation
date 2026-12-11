@@ -2,6 +2,7 @@
 
 import asyncio
 import re
+import time
 import unicodedata
 from pathlib import Path
 from urllib.parse import quote, urljoin, urlsplit
@@ -11,7 +12,7 @@ import trafilatura
 from bs4 import BeautifulSoup
 
 from media.downloader import SafeDownloader
-from topics.evidence import EvidenceDraft, evidence_blocks, materialize
+from topics.evidence import EvidenceDraft, SupportedAngle, evidence_blocks, materialize
 from topics.http import Wikipedia, failure
 from topics.links import article_url, body_links, excerpt_window, relevance
 from topics.llm import Deferred
@@ -33,6 +34,9 @@ class Retriever:
             core_settings, client=client, temp_dir=Path("data/research_tmp")
         )
         self.robots = {}
+        self.robots_at = {}
+        self.requests = 0
+        self.unavailable_hosts = set()
         self.agent = core_settings.app.user_agent
         self.wikipedia = Wikipedia(client)
         self.events = []
@@ -55,6 +59,31 @@ class Retriever:
         return self.settings.publishers[domain] if domain else None
 
     async def bounded_get(self, url):
+        host = urlsplit(url).hostname
+        if host in self.unavailable_hosts:
+            raise Deferred("provider circuit open: " + str(host))
+        for attempt in range(2):
+            if self.requests >= self.settings.provider_request_budget:
+                raise Deferred("provider request budget exhausted")
+            self.requests += 1
+            code, headers, text = await self._get_once(url)
+            self.events.append(dict(endpoint=url, status=code, kind="retrieval"))
+            if code not in {429, 503}:
+                if code in {401, 403}:
+                    self.unavailable_hosts.add(host)
+                return code, headers, text
+            try:
+                delay = float(headers.get("retry-after", "2"))
+            except ValueError:
+                delay = 2
+            if attempt == 0 and 0 <= delay <= 20:
+                await asyncio.sleep(delay)
+                continue
+            self.unavailable_hosts.add(host)
+            return code, headers, text
+        raise Deferred("provider retries exhausted")
+
+    async def _get_once(self, url):
         await self.guard.validate_url(url)
         async with self.client.stream("GET", url, timeout=25, follow_redirects=False) as response:
             chunks, size = [], 0
@@ -72,6 +101,11 @@ class Retriever:
     async def permitted(self, url):
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
+        if (
+            origin in self.robots_at
+            and time.monotonic() - self.robots_at[origin] > self.settings.robots_cache_seconds
+        ):
+            self.robots.pop(origin, None)
         if origin not in self.robots:
             current = origin + "/robots.txt"
             visited = set()
@@ -95,6 +129,7 @@ class Retriever:
             else:
                 raise Deferred(f"robots HTTP {code}: {origin}/robots.txt")
             self.robots[origin] = parser
+            self.robots_at[origin] = time.monotonic()
         parser = self.robots[origin]
         if not parser.can_fetch(self.agent, url):
             raise Deferred("robots disallows research page")
@@ -514,6 +549,23 @@ class Researcher:
         result.accepted = bool(central) and all(
             c.verification_status == "Supported" for c in central
         )
+        if not result.accepted:
+            supported = [c for c in result.claims if c.verification_status == "Supported"]
+            if supported:
+                angle = await self.llm.ask(
+                    "Construct one specific curiosity-driven title and narrative angle under 60 seconds using ONLY these verified claims. Return their claim_ids. Do not introduce any new factual premise; prefer a question about the supported mechanism.",
+                    {
+                        "subject": topic.primary_subject,
+                        "claims": [dict(claim_id=c.claim_id, text=c.text) for c in supported],
+                    },
+                    SupportedAngle,
+                )
+                allowed = {c.claim_id for c in supported}
+                if set(angle.claim_ids) <= allowed:
+                    for claim in result.claims:
+                        claim.central = claim.claim_id in angle.claim_ids
+                    draft.narrative_angle, draft.final_title = angle.angle, angle.title
+                    result.accepted = True
         if result.accepted:
             topic.narrative_angle = draft.narrative_angle or topic.narrative_angle
             topic.title = draft.final_title or topic.title

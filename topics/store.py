@@ -64,7 +64,8 @@ class Store:
         for row in rows:
             title, subject = normalize(topic.title), normalize(topic.primary_subject)
             if (
-                title == row["normalized_title"]
+                topic.topic_id == row["topic_id"]
+                or title == row["normalized_title"]
                 or subject == row["normalized_subject"]
                 or SequenceMatcher(None, title, row["normalized_title"]).ratio() >= 0.9
             ):

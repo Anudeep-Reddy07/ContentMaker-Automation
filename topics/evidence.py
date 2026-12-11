@@ -47,3 +47,9 @@ def materialize(draft, blocks):
     return ResearchDraft(
         narrative_angle=draft.narrative_angle, final_title=draft.final_title, claims=claims
     )
+
+
+class SupportedAngle(Model):
+    title: str
+    angle: str
+    claim_ids: list[str] = Field(min_length=1, max_length=3)

@@ -50,3 +50,22 @@ async def test_robots_redirect_loop_fails():
     r.bounded_get = AsyncMock(return_value=(302, {"location": "/robots.txt"}, ""))
     with pytest.raises(Deferred, match="loop"):
         await r.permitted("https://example.org/article")
+
+
+async def test_provider_503_retries_then_opens_circuit(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    import pytest
+
+    from core.config import Settings
+    from topics.config import load
+    from topics.llm import Deferred
+    from topics.research import Retriever
+
+    r = Retriever(None, load(), Settings())
+    r._get_once = AsyncMock(return_value=(503, {"retry-after": "0"}, "unavailable"))
+    monkeypatch.setattr("topics.research.asyncio.sleep", AsyncMock())
+    assert (await r.bounded_get("https://example.org/article"))[0] == 503
+    assert r.requests == 2
+    with pytest.raises(Deferred, match="circuit"):
+        await r.bounded_get("https://example.org/another")

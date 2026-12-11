@@ -46,6 +46,8 @@ class Settings(Model):
     index_requests: int = Field(default=2, ge=0, le=4)
     retry_cooldown_minutes: int = Field(default=60, ge=1)
     provider_cooldown_minutes: int = Field(default=15, ge=1)
+    provider_request_budget: int = Field(default=80, ge=1)
+    robots_cache_seconds: int = Field(default=3600, ge=1)
     research_timeout_s: int = Field(default=240, ge=30, le=600)
     min_short_form: float = Field(default=0.6, ge=0, le=1)
     semantic_duplicate_threshold: float = Field(default=0.96, ge=0, le=1)

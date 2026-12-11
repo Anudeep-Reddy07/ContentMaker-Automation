@@ -45,6 +45,7 @@ class Topic(Model):
     topic_id: str
     title: str = Field(min_length=3, max_length=300)
     category: str
+    original_discovery_subject: str = ""
     description: str = ""
     primary_subject: str = Field(min_length=2)
     discovery_source: str
