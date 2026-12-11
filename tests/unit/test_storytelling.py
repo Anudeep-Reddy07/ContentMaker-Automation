@@ -243,6 +243,9 @@ async def test_pipeline_ready_roundtrip_and_tampered_storyboard(tmp_path, monkey
         [dict(assertion_id="VS" + str(i), supported=True, reason="Context only") for i in []]
     )
     raw = r.model_dump()
+    raw["decisions"].append(
+        dict(assertion_id="C1", supported=True, reason="Evidence entails claim")
+    )
     raw["decisions"] += [
         dict(assertion_id="VS" + str(i), supported=True, reason="Context only") for i in range(1, 4)
     ]
@@ -301,3 +304,79 @@ def test_asset_identifier_cannot_escape_output_directory():
     p["accepted_media"][0]["candidate_id"] = "../../escaped"
     with pytest.raises(PackageError, match="identity"):
         validate_package(p)
+
+
+async def test_interrupted_generation_resumes_from_durable_draft(tmp_path, monkeypatch):
+    from topics.models import Topic
+    from topics.state import export_state, restore_state
+    from topics.store import Store
+
+    p = package()
+    source = tmp_path / "input.json"
+    source.write_text(json.dumps(p))
+    d = draft()
+    saved = dict(
+        fingerprint=hashlib.sha256(json.dumps(p, sort_keys=True).encode()).hexdigest(),
+        updated_at="2000-01-01T00:00:00+00:00",
+        draft=d.model_dump(),
+    )
+    snapshot = tmp_path / "state.json"
+    with Database(None) as db:
+        Store(db).save(Topic.model_validate(p["topic"]))
+        with db.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO production_status VALUES (?,?,?)",
+                (p["topic"]["topic_id"], "script_generating", json.dumps(saved)),
+            )
+        export_state(db, snapshot)
+
+    async def restored(package, *args):
+        return package, dict(recovery_requests=0, errors=[])
+
+    monkeypatch.setattr("storytelling.pipeline.restore_media", restored)
+    raw = review(d).model_dump()
+    raw["decisions"].append(
+        dict(assertion_id="C1", supported=True, reason="Evidence entails claim")
+    )
+    raw["decisions"] += [
+        dict(assertion_id="VS" + str(i), supported=True, reason="Subject context")
+        for i in range(1, 4)
+    ]
+    llm = AsyncMock()
+    llm.ask.side_effect = [visuals(), Review.model_validate(raw)]
+    llm.metrics = lambda: dict(requests=2, tokens=100)
+    with Database(None) as db:
+        restore_state(db, snapshot)
+        result = await Pipeline(
+            Settings(enrichment=False), llm, db, load_config(), None, tmp_path / "out"
+        ).run(source)
+        assert result["validation_status"] == "ready"
+        assert llm.ask.call_count == 2
+        assert db.query("SELECT state FROM topics")[0]["state"] != "published"
+
+
+def test_enrichment_cannot_append_unsupported_causal_explanation():
+    from topics.evidence import explicit_causal_support
+    from topics.models import Citation, ClaimDraft
+
+    claim = ClaimDraft(
+        text="The subsurface ocean explains continuous plume activity.",
+        central=False,
+        supporting=[
+            Citation(
+                url="https://example.org/article",
+                excerpt="Scientists found evidence of a subsurface ocean of liquid water.",
+            )
+        ],
+    )
+    assert not explicit_causal_support(claim)
+    claim.text = "Scientists found evidence of a subsurface ocean of liquid water."
+    assert explicit_causal_support(claim)
+
+
+def test_static_slideshow_requires_targeted_visual_correction():
+    v = visuals()
+    for scene in v.scenes:
+        scene.motion = "none"
+    with pytest.raises(PackageError, match="static visual"):
+        build(draft(), v, brief(package()), Settings())

@@ -25,6 +25,10 @@ def check_draft(draft, content):
         raise PackageError("duplicate or reserved assertion ID")
     if any(len(tokens(h.text)) > 8 for h in draft.hooks):
         raise PackageError("hook too long: use at most eight spoken words")
+    if any(not re.fullmatch(r"H[1-9][0-9]*", h.hook_id) for h in draft.hooks) or any(
+        not re.fullmatch(r"S[1-9][0-9]*", s.segment_id) for s in draft.segments
+    ):
+        raise PackageError("invalid compact assertion ID")
     hooks = {h.hook_id: h for h in draft.hooks}
     if (
         draft.selected_hook_id not in hooks
@@ -103,6 +107,10 @@ def build(draft, visuals, content, settings):
         scenes.append(scene)
         groups.extend(captions(segment, {w.casefold() for w in visual.emphasis_words}))
         clock = end
+    if len({s["media_id"] for s in scenes}) < min(3, len(scenes)):
+        raise PackageError("insufficient visual variety")
+    if all(s["media_type"] == "image" and s["motion"]["preset"] == "none" for s in scenes):
+        raise PackageError("static visual plan: add restrained image motion")
     if clock > settings.max_seconds:
         raise PackageError(f"excessive estimated duration: {clock:.2f}s > {settings.max_seconds}s")
     return scenes, groups, clock
@@ -118,7 +126,7 @@ def review_result(review, draft, settings):
         raise PackageError("unsupported factual assertion: " + "; ".join(failures))
     if set(review.scores) != set(WEIGHTS) or any(not 0 <= s <= 1 for s in review.scores.values()):
         raise PackageError("invalid editorial scores")
-    total = sum(WEIGHTS[k] * v for k, v in review.scores.items())
+    total = sum(settings.editorial_weights[k] * v for k, v in review.scores.items())
     if total < settings.min_quality:
         raise PackageError("editorial quality below threshold: " + str(review.issues))
     return dict(
@@ -152,6 +160,11 @@ def validate_production(package):
         raise PackageError("narration/timing mismatch")
     review_result(Review.model_validate(package["review"]), draft, settings)
     full_review = Review.model_validate(package["full_review"])
+    claim_decisions = [d for d in full_review.decisions if d.assertion_id in content["claims"]]
+    if {d.assertion_id for d in claim_decisions} != set(content["claims"]) or any(
+        not d.supported for d in claim_decisions
+    ):
+        raise PackageError("approved claim failed final evidence audit")
     visual_ids = {"V" + v.segment_id for v in visuals.scenes}
     visual_decisions = [d for d in full_review.decisions if d.assertion_id in visual_ids]
     if len(visual_decisions) != len(visual_ids) or any(not d.supported for d in visual_decisions):

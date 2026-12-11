@@ -17,8 +17,8 @@ from topics.models import Topic, now
 from topics.package import PackageError, validate_package
 from topics.store import Store
 
-DRAFT_PROMPT = """Write an engaging, natural spoken English short using ONLY approved claims. Choose an angle actually supported, not necessarily the proposal. Generate three distinct concise supported hook candidates H1,H2,H3, each at most eight spoken words; choose one. It must exactly equal first narration segment S1. Use S1,S2,... with C-number claim references. Every factual implication, even in questions/title/angle/ending, must be supported. No unsupported size comparisons, numbers, causal mechanism, superlatives or implied life. No new knowledge, generic introduction, padding or engagement bait. Spell all numbers and units as spoken words. Single fact: compact structure, roughly 25-45 words, shorter is fine. Multiple connected facts: roughly 55-95 words. Avoid repeating the hook as the conclusion. Aim for a clear payoff with no invented explanation. Pronunciation hints are optional and separate from narration. Favor visually representable facts using available assets. Do not copy source paragraphs. Return the requested schema only."""
-VISUAL_PROMPT = """Plan exactly one scene per narration segment, preserve its ID, and choose actual M-number assets. Use at least three different assets if there are three or more segments. Match subject context honestly; no invented visuals or footage. Preserve comparison labels. Prefer contain or fit_background without subject coordinates. Vary restrained motion to serve the story. No explanatory text beyond narration. emphasis_words must be words actually spoken; use sparingly. A cut or short crossfade must stay within the timeline. Do not generate code."""
+DRAFT_PROMPT = """Write an engaging, natural spoken English short using ONLY approved claims. Choose an angle actually supported, not necessarily the proposal. Generate three distinct concise supported hook candidates H1,H2,H3, each at most eight spoken words; choose one. It must exactly equal first narration segment S1. Use S1,S2,... with C-number claim references. Every factual implication, even in questions/title/angle/ending, must be supported. No unsupported size comparisons, numbers, causal mechanism, superlatives or implied life. No new knowledge, generic introduction, padding or engagement bait. Spell all numbers and units as spoken words. Single fact: compact structure, roughly 25-45 words, shorter is fine. Multiple connected facts: roughly 40-80 words in three to five short segments. Deliver a real payoff; do not repeat the same ring-supply fact in different words. Avoid repeating the hook as the conclusion. Aim for a clear payoff with no invented explanation. Pronunciation hints are optional and separate from narration. Favor visually representable facts using available assets. Do not copy source paragraphs. Return the requested schema only."""
+VISUAL_PROMPT = """Plan exactly one scene per narration segment, preserve its ID, and choose actual M-number assets. Use at least three different assets if there are three or more segments. Match subject context honestly; no invented visuals or footage. Preserve comparison labels. Prefer contain or fit_background without subject coordinates. Vary restrained motion to serve the story. An image-only story must use a slow push-in, pull-out or pan in at least one scene. No explanatory text beyond narration. emphasis_words must be words actually spoken; use sparingly. A cut or short crossfade must stay within the timeline. Do not generate code."""
 REVIEW_PROMPT = """Independently audit EVERY supplied assertion ID, including all hooks, title, angle, narration and visual purpose. The approved CLAIM TEXT is the complete permitted factual scope. Excerpts may contain additional information that was NEVER approved. Reject any narration detail found only in an excerpt and absent from approved claim text, even if the excerpt itself is authentic. Verify implications against the claim text first; use excerpts only to check its support, never to expand scope. Do not trust the author's claim mapping. Mark unsupported implications, quantities, comparisons, causal mechanisms, uncertainty changes and factual questions false. Nonfactual connective language is acceptable only if it implies no unsupported fact. Visual purpose must not claim contextual images show the actual mechanism. Return one decision per ID with a specific reason. Score hook, continuity, retention, naturalness, visual, payoff, originality from zero to one as editorial heuristics. Concise single-fact stories are valid; do not require a mechanism absent from evidence. Flag unnatural repetition, filler and unsupported payoff."""
 
 
@@ -124,22 +124,34 @@ class Pipeline:
             payload = compact(content)
             draft = await self.call("draft", DRAFT_PROMPT, payload, Draft)
             quality = None
+            visual_feedback = ""
             for revision in range(self.settings.revisions + 1):
                 try:
                     check_draft(draft, content)
                     visuals = await self.call(
                         f"visuals_{revision}",
                         VISUAL_PROMPT,
-                        dict(script=draft.model_dump(), media=payload["media"]),
+                        dict(
+                            script=draft.model_dump(),
+                            media=payload["media"],
+                            defects=visual_feedback,
+                        ),
                         VisualPlan,
                     )
                     for visual in visuals.scenes:
                         visual.purpose = f"Subject context for {content['topic']['primary_subject']}; not direct depiction of the narrated claim."
                     scenes, groups, duration = build(draft, visuals, content, self.settings)
-                    review_assertions = assertions(draft) + [
-                        dict(id="V" + v.segment_id, text=v.purpose, claim_ids=[])
-                        for v in visuals.scenes
-                    ]
+                    review_assertions = (
+                        assertions(draft)
+                        + [
+                            dict(id=key, text=c["text"], claim_ids=[key])
+                            for key, c in payload["claims"].items()
+                        ]
+                        + [
+                            dict(id="V" + v.segment_id, text=v.purpose, claim_ids=[])
+                            for v in visuals.scenes
+                        ]
+                    )
                     review = await self.call(
                         f"review_{revision}",
                         REVIEW_PROMPT,
@@ -150,6 +162,13 @@ class Pipeline:
                         ),
                         Review,
                     )
+                    claim_decisions = [
+                        d for d in review.decisions if d.assertion_id in content["claims"]
+                    ]
+                    if {d.assertion_id for d in claim_decisions} != set(content["claims"]) or any(
+                        not d.supported for d in claim_decisions
+                    ):
+                        raise PackageError("approved claim failed final evidence audit")
                     visual_decisions = [
                         d for d in review.decisions if d.assertion_id.startswith("V")
                     ]
@@ -159,7 +178,10 @@ class Pipeline:
                         raise PackageError("unsupported visual purpose")
                     factual_review = Review(
                         decisions=[
-                            d for d in review.decisions if not d.assertion_id.startswith("V")
+                            d
+                            for d in review.decisions
+                            if not d.assertion_id.startswith("V")
+                            and d.assertion_id not in content["claims"]
                         ],
                         scores=review.scores,
                         issues=review.issues,
@@ -174,6 +196,12 @@ class Pipeline:
                     if revision == self.settings.revisions:
                         raise
                     self.revisions += 1
+                    if any(
+                        marker in str(exc)
+                        for marker in ["visual", "media reference", "scene coverage"]
+                    ):
+                        visual_feedback = str(exc)
+                        continue
                     draft = await self.call(
                         f"correction_{revision}",
                         DRAFT_PROMPT

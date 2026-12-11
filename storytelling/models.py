@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Model(BaseModel):
@@ -22,6 +22,17 @@ class Settings(Model):
     safe_bottom: float = Field(default=0.22, ge=0, le=0.4)
     safe_sides: float = Field(default=0.08, ge=0, le=0.2)
     allow_cta: bool = False
+    editorial_weights: dict[str, float] = Field(default_factory=lambda: dict(WEIGHTS))
+
+    @model_validator(mode="after")
+    def weights_valid(self):
+        if (
+            set(self.editorial_weights) != set(WEIGHTS)
+            or any(v < 0 for v in self.editorial_weights.values())
+            or abs(sum(self.editorial_weights.values()) - 1) > 1e-6
+        ):
+            raise ValueError("editorial weights must be nonnegative and sum to one")
+        return self
 
 
 class Hook(Model):

@@ -53,3 +53,14 @@ class SupportedAngle(Model):
     title: str
     angle: str
     claim_ids: list[str] = Field(min_length=1, max_length=3)
+
+
+def explicit_causal_support(claim):
+    """A causal add-on requires an explicit causal explanation in its cited evidence.
+
+    This is a conservative extra guard, not a replacement for entailment review.
+    """
+    pattern = r"\b(?:explain\w*|caus\w*|because|therefore|due to|enabl\w*|allow\w*)\b"
+    if not re.search(pattern, claim.text, re.I):
+        return True
+    return any(re.search(pattern, citation.excerpt, re.I) for citation in claim.supporting)

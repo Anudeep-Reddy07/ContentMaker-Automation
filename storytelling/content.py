@@ -10,7 +10,7 @@ from core.schemas import MediaType
 from media.downloader import SafeDownloader
 from media.validator import sniff_mime
 from topics.config import load
-from topics.evidence import EvidenceDraft, evidence_blocks, materialize
+from topics.evidence import EvidenceDraft, evidence_blocks, explicit_causal_support, materialize
 from topics.links import excerpt_window
 from topics.models import EvidenceReview, Source, Topic
 from topics.package import PackageError, validate_package
@@ -97,6 +97,10 @@ async def enrich(package, research_path, llm):
         EvidenceReview,
     )
     claims = verify(draft, sources, review, "adaptive")
+    for claim in claims:
+        if claim.verification_status == "Supported" and not explicit_causal_support(claim):
+            claim.verification_status = "Unverified"
+            claim.policy_explanation = "Causal explanation absent from cited evidence"
     existing = {c["claim_id"] for c in package["verified_claims"]}
     added = [
         c.model_dump()
@@ -149,5 +153,8 @@ async def restore_media(package, root, output, core, client):
         except Exception as exc:
             errors.append(dict(asset=asset["candidate_id"], reason=str(exc)))
     package["accepted_media"] = assets
-    validate_package(package)
+    try:
+        validate_package(package)
+    except PackageError as exc:
+        raise PackageError(str(exc) + "; asset failures: " + json.dumps(errors)) from exc
     return package, dict(recovery_requests=requests, errors=errors)
