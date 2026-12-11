@@ -79,9 +79,42 @@ class Pipeline:
         self.rejected.append(topic.model_dump(mode="json"))
 
     def checkpoint(self):
+        duplicates = sum(
+            r.get("reason", "").startswith("duplicate") for r in self.rejected if r.get("reason")
+        )
+        supported = [
+            c
+            for r in self.researched
+            for c in r["claims"]
+            if c["verification_status"] == "Supported"
+        ]
         metrics = dict(
             pipeline_status="SELECTED" if self.selected else "NO_SELECTION",
             discovered=len(self.discovered),
+            eligible=max(0, len(self.discovered) - duplicates),
+            duplicate_exclusions=duplicates,
+            valid_assessments=len(self.assessments),
+            relevant_sources_retrieved=sum(len(r["sources"]) for r in self.researched),
+            claims_extracted=sum(len(r["claims"]) for r in self.researched),
+            claims_verified=len(supported),
+            single_source_topics=sum(
+                r["accepted"]
+                and any(
+                    c["central"]
+                    and c["verification_status"] == "Supported"
+                    and c["independent_sources"] == 1
+                    for c in r["claims"]
+                )
+                for r in self.researched
+            ),
+            multiple_source_topics=sum(
+                r["accepted"]
+                and all(c["independent_sources"] >= 2 for c in r["claims"] if c["central"])
+                for r in self.researched
+            ),
+            accepted_media_assets=sum(
+                r.get("accepted_assets", 0) for r in self.media_results.values()
+            ),
             shortlisted=len(self.shortlisted),
             assessed=len(self.assessments),
             research_attempted=self.research_attempts,
@@ -192,7 +225,7 @@ class Pipeline:
             )
             ready = []
             seen_subjects = set()
-            for index, (topic, assessment) in enumerate(assessed):
+            for topic, assessment in assessed:
                 from topics.models import normalize
 
                 subject = normalize(topic.primary_subject)
@@ -204,7 +237,7 @@ class Pipeline:
                     self.defer(topic, "duplicate assessed subject")
                     continue
                 seen_subjects.add(subject)
-                if index >= self.settings.research_budget:
+                if self.research_attempts >= self.settings.research_budget:
                     self.defer(topic, "research budget exhausted")
                     continue
                 self.transition(topic, "shortlisted")
@@ -222,7 +255,7 @@ class Pipeline:
                         self.defer(
                             topic,
                             research.failure_reason
-                            or "central claims lack two independent credible sources",
+                            or "central claims fail configured evidence acceptance policy",
                         )
                         continue
                     self.transition(topic, "researched")

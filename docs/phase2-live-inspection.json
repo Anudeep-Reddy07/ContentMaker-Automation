@@ -1,0 +1,259 @@
+{
+  "kind": "inspection record; not a generated topic package",
+  "run_url": "https://github.com/Anudeep-Reddy07/ContentMaker-Automation/actions/runs/48759750638",
+  "commit": "61ae3954d61806d58bb6918f90be120f17b3e797",
+  "topic_id": "30e94af4f02c42d2937005ac",
+  "title": "Enceladus: The Hidden Engine of Saturn\u2019s E Ring",
+  "verified_claims": [
+    {
+      "text": "Enceladus orbits within the densest part of Saturn\u2019s E ring and is the main source of the ring\u2019s material composition.",
+      "central": true,
+      "risk": "ordinary",
+      "supporting": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Enceladus",
+          "excerpt": "Enceladus orbits within the densest part of Saturn's E ring, the outermost of its major rings, and is the main source of the ring's material composition.[44]"
+        }
+      ],
+      "contradictory": [],
+      "claim_id": "8b1c389df9b839d1033ba7ca",
+      "verification_status": "Supported",
+      "confidence": "high",
+      "publication_dates": {
+        "https://en.wikipedia.org/wiki/Enceladus": "2003-04-10"
+      },
+      "policy_explanation": "adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required",
+      "source_tiers": {
+        "https://en.wikipedia.org/wiki/Enceladus": 2
+      },
+      "independent_sources": 1
+    }
+  ],
+  "checks": {
+    "verbatim_excerpt_matches_retrieved_document": true,
+    "all_six_asset_checksums_match": true,
+    "contact_sheet_visually_inspected": true,
+    "selected_topic_found_in_persistent_branch": true
+  },
+  "assets": [
+    {
+      "title": "Enceladus - July 15 2005",
+      "provider": "openverse",
+      "media_url": "https://live.staticflickr.com/4783/40942341431_cd27ee8d33_b.jpg",
+      "license_name": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "attribution": "Kevin M. Gill / CC BY 2.0",
+      "content_sha256": "19458469f2f1f8e95baa75ffcd3fbc96e6e70b40e710d7fb2f605881bfc13cdf",
+      "phash": "c0683fa53c3f38cc",
+      "artifact_path": "media/30e94af4f02c42d2937005ac/accepted/01-533b643a9f61c90a.jpg",
+      "scores": {
+        "semantic_score": 1.0,
+        "subject_score": 1.0,
+        "quality_score": 0.733,
+        "composition_score": 0.8451,
+        "uniqueness_score": 1.0,
+        "final_score": 0.9445,
+        "clip_topic_similarity": 0.3561,
+        "clip_subject_similarity": 0.3561,
+        "clip_negative_similarity": 0.2149,
+        "subject_margin": 0.1412,
+        "components": {
+          "semantic_relevance": 1.0,
+          "subject_accuracy": 1.0,
+          "visual_quality": 0.733,
+          "composition": 0.8451,
+          "uniqueness": 1.0
+        }
+      }
+    },
+    {
+      "title": "Enceladus Mosaic",
+      "provider": "nasa",
+      "media_url": "https://images-assets.nasa.gov/image/PIA06191/PIA06191~orig.jpg",
+      "license_name": "NASA Public Domain (US Government work)",
+      "license_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "attribution": "NASA/JPL/Space Science Institute / NASA Public Domain (US Government work)",
+      "content_sha256": "3063ea8f9a0fda353bb452f4aa5541981c40f1ac18a1063a2827e9f2cd63d069",
+      "phash": "8055575f5a6a6a6a",
+      "artifact_path": "media/30e94af4f02c42d2937005ac/accepted/02-6ea5c06376849bce.jpg",
+      "scores": {
+        "semantic_score": 0.968,
+        "subject_score": 0.9856,
+        "quality_score": 0.8571,
+        "composition_score": 0.7194,
+        "uniqueness_score": 1.0,
+        "final_score": 0.9334,
+        "clip_topic_similarity": 0.3354,
+        "clip_subject_similarity": 0.3354,
+        "clip_negative_similarity": 0.2288,
+        "subject_margin": 0.1066,
+        "components": {
+          "semantic_relevance": 0.968,
+          "subject_accuracy": 0.9856,
+          "visual_quality": 0.8571,
+          "composition": 0.7194,
+          "uniqueness": 1.0
+        }
+      }
+    },
+    {
+      "title": "Enceladus - nIR+UV - October 28 2015",
+      "provider": "openverse",
+      "media_url": "https://live.staticflickr.com/65535/52064637601_d16327154f_b.jpg",
+      "license_name": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "attribution": "Kevin M. Gill / CC BY 2.0",
+      "content_sha256": "44026be0e75755392723ee7196d1a464954a3be654b30386123119863d058875",
+      "phash": "c0653f97389e7198",
+      "artifact_path": "media/30e94af4f02c42d2937005ac/accepted/03-a7c5bc278b55cb0d.jpg",
+      "scores": {
+        "semantic_score": 1.0,
+        "subject_score": 1.0,
+        "quality_score": 0.629,
+        "composition_score": 0.8651,
+        "uniqueness_score": 1.0,
+        "final_score": 0.9309,
+        "clip_topic_similarity": 0.3491,
+        "clip_subject_similarity": 0.3491,
+        "clip_negative_similarity": 0.2225,
+        "subject_margin": 0.1265,
+        "components": {
+          "semantic_relevance": 1.0,
+          "subject_accuracy": 1.0,
+          "visual_quality": 0.629,
+          "composition": 0.8651,
+          "uniqueness": 1.0
+        }
+      }
+    },
+    {
+      "title": "Surface of Enceladus",
+      "provider": "nasa",
+      "media_url": "https://images-assets.nasa.gov/image/PIA01950/PIA01950~orig.jpg",
+      "license_name": "NASA Public Domain (US Government work)",
+      "license_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "attribution": "NASA/JPL / NASA Public Domain (US Government work)",
+      "content_sha256": "4502efe5c33989fa3c85772f236e9e2c2c5fc0941fab310c0f431cbc0586d5c3",
+      "phash": "d40808253f3f3f3e",
+      "artifact_path": "media/30e94af4f02c42d2937005ac/accepted/04-efb22a39a24a16b5.jpg",
+      "scores": {
+        "semantic_score": 0.9677,
+        "subject_score": 0.9855,
+        "quality_score": 0.7691,
+        "composition_score": 0.8093,
+        "uniqueness_score": 1.0,
+        "final_score": 0.929,
+        "clip_topic_similarity": 0.3354,
+        "clip_subject_similarity": 0.3354,
+        "clip_negative_similarity": 0.2187,
+        "subject_margin": 0.1167,
+        "components": {
+          "semantic_relevance": 0.9677,
+          "subject_accuracy": 0.9855,
+          "visual_quality": 0.7691,
+          "composition": 0.8093,
+          "uniqueness": 1.0
+        }
+      }
+    },
+    {
+      "title": "Europa and Enceladus (4089200573)",
+      "provider": "wikimedia",
+      "media_url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Europa_and_Enceladus_%284089200573%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license_name": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "attribution": "Lunar and Planetary Institute from Houston, TX, USA / CC BY 2.0",
+      "content_sha256": "6c15baeb625972ceded6d2f20f985dcf6927d03e51ebf9c1b402434e5f85a32c",
+      "phash": "cc33315a33c7c6cc",
+      "artifact_path": "media/30e94af4f02c42d2937005ac/accepted/05-e0a28769ee9a7791.jpg",
+      "scores": {
+        "semantic_score": 1.0,
+        "subject_score": 0.9003,
+        "quality_score": 0.7336,
+        "composition_score": 0.9332,
+        "uniqueness_score": 1.0,
+        "final_score": 0.9234,
+        "clip_topic_similarity": 0.3425,
+        "clip_subject_similarity": 0.3218,
+        "clip_negative_similarity": 0.2232,
+        "subject_margin": 0.0985,
+        "components": {
+          "semantic_relevance": 1.0,
+          "subject_accuracy": 0.9003,
+          "visual_quality": 0.7336,
+          "composition": 0.9332,
+          "uniqueness": 1.0
+        }
+      }
+    },
+    {
+      "title": "Enceladus - October 4 2007",
+      "provider": "openverse",
+      "media_url": "https://live.staticflickr.com/65535/48545386531_60db5c2dc7_b.jpg",
+      "license_name": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "attribution": "Kevin M. Gill / CC BY 2.0",
+      "content_sha256": "3f7035b9e92bc58bf44b14f55b34d1cba7143447c1654d09bc077184e4ca563f",
+      "phash": "95ca6a3d65603667",
+      "artifact_path": "media/30e94af4f02c42d2937005ac/accepted/06-8213e371793ce9d2.jpg",
+      "scores": {
+        "semantic_score": 1.0,
+        "subject_score": 1.0,
+        "quality_score": 0.6017,
+        "composition_score": 0.785,
+        "uniqueness_score": 1.0,
+        "final_score": 0.9188,
+        "clip_topic_similarity": 0.3423,
+        "clip_subject_similarity": 0.3423,
+        "clip_negative_similarity": 0.2085,
+        "subject_margin": 0.1338,
+        "components": {
+          "semantic_relevance": 1.0,
+          "subject_accuracy": 1.0,
+          "visual_quality": 0.6017,
+          "composition": 0.785,
+          "uniqueness": 1.0
+        }
+      }
+    }
+  ],
+  "funnel": {
+    "pipeline_status": "SELECTED",
+    "discovered": 16,
+    "shortlisted": 6,
+    "assessed": 10,
+    "research_attempted": 6,
+    "researched": 6,
+    "research_verified": 2,
+    "media_preflight": 2,
+    "media_verified": 1,
+    "selected": 1,
+    "full_media_runs": 1,
+    "total_seconds": 493.594320309,
+    "peak_rss_mb": 1680.11328125
+  },
+  "groq": {
+    "model": "openai/gpt-oss-20b",
+    "model_verified": true,
+    "model_checks": 1,
+    "requests": 25,
+    "tokens": 33960,
+    "charged_or_reserved_tokens": 33960,
+    "unknown_usage_attempts": 0,
+    "cache_hits": 1
+  },
+  "research": {
+    "retrieved_documents": 7,
+    "claims_extracted": 12,
+    "claims_supported": 4,
+    "single_source_accepted_topics": 2,
+    "multiple_source_accepted_topics": 0
+  },
+  "inspection_notes": [
+    "Only verified_claims are approved facts. Discovery descriptions and excluded_claims must not be used as verified evidence.",
+    "One ordinary central fact supports a brief segment. The package does not establish all details of the plume mechanism.",
+    "All images are subject context, not verified depiction of ring formation. Europa-and-Enceladus comparison must retain labels.",
+    "Wikipedia references were not independently verified. Extracted publication date 2003-04-10 is not a verified date of this claim or article revision.",
+    "Artifacts expire after 14 days; durable URLs, licenses and checksums remain in the package and persistent state."
+  ]
+}

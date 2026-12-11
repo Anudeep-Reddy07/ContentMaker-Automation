@@ -1,0 +1,1051 @@
+{
+  "run": 48762612125,
+  "cases": [
+    {
+      "subject": "Printing press",
+      "category": "History",
+      "narrative_angle": "Gutenberg movable type printing",
+      "runtime_s": 5.909177968999998,
+      "tokens": 4230,
+      "research": {
+        "topic_id": "5168cd8817698dd8a4fd749e",
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Printing_press",
+            "title": "Printing press",
+            "publisher": "en.wikipedia.org",
+            "credible": false,
+            "publication_date": "2001-10-14",
+            "retrieved_at": "2026-12-11T10:20:13.264377+00:00",
+            "canonical_url": "https://en.wikipedia.org/wiki/Printing_press",
+            "author": "Authority control databases International GND National Latvia Other Yale LUX",
+            "relevance": 1.0,
+            "reliability_tier": 2,
+            "reliability_warnings": [
+              "Wikipedia references missing or material reliability warning"
+            ],
+            "primary_document": false,
+            "source_kind": "article",
+            "origin_id": null,
+            "references": []
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/Rotary_printing_press",
+            "title": "Rotary printing press",
+            "publisher": "en.wikipedia.org",
+            "credible": true,
+            "publication_date": "2003-12-11",
+            "retrieved_at": "2026-12-11T10:20:15.590257+00:00",
+            "canonical_url": "https://en.wikipedia.org/wiki/Rotary_printing_press",
+            "author": "Authority control databases International GND National United States France BnF data Israel",
+            "relevance": 0.85,
+            "reliability_tier": 2,
+            "reliability_warnings": [],
+            "primary_document": false,
+            "source_kind": "article",
+            "origin_id": null,
+            "references": []
+          }
+        ],
+        "claims": [
+          {
+            "text": "Johannes Gutenberg invented the movable\u2011type printing press around 1440.",
+            "central": true,
+            "risk": "quantitative",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Printing_press",
+                "excerpt": "Johannes Gutenberg invented the movable-type printing press around 1440, utilizing four existing technologies: the screw press, movable type, the codex book format, and mechanized paper production.[2][3] The economic and cultural changes of late medieval Europe brought about viable commercial conditions for his press."
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "19ecf7e4ff63d74d13784602",
+            "verification_status": "Partially supported",
+            "confidence": "medium",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Printing_press": "2001-10-14"
+            },
+            "policy_explanation": "adaptive policy; risk=quantitative; reliable sources=0; independent origins=0; exact excerpt and entailment required",
+            "source_tiers": {},
+            "independent_sources": 0
+          },
+          {
+            "text": "The press combined four existing technologies: the screw press, movable type, the codex book format, and mechanized paper production.",
+            "central": true,
+            "risk": "quantitative",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Printing_press",
+                "excerpt": "Johannes Gutenberg invented the movable-type printing press around 1440, utilizing four existing technologies: the screw press, movable type, the codex book format, and mechanized paper production.[2][3] The economic and cultural changes of late medieval Europe brought about viable commercial conditions for his press."
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "1a50a2043d5f1b4851a78d8d",
+            "verification_status": "Partially supported",
+            "confidence": "medium",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Printing_press": "2001-10-14"
+            },
+            "policy_explanation": "adaptive policy; risk=quantitative; reliable sources=0; independent origins=0; exact excerpt and entailment required",
+            "source_tiers": {},
+            "independent_sources": 0
+          },
+          {
+            "text": "By the end of the 15th century, printing had spread to about 270 European cities, with printers active in 110 different places across Germany, Italy, France, Spain, the Netherlands, Belgium, Switzerland, England, Bohemia, and Poland.",
+            "central": true,
+            "risk": "quantitative",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Printing_press",
+                "excerpt": "Gutenberg's mechanical movable-type printing press, alongside consumer demand for printed copies of Bibles and other religious works, precipitated the widespread growth of the printing industry across Europe.[33] Gutenberg's print shop in Mainz was originally the only one in Europe, but by the end of the 15th century around 270 European cities were involved in printing.[34] As early as 1480, there were printers active in 110 different places in Germany, Italy, France, Spain, the Netherlands, Belgium, Switzerland, England, Bohemia and Poland.[35] The historians Lucien Febvre and Henri-Jean Martin conclude that by this date, the printed book was used throughout Europe.[36]"
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "94e89b3bff245938084453ea",
+            "verification_status": "Partially supported",
+            "confidence": "medium",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Printing_press": "2001-10-14"
+            },
+            "policy_explanation": "adaptive policy; risk=quantitative; reliable sources=0; independent origins=0; exact excerpt and entailment required",
+            "source_tiers": {},
+            "independent_sources": 0
+          }
+        ],
+        "accepted": false,
+        "errors": [
+          "https://www.britannica.com/biography/Richard-March-Hoe: research HTTP 403: https://www.britannica.com/biography/Richard-March-Hoe; content-type=text/html; charset=UTF-8; Just a moment..."
+        ],
+        "retrieval_log": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Printing_press",
+            "title": "Printing press",
+            "publisher": "en.wikipedia.org",
+            "relevance": 1.0,
+            "accepted": true,
+            "reason": "relevant evidence"
+          },
+          {
+            "endpoint": "https://www.britannica.com/biography/Richard-March-Hoe",
+            "status": null,
+            "kind": "Deferred",
+            "reason": "research HTTP 403: https://www.britannica.com/biography/Richard-March-Hoe; content-type=text/html; charset=UTF-8; Just a moment...",
+            "url": "https://www.britannica.com/biography/Richard-March-Hoe",
+            "accepted": false
+          },
+          {
+            "url": "https://en.wikipedia.org/wiki/Rotary_printing_press",
+            "title": "Rotary printing press",
+            "publisher": "en.wikipedia.org",
+            "relevance": 0.85,
+            "accepted": true,
+            "reason": "relevant evidence"
+          },
+          {
+            "endpoint": "https://en.wikipedia.org/robots.txt",
+            "status": 200,
+            "kind": "retrieval"
+          },
+          {
+            "endpoint": "https://en.wikipedia.org/wiki/Printing_press",
+            "status": 200,
+            "kind": "retrieval"
+          },
+          {
+            "endpoint": "https://www.britannica.com/robots.txt",
+            "status": 200,
+            "kind": "retrieval"
+          },
+          {
+            "endpoint": "https://www.britannica.com/biography/Richard-March-Hoe",
+            "status": 403,
+            "kind": "retrieval"
+          },
+          {
+            "endpoint": "https://en.wikipedia.org/wiki/Rotary_printing_press",
+            "status": 200,
+            "kind": "retrieval"
+          }
+        ],
+        "failure_reason": "central claims failed risk/evidence verification"
+      }
+    },
+    {
+      "subject": "Eleusinian Mysteries",
+      "category": "History",
+      "narrative_angle": "How did the Bronze Age agrarian cult shape the annual initiations of the Eleusinian Mysteries?",
+      "runtime_s": 4.253550939,
+      "tokens": 4745,
+      "research": {
+        "topic_id": "34c48f0fb088256b94744f8a",
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries",
+            "title": "Eleusinian Mysteries",
+            "publisher": "en.wikipedia.org",
+            "credible": true,
+            "publication_date": "2002-05-13",
+            "retrieved_at": "2026-12-11T10:20:18.842706+00:00",
+            "canonical_url": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries",
+            "author": "Authority control databases National United States Israel Other Yale LUX",
+            "relevance": 1.0,
+            "reliability_tier": 2,
+            "reliability_warnings": [],
+            "primary_document": false,
+            "source_kind": "article",
+            "origin_id": null,
+            "references": []
+          }
+        ],
+        "claims": [
+          {
+            "text": "The Eleusinian Mysteries were annual initiations for the cult of Demeter and Persephone at the Panhellenic Sanctuary of Eleusis in ancient Greece.",
+            "central": true,
+            "risk": "ordinary",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries",
+                "excerpt": "The Eleusinian Mysteries (Greek: \u1f18\u03bb\u03b5\u03c5\u03c3\u03af\u03bd\u03b9\u03b1 \u039c\u03c5\u03c3\u03c4\u03ae\u03c1\u03b9\u03b1, romanized: Eleus\u00ednia Myst\u1e17ria) were initiations held every year for the cult of Demeter and Persephone based at the Panhellenic Sanctuary of Eleusis in ancient Greece."
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "99715d9ff175412693351d68",
+            "verification_status": "Supported",
+            "confidence": "high",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Eleusinian_Mysteries": "2002-05-13"
+            },
+            "policy_explanation": "adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required",
+            "source_tiers": {
+              "https://en.wikipedia.org/wiki/Eleusinian_Mysteries": 2
+            },
+            "independent_sources": 1
+          },
+          {
+            "text": "They are considered the most famous of the secret religious rites of ancient Greece.",
+            "central": false,
+            "risk": "quantitative",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries",
+                "excerpt": "They are considered the \"most famous of the secret religious rites of ancient Greece\".[1] Their basis was a Bronze Age agrarian cult,[2] and there is some evidence that they were derived from the religious practices of the Mycenaean period.[3][4] The Mysteries represented the myth of the abduction of Persephone from her mother Demeter by the king of the underworld Hades, in a cycle with three phases: the descent (loss), the search, and the ascent, with the main theme being the ascent (\u1f04\u03bd\u03bf\u03b4\u03bf\u03c2) of Persephone and the reunion with her mother."
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "444d47dd45821cb90154cdf6",
+            "verification_status": "Partially supported",
+            "confidence": "medium",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Eleusinian_Mysteries": "2002-05-13"
+            },
+            "policy_explanation": "adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required",
+            "source_tiers": {
+              "https://en.wikipedia.org/wiki/Eleusinian_Mysteries": 2
+            },
+            "independent_sources": 1
+          },
+          {
+            "text": "Their basis was a Bronze Age agrarian cult, with evidence of derivation from Mycenaean period practices.",
+            "central": true,
+            "risk": "ordinary",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries",
+                "excerpt": "They are considered the \"most famous of the secret religious rites of ancient Greece\".[1] Their basis was a Bronze Age agrarian cult,[2] and there is some evidence that they were derived from the religious practices of the Mycenaean period.[3][4] The Mysteries represented the myth of the abduction of Persephone from her mother Demeter by the king of the underworld Hades, in a cycle with three phases: the descent (loss), the search, and the ascent, with the main theme being the ascent (\u1f04\u03bd\u03bf\u03b4\u03bf\u03c2) of Persephone and the reunion with her mother."
+              },
+              {
+                "url": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries",
+                "excerpt": "Some findings in the temple Eleusinion in Attica suggest that their basis was an old agrarian cult.[25] Some practices of the mysteries seem to have been influenced by the religious practices of the Mycenaean period, thus predating the Greek Dark Ages.[3][4] Excavations have shown that a private building existed under the Telesterion in the Mycenaean period; it seems that originally the cult of Demeter was private."
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "96103a8b1e3ec6d2d4abb2a8",
+            "verification_status": "Supported",
+            "confidence": "high",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Eleusinian_Mysteries": "2002-05-13"
+            },
+            "policy_explanation": "adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required",
+            "source_tiers": {
+              "https://en.wikipedia.org/wiki/Eleusinian_Mysteries": 2
+            },
+            "independent_sources": 1
+          }
+        ],
+        "accepted": true,
+        "errors": [],
+        "retrieval_log": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries",
+            "title": "Eleusinian Mysteries",
+            "publisher": "en.wikipedia.org",
+            "relevance": 1.0,
+            "accepted": true,
+            "reason": "relevant evidence"
+          },
+          {
+            "endpoint": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries",
+            "status": 200,
+            "kind": "retrieval"
+          }
+        ],
+        "failure_reason": null
+      }
+    },
+    {
+      "subject": "Enceladus",
+      "category": "Space",
+      "narrative_angle": "Enceladus water plumes",
+      "runtime_s": 26.406013663000003,
+      "tokens": 1858,
+      "research": {
+        "topic_id": "30e94af4f02c42d2937005ac",
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Enceladus",
+            "title": "Enceladus",
+            "publisher": "en.wikipedia.org",
+            "credible": true,
+            "publication_date": "2003-04-10",
+            "retrieved_at": "2026-12-11T10:20:23.574812+00:00",
+            "canonical_url": "https://en.wikipedia.org/wiki/Enceladus",
+            "author": "Authority control databases International GND National United States Czech Republic Israel Other Yale LUX",
+            "relevance": 1.0,
+            "reliability_tier": 2,
+            "reliability_warnings": [],
+            "primary_document": false,
+            "source_kind": "article",
+            "origin_id": null,
+            "references": []
+          }
+        ],
+        "claims": [],
+        "accepted": false,
+        "errors": [
+          "rate_limit: HTTP 429; retry-after=5.0"
+        ],
+        "retrieval_log": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Enceladus",
+            "title": "Enceladus",
+            "publisher": "en.wikipedia.org",
+            "relevance": 1.0,
+            "accepted": true,
+            "reason": "relevant evidence"
+          },
+          {
+            "endpoint": "https://en.wikipedia.org/wiki/Enceladus",
+            "status": 200,
+            "kind": "retrieval"
+          }
+        ],
+        "failure_reason": "rate_limit: HTTP 429; retry-after=5.0"
+      }
+    },
+    {
+      "subject": "Firefly",
+      "category": "Nature",
+      "narrative_angle": "firefly bioluminescence light production",
+      "runtime_s": 8.522239221000007,
+      "tokens": 2013,
+      "research": {
+        "topic_id": "afac327e73694e68c02f5c62",
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Firefly",
+            "title": "Firefly",
+            "publisher": "en.wikipedia.org",
+            "credible": true,
+            "publication_date": "2002-07-08",
+            "retrieved_at": "2026-12-11T10:20:49.607342+00:00",
+            "canonical_url": "https://en.wikipedia.org/wiki/Firefly",
+            "author": "Authority control databases National Japan Latvia Other Yale LUX",
+            "relevance": 1.0,
+            "reliability_tier": 2,
+            "reliability_warnings": [],
+            "primary_document": false,
+            "source_kind": "article",
+            "origin_id": null,
+            "references": []
+          }
+        ],
+        "claims": [],
+        "accepted": false,
+        "errors": [
+          "rate_limit: HTTP 429; retry-after=3.0"
+        ],
+        "retrieval_log": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Firefly",
+            "title": "Firefly",
+            "publisher": "en.wikipedia.org",
+            "relevance": 1.0,
+            "accepted": true,
+            "reason": "relevant evidence"
+          },
+          {
+            "endpoint": "https://en.wikipedia.org/wiki/Firefly",
+            "status": 200,
+            "kind": "retrieval"
+          }
+        ],
+        "failure_reason": "rate_limit: HTTP 429; retry-after=3.0"
+      }
+    },
+    {
+      "subject": "Socotra",
+      "category": "Geography",
+      "narrative_angle": "Socotra",
+      "runtime_s": 16.631603753999997,
+      "tokens": 3613,
+      "research": {
+        "topic_id": "3182cdc7625dd80d5a2e3dd1",
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Socotra",
+            "title": "Socotra",
+            "publisher": "en.wikipedia.org",
+            "credible": true,
+            "publication_date": "2004-02-26",
+            "retrieved_at": "2026-12-11T10:20:58.171342+00:00",
+            "canonical_url": "https://en.wikipedia.org/wiki/Socotra",
+            "author": "Authority control databases International VIAF National Japan Czech Republic Israel Geographic Pleiades",
+            "relevance": 1.0,
+            "reliability_tier": 2,
+            "reliability_warnings": [],
+            "primary_document": false,
+            "source_kind": "article",
+            "origin_id": null,
+            "references": []
+          }
+        ],
+        "claims": [
+          {
+            "text": "Socotra hosts a large number of endemic species, with about one third of its plant life found nowhere else on Earth.",
+            "central": true,
+            "risk": "quantitative",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Socotra",
+                "excerpt": "Socotra is unusual in hosting a large number of species that are endemic; a third of its plant life is found nowhere else on Earth."
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "60e8a911b3db5d47dc1ad73d",
+            "verification_status": "Partially supported",
+            "confidence": "medium",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Socotra": "2004-02-26"
+            },
+            "policy_explanation": "adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required",
+            "source_tiers": {
+              "https://en.wikipedia.org/wiki/Socotra": 2
+            },
+            "independent_sources": 1
+          },
+          {
+            "text": "Socotra was recognized as a UNESCO World Heritage Site in 2008.",
+            "central": true,
+            "risk": "quantitative",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Socotra",
+                "excerpt": "Due to the island's unusual geography, it has been described as \"the most alien-looking place on Earth\".[3] The island measures 132 km (82 mi) in length and 42 km (26 mi) across at its widest.[4] In 2008, Socotra was recognised as a UNESCO World Heritage Site.[5]"
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "ea92cd25ce0f56b249aa7f22",
+            "verification_status": "Partially supported",
+            "confidence": "medium",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Socotra": "2004-02-26"
+            },
+            "policy_explanation": "adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required",
+            "source_tiers": {
+              "https://en.wikipedia.org/wiki/Socotra": 2
+            },
+            "independent_sources": 1
+          },
+          {
+            "text": "Socotra is geographically part of Africa, lying 380\u202fkm south of the Arabian Peninsula and 232\u202fkm east of the Horn of Africa, and is geologically linked to the Somali plate.",
+            "central": true,
+            "risk": "quantitative",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Socotra",
+                "excerpt": "It lies 380 kilometres (205 nautical miles) south of the Arabian Peninsula and 232 km (125 nmi) east of the Horn of Africa.[2] The island is culturally and administratively a part of Yemen, but geographically it belongs to Africa, for it represents a continental fragment that is geologically linked to the Somali plate."
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "5872523e5c6564c84741d144",
+            "verification_status": "Partially supported",
+            "confidence": "medium",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Socotra": "2004-02-26"
+            },
+            "policy_explanation": "adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required",
+            "source_tiers": {
+              "https://en.wikipedia.org/wiki/Socotra": 2
+            },
+            "independent_sources": 1
+          }
+        ],
+        "accepted": false,
+        "errors": [],
+        "retrieval_log": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Socotra",
+            "title": "Socotra",
+            "publisher": "en.wikipedia.org",
+            "relevance": 1.0,
+            "accepted": true,
+            "reason": "relevant evidence"
+          },
+          {
+            "endpoint": "https://en.wikipedia.org/wiki/Socotra",
+            "status": 200,
+            "kind": "retrieval"
+          }
+        ],
+        "failure_reason": "central claims failed risk/evidence verification"
+      }
+    },
+    {
+      "subject": "Platypus",
+      "category": "Animals",
+      "narrative_angle": "Australia\u2019s unique egg\u2011laying, venomous mammal",
+      "runtime_s": 26.137398313000006,
+      "tokens": 3740,
+      "research": {
+        "topic_id": "9f6f4d9ade14fca7dc404351",
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Platypus",
+            "title": "Platypus",
+            "publisher": "en.wikipedia.org",
+            "credible": true,
+            "publication_date": "2001-10-15",
+            "retrieved_at": "2026-12-11T10:21:14.955971+00:00",
+            "canonical_url": "https://en.wikipedia.org/wiki/Platypus",
+            "author": null,
+            "relevance": 1.0,
+            "reliability_tier": 2,
+            "reliability_warnings": [],
+            "primary_document": false,
+            "source_kind": "article",
+            "origin_id": null,
+            "references": []
+          }
+        ],
+        "claims": [
+          {
+            "text": "The platypus is a semiaquatic, egg\u2011laying mammal endemic to eastern Australia, including Tasmania.",
+            "central": true,
+            "risk": "ordinary",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Platypus",
+                "excerpt": "The platypus (Ornithorhynchus anatinus), sometimes referred to as the duck-billed platypus, is a semiaquatic, egg-laying mammal endemic to eastern Australia, including Tasmania."
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "feec32df6756b6a06a1130b4",
+            "verification_status": "Supported",
+            "confidence": "high",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Platypus": "2001-10-15"
+            },
+            "policy_explanation": "adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required",
+            "source_tiers": {
+              "https://en.wikipedia.org/wiki/Platypus": 2
+            },
+            "independent_sources": 1
+          },
+          {
+            "text": "Male platypuses have a spur on each hind foot that delivers an extremely painful venom.",
+            "central": false,
+            "risk": "ordinary",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Platypus",
+                "excerpt": "It is one of the few species of venomous mammals, as the male platypus has a spur on each hind foot that delivers an extremely painful venom."
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "57ef4054d3f8846a35c63097",
+            "verification_status": "Supported",
+            "confidence": "high",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Platypus": "2001-10-15"
+            },
+            "policy_explanation": "adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required",
+            "source_tiers": {
+              "https://en.wikipedia.org/wiki/Platypus": 2
+            },
+            "independent_sources": 1
+          },
+          {
+            "text": "Like other monotremes, the platypus has a sense of electrolocation, which it uses to detect prey in water while its eyes, ears and nostrils are closed.",
+            "central": false,
+            "risk": "ordinary",
+            "supporting": [
+              {
+                "url": "https://en.wikipedia.org/wiki/Platypus",
+                "excerpt": "Like other monotremes, the platypus has a sense of electrolocation, which it uses to detect prey in water while its eyes, ears and nostrils are closed."
+              }
+            ],
+            "contradictory": [],
+            "claim_id": "18eb28d436e4eb0588a357ab",
+            "verification_status": "Supported",
+            "confidence": "high",
+            "publication_dates": {
+              "https://en.wikipedia.org/wiki/Platypus": "2001-10-15"
+            },
+            "policy_explanation": "adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required",
+            "source_tiers": {
+              "https://en.wikipedia.org/wiki/Platypus": 2
+            },
+            "independent_sources": 1
+          }
+        ],
+        "accepted": true,
+        "errors": [],
+        "retrieval_log": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Platypus",
+            "title": "Platypus",
+            "publisher": "en.wikipedia.org",
+            "relevance": 1.0,
+            "accepted": true,
+            "reason": "relevant evidence"
+          },
+          {
+            "endpoint": "https://en.wikipedia.org/wiki/Platypus",
+            "status": 200,
+            "kind": "retrieval"
+          }
+        ],
+        "failure_reason": null
+      }
+    }
+  ],
+  "usage": {
+    "model": "openai/gpt-oss-20b",
+    "model_verified": true,
+    "model_checks": 1,
+    "requests": 24,
+    "tokens": 20199,
+    "charged_or_reserved_tokens": 20199,
+    "unknown_usage_attempts": 0,
+    "cache_hits": 0,
+    "usage": [
+      {
+        "queue_time": 0.004145509,
+        "prompt_tokens": 1765,
+        "prompt_time": 0.11801331,
+        "completion_tokens": 677,
+        "completion_time": 0.734825422,
+        "total_tokens": 2442,
+        "total_time": 0.852838732,
+        "completion_tokens_details": {
+          "reasoning_tokens": 461
+        }
+      },
+      {
+        "queue_time": 0.075228806,
+        "prompt_tokens": 1452,
+        "prompt_time": 0.064273687,
+        "completion_tokens": 336,
+        "completion_time": 0.393600807,
+        "total_tokens": 1788,
+        "total_time": 0.457874494,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 301
+        }
+      },
+      {
+        "queue_time": 0.075003561,
+        "prompt_tokens": 1282,
+        "prompt_time": 0.305846166,
+        "completion_tokens": 846,
+        "completion_time": 0.873286108,
+        "total_tokens": 2128,
+        "total_time": 1.179132274,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 655
+        }
+      },
+      {
+        "queue_time": 0.173794129,
+        "prompt_tokens": 1370,
+        "prompt_time": 0.085883568,
+        "completion_tokens": 581,
+        "completion_time": 0.617511294,
+        "total_tokens": 1951,
+        "total_time": 0.703394862,
+        "completion_tokens_details": {
+          "reasoning_tokens": 541
+        }
+      },
+      {
+        "queue_time": 0.077436391,
+        "prompt_tokens": 409,
+        "prompt_time": 0.041628956,
+        "completion_tokens": 257,
+        "completion_time": 0.272725081,
+        "total_tokens": 666,
+        "total_time": 0.314354037,
+        "completion_tokens_details": {
+          "reasoning_tokens": 173
+        }
+      },
+      {
+        "queue_time": 0.174446063,
+        "prompt_tokens": 1143,
+        "prompt_time": 0.102495294,
+        "completion_tokens": 715,
+        "completion_time": 0.74564688,
+        "total_tokens": 1858,
+        "total_time": 0.848142174,
+        "completion_tokens_details": {
+          "reasoning_tokens": 525
+        }
+      },
+      {
+        "queue_time": 0.18811119,
+        "prompt_tokens": 1242,
+        "prompt_time": 0.329590114,
+        "completion_tokens": 771,
+        "completion_time": 0.778614151,
+        "total_tokens": 2013,
+        "total_time": 1.108204265,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 564
+        }
+      },
+      {
+        "queue_time": 0.089710639,
+        "prompt_tokens": 1313,
+        "prompt_time": 0.096725672,
+        "completion_tokens": 886,
+        "completion_time": 0.903868617,
+        "total_tokens": 2199,
+        "total_time": 1.000594289,
+        "completion_tokens_details": {
+          "reasoning_tokens": 706
+        }
+      },
+      {
+        "queue_time": 0.07495235,
+        "prompt_tokens": 1040,
+        "prompt_time": 0.067486512,
+        "completion_tokens": 374,
+        "completion_time": 0.396026536,
+        "total_tokens": 1414,
+        "total_time": 0.463513048,
+        "completion_tokens_details": {
+          "reasoning_tokens": 339
+        }
+      },
+      {
+        "queue_time": 0.037658087,
+        "prompt_tokens": 1301,
+        "prompt_time": 0.06928005,
+        "completion_tokens": 1079,
+        "completion_time": 1.140236222,
+        "total_tokens": 2380,
+        "total_time": 1.2095162720000001,
+        "completion_tokens_details": {
+          "reasoning_tokens": 876
+        }
+      },
+      {
+        "queue_time": 0.228518391,
+        "prompt_tokens": 993,
+        "prompt_time": 0.053384055,
+        "completion_tokens": 367,
+        "completion_time": 0.396290458,
+        "total_tokens": 1360,
+        "total_time": 0.449674513,
+        "completion_tokens_details": {
+          "reasoning_tokens": 332
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "request": 1,
+        "attempt": 1,
+        "schema": "EvidenceDraft",
+        "status": 200,
+        "outcome": "success",
+        "reported_tokens": 2442,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9w9hpemzafrc47fgjvn6d",
+        "finish_reason": "stop"
+      },
+      {
+        "request": 2,
+        "attempt": 1,
+        "schema": "EvidenceReview",
+        "status": 200,
+        "outcome": "success",
+        "reported_tokens": 1788,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9wae9eebbez6s859mc4hr",
+        "finish_reason": "stop"
+      },
+      {
+        "request": 3,
+        "attempt": 1,
+        "schema": "EvidenceDraft",
+        "status": 200,
+        "outcome": "success",
+        "reported_tokens": 2128,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9wchge4zsryqas5tjbchh",
+        "finish_reason": "stop"
+      },
+      {
+        "request": 4,
+        "attempt": 1,
+        "schema": "EvidenceReview",
+        "status": 200,
+        "outcome": "success",
+        "reported_tokens": 1951,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9wdtge80rdrjkg5zq4apg",
+        "finish_reason": "stop"
+      },
+      {
+        "request": 5,
+        "attempt": 1,
+        "schema": "SupportedAngle",
+        "status": 200,
+        "outcome": "success",
+        "reported_tokens": 666,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9weq3eqvbvzp160y0jjqy",
+        "finish_reason": "stop"
+      },
+      {
+        "request": 6,
+        "attempt": 1,
+        "schema": "EvidenceDraft",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9wh5de0q81fjras66hdws",
+        "detail": "rate_limit: HTTP 429; retry-after=5.0"
+      },
+      {
+        "request": 7,
+        "attempt": 2,
+        "schema": "EvidenceDraft",
+        "status": 200,
+        "outcome": "success",
+        "reported_tokens": 1858,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9wp44e93sq4fwqm62t34s",
+        "finish_reason": "stop"
+      },
+      {
+        "request": 8,
+        "attempt": 1,
+        "schema": "EvidenceReview",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9wq61e1sbks6mjtqbey8c",
+        "detail": "rate_limit: HTTP 429; retry-after=16.0"
+      },
+      {
+        "request": 9,
+        "attempt": 2,
+        "schema": "EvidenceReview",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9x6x5evx974qar8z3def2",
+        "detail": "rate_limit: HTTP 429; retry-after=2.0"
+      },
+      {
+        "request": 10,
+        "attempt": 3,
+        "schema": "EvidenceReview",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9x8y6e7frv7s1rz3jzdh7",
+        "detail": "rate_limit: HTTP 429; retry-after=5.0"
+      },
+      {
+        "request": 11,
+        "attempt": 1,
+        "schema": "EvidenceDraft",
+        "status": 200,
+        "outcome": "success",
+        "reported_tokens": 2013,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9xak2ewasd1bf9na7dxbp",
+        "finish_reason": "stop"
+      },
+      {
+        "request": 12,
+        "attempt": 1,
+        "schema": "EvidenceReview",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9xc0fes4vybbgbyn3nj1k",
+        "detail": "rate_limit: HTTP 429; retry-after=3.0"
+      },
+      {
+        "request": 13,
+        "attempt": 2,
+        "schema": "EvidenceReview",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9xf0pehfvgk4xe99vnnm9",
+        "detail": "rate_limit: HTTP 429; retry-after=2.0"
+      },
+      {
+        "request": 14,
+        "attempt": 3,
+        "schema": "EvidenceReview",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9xh8ye5k9vx03qtx1tabm",
+        "detail": "rate_limit: HTTP 429; retry-after=3.0"
+      },
+      {
+        "request": 15,
+        "attempt": 1,
+        "schema": "EvidenceDraft",
+        "status": 200,
+        "outcome": "success",
+        "reported_tokens": 2199,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9xjypesm8gp3f2g2et3rw",
+        "finish_reason": "stop"
+      },
+      {
+        "request": 16,
+        "attempt": 1,
+        "schema": "EvidenceReview",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9xm5jetsaat8s2fk0wjzw",
+        "detail": "rate_limit: HTTP 429; retry-after=9.0"
+      },
+      {
+        "request": 17,
+        "attempt": 2,
+        "schema": "EvidenceReview",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9xx16en9scjgqsrq6n1gd",
+        "detail": "rate_limit: HTTP 429; retry-after=4.0"
+      },
+      {
+        "request": 18,
+        "attempt": 3,
+        "schema": "EvidenceReview",
+        "status": 200,
+        "outcome": "success",
+        "reported_tokens": 1414,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9y0zzebpv807drpnp93ms",
+        "finish_reason": "stop"
+      },
+      {
+        "request": 19,
+        "attempt": 1,
+        "schema": "EvidenceDraft",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9y3b1ek0snypdn8zgtfax",
+        "detail": "rate_limit: HTTP 429; retry-after=7.0"
+      },
+      {
+        "request": 20,
+        "attempt": 2,
+        "schema": "EvidenceDraft",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9ya8heb2tq9mxh895gxf2",
+        "detail": "rate_limit: HTTP 429; retry-after=2.0"
+      },
+      {
+        "request": 21,
+        "attempt": 3,
+        "schema": "EvidenceDraft",
+        "status": 200,
+        "outcome": "success",
+        "reported_tokens": 2380,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9yc8yencthah1sqena008",
+        "finish_reason": "stop"
+      },
+      {
+        "request": 22,
+        "attempt": 1,
+        "schema": "EvidenceReview",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9ydhrezx8wzqj3havwqdj",
+        "detail": "rate_limit: HTTP 429; retry-after=10.0"
+      },
+      {
+        "request": 23,
+        "attempt": 2,
+        "schema": "EvidenceReview",
+        "status": 429,
+        "outcome": "rate_limit",
+        "reported_tokens": 0,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9yqd1ezd967nrpcsty3zw",
+        "detail": "rate_limit: HTTP 429; retry-after=3.0"
+      },
+      {
+        "request": 24,
+        "attempt": 3,
+        "schema": "EvidenceReview",
+        "status": 200,
+        "outcome": "success",
+        "reported_tokens": 1360,
+        "reserved_tokens": 0,
+        "request_id": "req_01m9j9ytcge68rv5kndct30tmg",
+        "finish_reason": "stop"
+      }
+    ]
+  }
+}

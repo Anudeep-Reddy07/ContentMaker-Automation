@@ -52,7 +52,13 @@ async def test_end_to_end_and_media_gate(tmp_path, assets, selected):
         assert len(pipeline.selected) == selected
         assert media.retrieve.call_count == 1
         assert len(list((path / "topic_packages").glob("*.json"))) == selected
-        assert json.loads((path / "performance.json").read_text())["full_media_runs"] == 1
+        performance = json.loads((path / "performance.json").read_text())
+        assert performance["full_media_runs"] == 1
+        assert performance["claims_verified"] == 1
+        assert performance["multiple_source_topics"] == 1
+        assert performance["single_source_topics"] == 0
+        assert performance["accepted_media_assets"] == assets
+        assert performance["pipeline_status"] == ("SELECTED" if selected else "NO_SELECTION")
         for filename in [
             "discovered_topics.json",
             "shortlisted_topics.json",

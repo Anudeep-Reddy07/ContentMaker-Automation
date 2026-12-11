@@ -1,5 +1,7 @@
 # Adaptive Phase 2 implementation status
 
+Historical checkpoint. See [the live validation report](phase2-final-validation.md) for the subsequent successful automatic selection, inspected media, and remaining limitations.
+
 Phase 2 remains incomplete. Do not treat this change as final acceptance.
 
 Inspected main, Phase 2 retrieval/verification, the existing Phase 1 media adapter, configuration, migrations, persistent state, previous reports/artifacts and run 48731994872. Confirmed redirect failures, specific-subject retrieval gaps and premature rejection of single-source evidence.
