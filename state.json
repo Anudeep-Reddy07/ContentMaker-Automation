@@ -607,6 +607,12 @@
         "payload": "{\"state\": \"deferred\", \"reason\": \"budget: request/token budget exhausted\", \"at\": \"2026-12-10T17:54:50.636172+00:00\"}",
         "run_id": "phase2-48608369130-1",
         "topic_id": "5633c9b8af6d089859afcbec"
+      },
+      {
+        "id": 59,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"schema: [{\\\"loc\\\": [\\\"title\\\"], \\\"type\\\": \\\"extra_forbidden\\\"}]\", \"at\": \"2026-12-11T04:53:48.030013+00:00\"}",
+        "run_id": "phase2-48716515279-1",
+        "topic_id": "76fd0151c5cce6fe588a617d"
       }
     ],
     "topic_discovery_history": [
@@ -1005,6 +1011,12 @@
         "payload": "{\"topic_id\": \"023d5c8de2a35df5d2ac65ca\", \"title\": \"Eagles hunting human-sized baboons could rewrite the story of our evolution\", \"category\": \"Animals\", \"description\": \"Researchers have discovered that eagles prey on adult baboons large enough to rival some of our early human ancestors, overturning long-held assumptions about primate predators. The findings suggest that deadly threats from above may have helped shape the evolution of human cooperation and communication.\", \"primary_subject\": \"Eagles hunting human-sized baboons could rewrite the story of our evolution\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261202080908.htm\", \"discovered_at\": \"2026-12-10T17:48:09.708236+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
         "run_id": "phase2-48608369130-1",
         "topic_id": "023d5c8de2a35df5d2ac65ca"
+      },
+      {
+        "id": 67,
+        "payload": "{\"topic_id\": \"76fd0151c5cce6fe588a617d\", \"title\": \"How axolotls regenerate lost limbs\", \"category\": \"Animals\", \"description\": \"\", \"primary_subject\": \"How axolotls regenerate lost limbs\", \"discovery_source\": \"manual\", \"source_url\": \"https://en.wikipedia.org/wiki/How_axolotls_regenerate_lost_limbs\", \"discovered_at\": \"2026-12-11T04:53:39.536213+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "phase2-48716515279-1",
+        "topic_id": "76fd0151c5cce6fe588a617d"
       }
     ],
     "topic_media": [],
@@ -1329,6 +1341,14 @@
         "retry_at": "2026-12-11T17:54:50.636079+00:00",
         "state": "deferred",
         "topic_id": "5633c9b8af6d089859afcbec"
+      },
+      {
+        "normalized_subject": "how axolotls regenerate lost limbs",
+        "normalized_title": "how axolotls regenerate lost limbs",
+        "payload": "{\"topic_id\":\"76fd0151c5cce6fe588a617d\",\"title\":\"How axolotls regenerate lost limbs\",\"category\":\"Animals\",\"description\":\"\",\"primary_subject\":\"How axolotls regenerate lost limbs\",\"discovery_source\":\"manual\",\"source_url\":\"https://en.wikipedia.org/wiki/How_axolotls_regenerate_lost_limbs\",\"discovered_at\":\"2026-12-11T04:53:39.536213+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"schema: [{\\\"loc\\\": [\\\"title\\\"], \\\"type\\\": \\\"extra_forbidden\\\"}]\",\"retry_at\":\"2026-12-12T04:53:48.029864+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": "2026-12-12T04:53:48.029864+00:00",
+        "state": "deferred",
+        "topic_id": "76fd0151c5cce6fe588a617d"
       }
     ],
     "verified_claims": []
