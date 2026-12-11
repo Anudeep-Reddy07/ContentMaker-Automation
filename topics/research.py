@@ -12,7 +12,7 @@ from bs4 import BeautifulSoup
 
 from media.downloader import SafeDownloader
 from topics.http import Wikipedia, failure
-from topics.links import article_url, body_links, excerpt_window, relevance
+from topics.links import article_url, body_links, excerpt_window, relevance, terms
 from topics.llm import Deferred
 from topics.models import (
     Claim,
@@ -388,7 +388,15 @@ class Researcher:
             try:
                 source = await self.retriever.retrieve(url)
                 source.relevance = relevance(topic, source.title, source.text)
-                accepted = source.relevance >= 0.55
+                angle_terms = (
+                    terms(topic.research_query)
+                    - terms(topic.primary_subject)
+                    - {"mechanism", "how"}
+                )
+                angle_match = not angle_terms or bool(
+                    angle_terms & terms(source.title + " " + source.text[:12000])
+                )
+                accepted = source.relevance >= 0.55 and angle_match
                 attempts.append(
                     dict(
                         url=url,
@@ -431,11 +439,11 @@ class Researcher:
             dict(
                 url=s.url,
                 title=s.title,
-                text=excerpt_window(s.text, topic),
+                text=excerpt_window(s.text, topic, limit=1500),
                 publication_date=s.publication_date,
                 publisher=s.publisher,
             )
-            for s in sources
+            for s in sorted(sources, key=lambda s: (not s.credible, -s.relevance))[:4]
         ]
         draft = await self.llm.ask(
             "Extract at most three concise claims for the proposed narrative angle. Only mark a claim central if it is essential to that angle and directly supported by two independent documents; do not pad central claims with dates or quantities supported by only one source. If the angle cannot be supported, retain an unverified central claim so acceptance fails. Every claim needs exact evidence excerpts. Find contrary evidence, qualify uncertain stories, and never treat speculation as fact.",

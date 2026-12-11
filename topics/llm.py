@@ -125,7 +125,7 @@ class Groq:
                     event["reported_tokens"] = used
                     event["reserved_tokens"] = 0
                     self.usage.append(body["usage"])
-                elif response.status_code in {401, 403, 404, 429}:
+                elif response.status_code in {401, 403, 404, 413, 429}:
                     # Explicit rejection before inference. Other unknown usage stays reserved.
                     self.reserved_tokens -= reservation
                     event["reported_tokens"] = 0
