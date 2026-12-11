@@ -4,7 +4,7 @@ import asyncio
 import re
 import unicodedata
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import trafilatura
@@ -12,7 +12,7 @@ from bs4 import BeautifulSoup
 
 from media.downloader import SafeDownloader
 from topics.http import Wikipedia, failure
-from topics.links import article_url, body_links, excerpt_window, relevance, terms
+from topics.links import article_url, body_links, excerpt_window, relevance
 from topics.llm import Deferred
 from topics.models import (
     Claim,
@@ -23,6 +23,7 @@ from topics.models import (
     identity,
     normalize,
 )
+from topics.policy import decide
 
 
 class Retriever:
@@ -72,7 +73,20 @@ class Retriever:
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
         if origin not in self.robots:
-            code, _, text = await self.bounded_get(origin + "/robots.txt")
+            current = origin + "/robots.txt"
+            visited = set()
+            for _ in range(6):
+                if current in visited:
+                    raise Deferred("robots redirect loop: " + current)
+                visited.add(current)
+                code, headers, text = await self.bounded_get(current)
+                if code not in {301, 302, 303, 307, 308}:
+                    break
+                if not headers.get("location"):
+                    raise Deferred("robots redirect missing Location: " + current)
+                current = urljoin(current, headers["location"])
+            else:
+                raise Deferred("robots redirect limit exceeded")
             parser = RobotFileParser()
             if code in {404, 410}:
                 parser.parse([])
@@ -124,12 +138,29 @@ class Retriever:
             canonical = soup.find("link", rel="canonical")
             links = body_links(html, url)
             publisher = self.publisher(url)
+            host = urlsplit(url).hostname or ""
+            tier = next(
+                (
+                    v
+                    for domain, v in self.settings.source_tiers.items()
+                    if host == domain or host.endswith("." + domain)
+                ),
+                2 if publisher else 3,
+            )
+            warnings = []
+            if host.endswith("wikipedia.org") and (
+                not soup.select("sup.reference") or soup.select(".ambox-content, .ambox-disputed")
+            ):
+                warnings.append("Wikipedia references missing or material reliability warning")
             return Source(
                 url=url,
                 title=extracted.title or "",
                 text=extracted.text[:16000],
                 publisher=publisher or (urlsplit(url).hostname or ""),
-                credible=bool(publisher),
+                credible=tier <= 2 and not warnings,
+                reliability_tier=tier,
+                reliability_warnings=warnings,
+                primary_document=tier == 1,
                 publication_date=extracted.date,
                 canonical_url=urljoin(url, canonical["href"])
                 if canonical and canonical.get("href")
@@ -140,7 +171,10 @@ class Retriever:
         raise Deferred("too many research redirects")
 
     async def links(self, topic):
-        urls = [topic.source_url]
+        urls = [
+            "https://en.wikipedia.org/wiki/" + quote(topic.primary_subject.replace(" ", "_")),
+            topic.source_url,
+        ]
         # Supported Wikipedia search and extlinks APIs, not scraped search results.
         for params in [
             dict(titles=topic.primary_subject),
@@ -154,13 +188,18 @@ class Retriever:
                     urls.extend(link["url"] for link in page.get("extlinks", []))
             except Exception as exc:
                 self.events.append(failure(exc, "Wikipedia extlinks"))
-        urls.extend(await self.targeted(topic))
+
         return list(
             dict.fromkeys(
                 u
                 for u in urls
                 if article_url(u)
-                and (self.publisher(u) or u == topic.source_url or u in self.index_records)
+                and (
+                    self.publisher(u)
+                    or "en.wikipedia.org/wiki/" in u
+                    or u == topic.source_url
+                    or u in self.index_records
+                )
             )
         )
 
@@ -245,6 +284,8 @@ class Retriever:
             text=excerpt_window(text, self.current_topic, limit=16000),
             publisher=publisher,
             credible=True,
+            reliability_tier=1,
+            primary_document=True,
             source_kind="peer_reviewed_open_access",
             publication_date=record.get("firstPublicationDate"),
             author=record.get("authorString"),
@@ -292,7 +333,7 @@ def independent_count(sources):
     return len(groups)
 
 
-def verify(draft, sources, review):
+def verify(draft, sources, review, mode="strict"):
     def evidence_text(text):
         # Whitespace/Unicode normalization only: changing a sign, decimal or
         # punctuation must not turn a fabricated quotation into a match.
@@ -316,20 +357,24 @@ def verify(draft, sources, review):
             {c.url: documents[c.url] for c in support if documents[c.url].credible}.values()
         )
         count = independent_count(credible)
+        risk, accepted, explanation = decide(item.text, item.risk, credible, count, mode)
         status = (
             "Disputed"
             if contrary
             else "Supported"
-            if count >= 2
+            if accepted
             else "Partially supported"
             if support
             else "Unverified"
         )
         claims.append(
             Claim(
-                **item.model_dump(exclude={"supporting", "contradictory"}),
+                **item.model_dump(exclude={"supporting", "contradictory", "risk"}),
                 supporting=support,
                 contradictory=contrary,
+                risk=risk,
+                policy_explanation=explanation,
+                source_tiers={s.url: s.reliability_tier for s in credible},
                 claim_id=identity(item.text),
                 verification_status=status,
                 confidence="high"
@@ -388,15 +433,7 @@ class Researcher:
             try:
                 source = await self.retriever.retrieve(url)
                 source.relevance = relevance(topic, source.title, source.text)
-                angle_terms = (
-                    terms(topic.research_query)
-                    - terms(topic.primary_subject)
-                    - {"mechanism", "how"}
-                )
-                angle_match = not angle_terms or bool(
-                    angle_terms & terms(source.title + " " + source.text[:12000])
-                )
-                accepted = source.relevance >= 0.55 and angle_match
+                accepted = source.relevance >= 0.55
                 attempts.append(
                     dict(
                         url=url,
@@ -421,7 +458,7 @@ class Researcher:
             self.partial.sources = list(sources)
             self.partial.errors = list(errors)
             self.partial.retrieval_log = list(attempts) + self.retriever.events
-            if len(sources) >= self.settings.source_limit:
+            if any(s.credible for s in sources) or len(sources) >= self.settings.source_limit:
                 break
         result = Research(
             topic_id=topic.topic_id,
@@ -433,7 +470,8 @@ class Researcher:
         )
         self.partial = result
         self.store.research(result)  # Evidence survives quota exhaustion.
-        if independent_count([s for s in sources if s.credible]) < 2:
+        if not any(s.credible for s in sources):
+            result.failure_reason = "no relevant reliable retrieved evidence"
             return result
         documents = [
             dict(
@@ -446,7 +484,7 @@ class Researcher:
             for s in sorted(sources, key=lambda s: (not s.credible, -s.relevance))[:4]
         ]
         draft = await self.llm.ask(
-            "Extract at most three concise claims for the proposed narrative angle. Only mark a claim central if it is essential to that angle and directly supported by two independent documents; do not pad central claims with dates or quantities supported by only one source. If the angle cannot be supported, retain an unverified central claim so acceptance fails. Every claim needs exact evidence excerpts. Find contrary evidence, qualify uncertain stories, and never treat speculation as fact.",
+            "Extract up to three interesting facts directly supported by these documents. The initial angle is only a proposal: revise it to a specific, visually clear narrative supported by available facts. Return narrative_angle and final_title. Prefer ordinary established facts. Classify risk honestly; quantitative, extraordinary, disputed and high-risk claims require stronger evidence. Mark essential claims central. Every citation must quote the document verbatim. Never use unsupported prior knowledge.",
             {"topic": topic.model_dump(), "documents": documents},
             ResearchDraft,
         )
@@ -464,10 +502,15 @@ class Researcher:
             {"pairs": pairs, "documents": documents},
             EvidenceReview,
         )
-        result.claims = verify(draft, sources, review)
+        result.claims = verify(draft, sources, review, self.settings.acceptance_policy)
         central = [c for c in result.claims if c.central]
         result.accepted = bool(central) and all(
             c.verification_status == "Supported" for c in central
         )
+        if result.accepted:
+            topic.narrative_angle = draft.narrative_angle or topic.narrative_angle
+            topic.title = draft.final_title or topic.title
+        else:
+            result.failure_reason = "central claims failed risk/evidence verification"
         self.store.research(result)
         return result

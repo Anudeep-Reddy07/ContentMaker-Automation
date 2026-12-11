@@ -90,6 +90,9 @@ class Source(Model):
     links: list[str] = Field(default_factory=list)
     author: str | None = None
     relevance: float = 0
+    reliability_tier: int = Field(default=3, ge=1, le=4)
+    reliability_warnings: list[str] = Field(default_factory=list)
+    primary_document: bool = False
     source_kind: str = "article"
     origin_id: str | None = None
     references: list[str] = Field(default_factory=list)
@@ -103,11 +106,16 @@ class Citation(Model):
 class ClaimDraft(Model):
     text: str = Field(min_length=10, max_length=600)
     central: bool
+    risk: Literal[
+        "ordinary", "quantitative", "recent", "extraordinary", "disputed", "high_risk"
+    ] = "ordinary"
     supporting: list[Citation]
     contradictory: list[Citation] = Field(default_factory=list)
 
 
 class ResearchDraft(Model):
+    narrative_angle: str = ""
+    final_title: str = ""
     claims: list[ClaimDraft] = Field(min_length=1, max_length=6)
 
 
@@ -116,6 +124,8 @@ class Claim(ClaimDraft):
     verification_status: Literal["Supported", "Partially supported", "Disputed", "Unverified"]
     confidence: Literal["high", "medium", "low"]
     publication_dates: dict[str, str | None]
+    policy_explanation: str = ""
+    source_tiers: dict[str, int] = Field(default_factory=dict)
     independent_sources: int
 
 

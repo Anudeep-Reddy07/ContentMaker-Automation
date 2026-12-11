@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import Field, model_validator
@@ -18,6 +19,19 @@ class Category(Model):
 class Settings(Model):
     categories: dict[str, Category]
     publishers: dict[str, str]
+    acceptance_policy: Literal["adaptive", "strict"] = "adaptive"
+    source_tiers: dict[str, int] = Field(
+        default_factory=lambda: {
+            "wikipedia.org": 2,
+            "britannica.com": 2,
+            "nasa.gov": 1,
+            "esa.int": 1,
+            "si.edu": 1,
+            "nhm.ac.uk": 1,
+            "mit.edu": 1,
+            "usgs.gov": 1,
+        }
+    )
     model: str = "openai/gpt-oss-20b"
     candidates: int = Field(default=24, ge=1, le=100)
     selected: int = Field(default=3, ge=1, le=10)

@@ -91,6 +91,15 @@ jobs:
             --topic "$TOPIC" --research-budget "$RESEARCH_BUDGET" \
             --media-budget "$MEDIA_BUDGET" --request-budget "$REQUEST_BUDGET" \
             --token-budget "$TOKEN_BUDGET" --run-id "phase2-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Require selected package
+        run: |
+          uv run python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("outputs") / f"phase2-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+          data = json.loads((path / "selected_topics.json").read_text())
+          assert data, "NO_SELECTION: Phase 2 acceptance failed"
+          PY
       - name: Save durable history
         if: always() && steps.restore.outcome == 'success'
         run: uv run python -m scripts.phase2_state save

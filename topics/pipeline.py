@@ -80,6 +80,7 @@ class Pipeline:
 
     def checkpoint(self):
         metrics = dict(
+            pipeline_status="SELECTED" if self.selected else "NO_SELECTION",
             discovered=len(self.discovered),
             shortlisted=len(self.shortlisted),
             assessed=len(self.assessments),
@@ -287,7 +288,7 @@ class Pipeline:
                             if c.verification_status != "Supported"
                         ],
                         sources=[s.model_dump(exclude={"text", "links"}) for s in research.sources],
-                        narrative_angle=assessment.narrative_angle,
+                        narrative_angle=topic.narrative_angle,
                         accepted_media=assets,
                         scoring=scores,
                         production_status="pending",
