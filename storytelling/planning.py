@@ -3,7 +3,7 @@
 import re
 
 from storytelling.grounding import check_quantities
-from storytelling.models import WEIGHTS, Draft, Review, Settings, VisualPlan
+from storytelling.models import WEIGHTS, Draft, ProductionPackage, Review, Settings, VisualPlan
 from storytelling.timing import captions, estimate, tokens
 from topics.package import PackageError, validate_package
 
@@ -23,6 +23,8 @@ def check_draft(draft, content):
     ids = [h.hook_id for h in draft.hooks] + [s.segment_id for s in draft.segments]
     if len(set(ids)) != len(ids) or set(ids) & {"title", "angle"}:
         raise PackageError("duplicate or reserved assertion ID")
+    if any(len(tokens(h.text)) > 8 for h in draft.hooks):
+        raise PackageError("hook too long: use at most eight spoken words")
     hooks = {h.hook_id: h for h in draft.hooks}
     if (
         draft.selected_hook_id not in hooks
@@ -133,6 +135,7 @@ def validate_production(package):
 
     if package.get("schema_version") != 1 or package.get("validation_status") != "ready":
         raise PackageError("production package not ready/version unsupported")
+    ProductionPackage.model_validate(package)
     validate_package(package["input_package"])
     content = package["brief"]
     if content != brief(package["input_package"]):

@@ -84,3 +84,68 @@ WEIGHTS = dict(
     payoff=0.1,
     originality=0.05,
 )
+
+
+class Motion(Model):
+    preset: Literal["none", "push_in", "pull_out", "pan_horizontal", "pan_vertical"]
+    max_scale: float = Field(ge=1, le=1.1)
+    pan_fraction: float = Field(ge=0, le=0.05)
+    scope: str
+
+
+class Transition(Model):
+    preset: Literal["cut", "crossfade"]
+    duration: float = Field(ge=0, le=0.3)
+    overlap_inside_scene: Literal[True]
+
+
+class Scene(Model):
+    scene_id: str
+    order: int = Field(ge=1)
+    start: float = Field(ge=0, le=60)
+    end: float = Field(gt=0, le=60)
+    duration: float = Field(gt=0, le=60)
+    segment_ids: list[str] = Field(min_length=1)
+    narration: str
+    claim_ids: list[str]
+    media_id: str
+    media_type: Literal["image", "video"]
+    purpose: str
+    depiction: Literal["contextual"]
+    framing: Literal["contain", "fit_background"]
+    motion: Motion
+    transition: Transition
+    attribution: str = Field(min_length=1)
+
+
+class SubtitleGroup(Model):
+    group_id: str
+    segment_id: str
+    start_token: int = Field(ge=0)
+    end_token: int = Field(gt=0)
+    tokens: list[str] = Field(min_length=1, max_length=8)
+    text: str
+    emphasis_indices: list[int]
+    animation: Literal["pop_in", "active_word"]
+    scale: float = Field(ge=1, le=1.1)
+    timing: Literal["pending_audio_alignment"]
+
+
+class ProductionPackage(Model):
+    schema_version: Literal[1]
+    validation_status: Literal["ready"]
+    topic_id: str = Field(min_length=1)
+    input_package: dict
+    brief: dict
+    script: Draft
+    visual_plan: VisualPlan
+    settings: Settings
+    narration: str = Field(min_length=1)
+    estimated_seconds: float = Field(gt=0, le=60)
+    scenes: list[Scene] = Field(min_length=2)
+    subtitles: list[SubtitleGroup] = Field(min_length=1)
+    audio: dict
+    quality: dict
+    review: Review
+    full_review: Review
+    output_format: dict
