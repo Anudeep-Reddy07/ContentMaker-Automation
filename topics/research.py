@@ -182,9 +182,11 @@ class Retriever:
         ]:
             try:
                 data = await self.wikipedia.query(
-                    action="query", prop="extlinks", ellimit=40, **params
+                    action="query", prop="extlinks|info", inprop="url", ellimit=40, **params
                 )
                 for page in data.get("query", {}).get("pages", []):
+                    if page.get("fullurl") and not page.get("missing"):
+                        urls.append(page["fullurl"])
                     urls.extend(link["url"] for link in page.get("extlinks", []))
             except Exception as exc:
                 self.events.append(failure(exc, "Wikipedia extlinks"))
