@@ -11,6 +11,7 @@ import trafilatura
 from bs4 import BeautifulSoup
 
 from media.downloader import SafeDownloader
+from topics.evidence import EvidenceDraft, evidence_blocks, materialize
 from topics.http import Wikipedia, failure
 from topics.links import article_url, body_links, excerpt_window, relevance
 from topics.llm import Deferred
@@ -18,7 +19,6 @@ from topics.models import (
     Claim,
     EvidenceReview,
     Research,
-    ResearchDraft,
     Source,
     identity,
     normalize,
@@ -485,11 +485,16 @@ class Researcher:
             )
             for s in sorted(sources, key=lambda s: (not s.credible, -s.relevance))[:4]
         ]
-        draft = await self.llm.ask(
-            "Extract up to three interesting facts directly supported by these documents. The initial angle is only a proposal: revise it to a specific, visually clear narrative supported by available facts. Return narrative_angle and final_title. Prefer ordinary established facts. Classify risk honestly; quantitative, extraordinary, disputed and high-risk claims require stronger evidence. Mark essential claims central. Every citation must quote the document verbatim. Never use unsupported prior knowledge.",
-            {"topic": topic.model_dump(), "documents": documents},
-            ResearchDraft,
+        blocks = evidence_blocks(documents)
+        extracted = await self.llm.ask(
+            "Extract up to three interesting facts directly supported by these documents. The initial angle is only a proposal: revise it to a specific, visually clear narrative supported by available facts. Return narrative_angle and final_title. Prefer ordinary established facts. Classify risk honestly; quantitative, extraordinary, disputed and high-risk claims require stronger evidence. Mark essential claims central. For supporting and contradictory evidence return only the provided E-number IDs. Never invent evidence IDs or use unsupported prior knowledge.",
+            {
+                "topic": topic.model_dump(),
+                "evidence": {key: value.model_dump() for key, value in blocks.items()},
+            },
+            EvidenceDraft,
         )
+        draft = materialize(extracted, blocks)
         # Reject fabricated references before a second request.
         verify(draft, sources, EvidenceReview(supported_pairs=[], contradicted_pairs=[]))
         pairs = []

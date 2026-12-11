@@ -8,7 +8,10 @@ from topics.models import Topic, normalize, now
 
 
 class Store:
-    def __init__(self, db, engine=None, semantic_threshold=0.96):
+    def __init__(
+        self, db, engine=None, semantic_threshold=0.96, retry_minutes=60, provider_minutes=15
+    ):
+        self.retry_minutes, self.provider_minutes = retry_minutes, provider_minutes
         self.db = db
         self.engine = engine
         self.semantic_threshold = semantic_threshold
@@ -26,6 +29,26 @@ class Store:
     def duplicate(self, topic):
         rows = []
         for row in self.db.query("SELECT * FROM topics"):
+            if row["state"] in {"deferred", "failed"}:
+                events = self.db.query(
+                    "SELECT payload FROM selection_history WHERE topic_id=? ORDER BY id DESC LIMIT 1",
+                    (row["topic_id"],),
+                )
+                if events:
+                    event = json.loads(events[0]["payload"])
+                    reason = (event.get("reason") or "").lower()
+                    minutes = (
+                        self.provider_minutes
+                        if any(
+                            w in reason
+                            for w in ["http", "provider", "timeout", "budget", "credentials"]
+                        )
+                        else self.retry_minutes
+                    )
+                    if event.get("at") and datetime.fromisoformat(event["at"]) + timedelta(
+                        minutes=minutes
+                    ) <= datetime.now(UTC):
+                        continue
             # Cooldown applies to the topic, not just its current spelling/ID.
             if (
                 row["state"] in {"deferred", "failed"}
@@ -93,7 +116,18 @@ class Store:
             raise ValueError("covered topics cannot be selected again")
         topic.state, topic.reason = state, reason
         topic.retry_at = (
-            (datetime.now(UTC) + timedelta(hours=24)).isoformat()
+            (
+                datetime.now(UTC)
+                + timedelta(
+                    minutes=self.provider_minutes
+                    if reason
+                    and any(
+                        w in reason.lower()
+                        for w in ["http", "provider", "timeout", "budget", "credentials"]
+                    )
+                    else self.retry_minutes
+                )
+            ).isoformat()
             if state in {"deferred", "failed"}
             else None
         )

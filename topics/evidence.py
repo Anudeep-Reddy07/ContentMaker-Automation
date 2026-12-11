@@ -1,0 +1,49 @@
+"""Extractive evidence IDs prevent quotation and URL transcription errors."""
+
+import re
+from typing import Literal
+
+from pydantic import Field
+
+from topics.llm import Deferred
+from topics.models import Citation, ClaimDraft, Model, ResearchDraft
+
+
+class ExtractedClaim(Model):
+    text: str
+    central: bool
+    risk: Literal["ordinary", "quantitative", "recent", "extraordinary", "disputed", "high_risk"]
+    supporting: list[str]
+    contradictory: list[str] = Field(default_factory=list)
+
+
+class EvidenceDraft(Model):
+    narrative_angle: str
+    final_title: str
+    claims: list[ExtractedClaim] = Field(min_length=1, max_length=3)
+
+
+def evidence_blocks(documents):
+    blocks = {}
+    for doc in documents:
+        for part in re.split(r"(?<=[.!?])\s+|\n+", doc["text"]):
+            if 30 <= len(part) <= 1200:
+                blocks[f"E{len(blocks) + 1}"] = Citation(url=doc["url"], excerpt=part)
+    return blocks
+
+
+def materialize(draft, blocks):
+    claims = []
+    for claim in draft.claims:
+        if any(key not in blocks for key in claim.supporting + claim.contradictory):
+            raise Deferred("unknown evidence ID")
+        claims.append(
+            ClaimDraft(
+                **claim.model_dump(exclude={"supporting", "contradictory"}),
+                supporting=[blocks[k] for k in claim.supporting],
+                contradictory=[blocks[k] for k in claim.contradictory],
+            )
+        )
+    return ResearchDraft(
+        narrative_angle=draft.narrative_angle, final_title=draft.final_title, claims=claims
+    )

@@ -50,7 +50,13 @@ async def run(args):
             if (core.model_dir / "onnx/text_model.onnx").exists()
             else None
         )
-        store = Store(db, engine=engine, semantic_threshold=settings.semantic_duplicate_threshold)
+        store = Store(
+            db,
+            engine=engine,
+            semantic_threshold=settings.semantic_duplicate_threshold,
+            retry_minutes=settings.retry_cooldown_minutes,
+            provider_minutes=settings.provider_cooldown_minutes,
+        )
         async with httpx.AsyncClient(
             headers={"User-Agent": USER_AGENT}, follow_redirects=False
         ) as client:
