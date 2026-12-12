@@ -171,6 +171,7 @@ def run(args, p, db, out):
     from faster_whisper import WhisperModel
     from huggingface_hub import snapshot_download
     from kokoro_onnx import Kokoro
+    from scipy.signal import resample_poly
 
     check_handoff(p, db)
     if args.voice not in {"af_heart", "af_bella"} or not 0.8 <= args.speed <= 1.2:
@@ -260,11 +261,11 @@ def run(args, p, db, out):
     )
     words = []
     for s in segments:
-        f = out / "alignment-segment.wav"
-        wav(f, samples[s["start_sample"] : s["start_sample"] + s["speech_samples"]], RATE)
+        pcm = samples[s["start_sample"] : s["start_sample"] + s["speech_samples"]]
+        acoustic = resample_poly(pcm.astype(np.float32) / 32768, 1, 3)
         for attempt in range(2):
             hypotheses, _ = asr.transcribe(
-                str(f),
+                acoustic,
                 language="en",
                 word_timestamps=True,
                 condition_on_previous_text=False,

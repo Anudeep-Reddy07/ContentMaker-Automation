@@ -9,6 +9,30 @@ import httpx
 from pydantic import ValidationError
 
 
+def response_format(model, schema):
+    """Use constrained decoding only for closed, fully required object schemas."""
+    spec = schema.model_json_schema()
+
+    def compatible(node):
+        if isinstance(node, list):
+            return all(compatible(v) for v in node)
+        if not isinstance(node, dict):
+            return True
+        if node.get("type") == "object" and (
+            node.get("additionalProperties") is not False
+            or set(node.get("required", [])) != set(node.get("properties", {}))
+        ):
+            return False
+        return all(compatible(v) for v in node.values())
+
+    if model in {"openai/gpt-oss-20b", "openai/gpt-oss-120b"} and compatible(spec):
+        return {
+            "type": "json_schema",
+            "json_schema": {"name": schema.__name__, "schema": spec, "strict": True},
+        }
+    return {"type": "json_object"}
+
+
 class Deferred(RuntimeError):
     def __init__(self, message, code="deferred"):
         self.code = code
@@ -70,7 +94,11 @@ class Groq:
             except ValidationError:
                 pass
         await self.validate_model()
-        cap = self.settings.completion_tokens
+        cap = (
+            min(self.settings.completion_tokens, 2048)
+            if schema.__name__ == "MeaningReview"
+            else self.settings.completion_tokens
+        )
         feedback = ""
         last = None
         for attempt in range(3):
@@ -104,7 +132,7 @@ class Groq:
                             {"role": "system", "content": system + feedback},
                             {"role": "user", "content": user},
                         ],
-                        "response_format": {"type": "json_object"},
+                        "response_format": response_format(self.settings.model, schema),
                         "max_completion_tokens": cap,
                         "temperature": 0,
                     },
@@ -144,7 +172,16 @@ class Groq:
                         detail.get("code") if isinstance(detail, dict) else None
                     )
                     if event["provider_code"] == "json_validate_failed":
-                        retry = True
+                        retry = attempt == 0
+                        failed = detail.get("failed_generation")
+                        event["failure_shape"] = dict(
+                            finish_reason=None,
+                            generation_type=type(failed).__name__,
+                            characters=len(failed) if isinstance(failed, str) else None,
+                        )
+                        feedback = (
+                            "\nReturn one compact JSON object only. Include all required fields."
+                        )
                         raise Deferred(
                             "provider could not generate valid JSON; usage unknown unless reported",
                             "json",
@@ -154,17 +191,23 @@ class Groq:
                         "http",
                     )
                 choices = body.get("choices", [])
-                if not choices:
+                if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
                     raise Deferred("missing choices in response", "json")
                 choice = choices[0]
                 event["finish_reason"] = choice.get("finish_reason")
                 if choice.get("finish_reason") == "length":
                     cap = min(8000, cap * 2)
                     raise Deferred("completion reached token limit", "truncation")
-                content = choice.get("message", {}).get("content")
+                message = choice.get("message")
+                if not isinstance(message, dict) or not isinstance(message.get("content"), str):
+                    raise Deferred("missing completion content", "missing_data")
+                content = message["content"]
                 try:
                     parsed = json.loads(content)
                 except (ValueError, TypeError) as exc:
+                    retry = attempt == 0
+                    event["invalid_content_length"] = len(content)
+                    feedback = "\nReturn valid JSON without markdown."
                     raise Deferred("completion is not valid JSON", "json") from exc
                 try:
                     result = schema.model_validate(parsed)
