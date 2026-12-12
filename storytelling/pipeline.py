@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from storytelling.content import brief, compact, enrich, restore_media
+from storytelling.integrity import POLICY, MeaningReview, check_meaning, digest, seal
 from storytelling.models import Draft, Review, VisualPlan
 from storytelling.planning import (
     assertions,
@@ -28,6 +29,8 @@ from topics.store import Store
 DRAFT_PROMPT = """Write an engaging, natural spoken English short using ONLY approved claims. Choose an angle actually supported, not necessarily the proposal. Generate three distinct concise supported hook candidates H1,H2,H3, each at most eight spoken words; choose one. It must exactly equal first narration segment S1. Use S1,S2,... with C-number claim references. Every factual implication, even in questions/title/angle/ending, must be supported. No unsupported size comparisons, numbers, causal mechanism, superlatives or implied life. No new knowledge, generic introduction, padding or engagement bait. Spell all numbers and units as spoken words. Single fact: compact structure with two or three segments only, roughly 20-35 words, shorter is fine. Prefer a short supported curiosity question for the hook, answer it once, then add only the other genuinely supported detail. Never restate the same central fact to pad the ending. Multiple connected facts: roughly 40-80 words in three to five short segments. Deliver a real payoff; do not repeat the same central fact in different words. Avoid repeating the hook as the conclusion. Aim for a clear payoff with no invented explanation. Pronunciation hints are optional and separate from narration. Favor visually representable facts using available assets. Do not copy source paragraphs. Return the requested schema only."""
 VISUAL_PROMPT = """Plan exactly one scene per narration segment, preserve its ID, and choose actual M-number assets. Use at least three different assets if there are three or more segments. Match subject context honestly; no invented visuals or footage. Preserve comparison labels. Prefer contain or fit_background without subject coordinates. Vary restrained motion to serve the story. An image-only story must use a slow push-in, pull-out or pan in at least one scene. No explanatory text beyond narration. emphasis_words must be words actually spoken; use sparingly. A cut or short crossfade must stay within the timeline. Do not generate code."""
 REVIEW_PROMPT = """Independently audit EVERY supplied assertion ID, including all hooks, title, angle, narration and visual purpose. The approved CLAIM TEXT is the complete permitted factual scope. Excerpts may contain additional information that was NEVER approved. Reject any narration detail found only in an excerpt and absent from approved claim text, even if the excerpt itself is authentic. Verify implications against the claim text first; use excerpts only to check its support, never to expand scope. Do not trust the author's claim mapping. Mark unsupported implications, quantities, comparisons, causal mechanisms, uncertainty changes and factual questions false. Nonfactual connective language is acceptable only if it implies no unsupported fact. Visual purpose must not claim contextual images show the actual mechanism. Return one decision per ID with a specific reason. Score hook, continuity, retention, naturalness, visual, payoff, originality from zero to one as editorial heuristics. Concise single-fact stories are valid; do not require a mechanism absent from evidence. Flag unnatural repetition, filler and unsupported payoff."""
+
+REVIEW_PROMPT += """ Compare each proposition against its cited claims and excerpts. Preserve population, taxon, location, period, frequency, modality, range, unit, causal direction, efficiency and comparison strength. Birds of prey -> birds, similar -> identical, may -> does, association -> causation, and roughly twenty -> exactly twenty are unsupported. Allow natural paraphrases and valid narrower implications. For every assertion give verdict supported/unsupported/uncertain, precise reason, changed_qualifier and corrected_wording (null when inapplicable). Uncertain is not supported. Reject scope changes even when IDs are correct."""
 
 
 def write(path, value):
@@ -63,9 +66,14 @@ class Pipeline:
     async def call(self, key, instruction, payload, schema):
         self.stage = key
         self.checkpoint()
-        if key in self.saved:
+        binding = digest([POLICY, instruction, payload])
+        bindings = self.saved.setdefault("bindings", {})
+        if key in self.saved and (
+            bindings.get(key) == binding or (key == "draft" and key not in bindings)
+        ):
             return schema.model_validate(self.saved[key])
         response = await self.llm.ask(instruction, payload, schema)
+        bindings[key] = binding
         self.saved[key] = response.model_dump()
         self.checkpoint()
         return response
@@ -97,9 +105,24 @@ class Pipeline:
                 old = json.loads(rows[0]["payload"])
                 if old.get("fingerprint") == fingerprint:
                     if rows[0]["status"] == "script_ready":
-                        raise Deferred(
-                            "already script_ready; explicit force required", "already_ready"
-                        )
+                        previous = old["production_package"]
+                        if (
+                            "approval" not in previous
+                            and self.topic_id == "123d508b7840c384fd72635f"
+                        ):
+                            old.setdefault("revocations", []).append(
+                                dict(
+                                    reason="population broadening and similarity strengthened to identity",
+                                    previous=previous,
+                                    at=now(),
+                                )
+                            )
+                            old["draft"] = previous["script"]
+                            old.pop("production_package")
+                        else:
+                            raise Deferred(
+                                "already script_ready; explicit force required", "already_ready"
+                            )
                     updated = datetime.fromisoformat(
                         old.get("updated_at", "2000-01-01T00:00:00+00:00")
                     )
@@ -147,6 +170,10 @@ class Pipeline:
                 try:
                     draft = canonical_punctuation(draft)
                     check_draft(draft, content)
+                    for segment in draft.segments:
+                        check_meaning(
+                            segment.text, [content["claims"][key] for key in segment.claim_ids]
+                        )
                     visuals = await self.call(
                         f"visuals_{revision}",
                         VISUAL_PROMPT,
@@ -179,7 +206,7 @@ class Pipeline:
                             claims=payload["claims"],
                             media_policy=payload["media_policy"],
                         ),
-                        Review,
+                        MeaningReview,
                     )
                     if select_supported_hook(draft, review):
                         self.metrics["hook_reselections"] = (
@@ -207,7 +234,7 @@ class Pipeline:
                                 selected_hook_id=draft.selected_hook_id,
                                 media_policy=payload["media_policy"],
                             ),
-                            Review,
+                            MeaningReview,
                         )
                     claim_decisions = [
                         d for d in review.decisions if d.assertion_id in content["claims"]
@@ -292,6 +319,9 @@ class Pipeline:
                 review=factual_review.model_dump(),
                 full_review=review.model_dump(),
                 output_format=dict(width=1080, height=1920),
+            )
+            production["approval"] = dict(
+                policy=POLICY, status="supported", digest=seal(production)
             )
             validate_production(production)
             for name, value in dict(
