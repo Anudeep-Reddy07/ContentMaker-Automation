@@ -380,3 +380,14 @@ def test_static_slideshow_requires_targeted_visual_correction():
         scene.motion = "none"
     with pytest.raises(PackageError, match="static visual"):
         build(draft(), v, brief(package()), Settings())
+
+
+def test_single_fact_story_does_not_pad_four_segments():
+    from storytelling.models import Segment
+
+    d = draft()
+    d.segments.append(
+        Segment(segment_id="S4", text="It regrows limbs once more.", claim_ids=["C1"], factual=True)
+    )
+    with pytest.raises(PackageError, match="single-fact padding"):
+        build(d, visuals(), brief(package()), Settings())

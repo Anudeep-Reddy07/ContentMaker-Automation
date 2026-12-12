@@ -20,6 +20,10 @@ def assertions(draft):
 
 def check_draft(draft, content):
     known = set(content["claims"])
+    if len(known) == 1 and len(draft.segments) > 3:
+        raise PackageError(
+            "single-fact padding: use at most three concise segments without repeating the fact"
+        )
     ids = [h.hook_id for h in draft.hooks] + [s.segment_id for s in draft.segments]
     if len(set(ids)) != len(ids) or set(ids) & {"title", "angle"}:
         raise PackageError("duplicate or reserved assertion ID")

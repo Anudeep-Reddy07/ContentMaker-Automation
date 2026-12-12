@@ -1,10 +1,16 @@
-# content-automation — Phase 1
+# ContentMaker Automation — media, research and storytelling
 
 Media discovery, web scraping, media validation and **local AI visual scoring** for a
 future short-form video pipeline.
 
-> **Scope:** Phase 1 only. Script writing, narration, subtitles, rendering and
-> publishing are explicitly **not** implemented.
+> **Scope:** Phase 1 retrieves licensed media; Phase 2 discovers and verifies topics;
+> Phase 3 creates grounded scripts, scene plans and subtitle animation intent.
+> Audio synthesis, subtitle alignment, rendering and publishing are **not** implemented.
+>
+> [Phase 2 validation](docs/phase2-final-validation.md) ·
+> [Phase 3 usage and deferred work](docs/phase3.md).
+> Research/storytelling use the existing free-tier `GROQ_API_KEY`; the media engine
+> described below runs without mandatory API keys.
 
 The pipeline takes a topic, generates deterministic subject-focused search queries,
 searches several media providers concurrently, downloads bounded previews, verifies
