@@ -4,6 +4,8 @@ on:
     inputs:
       source_run: {description: Approved Phase 3 artifact run, default: '48932306910', type: string}
       topic: {description: Exact topic ID, default: '30e94af4f02c42d2937005ac', type: string}
+      resume_run: {description: Optional Phase 4 artifact with master checkpoint, default: '', type: string}
+      force: {description: Regenerate master, default: false, type: boolean}
       voice: {description: Kokoro English voice, default: af_heart, type: choice, options: [af_heart, af_bella]}
       speed: {description: Speech speed from 0.8 to 1.2, default: '1', type: string}
 permissions:
@@ -30,7 +32,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: models/audio
-          key: audio-kokoro-v1.0-asr-3d3d5dee-v1
+          key: audio-kokoro-v1.0-asr-d1d751a5-v1
       - name: Retrieve pinned CPU model assets
         run: |
           mkdir -p models/audio
@@ -44,12 +46,23 @@ jobs:
         env:
           SOURCE: ${{ inputs.source_run }}
           TOPIC: ${{ inputs.topic }}
+          RESUME: ${{ inputs.resume_run }}
+          FORCE: ${{ inputs.force }}
           VOICE: ${{ inputs.voice }}
           SPEED: ${{ inputs.speed }}
         run: |
           gh run download "$SOURCE" --dir data/phase4-input
           package=$(find data/phase4-input -path "*/$TOPIC/production_package.json" -print -quit)
-          uv run --no-sync python -m scripts.run_phase4 --input "$package" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --voice "$VOICE" --speed "$SPEED"
+          flags=()
+          if [ "$FORCE" = true ]; then flags+=(--force); fi
+          if [ -n "$RESUME" ]; then
+            gh run download "$RESUME" --dir data/phase4-resume
+            ck=$(find data/phase4-resume -name master-checkpoint.json -print -quit)
+            dst="outputs/phase4/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            mkdir -p "$dst"
+            for file in master-checkpoint.json narration.wav audio_segments.json audio_quality_report.json; do cp "$(dirname "$ck")/$file" "$dst/$file"; done
+          fi
+          uv run --no-sync python -m scripts.run_phase4 "${flags[@]}" --input "$package" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --voice "$VOICE" --speed "$SPEED"
       - if: always() && steps.restore.outcome == 'success'
         run: uv run --no-sync python -m scripts.phase2_state save
       - uses: actions/upload-artifact@v4
