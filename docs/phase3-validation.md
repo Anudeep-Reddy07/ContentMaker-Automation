@@ -81,3 +81,15 @@ One bounded automatic Phase 2 selection was dispatched: [48932553128](https://gi
 Full suite on the implementation: **264 tests passed**, preserving all prior Phase 1/2 tests. Ruff lint/format and dependency-lock checks passed. Regression coverage includes package compatibility, fabricated excerpts, unknown IDs, quantity preservation, causal additions, subtitle/timeline integrity, changed checksums, safe paths, valid hook alternatives, compact duration, static plans, duplicate-ready prevention and checkpoint restoration across a durable-state round trip.
 
 Final persistent-state inspection and the second-category result will be added before final delivery. See [phase3.md](phase3.md) for usage and the deferred optimization backlog. No Phase 4 work was started.
+
+### Second-category inspection and delivery status
+
+The Animals selection succeeded. “Did Dinosaurs Pull Back to Feed?” contained four images. One depicted an ancient beaver and lacked a license URL. Commit `0bdcbed` excludes assets missing license references and validates the remaining set. Three licensed dinosaur images remained. CI passed in run 48983704666.
+
+Run 48983703927 deferred at factual review after HTTP 429, seven attempts and 11,122 tokens. The [checkpoint resume](https://github.com/Anudeep-Reddy07/ContentMaker-Automation/actions/runs/48983870692) generated a 12.106-second plan with two scenes, six subtitle groups and editorial score 0.685. It used one new request and 4,258 tokens in 3.71 seconds with 92.10 MiB peak process RSS. Persistent state recorded script_ready.
+
+Generated narration: “Did dinosaurs pull teeth backward to eat? Bite marks show grooves, and birds and Komodo dragons use the same pull‑back technique, making cutting efficient.”
+
+Manual inspection **does not approve this second narration for production**. The evidence says birds *of prey* use a *similar* technique. The narration broadens the subject to birds and strengthens “similar” to “same”. The efficiency claim has supporting evidence. Scene mappings were S1 → C1/C2 and S2 → C1/C2/C3. The mismatch between the stored ready status and this inspection is an outstanding factual-review defect. Treat this artifact as diagnostic.
+
+PASS: pushed Phase 2 corrections, CI, prior tests, real package loading, bounded Groq integration, Enceladus grounding, duration, licensed contextual media, lossless subtitles, consistent timeline, HTML storyboard, real Actions execution, state round trip and no added paid dependency. FAIL: consistent qualifier preservation and production acceptance across both categories. Editorial polish remains limited. Actual post-TTS timing is outside this phase. Enceladus remained selected with script_ready recorded in durable state.
