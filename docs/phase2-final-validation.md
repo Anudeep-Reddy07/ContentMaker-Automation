@@ -1,12 +1,12 @@
 # Phase 2 live validation — 11 December 2026
 
-The automatic end-to-end acceptance run passed and produced one inspected package with six licensed, distinct images. This establishes an operational Phase 2 path, not complete implementation of every requested enhancement. Phase 3 was not started. The remote approval allowance subsequently became available; final reporting corrections are being committed with the diagnostic results.
+The automatic end-to-end acceptance run passed and produced one inspected package with six licensed, distinct images. This establishes an operational Phase 2 path, not complete implementation of every requested enhancement. Phase 3 was not started. The remote approval allowance subsequently became available. Reporting corrections and the completed diagnostic results were committed and pushed as `0ace68a`.
 
 ## Actual runs and implementation
 
 - Automatic validation: [48759750638](https://github.com/Anudeep-Reddy07/ContentMaker-Automation/actions/runs/48759750638), commit `61ae3954d61806d58bb6918f90be120f17b3e797`, **success**.
 - CI for that commit: [48759750612](https://github.com/Anudeep-Reddy07/ContentMaker-Automation/actions/runs/48759750612), **success**.
-- Earlier six-case diagnostics: [48759189080](https://github.com/Anudeep-Reddy07/ContentMaker-Automation/actions/runs/48759189080), commit `8544e72`; completed, results in [phase2-research-cases.json](phase2-research-cases.json). Historical results precede strengthened quantitative-risk classification.
+- Earlier six-case diagnostics: [48759189080](https://github.com/Anudeep-Reddy07/ContentMaker-Automation/actions/runs/48759189080), commit `8544e72`; completed. Historical results precede strengthened quantitative-risk classification; the linked diagnostic JSON now records the corrected follow-up run.
 - Corrected six-case diagnostics dispatched: [48762612125](https://github.com/Anudeep-Reddy07/ContentMaker-Automation/actions/runs/48762612125). Workflow succeeded; artifacts inspected. Eleusinian Mysteries and Platypus verified; Printing press and Socotra failed claim-risk gates; Enceladus and Firefly deferred on HTTP 429. Usage: 24 attempts / 20,199 tokens. Workflow success does not mean six verified subjects.
 
 Automatic inputs were exactly: all categories, 16 candidates, 1 selected, research budget 6, media budget 3, Groq request budget 25, token budget 50,000, empty topic override.
@@ -91,8 +91,8 @@ The live workflow restored existing history and logged `Persistent state saved; 
 | No paid dependency introduced | PASS |
 | Corrected six-case diagnostic outcomes inspected | PASS — six outcomes inspected; two subjects verified |
 | Every requested enhancement fully implemented | FAIL — limitations below |
-| Final report/metrics committed and pushed | PASS — reporting corrections included in the subsequent Phase 2 completion commit |
+| Final report/metrics committed and pushed | PASS — reporting corrections pushed in `0ace68a` |
 
 Remaining work is explicit: category-aware research provider fallback remains incomplete; keyword relevance admitted an Axolotl disambiguation/fiction result into research (none was selected); article-specific reliability/primary-source classification needs more precision; assessment recovery still left six records unresolved; media-aware narrative adaptation and controlled downstream-abandonment recovery are not implemented. Resource bounds exist per stage/workflow, but no unified memory cap or comprehensive global network counter exists. Package serialization is structured but lacks a comprehensive final package validator. Publication-date inference for Wikipedia is imperfect. Phase 1 provider aggregate rejection counters can overlap across rounds, so they must not be interpreted as mutually exclusive unique candidates.
 
-No further automatic benchmark campaign was run. The successful automatic run was followed only by the requested focused six-subject diagnostics. The outstanding remote check/push failure is an approval-review usage-limit failure, not an unsafe-action finding.
+No further automatic benchmark campaign was run. The successful automatic run was followed only by the requested focused six-subject diagnostics. The earlier approval-review usage-limit blocker was resolved; diagnostic collection and the pending push are complete. See [phase2-research-cases.json](phase2-research-cases.json) for all six corrected case outcomes.

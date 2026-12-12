@@ -125,7 +125,12 @@ def review_result(review, draft, settings):
     decisions = {d.assertion_id: d for d in review.decisions}
     if len(decisions) != len(review.decisions) or set(decisions) != ids:
         raise PackageError("incomplete factual review coverage")
-    failures = [d.assertion_id + ": " + d.reason for d in review.decisions if not d.supported]
+    unused_hooks = {h.hook_id for h in draft.hooks if h.hook_id != draft.selected_hook_id}
+    failures = [
+        d.assertion_id + ": " + d.reason
+        for d in review.decisions
+        if not d.supported and d.assertion_id not in unused_hooks
+    ]
     if failures:
         raise PackageError("unsupported factual assertion: " + "; ".join(failures))
     if set(review.scores) != set(WEIGHTS) or any(not 0 <= s <= 1 for s in review.scores.values()):
@@ -135,6 +140,11 @@ def review_result(review, draft, settings):
         raise PackageError("editorial quality below threshold: " + str(review.issues))
     return dict(
         scores=review.scores,
+        rejected_hook_ids=[
+            d.assertion_id
+            for d in review.decisions
+            if not d.supported and d.assertion_id in unused_hooks
+        ],
         total=total,
         issues=review.issues,
         decisions=[d.model_dump() for d in review.decisions],
@@ -178,3 +188,37 @@ def validate_production(package):
     if len({s["media_id"] for s in expected}) < min(3, len(expected)):
         raise PackageError("insufficient visual variety")
     return package
+
+
+def select_supported_hook(draft, review):
+    """Choose a previously generated, independently supported candidate; re-review is required."""
+    decisions = {d.assertion_id: d for d in review.decisions}
+    current = decisions.get(draft.selected_hook_id)
+    if current is None or current.supported:
+        return False
+    candidates = [
+        h for h in draft.hooks if decisions.get(h.hook_id) and decisions[h.hook_id].supported
+    ]
+    if not candidates:
+        return False
+    hook = candidates[0]
+    draft.selected_hook_id = hook.hook_id
+    draft.segments[0].text = hook.text
+    draft.segments[0].claim_ids = list(hook.claim_ids)
+    draft.segments[0].factual = True
+    return True
+
+
+def canonical_punctuation(draft):
+    """Keep spoken words unchanged while giving TTS explicit sentence boundaries."""
+    selected = next((h for h in draft.hooks if h.hook_id == draft.selected_hook_id), None)
+    matched = selected is not None and draft.segments[0].text == selected.text
+    for hook in draft.hooks:
+        if not hook.text.endswith((".", "?", "!")):
+            hook.text += "?" if hook.style == "question" else "."
+    for segment in draft.segments:
+        if not segment.text.endswith((".", "?", "!")):
+            segment.text += "."
+    if matched:
+        draft.segments[0].text = selected.text
+    return draft

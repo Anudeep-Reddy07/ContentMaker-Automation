@@ -391,3 +391,24 @@ def test_single_fact_story_does_not_pad_four_segments():
     )
     with pytest.raises(PackageError, match="single-fact padding"):
         build(d, visuals(), brief(package()), Settings())
+
+
+def test_invalid_hook_candidate_does_not_discard_supported_alternatives():
+    from storytelling.planning import select_supported_hook
+
+    d = draft()
+    r = review(d)
+    for decision in r.decisions:
+        if decision.assertion_id in {"H1", "S1"}:
+            decision.supported = False
+            decision.reason = "Unsupported mechanism implied"
+    assert select_supported_hook(d, r)
+    assert d.selected_hook_id == "H2"
+    assert d.segments[0].text == d.hooks[1].text
+    # Old rejection cannot be silently treated as a review of the changed narration.
+    with pytest.raises(PackageError, match="unsupported"):
+        review_result(r, d, Settings())
+    fresh = review(d)
+    next(x for x in fresh.decisions if x.assertion_id == "H1").supported = False
+    result = review_result(fresh, d, Settings())
+    assert result["rejected_hook_ids"] == ["H1"]

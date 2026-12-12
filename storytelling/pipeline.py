@@ -11,13 +11,21 @@ from pathlib import Path
 
 from storytelling.content import brief, compact, enrich, restore_media
 from storytelling.models import Draft, Review, VisualPlan
-from storytelling.planning import assertions, build, check_draft, review_result, validate_production
+from storytelling.planning import (
+    assertions,
+    build,
+    canonical_punctuation,
+    check_draft,
+    review_result,
+    select_supported_hook,
+    validate_production,
+)
 from topics.llm import Deferred
 from topics.models import Topic, now
 from topics.package import PackageError, validate_package
 from topics.store import Store
 
-DRAFT_PROMPT = """Write an engaging, natural spoken English short using ONLY approved claims. Choose an angle actually supported, not necessarily the proposal. Generate three distinct concise supported hook candidates H1,H2,H3, each at most eight spoken words; choose one. It must exactly equal first narration segment S1. Use S1,S2,... with C-number claim references. Every factual implication, even in questions/title/angle/ending, must be supported. No unsupported size comparisons, numbers, causal mechanism, superlatives or implied life. No new knowledge, generic introduction, padding or engagement bait. Spell all numbers and units as spoken words. Single fact: compact structure with two or three segments only, roughly 20-35 words, shorter is fine. Prefer a short supported curiosity question for the hook, answer it once, then add only the other genuinely supported detail. Never restate the same supply/source/composition fact to pad the ending. Multiple connected facts: roughly 40-80 words in three to five short segments. Deliver a real payoff; do not repeat the same ring-supply fact in different words. Avoid repeating the hook as the conclusion. Aim for a clear payoff with no invented explanation. Pronunciation hints are optional and separate from narration. Favor visually representable facts using available assets. Do not copy source paragraphs. Return the requested schema only."""
+DRAFT_PROMPT = """Write an engaging, natural spoken English short using ONLY approved claims. Choose an angle actually supported, not necessarily the proposal. Generate three distinct concise supported hook candidates H1,H2,H3, each at most eight spoken words; choose one. It must exactly equal first narration segment S1. Use S1,S2,... with C-number claim references. Every factual implication, even in questions/title/angle/ending, must be supported. No unsupported size comparisons, numbers, causal mechanism, superlatives or implied life. No new knowledge, generic introduction, padding or engagement bait. Spell all numbers and units as spoken words. Single fact: compact structure with two or three segments only, roughly 20-35 words, shorter is fine. Prefer a short supported curiosity question for the hook, answer it once, then add only the other genuinely supported detail. Never restate the same central fact to pad the ending. Multiple connected facts: roughly 40-80 words in three to five short segments. Deliver a real payoff; do not repeat the same central fact in different words. Avoid repeating the hook as the conclusion. Aim for a clear payoff with no invented explanation. Pronunciation hints are optional and separate from narration. Favor visually representable facts using available assets. Do not copy source paragraphs. Return the requested schema only."""
 VISUAL_PROMPT = """Plan exactly one scene per narration segment, preserve its ID, and choose actual M-number assets. Use at least three different assets if there are three or more segments. Match subject context honestly; no invented visuals or footage. Preserve comparison labels. Prefer contain or fit_background without subject coordinates. Vary restrained motion to serve the story. An image-only story must use a slow push-in, pull-out or pan in at least one scene. No explanatory text beyond narration. emphasis_words must be words actually spoken; use sparingly. A cut or short crossfade must stay within the timeline. Do not generate code."""
 REVIEW_PROMPT = """Independently audit EVERY supplied assertion ID, including all hooks, title, angle, narration and visual purpose. The approved CLAIM TEXT is the complete permitted factual scope. Excerpts may contain additional information that was NEVER approved. Reject any narration detail found only in an excerpt and absent from approved claim text, even if the excerpt itself is authentic. Verify implications against the claim text first; use excerpts only to check its support, never to expand scope. Do not trust the author's claim mapping. Mark unsupported implications, quantities, comparisons, causal mechanisms, uncertainty changes and factual questions false. Nonfactual connective language is acceptable only if it implies no unsupported fact. Visual purpose must not claim contextual images show the actual mechanism. Return one decision per ID with a specific reason. Score hook, continuity, retention, naturalness, visual, payoff, originality from zero to one as editorial heuristics. Concise single-fact stories are valid; do not require a mechanism absent from evidence. Flag unnatural repetition, filler and unsupported payoff."""
 
@@ -127,6 +135,7 @@ class Pipeline:
             visual_feedback = ""
             for revision in range(self.settings.revisions + 1):
                 try:
+                    draft = canonical_punctuation(draft)
                     check_draft(draft, content)
                     visuals = await self.call(
                         f"visuals_{revision}",
@@ -162,6 +171,34 @@ class Pipeline:
                         ),
                         Review,
                     )
+                    if select_supported_hook(draft, review):
+                        self.metrics["hook_reselections"] = (
+                            self.metrics.get("hook_reselections", 0) + 1
+                        )
+                        scenes, groups, duration = build(draft, visuals, content, self.settings)
+                        review_assertions = (
+                            assertions(draft)
+                            + [
+                                dict(id=key, text=c["text"], claim_ids=[key])
+                                for key, c in payload["claims"].items()
+                            ]
+                            + [
+                                dict(id="V" + v.segment_id, text=v.purpose, claim_ids=[])
+                                for v in visuals.scenes
+                            ]
+                        )
+                        review = await self.call(
+                            f"hook_review_{revision}",
+                            REVIEW_PROMPT
+                            + " The selected hook is now a previously supported alternative. Audit the new S1 narration independently. Reject unsupported unused candidates explicitly, but score the actual selected narration, not rejected alternatives.",
+                            dict(
+                                assertions=review_assertions,
+                                claims=payload["claims"],
+                                selected_hook_id=draft.selected_hook_id,
+                                media_policy=payload["media_policy"],
+                            ),
+                            Review,
+                        )
                     claim_decisions = [
                         d for d in review.decisions if d.assertion_id in content["claims"]
                     ]
