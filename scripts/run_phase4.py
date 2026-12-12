@@ -51,6 +51,30 @@ def spoken(text):
 
 
 def align(displays, recognized, offset, limit, segment):
+    # A recognizer can tokenize a possessive differently. Merge only when the
+    # concatenated observed spelling exactly matches one canonical token.
+    merged = []
+    j = 0
+    for display in displays:
+        if j >= len(recognized):
+            break
+        word, a, b, conf = recognized[j]
+        j += 1
+        while (
+            key(word)
+            and key(display).startswith(key(word))
+            and key(word) != key(display)
+            and j < len(recognized)
+        ):
+            following, _, end, prob = recognized[j]
+            if not key(display).startswith(key(word + following)):
+                break
+            word += following
+            b = end
+            conf = min(conf, prob)
+            j += 1
+        merged.append((word, a, b, conf))
+    recognized = merged + recognized[j:]
     if len(displays) != len(recognized):
         raise ValueError(f"{segment}: word count mismatch: {recognized}")
     result = []
@@ -137,6 +161,28 @@ def validate_audio(out, p, db, a):
         or not 0 < len(samples) < 60 * RATE
     ):
         raise ValueError("audio identity/duration mismatch")
+    if (
+        a["schema_version"] != 1
+        or a["sample_rate"] != RATE
+        or a["claims"] != p["brief"]["claims"]
+        or a["media"] != p["brief"]["media"]
+    ):
+        raise ValueError("audio provenance mismatch")
+    expected = 0
+    for segment, canonical in zip(a["segments"], p["script"]["segments"], strict=True):
+        if (
+            segment["canonical"] != canonical["text"]
+            or segment["segment_id"] != canonical["segment_id"]
+            or segment["start_sample"] != expected
+            or segment["speech_samples"] <= 0
+            or segment["pause_samples"] < 0
+        ):
+            raise ValueError("segment continuity mismatch")
+        expected += segment["speech_samples"] + segment["pause_samples"]
+        if expected != segment["end_sample"]:
+            raise ValueError("segment length mismatch")
+    if expected != len(samples):
+        raise ValueError("timeline drift")
     words = a["words"]
     previous = 0
     if [w["display"] for w in words] != p["narration"].split():
@@ -328,6 +374,8 @@ def run(args, p, db, out):
             except ValueError:
                 if attempt:
                     raise
+        for word in matched:
+            word["vocabulary_prompt_used"] = bool(attempt)
         words.extend(matched)
     groups, scenes = reconcile(p, segments, words)
     a = dict(
@@ -339,6 +387,14 @@ def run(args, p, db, out):
         samples=cursor,
         duration=cursor / RATE,
         margin=60 - cursor / RATE,
+        phase3_estimate_seconds=p["estimated_seconds"],
+        inserted_pause_seconds=sum(s["pause_samples"] for s in segments) / RATE,
+        spoken_region_seconds=sum(s["speech_samples"] for s in segments) / RATE,
+        recovery=dict(
+            run_id=args.run_id,
+            master="narration.wav",
+            regenerate_from="input_production_package.json",
+        ),
         voice=model_id,
         alignment_revision=ASR_REV,
         segments=segments,
@@ -362,11 +418,33 @@ def run(args, p, db, out):
             for i, g in enumerate(groups, 1)
         )
     )
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            str(out / "narration.wav"),
+            "-codec:a",
+            "libmp3lame",
+            "-q:a",
+            "4",
+            str(out / "narration_preview.mp3"),
+        ],
+        check=True,
+        timeout=30,
+    )
     (out / "report.html").write_text(
         '<meta charset=utf-8><audio controls src="narration.wav"></audio><p>'
         + html.escape(p["narration"])
         + "</p><pre>"
-        + html.escape(json.dumps(words, indent=2))
+        + html.escape(
+            json.dumps(
+                dict(words=words, segments=segments, subtitles=groups, scenes=scenes), indent=2
+            )
+        )
         + "</pre>"
     )
     state(
