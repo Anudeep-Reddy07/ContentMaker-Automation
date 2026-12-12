@@ -1,0 +1,45 @@
+name: Phase 5 vertical render
+on:
+  workflow_dispatch:
+    inputs:
+      source_run: {description: Approved Phase 4 artifact run, default: '49018768060', type: string}
+      media_run: {description: Phase 3 artifact containing accepted assets, default: '48932306910', type: string}
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: phase2-persistent-state
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - id: restore
+        run: uv run --no-sync python -m scripts.phase2_state restore
+      - name: Render approved package
+        env:
+          SOURCE: ${{ inputs.source_run }}
+          MEDIA: ${{ inputs.media_run }}
+        run: |
+          gh run download "$SOURCE" --dir data/video-input
+          gh run download "$MEDIA" --dir data/video-media
+          source=$(find data/video-input -name audio_production_package.json -print -quit)
+          topic=$(jq -er '.topic_id' "$source")
+          media=$(find data/video-media -name production_package.json -path "*/$topic/*" -print -quit)
+          test -f "$media"
+          uv run --no-sync python -m scripts.run_phase5 "$(dirname "$source")" "$(dirname "$media")" outputs/phase5
+      - if: always() && steps.restore.outcome == 'success'
+        run: uv run --no-sync python -m scripts.phase2_state save
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5-${{ github.run_id }}
+          path: outputs/phase5
+          retention-days: 14
