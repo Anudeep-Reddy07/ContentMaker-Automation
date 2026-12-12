@@ -117,8 +117,11 @@ def restore_comparison_scope(text, claims):
             text = re.sub(rf"\b{re.escape(head)}\b(?= and )", match.group(), text, flags=re.I)
         relationship = re.search(r"\ba (similar|comparable) ([\w‑-]+(?: [\w‑-]+)?)", source, re.I)
         if relationship:
+            noun_pattern = "[-‑–]".join(
+                re.escape(part) for part in re.split("[-‑–]", relationship[2].split()[0])
+            )
             text = re.sub(
-                rf"\bthe same (?={re.escape(relationship[2])})",
+                rf"\bthe same (?={noun_pattern})",
                 "a " + relationship[1] + " ",
                 text,
                 flags=re.I,
