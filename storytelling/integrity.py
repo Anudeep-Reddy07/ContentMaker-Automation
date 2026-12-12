@@ -85,3 +85,42 @@ def check_handoff(package, db):
         return  # Exact manually inspected legacy Enceladus artifact.
     if package.get("approval") != approval or stored != package:
         raise PackageError("stale factual approval")
+
+
+def repeated_proposition(first, second):
+    """Detect reordered restatements with the same content words and claim IDs."""
+    if first.claim_ids != second.claim_ids:
+        return False
+
+    def words(segment):
+        return set(re.findall(r"[a-z]+", segment.text.casefold())) - {
+            "it",
+            "the",
+            "a",
+            "an",
+            "of",
+            "is",
+            "are",
+            "does",
+        }
+
+    left, right = words(first), words(second)
+    return len(left) >= 3 and left == right
+
+
+def restore_comparison_scope(text, claims):
+    """Restore a qualified population and comparison directly from the same approved proposition."""
+    for claim in claims:
+        source = claim["text"]
+        for match in re.finditer(r"\b(\w+s) of (\w+)\b", source, re.I):
+            head = match.group(1)
+            text = re.sub(rf"\b{re.escape(head)}\b(?= and )", match.group(), text, flags=re.I)
+        relationship = re.search(r"\ba (similar|comparable) ([\w‑-]+(?: [\w‑-]+)?)", source, re.I)
+        if relationship:
+            text = re.sub(
+                rf"\bthe same (?={re.escape(relationship[2])})",
+                "a " + relationship[1] + " ",
+                text,
+                flags=re.I,
+            )
+    return text

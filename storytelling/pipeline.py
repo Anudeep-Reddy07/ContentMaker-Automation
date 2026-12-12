@@ -10,7 +10,15 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from storytelling.content import brief, compact, enrich, restore_media
-from storytelling.integrity import POLICY, MeaningReview, check_meaning, digest, seal
+from storytelling.integrity import (
+    POLICY,
+    MeaningReview,
+    check_meaning,
+    digest,
+    repeated_proposition,
+    restore_comparison_scope,
+    seal,
+)
 from storytelling.models import Draft, Review, VisualPlan
 from storytelling.planning import (
     assertions,
@@ -170,6 +178,13 @@ class Pipeline:
                 try:
                     draft = canonical_punctuation(draft)
                     check_draft(draft, content)
+                    if any(
+                        repeated_proposition(a, b)
+                        for a, b in zip(draft.segments[:-1], draft.segments[1:], strict=True)
+                    ):
+                        raise PackageError(
+                            "redundant consecutive factual restatement; merge or remove"
+                        )
                     for segment in draft.segments:
                         check_meaning(
                             segment.text, [content["claims"][key] for key in segment.claim_ids]
@@ -270,6 +285,18 @@ class Pipeline:
                     if revision == self.settings.revisions:
                         raise
                     self.revisions += 1
+                    if "changed qualifier" in str(exc) or "broadened subject" in str(exc):
+                        changed = False
+                        for segment in draft.segments:
+                            fixed = restore_comparison_scope(
+                                segment.text, [content["claims"][c] for c in segment.claim_ids]
+                            )
+                            if fixed != segment.text:
+                                segment.text = fixed
+                                changed = True
+                        if changed:
+                            continue
+
                     if any(
                         marker in str(exc)
                         for marker in ["visual", "media reference", "scene coverage"]
