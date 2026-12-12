@@ -34,7 +34,8 @@ def validate_package(package):
             errors.append("missing topic identity or resolved subject")
     except ValueError as exc:
         errors.append("invalid topic: " + str(exc))
-    if not str(package.get("narrative_angle", "")).strip():
+    angle = package.get("narrative_angle")
+    if not isinstance(angle, str) or not angle.strip():
         errors.append("missing narrative_angle")
     sources = {}
     for s in package.get("sources", []):
@@ -79,9 +80,10 @@ def validate_package(package):
             if not re.fullmatch(r"[0-9a-f]{64}", asset.content_sha256 or ""):
                 errors.append("invalid media checksum")
             if (
-                not asset.license_name
+                not (asset.license_name or "").strip()
                 or not web_url(asset.license_url)
-                or not raw.get("attribution")
+                or not isinstance(raw.get("attribution"), str)
+                or not raw["attribution"].strip()
             ):
                 errors.append("missing license or attribution")
             if not web_url(asset.media_url):

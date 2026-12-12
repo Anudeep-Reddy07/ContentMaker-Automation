@@ -22,7 +22,7 @@ from storytelling.planning import (
 )
 from topics.llm import Deferred
 from topics.models import Topic, now
-from topics.package import PackageError, validate_package
+from topics.package import PackageError, validate_package, web_url
 from topics.store import Store
 
 DRAFT_PROMPT = """Write an engaging, natural spoken English short using ONLY approved claims. Choose an angle actually supported, not necessarily the proposal. Generate three distinct concise supported hook candidates H1,H2,H3, each at most eight spoken words; choose one. It must exactly equal first narration segment S1. Use S1,S2,... with C-number claim references. Every factual implication, even in questions/title/angle/ending, must be supported. No unsupported size comparisons, numbers, causal mechanism, superlatives or implied life. No new knowledge, generic introduction, padding or engagement bait. Spell all numbers and units as spoken words. Single fact: compact structure with two or three segments only, roughly 20-35 words, shorter is fine. Prefer a short supported curiosity question for the hook, answer it once, then add only the other genuinely supported detail. Never restate the same central fact to pad the ending. Multiple connected facts: roughly 40-80 words in three to five short segments. Deliver a real payoff; do not repeat the same central fact in different words. Avoid repeating the hook as the conclusion. Aim for a clear payoff with no invented explanation. Pronunciation hints are optional and separate from narration. Favor visually representable facts using available assets. Do not copy source paragraphs. Return the requested schema only."""
@@ -73,6 +73,17 @@ class Pipeline:
     async def run(self, path, force=False):
         try:
             package = json.loads(Path(path).read_text())
+            write(self.output / "input_package.json", package)
+            missing_license = [
+                a for a in package.get("accepted_media", []) if not web_url(a.get("license_url"))
+            ]
+            if missing_license:
+                self.metrics["excluded_media_missing_license_reference"] = [
+                    a.get("candidate_id") for a in missing_license
+                ]
+                package["accepted_media"] = [
+                    a for a in package["accepted_media"] if a not in missing_license
+                ]
             validate_package(package)
             self.topic_id = package["topic"]["topic_id"]
             fingerprint = hashlib.sha256(json.dumps(package, sort_keys=True).encode()).hexdigest()
@@ -98,7 +109,6 @@ class Pipeline:
                         raise Deferred("active script lease; retry after thirty minutes", "lease")
                     self.saved = old
             self.saved["fingerprint"] = fingerprint
-            write(self.output / "input_package.json", package)
             root = (
                 Path(path).parent.parent
                 if Path(path).parent.name == "topic_packages"
