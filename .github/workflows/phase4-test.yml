@@ -1,0 +1,60 @@
+name: Phase 4 local narration
+on:
+  workflow_dispatch:
+    inputs:
+      source_run: {description: Approved Phase 3 artifact run, default: '48932306910', type: string}
+      topic: {description: Exact topic ID, default: '30e94af4f02c42d2937005ac', type: string}
+      voice: {description: Kokoro English voice, default: af_heart, type: choice, options: [af_heart, af_bella]}
+      speed: {description: Speech speed from 0.8 to 1.2, default: '1', type: string}
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: phase2-persistent-state
+  cancel-in-progress: false
+jobs:
+  narration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OMP_NUM_THREADS: '2'
+      HF_HOME: ${{ github.workspace }}/models/audio/hub
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --extra audio
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+      - id: restore
+        run: uv run --no-sync python -m scripts.phase2_state restore
+      - uses: actions/cache@v4
+        with:
+          path: models/audio
+          key: audio-kokoro-v1.0-asr-3d3d5dee-v1
+      - name: Retrieve pinned CPU model assets
+        run: |
+          mkdir -p models/audio
+          cd models/audio
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            if [ ! -f "$f" ]; then curl --fail --location --retry 2 --max-time 180 --output "$f.tmp" "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f"; mv "$f.tmp" "$f"; fi
+          done
+          echo '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  kokoro-v1.0.onnx' | sha256sum -c -
+          test "$(stat -c %s voices-v1.0.bin)" = 28214398
+      - name: Synthesize, align and validate
+        env:
+          SOURCE: ${{ inputs.source_run }}
+          TOPIC: ${{ inputs.topic }}
+          VOICE: ${{ inputs.voice }}
+          SPEED: ${{ inputs.speed }}
+        run: |
+          gh run download "$SOURCE" --dir data/phase4-input
+          package=$(find data/phase4-input -path "*/$TOPIC/production_package.json" -print -quit)
+          uv run --no-sync python -m scripts.run_phase4 --input "$package" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --voice "$VOICE" --speed "$SPEED"
+      - if: always() && steps.restore.outcome == 'success'
+        run: uv run --no-sync python -m scripts.phase2_state save
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase4-${{ github.run_id }}
+          path: outputs/phase4/
+          retention-days: 14

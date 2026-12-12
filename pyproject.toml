@@ -23,6 +23,12 @@ dependencies = [
     "tokenizers>=0.21.0,<1",
 ]
 
+[project.optional-dependencies]
+audio = [
+    "faster-whisper>=1.2.1",
+    "kokoro-onnx>=0.6.1",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=8.3.4,<9",
