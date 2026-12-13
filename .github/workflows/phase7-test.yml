@@ -1,0 +1,70 @@
+name: Phase 7 publication verification
+on:
+  workflow_dispatch:
+    inputs:
+      release_run: {description: Phase 6 run, type: string, default: '49071108792'}
+      audio_run: {description: Phase 4 source run, type: string, default: '49018768060'}
+      mode: {description: Operation, type: choice, options: [dry_run, auth_check, private_stage, schedule, publish], default: dry_run}
+      choices: {description: 'JSON audience, disclosure, scheduling and review decisions. Dry-run intent defaults to private_stage.', type: string, default: '{}'}
+      clip_diagnostic: {description: Run separate NOAA mixed-footage diagnostic, type: boolean, default: false}
+      approval: {description: Exact approval digest from dry run, type: string, required: false}
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: phase2-persistent-state
+  cancel-in-progress: false
+jobs:
+  publication:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run --no-sync python -m scripts.phase2_state restore
+      - name: Retrieve approved chain
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release_run }}
+          AUDIO: ${{ inputs.audio_run }}
+        run: |
+          mkdir -p outputs/phase7
+          gh run download "$RELEASE" --dir data/phase7/release
+          pkg=$(find data/phase7/release -name publishing_package.json -print -quit)
+          video=$(jq -er '.source_run|select(test("^[0-9]+$"))' "$pkg")
+          gh run download "$video" --dir data/phase7/video
+          gh run download "$AUDIO" --dir data/phase7/audio
+      - name: Verify package and execute authorized mode
+        env:
+          YT_MODE: ${{ inputs.mode }}
+          YT_CHOICES: ${{ inputs.choices }}
+          YT_APPROVAL: ${{ inputs.approval }}
+          YT_CHANNEL_ID: ${{ vars.YT_CHANNEL_ID }}
+          YT_APPROVERS: ${{ vars.YT_APPROVERS }}
+          YT_POLICY: ${{ vars.YT_POLICY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          root=$(find data/phase7/release -name publishing_package.json -print -quit)
+          video=$(find data/phase7/video -name video_package.json -print -quit)
+          audio=$(find data/phase7/audio -name audio_production_package.json -print -quit)
+          uv run --no-sync python -m scripts.run_phase7 "$(dirname "$root")" "$(dirname "$video")" "$(dirname "$audio")" outputs/phase7
+      - name: Exercise mixed footage (diagnostic only)
+        if: inputs.clip_diagnostic && inputs.mode == 'dry_run'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          url=$(jq -er '.[0].media_url' tests/fixtures/brimstone-diagnostic.json)
+          curl --fail --location --max-time 120 --max-filesize 67108864 --output "$RUNNER_TEMP/clip.mp4" "$url"
+          uv run --no-sync python -m scripts.clip_diagnostic tests/fixtures/brimstone-diagnostic.json "$RUNNER_TEMP/clip.mp4" outputs/phase7/diagnostic
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase7-${{ github.run_id }}
+          path: outputs/phase7/
+          retention-days: 14

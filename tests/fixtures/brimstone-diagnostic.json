@@ -1,0 +1,15 @@
+[
+  {
+    "decision": "accepted",
+    "provider": "web:internet_archive",
+    "media_url": "https://archive.org/download/noaa-oe-video-video-playlist-06rof-brimstone/srof06_nwrota_brimstone14_640x480.mp4",
+    "source_page_url": "https://archive.org/details/noaa-oe-video-video-playlist-06rof-brimstone",
+    "title": "Brimstone Vent - NOAA Ocean Exploration",
+    "creator": "United States. National Oceanic and Atmospheric Administration. Ocean Exploration",
+    "license_status": "verified",
+    "license_name": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "content_sha256": "c6d846d9823c24bc3eddfc66cfedeeab638c6c791ceafe4c83cd5eac9b3d6e50",
+    "attribution_text": "\"Brimstone Vent - NOAA Ocean Exploration\", by United States. National Oceanic and Atmospheric Administration. Ocean Exploration, via web:internet_archive (https://archive.org/details/noaa-oe-video-video-playlist-06rof-brimstone), licensed under Public domain, https://creativecommons.org/publicdomain/mark/1.0/"
+  }
+]
