@@ -1,0 +1,87 @@
+import pytest
+from PIL import Image
+
+from scripts.run_phase6 import editorial, exclude_published, metadata, plate, rights
+
+
+def fixture():
+    segments = [
+        dict(text="Some birds of prey may hunt together.", claim_ids=["C1"], factual=True)
+    ] * 3
+    return dict(
+        brief=dict(
+            topic=dict(primary_subject="Birds of prey", category="Animals"),
+            claims={
+                "C1": {
+                    "supporting": [
+                        dict(
+                            url="https://example.org/evidence",
+                            excerpt="Some birds of prey may hunt together.",
+                        )
+                    ]
+                }
+            },
+        ),
+        script=dict(segments=segments),
+        estimated_seconds=10,
+        narration=segments[0]["text"],
+    )
+
+
+def test_metadata_preserves_qualifiers_and_citations():
+    p = fixture()
+    m = metadata(p, {})
+    assert m["title"] == "Some birds of prey may hunt together"
+    assert m["description"].startswith(p["narration"])
+    assert m["hashtags"] == ["#Birdsofprey", "#Animals"]
+    assert m["sources"][0] in m["description"]
+    assert m["made_for_kids"] is None
+    assert editorial(p)["score"] < 60
+    p["narration"] = "é" * 2600
+    with pytest.raises(ValueError, match="constraints"):
+        metadata(p, {})
+
+
+def test_rights_reject_missing_link():
+    with pytest.raises(ValueError, match="URL"):
+        rights(
+            dict(
+                license_status="verified",
+                license_name="CC BY 2.0",
+                license_url=None,
+                creator="A",
+                source_page_url="https://example.org/art",
+                attribution_text="A",
+            )
+        )
+
+
+def test_actual_thumbnail_size_and_invalid_input(tmp_path):
+    path = tmp_path / "photo.png"
+    Image.new("RGB", (500, 300), "#245555").save(path)
+    cover = tmp_path / "cover.jpg"
+    plate(path, "Two words", 0, cover)
+    with Image.open(cover) as im:
+        assert im.size == (1080, 1920)
+    with pytest.raises(ValueError, match="safe area"):
+        plate(path, "Unbroken" * 100, 1, cover)
+    Image.new("RGB", (32, 32)).save(path)
+    with pytest.raises(ValueError, match="too small"):
+        plate(path, "Small", 2, cover)
+
+
+def test_protect_published_alias():
+    class State:
+        def query(self, _):
+            return [
+                dict(
+                    topic_id="another",
+                    status="pending",
+                    state="published",
+                    payload='{"video":{"sha256":"abc"}}',
+                )
+            ]
+
+    with pytest.raises(ValueError, match="already published"):
+        exclude_published(State(), "topic", "abc")
+    exclude_published(State(), "topic", "def")
