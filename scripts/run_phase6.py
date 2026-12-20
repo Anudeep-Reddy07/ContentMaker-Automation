@@ -7,6 +7,7 @@ import os
 import re
 import resource
 import shutil
+import subprocess
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -125,7 +126,7 @@ def plate(path, subject, layout, target):
     )
 
 
-def metadata(p, credits, budget=85):
+def metadata(p, credits, budget=85, concise=False):
     brief = p["brief"]
     subject = brief["topic"]["primary_subject"]
     category = brief["topic"]["category"]
@@ -164,7 +165,7 @@ def metadata(p, credits, budget=85):
     # Use contiguous approved narration for context and preserve all qualifiers.
     description = "\n\n".join(
         [
-            p["narration"],
+            " ".join(s["text"] for s in p["script"]["segments"][:2]) if concise else p["narration"],
             "Source\n" + "\n".join(sources),
             "Image credits\n" + "\n".join(credit_lines) + "\n" + TRANSFORM,
             " ".join(hashtags),
@@ -203,6 +204,12 @@ def editorial(p):
     if len(set(sets)) == 1 and len(sets) >= 3 and p["estimated_seconds"] < 15:
         warnings.append("Very compact delivery leaves little room for a distinct payoff.")
         score -= 8
+    if re.match(r"(did you know|you won.t believe|here are)", segments[0]["text"], re.I):
+        warnings.append("Generic hook")
+        score -= 10
+    if len(sets) > 1 and len(set(sets)) > 1 and sets[-1] == sets[0]:
+        warnings.append("Closing claim repeats the hook. Check for an additional payoff.")
+        score -= 10
     return dict(score=score, kind="editorial heuristic", warnings=warnings)
 
 
@@ -249,7 +256,10 @@ def validate(out, video, audio, db):
         or pkg["video_digest"] != digest(v)
     ):
         raise ValueError("stale release decision")
-    if pkg["metadata"] != metadata(p, pkg["credits"]) or sha(out / "short.mp4") != v["sha256"]:
+    if (
+        pkg["metadata"] != metadata(p, pkg["credits"], concise=pkg.get("copy_version") == 2)
+        or sha(out / "short.mp4") != v["sha256"]
+    ):
         raise ValueError("altered metadata or video")
     for item in pkg["thumbnails"]:
         if sha(out / item["file"]) != item["sha256"]:
@@ -268,12 +278,41 @@ def build(video, audio, media, out, db, source_run, policy):
         credits = {}
         candidates = []
         images = []
+        times = {}
         for mid in used:
             m = p["brief"]["media"][mid]
             path = media_path(media, m)
             credits[mid] = rights(m)
             if m["media_type"] == "image":
                 images.append((mid, path))
+            elif m["media_type"] == "video":
+                still = out / f"frame-{len(images)}.jpg"
+                times[mid] = next(
+                    (
+                        part["local_start"] + part["duration"] / 2
+                        for part in v.get("selections", [])
+                        if part["media_id"] == mid
+                    ),
+                    0.5,
+                )
+                subprocess.run(
+                    [
+                        "ffmpeg",
+                        "-v",
+                        "error",
+                        "-y",
+                        "-ss",
+                        str(times[mid]),
+                        "-i",
+                        str(path),
+                        "-frames:v",
+                        "1",
+                        str(still),
+                    ],
+                    check=True,
+                    timeout=30,
+                )
+                images.append((mid, still))
         if not images:
             raise ValueError("no eligible thumbnail photograph; review required")
         for layout in range(3):
@@ -285,6 +324,7 @@ def build(video, audio, media, out, db, source_run, policy):
                     file=file,
                     media_id=mid,
                     label=subject,
+                    source_seconds=times.get(mid),
                     layout=["portrait", "heading above photograph", "color field"][layout],
                     score=score,
                     sha256=sha(out / file),
@@ -296,7 +336,7 @@ def build(video, audio, media, out, db, source_run, policy):
             with Image.open(out / c["file"]) as im:
                 sheet.paste(im.resize((180, 320), Image.Resampling.LANCZOS), (180 * i, 0))
         sheet.save(out / "thumbnail-preview.jpg", quality=94)
-        meta = metadata(p, credits)
+        meta = metadata(p, credits, concise=True)
         review = editorial(p)
         state = (
             "release_deferred"
@@ -305,6 +345,7 @@ def build(video, audio, media, out, db, source_run, policy):
         )
         package = dict(
             schema_version=1,
+            copy_version=2,
             topic_id=topic,
             release_id=digest([topic, v["sha256"]]),
             duplicate_key=v["sha256"],

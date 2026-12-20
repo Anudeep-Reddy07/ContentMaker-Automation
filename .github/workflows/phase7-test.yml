@@ -64,6 +64,8 @@ jobs:
           YT_APPROVAL: ${{ inputs.approval }}
           YT_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
           YT_APPROVERS: ${{ vars.YT_APPROVERS }}
+          YT_SLOTS: ${{ vars.YT_SLOTS }}
+          YT_PUBLIC_ENABLED: ${{ vars.YT_PUBLIC_ENABLED }}
           YT_POLICY: ${{ vars.YT_POLICY }}
           YT_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}

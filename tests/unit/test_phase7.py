@@ -151,3 +151,76 @@ def test_durable_reservation_and_reconciliation(tmp_path):
     restore_state(fresh, tmp_path / "state.json")
     with pytest.raises(PublicationError, match="requires_reconciliation"):
         execute(PKG, tmp_path, fresh, Remote(), "private_stage", d, digest(d), env, {}, save)
+
+
+def test_owner_is_bound_to_repository_and_public_disabled():
+    env = {
+        **ENV,
+        "YT_APPROVERS": "",
+        "GITHUB_REPOSITORY_OWNER": "owner",
+        "GITHUB_REPOSITORY": "owner/ContentMaker-Automation",
+    }
+    d = decision(PKG, "private_stage", "UC", CHOICES)
+    assert authorize(PKG, d, "owner", digest(d), env) == "explicit_dispatch"
+    with pytest.raises(PublicationError):
+        authorize(PKG, d, "collaborator", digest(d), env)
+    d = decision(PKG, "publish", "UC", {**CHOICES, "human_review_complete": True})
+    with pytest.raises(PublicationError, match="public_disabled"):
+        authorize(PKG, d, "owner", digest(d), env)
+
+
+def test_status_only_promotion():
+    import json
+
+    def server(r):
+        assert r.method == "PUT" and r.url.params["part"] == "status"
+        payload = json.loads(r.content)
+        assert payload["status"]["embeddable"] is False
+        assert payload["status"]["privacyStatus"] == "public"
+        return httpx.Response(200, json={"id": "existing"})
+
+    api = client(server)
+    remote = dict(
+        id="existing",
+        status=dict(privacyStatus="private", embeddable=False),
+        processingDetails=dict(processingStatus="succeeded"),
+    )
+    api.promote(remote, {"status": {"privacyStatus": "public"}})
+    remote["status"]["privacyStatus"] = "public"
+    with pytest.raises(PublicationError):
+        api.promote(remote, {})
+    assert api.inserts == 0
+
+
+def test_clip_time_respects_analyzed_window():
+    from scripts.run_phase5 import clip_start
+
+    asset = dict(
+        duration=30,
+        analysis_window_seconds=10,
+        frame_evidence=[dict(timestamp_s=8, subject_score=1, semantic_score=1, quality_score=1)],
+    )
+    assert clip_start(asset, 3) == 6.5
+    assert clip_start(asset, 12) == 0
+
+
+def test_auth_check_mapping_and_independence():
+    from pathlib import Path
+
+    import yaml
+
+    jobs = yaml.safe_load(Path(".github/workflows/phase7-test.yml").read_text())["jobs"]
+    auth = str(jobs["authentication"])
+    assert "download" not in auth and "phase2_state" not in auth
+    assert "vars.YOUTUBE_CHANNEL_ID" in auth
+    for field in ("CLIENT_ID", "CLIENT_SECRET", "REFRESH_TOKEN"):
+        assert "secrets.YOUTUBE_" + field in auth
+
+
+def test_slot_rollover_and_daily_limit():
+    from datetime import UTC, datetime
+
+    from scripts.run_phase7 import next_slot
+
+    now = datetime(2030, 1, 2, 12, tzinfo=UTC)
+    assert next_slot({"slots": ["18:30", "20:00"]}, [now], now) == "2030-01-03T13:00:00+00:00"

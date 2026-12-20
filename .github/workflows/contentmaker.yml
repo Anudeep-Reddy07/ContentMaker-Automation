@@ -75,6 +75,7 @@ jobs:
           YT_CHOICES: ${{ inputs.choices }}
           YT_APPROVAL: ${{ inputs.approval }}
           YT_APPROVERS: ${{ vars.YT_APPROVERS }}
+          YT_SLOTS: ${{ vars.YT_SLOTS }}
           YT_PUBLIC_ENABLED: ${{ vars.YT_PUBLIC_ENABLED }}
         run: |
           topic=$(cat outputs/chosen.txt)

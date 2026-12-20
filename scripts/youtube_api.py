@@ -203,6 +203,35 @@ class YouTube:
             raise PublicationError("video_confirmation_unavailable")
         return items[0]
 
+    def promote(self, item, body):
+        current = item["status"]
+        if (
+            current.get("privacyStatus") != "private"
+            or current.get("publishAt")
+            or item["processingDetails"]["processingStatus"] != "succeeded"
+        ):
+            raise PublicationError("promotion_requires_processed_private_video")
+        keep = (
+            "license",
+            "embeddable",
+            "publicStatsViewable",
+            "selfDeclaredMadeForKids",
+            "containsSyntheticMedia",
+        )
+        status = {k: current[k] for k in keep if k in current}
+        status.update(body["status"])
+        # Limit the update to status so localizations and snippet fields survive.
+        response = self.check(
+            self.send(
+                "PUT",
+                API + "videos",
+                params={"part": "status"},
+                json={"id": item["id"], "status": status},
+            )
+        )
+        if response.get("id") != item["id"]:
+            raise PublicationError("promotion_uncertain")
+
     def thumbnail(self, path, video_id):
         if path.stat().st_size > 2 * 1024 * 1024:
             return "thumbnail_manual_required"

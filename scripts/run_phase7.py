@@ -5,8 +5,9 @@ import html
 import json
 import os
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import httpx
 
@@ -29,6 +30,25 @@ def schedule(value):
     if when.tzinfo is None or when <= datetime.now(UTC):
         raise PublicationError("schedule_requires_future_offset_time")
     return when.astimezone(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def next_slot(settings, history, now):
+    zone = ZoneInfo(settings.get("timezone", "Asia/Kolkata"))
+    local = now.astimezone(zone)
+    ready = now + timedelta(minutes=max(1, settings.get("lead_minutes", 30)))
+    spacing = timedelta(minutes=max(0, settings.get("spacing_minutes", 120)))
+    for offset in range(32):
+        date = local.date() + timedelta(days=offset)
+        if sum(t.astimezone(zone).date() == date for t in history) >= settings.get(
+            "daily_limit", 1
+        ):
+            continue
+        for slot in sorted(settings["slots"]):
+            stamp = datetime.strptime(slot, "%H:%M").time()
+            candidate = datetime.combine(date, stamp, zone).astimezone(UTC)
+            if candidate >= ready and all(abs(candidate - t) >= spacing for t in history):
+                return candidate.isoformat()
+    raise PublicationError("no_available_slot")
 
 
 def decision(pkg, mode, channel, choices):
@@ -178,6 +198,28 @@ def execute(pkg, root, db, api, mode, d, ref, env, report, save):
         prior = json.loads(row["payload"]).get("publications", {}).get(key)
         if prior:
             report["upload_receipt"] = prior
+            if (
+                prior["identity"] != op_id
+                and prior.get("video_id")
+                and prior["status"] == "uploaded_private"
+                and mode in {"schedule", "publish"}
+                and prior["parameters"]["package"] == d["package"]
+            ):
+                receipt = prior
+                remote = api.inspect(prior["video_id"], d["channel"])
+                if d["publish_at"]:
+                    schedule(d["publish_at"])
+                receipt["staging"] = dict(prior)
+                receipt.update(
+                    identity=op_id,
+                    parameters=d,
+                    status="promotion_pending",
+                    actor=actor,
+                    approval_digest=digest(d),
+                    run=env.get("GITHUB_RUN_ID"),
+                )
+                persist()
+                api.promote(remote, body)
             if prior["identity"] != op_id or not prior.get("video_id"):
                 raise PublicationError("existing_upload_requires_reconciliation")
             receipt = prior
@@ -293,6 +335,20 @@ def main():
                 if mode in {"dry_run", "auth_check"}
                 else mode
             )
+            if intended == "schedule" and env.get("YT_SLOTS"):
+                history = []
+                for row in db.query("SELECT payload FROM production_status"):
+                    for receipt in json.loads(row["payload"]).get("publications", {}).values():
+                        if receipt.get("status") in {"published", "scheduled"}:
+                            history.append(
+                                datetime.fromisoformat(
+                                    receipt.get("publish_at") or receipt["confirmed_at"]
+                                )
+                            )
+                slot = next_slot(json.loads(env["YT_SLOTS"]), history, datetime.now(UTC))
+                if choices.get("publish_at") and schedule(choices["publish_at"]) != schedule(slot):
+                    raise PublicationError("schedule_outside_next_available_slot")
+                choices["publish_at"] = slot
             d = decision(pkg, intended, env.get("YT_CHANNEL_ID", ""), choices)
             report.update(mode=mode, bytes=(args.root / "short.mp4").stat().st_size)
             execute(

@@ -87,6 +87,14 @@ class Media:
         result = []
         for asset in assets:
             data = asset.model_dump(mode="json", exclude={"thumbnail_b64", "raw", "frames"})
+            if data["media_type"] == "video":
+                data["frame_evidence"] = [
+                    f.model_dump(
+                        include={"timestamp_s", "semantic_score", "subject_score", "quality_score"}
+                    )
+                    for f in asset.frames
+                    if f.is_duplicate_of is None
+                ]
             # Phase 1 establishes subject relevance; it does not establish visual entailment.
             data["claim_mapping"] = [
                 dict(claim_id=c.claim_id, relation="subject_context", verified_fact_depiction=False)

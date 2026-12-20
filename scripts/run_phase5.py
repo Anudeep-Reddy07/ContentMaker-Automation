@@ -122,7 +122,16 @@ def media_path(root, m):
     return path
 
 
-def images(path, media_type, count):
+def clip_start(asset, duration):
+    frames = asset.get("frame_evidence", [])
+    if not frames:
+        return 0.0
+    best = max(frames, key=lambda f: f["subject_score"] + f["semantic_score"] + f["quality_score"])
+    available = asset.get("analysis_window_seconds") or asset.get("duration") or duration
+    return max(0, min(best["timestamp_s"] - duration / 2, available - duration - 0.1))
+
+
+def images(path, media_type, count, offset=0):
     if media_type == "image":
         with Image.open(path) as source:
             im = ImageOps.exif_transpose(source).convert("RGB")
@@ -136,6 +145,8 @@ def images(path, media_type, count):
             "-v",
             "error",
             "-nostdin",
+            "-ss",
+            str(offset),
             "-i",
             str(path),
             "-an",
@@ -246,6 +257,7 @@ def render(source, root, out, db, size, face, color, run_id):
         timeline = intervals(a)
         count = frame(a["duration"])
         refs = []
+        selections = []
         credits = {}
         samples = {0, count - 1, count // 2}
         for scene in a["scenes"]:
@@ -311,7 +323,18 @@ def render(source, root, out, db, size, face, color, run_id):
                     credits[s["media_id"]] = m["attribution_text"]
                     bg = None
                     previous = last
-                    for i, image in enumerate(images(path, m["media_type"], end - start)):
+                    duration = (end - start) / FPS
+                    offset = clip_start(m, duration)
+                    selections.append(
+                        dict(
+                            media_id=s["media_id"],
+                            kind=m["media_type"],
+                            duration=duration,
+                            local_start=offset,
+                            source_start=(m.get("analysis_window_start_s") or 0) + offset,
+                        )
+                    )
+                    for i, image in enumerate(images(path, m["media_type"], end - start, offset)):
                         if bg is None:
                             backdrop = ImageOps.fit(image, (135, 240)).filter(
                                 ImageFilter.GaussianBlur(12)
@@ -379,6 +402,7 @@ def render(source, root, out, db, size, face, color, run_id):
             )
         sheet.save(out / "frames.jpg", quality=92)
         pkg = dict(
+            selections=selections,
             schema_version=VERSION,
             topic_id=topic,
             audio_digest=digest(a),
