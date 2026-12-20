@@ -100,7 +100,15 @@ def authorize(pkg, d, actor, ref, env):
         and d["human_review_complete"] is not True
     ):
         raise PublicationError("human_review_required")
-    if actor in env.get("YT_APPROVERS", "").split(",") and actor and ref == digest(d):
+    if d["mode"] != "private_stage" and env.get("YT_PUBLIC_ENABLED") != "true":
+        raise PublicationError("public_disabled")
+    listed = env.get("YT_APPROVERS", "")
+    owner = bool(
+        actor
+        and actor == env.get("GITHUB_REPOSITORY_OWNER")
+        and env.get("GITHUB_REPOSITORY") == actor + "/ContentMaker-Automation"
+    )
+    if (actor in listed.split(",") if listed else owner) and actor and ref == digest(d):
         return "explicit_dispatch"
     policy = json.loads(env.get("YT_POLICY") or "{}")
     if (

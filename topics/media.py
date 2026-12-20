@@ -37,6 +37,7 @@ class Media:
                         if item.license_status == LicenseStatus.VERIFIED:
                             candidates[item.media_url] = dict(
                                 provider=name,
+                                media_type=getattr(item, "media_type", "unknown"),
                                 candidate_id=item.candidate_id,
                                 license=item.license_name,
                                 title=item.title,
