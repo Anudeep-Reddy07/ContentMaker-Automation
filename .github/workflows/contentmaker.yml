@@ -81,6 +81,8 @@ jobs:
           topic=$(cat outputs/chosen.txt)
           [[ "$topic" =~ ^[a-f0-9]+$ ]]
           uv run --no-sync python -m scripts.run_phase7 outputs/release "outputs/video/$topic" "outputs/phase4/$topic" outputs/publication
+      - if: always() && hashFiles('outputs/research/performance.json') != ''
+        run: uv run --no-sync python -m scripts.production_report
       - uses: actions/upload-artifact@v4
         if: always()
         with:
