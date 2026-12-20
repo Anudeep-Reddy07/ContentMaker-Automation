@@ -195,6 +195,7 @@ class MediaCandidate(BaseModel):
     #: Source-record date/era exactly as reported (never inferred).
     date: str | None = None
     tags: list[str] = Field(default_factory=list)
+    download_location: str | None = None
     media_url: str
     preview_url: str | None = None
     source_page_url: str | None = None

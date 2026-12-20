@@ -59,6 +59,7 @@ jobs:
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           CATEGORY: ${{ inputs.category }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
           uv run --no-sync python -m scripts.setup_models --json --record

@@ -115,6 +115,7 @@ def classify_license(
 
     # Provider-specific blanket licenses that permit commercial reuse.
     for provider_name, family, url_fragment in (
+        ("unsplash license", "unsplash_license", "unsplash.com/license"),
         ("pexels license", "pexels_license", "pexels.com/license"),
         ("pixabay license", "pixabay_license", "pixabay.com/service/license"),
         ("pixabay content license", "pixabay_license", "pixabay.com/service/license"),

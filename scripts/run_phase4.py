@@ -346,14 +346,23 @@ def run(args, p, db, out):
     for s in segments:
         pcm = samples[s["start_sample"] : s["start_sample"] + s["speech_samples"]]
         acoustic = resample_poly(pcm.astype(np.float32) / 32768, 1, 3)
-        for attempt in range(2):
+        vocabulary = sorted(set(re.findall(r"\b[A-Za-z]{9,}\b", s["canonical"])))
+        for attempt in range(3):
             hypotheses, _ = asr.transcribe(
                 acoustic,
                 language="en",
                 word_timestamps=True,
                 condition_on_previous_text=False,
                 beam_size=5,
-                initial_prompt=("Vocabulary: " + p["brief"]["topic"]["primary_subject"] + ".")
+                initial_prompt=(
+                    "Vocabulary: "
+                    + (
+                        p["brief"]["topic"]["primary_subject"]
+                        if attempt == 1
+                        else ", ".join(vocabulary)
+                    )
+                    + "."
+                )
                 if attempt
                 else None,
             )
@@ -372,7 +381,7 @@ def run(args, p, db, out):
                 )
                 break
             except ValueError:
-                if attempt:
+                if attempt == 2 or (attempt == 1 and not vocabulary):
                     raise
         for word in matched:
             word["vocabulary_prompt_used"] = bool(attempt)

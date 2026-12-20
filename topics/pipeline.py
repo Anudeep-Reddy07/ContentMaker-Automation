@@ -357,6 +357,12 @@ class Pipeline:
                         production_status="pending",
                     )
                     self.write(self.path / "topic_packages" / (topic.topic_id + ".json"), package)
+                    with self.store.db.cursor() as cur:
+                        cur.execute(
+                            """UPDATE production_status SET payload=json_set(payload,'$.inventory',json(?))
+                            WHERE topic_id=? AND status='pending'""",
+                            (json.dumps(dict(verified_at=now(), package=package)), topic.topic_id),
+                        )
                     self.selected.append(package)
                 except Exception as exc:
                     self.defer(topic, str(exc))

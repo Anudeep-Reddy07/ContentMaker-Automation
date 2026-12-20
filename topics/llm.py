@@ -203,7 +203,9 @@ class Groq:
                 message = choice.get("message")
                 if not isinstance(message, dict) or not isinstance(message.get("content"), str):
                     raise Deferred("missing completion content", "missing_data")
-                content = message["content"]
+                content = message["content"].strip()
+                if content.startswith(("```json\n", "```\n")) and content.endswith("```"):
+                    content = content.split("\n", 1)[1][:-3].strip()
                 try:
                     parsed = json.loads(content)
                 except (ValueError, TypeError) as exc:

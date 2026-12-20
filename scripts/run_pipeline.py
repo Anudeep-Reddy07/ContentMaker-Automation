@@ -6,11 +6,34 @@ import shutil
 import subprocess
 import sys
 import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from core.config import load_config
 from database.connection import Database
-from scripts.run_phase6 import validate
+from scripts.run_phase6 import rights, validate
+from topics.package import validate_package
+
+
+def inventory(db, research):
+    directory = research / "topic_packages"
+    directory.mkdir(parents=True, exist_ok=True)
+    for row in db.query("""SELECT p.payload FROM production_status p JOIN topics t ON t.topic_id=p.topic_id
+          WHERE p.status='pending' AND t.state='selected' AND json_extract(p.payload,'$.inventory') IS NOT NULL
+          ORDER BY json_extract(p.payload,'$.inventory.verified_at') DESC LIMIT 10"""):
+        item = json.loads(row["payload"])["inventory"]
+        if datetime.fromisoformat(item["verified_at"]) < datetime.now(UTC) - timedelta(days=3):
+            continue
+        package = item["package"]
+        try:
+            validate_package(package)
+            for asset in package["accepted_media"]:
+                rights(asset)
+        except ValueError:
+            continue
+        path = directory / (package["topic"]["topic_id"] + ".json")
+        if not path.exists():
+            path.write_text(json.dumps(package))
 
 
 def main():
@@ -50,13 +73,33 @@ def main():
             "--run-id",
             "research",
         )
+    if os.getenv("CATEGORY", "all") == "all":
+        with Database(load_config().database_path) as db:
+            inventory(db, research)
     if not list(research.glob("topic_packages/*.json")):
         summary["status"] = "NO_SELECTION"
         (root / "pipeline_summary.json").write_text(json.dumps(summary, indent=2))
         raise SystemExit("NO_SELECTION: see research/rejected_topics.json")
     story = root / "phase3" / "story"
     if not list(story.glob("*/production_package.json")):
-        stage("phase3", "--input", research, "--run-id", "story", "--max-packages", 2)
+        metrics = json.loads((research / "performance.json").read_text())["groq"]
+        remaining = 75000 - metrics["charged_or_reserved_tokens"]
+        calls = 37 - metrics["requests"]
+        if remaining < 1000 or calls < 1:
+            raise SystemExit("Shared research and story budget exhausted")
+        stage(
+            "phase3",
+            "--input",
+            research,
+            "--run-id",
+            "story",
+            "--max-packages",
+            3,
+            "--token-budget",
+            min(remaining, 35000),
+            "--request-budget",
+            min(calls, 15),
+        )
     for script in sorted(story.glob("*/production_package.json")):
         ident = script.parent.name
         audio = root / "phase4" / ident

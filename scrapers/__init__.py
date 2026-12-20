@@ -13,6 +13,7 @@ from scrapers.openverse import OpenverseProvider
 from scrapers.pexels import PexelsProvider
 from scrapers.pixabay import PixabayProvider
 from scrapers.smk import SmkProvider
+from scrapers.unsplash import UnsplashProvider
 from scrapers.web_scraper import build_site_providers
 from scrapers.wikimedia import WikimediaProvider
 
@@ -25,6 +26,7 @@ PROVIDER_CLASSES: dict[str, type[BaseProvider]] = {
     "cleveland": ClevelandProvider,
     "smk": SmkProvider,
     "pexels": PexelsProvider,
+    "unsplash": UnsplashProvider,
     "pixabay": PixabayProvider,
 }
 

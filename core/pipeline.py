@@ -790,6 +790,12 @@ class Phase1Pipeline:
             * 1024
         )
         try:
+            if candidate.provider == "unsplash":
+                from scrapers.unsplash import register_download
+
+                await register_download(
+                    self._client, candidate, self.config.providers.providers["unsplash"].api_key
+                )
             result = await self._downloader.download(
                 url or candidate.media_url,
                 media_type=candidate.media_type,
