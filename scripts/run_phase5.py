@@ -127,6 +127,11 @@ def clip_start(asset, duration):
     if not frames:
         return 0.0
     best = max(frames, key=lambda f: f["subject_score"] + f["semantic_score"] + f["quality_score"])
+    if asset.get("clip_window"):
+        start, length = asset["clip_window"]
+        if duration > length:
+            raise ValueError("scene longer than visually verified clip")
+        return max(start, min(best["timestamp_s"] - duration / 2, start + length - duration))
     available = asset.get("analysis_window_seconds") or asset.get("duration") or duration
     return max(0, min(best["timestamp_s"] - duration / 2, available - duration - 0.1))
 

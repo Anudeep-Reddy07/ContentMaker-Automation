@@ -907,6 +907,19 @@ class Phase1Pipeline:
             path = Path(candidate.local_path)  # type: ignore[arg-type]
             duration = candidate.duration or 0.0
             timestamps = sample_timestamps(duration, frames_per_video)
+            windows = []
+            if (
+                duration >= 30
+                and frames_per_video >= 4
+                and self.options.run_id
+                and "/media/" in self.options.run_id
+            ):
+                windows = [duration * 0.1, duration * 0.55]
+                timestamps = [
+                    round(start + t, 3)
+                    for start in windows
+                    for t in sample_timestamps(12, frames_per_video)
+                ]
             frame_dir = self.temp_dir / f"frames-{candidate.candidate_id}"
             extracted = extract_frames(
                 path,
@@ -942,6 +955,13 @@ class Phase1Pipeline:
                 except (MediaValidationError, ValueError) as exc:
                     logger.debug("frame scoring failed for %s: %s", candidate.candidate_id, exc)
                     continue
+                if (
+                    windows
+                    and frame.timestamp_s >= windows[1]
+                    and seen_hashes
+                    and seen_hashes[-1][1] < windows[1]
+                ):
+                    seen_hashes.clear()
                 frame_hash = phash_image(frame.path)
                 duplicate_of = None
                 if frame_hash:
@@ -979,6 +999,25 @@ class Phase1Pipeline:
                 )
                 continue
 
+            if windows:
+                eligible = []
+                for start in windows:
+                    group = [f for f in frame_analyses if start <= f.timestamp_s <= start + 12]
+                    unique = [f for f in group if f.is_duplicate_of is None]
+                    if len(group) != frames_per_video or len(unique) < 3:
+                        continue
+                    weakest = min(
+                        f.subject_score + f.semantic_score + f.quality_score for f in group
+                    )
+                    eligible.append((weakest, start, group))
+                if not eligible:
+                    candidate.validation_status = ValidationStatus.INVALID
+                    candidate.add_rejection(
+                        RejectionReason.CORRUPTED_MEDIA, "insufficient distinct samples within clip"
+                    )
+                    continue
+                _, start, frame_analyses = max(eligible, key=lambda row: row[0])
+                candidate.clip_window = (start, 12.0)
             distinct = [f for f in frame_analyses if f.is_duplicate_of is None] or frame_analyses
             aggregate: VideoAggregate | None = self._ranker.aggregate_video(distinct)
             if aggregate is None:

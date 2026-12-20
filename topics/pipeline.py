@@ -289,14 +289,16 @@ class Pipeline:
                     }
                 )
                 assets = scores["preflight"]
-                return (
-                    0.25 * min(depth / 4, 1)
-                    + 0.25 * min(assets["eligible_estimate"] / 6, 1)
-                    + 0.2 * assessment.short_form
-                    + 0.15 * assessment.curiosity
-                    + 0.05 * assessment.novelty
-                    + 0.1
-                    * any(c.get("media_type") == "video" for c in assets.get("candidates", []))
+                values = (
+                    min(depth / 4, 1),
+                    min(assets["eligible_estimate"] / 6, 1),
+                    assessment.short_form,
+                    assessment.curiosity,
+                    assessment.novelty,
+                    any(c.get("media_type") == "video" for c in assets.get("candidates", [])),
+                )
+                return sum(
+                    w * x for w, x in zip(self.settings.production_weights, values, strict=True)
                 )
 
             ready.sort(key=production_rank, reverse=True)

@@ -51,6 +51,14 @@ class Settings(Model):
     research_timeout_s: int = Field(default=240, ge=30, le=600)
     min_short_form: float = Field(default=0.6, ge=0, le=1)
     semantic_duplicate_threshold: float = Field(default=0.96, ge=0, le=1)
+    production_weights: tuple[float, float, float, float, float, float] = (
+        0.25,
+        0.25,
+        0.2,
+        0.15,
+        0.05,
+        0.1,
+    )
     weights: dict[str, float] = Field(
         default_factory=lambda: dict(
             curiosity=0.3, media=0.3, reliability=0.2, short_form=0.15, novelty=0.05
