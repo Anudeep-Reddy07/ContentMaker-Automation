@@ -36,7 +36,6 @@ class PexelsProvider(BaseProvider):
                 "query": query,
                 "per_page": str(min(max(limit, 1), 30)),
                 "page": "1",
-                "orientation": "landscape",
             }
             payload = await self._get_json(
                 f"{self.cfg.base_url}{endpoint}", params, headers=headers
@@ -50,6 +49,10 @@ class PexelsProvider(BaseProvider):
                 )
                 if candidate is not None:
                     results.append(candidate)
+        if media_type is None:
+            photos = [c for c in results if c.media_type == MediaType.IMAGE]
+            videos = [c for c in results if c.media_type == MediaType.VIDEO]
+            results = [pool[i] for i in range(limit) for pool in (videos, photos) if i < len(pool)]
         return results[:limit]
 
     def _parse_photo(self, item: dict[str, Any], query: str) -> MediaCandidate | None:

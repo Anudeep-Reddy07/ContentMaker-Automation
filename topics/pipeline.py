@@ -278,7 +278,28 @@ class Pipeline:
                     self.defer(topic, str(exc))
                 finally:
                     self.checkpoint()
-            ready.sort(key=lambda item: item[3]["total"], reverse=True)
+
+            def production_rank(item):
+                _, assessment, evidence, scores = item
+                depth = len(
+                    {
+                        c.text.casefold()
+                        for c in evidence.claims
+                        if c.verification_status == "Supported"
+                    }
+                )
+                assets = scores["preflight"]
+                return (
+                    0.25 * min(depth / 4, 1)
+                    + 0.25 * min(assets["eligible_estimate"] / 6, 1)
+                    + 0.2 * assessment.short_form
+                    + 0.15 * assessment.curiosity
+                    + 0.05 * assessment.novelty
+                    + 0.1
+                    * any(c.get("media_type") == "video" for c in assets.get("candidates", []))
+                )
+
+            ready.sort(key=production_rank, reverse=True)
             for topic, assessment, research, scores in ready:
                 if (
                     self.full_runs >= self.settings.media_budget

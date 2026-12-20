@@ -3,6 +3,7 @@
 import hashlib
 import html
 import json
+import re
 import resource
 import sys
 import time
@@ -46,6 +47,32 @@ def write(path, value):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2))
     temporary.replace(path)
+
+
+def faithful_revision(draft, claims, failures):
+    """Use reviewed propositions for rejected fields only. All changes return to review."""
+    revised = draft.model_copy(deep=True)
+    changed = False
+    for segment in revised.segments:
+        if segment.segment_id not in failures or not segment.claim_ids:
+            continue
+        text = " ".join(claims[key]["text"] for key in segment.claim_ids)
+        if text != segment.text and len(text) <= 500:
+            segment.text = text
+            if segment is revised.segments[0]:
+                for hook in revised.hooks:
+                    if hook.hook_id == revised.selected_hook_id:
+                        hook.text = text
+            changed = True
+    if "angle" in failures:
+        central = next(
+            (c["text"] for c in claims.values() if c.get("central")),
+            next(iter(claims.values()))["text"],
+        )
+        if len(central) <= 250 and central != draft.angle:
+            revised.angle = central
+            changed = True
+    return revised if changed else None
 
 
 class Pipeline:
@@ -176,6 +203,16 @@ class Pipeline:
             write(self.output / "content_brief.json", content)
             payload = compact(content)
             draft = await self.call("draft", DRAFT_PROMPT, payload, Draft)
+            failures = set()
+            for key, value in list(self.saved.items()):
+                if key.startswith("review_") and isinstance(value, dict):
+                    failures.update(
+                        d["assertion_id"]
+                        for d in value.get("decisions", [])
+                        if d.get("supported") is False
+                    )
+            if failures:
+                draft = faithful_revision(draft, content["claims"], failures) or draft
             quality = None
             visual_feedback = ""
             for revision in range(self.settings.revisions + 1):
@@ -291,6 +328,12 @@ class Pipeline:
                     if revision == self.settings.revisions:
                         raise
                     self.revisions += 1
+                    if str(exc).startswith("unsupported factual assertion"):
+                        failed = set(re.findall(r"(?:^|; |assertion: )(S[0-9]+|angle):", str(exc)))
+                        corrected = faithful_revision(draft, content["claims"], failed)
+                        if corrected:
+                            draft = corrected
+                            continue
                     if "changed qualifier" in str(exc) or "broadened subject" in str(exc):
                         changed = False
                         for segment in draft.segments:
