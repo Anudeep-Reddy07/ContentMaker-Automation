@@ -47,6 +47,11 @@ class WikimediaProvider(BaseProvider):
         # Commons search is text ranked; without a filetype clause a video query
         # returns mostly still images which are then filtered out, so video
         # retrieval effectively returned nothing (found in Phase 1.1).
+        if media_type is None and limit >= 2:
+            # Reserve an explicit video query even when still images fill the first page.
+            videos = await self.search(query, limit=max(1, limit // 3), media_type=MediaType.VIDEO)
+            photos = await self.search(query, limit=limit - len(videos), media_type=MediaType.IMAGE)
+            return videos + photos
         search_terms = query
         if media_type == MediaType.VIDEO:
             search_terms = f"{query} filetype:video"

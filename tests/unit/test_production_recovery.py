@@ -1,0 +1,70 @@
+from types import SimpleNamespace
+
+import pytest
+
+from core.schemas import MediaType
+from scrapers.pexels import PexelsProvider
+from scrapers.unsplash import register_download
+from storytelling.models import Draft
+from storytelling.pipeline import faithful_revision
+
+
+def test_rejected_scope_changes_only_failed_fields():
+    draft = Draft.model_validate(
+        dict(
+            title="Which animals hunt?",
+            angle="All birds hunt",
+            structure="compact",
+            hooks=[
+                dict(
+                    hook_id=f"H{i}", text="Which animals hunt?", claim_ids=["C1"], style="question"
+                )
+                for i in range(3)
+            ],
+            selected_hook_id="H0",
+            segments=[
+                dict(segment_id="S1", text="Which animals hunt?", factual=True, claim_ids=["C1"]),
+                dict(
+                    segment_id="S2",
+                    text="Birds use the same technique.",
+                    factual=True,
+                    claim_ids=["C1"],
+                ),
+            ],
+            voice="curious",
+        )
+    )
+    claim = "Some birds of prey may use a similar technique."
+    corrected = faithful_revision(draft, {"C1": {"text": claim}}, {"S2", "angle"})
+    assert corrected.segments[1].text == corrected.angle == claim
+    assert corrected.segments[0] == draft.segments[0]
+    assert draft.angle == "All birds hunt"
+
+
+async def test_mixed_pexels_page_reserves_footage(monkeypatch):
+    provider = object.__new__(PexelsProvider)
+    provider.cfg = SimpleNamespace(api_key="fixture", base_url="https://example.org")
+
+    async def page(*args, **kwargs):
+        return {"photos": [1, 2], "videos": [3, 4]}
+
+    monkeypatch.setattr(provider, "_get_json", page)
+    monkeypatch.setattr(
+        provider, "_parse_photo", lambda *_: SimpleNamespace(media_type=MediaType.IMAGE)
+    )
+    monkeypatch.setattr(
+        provider, "_parse_video", lambda *_: SimpleNamespace(media_type=MediaType.VIDEO)
+    )
+    assert {i.media_type for i in await provider.search("fish", limit=2)} == {
+        MediaType.IMAGE,
+        MediaType.VIDEO,
+    }
+
+
+async def test_tracking_rejects_offsite_location():
+    with pytest.raises(ValueError, match="tracking"):
+        await register_download(
+            None,
+            SimpleNamespace(download_location="https://example.org/photos/a/download"),
+            "fixture",
+        )
