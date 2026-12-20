@@ -163,7 +163,7 @@ class Groq:
                         delay = max(0, float(response.headers.get("retry-after", "2")))
                     except ValueError:
                         delay = 2
-                    retry = delay <= 20
+                    retry = delay <= 60
                     raise Deferred("HTTP 429; retry-after=" + str(delay), "rate_limit")
                 if response.status_code >= 400:
                     retry = response.status_code >= 500
@@ -238,7 +238,7 @@ class Groq:
             event["detail"] = str(last)
             if not retry or attempt == 2:
                 raise last
-            await asyncio.sleep(min(delay, 20))
+            await asyncio.sleep(min(delay, 60))
         raise last
 
     def metrics(self):
