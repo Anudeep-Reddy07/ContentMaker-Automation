@@ -87,7 +87,18 @@ class YouTube:
             "https://oauth2.googleapis.com/token",
             data={**credentials, "grant_type": "refresh_token"},
         )
-        token = self.check(r).get("access_token")
+        if r.status_code in (400, 401):
+            code = data(r).get("error")
+            raise PublicationError(
+                code if code in ("invalid_client", "invalid_grant") else "oauth_denied"
+            )
+        response = self.check(r)
+        self.scopes = [
+            s
+            for s in response.get("scope", "").split()
+            if s.startswith("https://www.googleapis.com/auth/")
+        ]
+        token = response.get("access_token")
         if not isinstance(token, str) or not token:
             raise PublicationError("oauth_refresh_failed")
         self.token = token

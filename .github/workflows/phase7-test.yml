@@ -15,8 +15,26 @@ concurrency:
   group: phase2-persistent-state
   cancel-in-progress: false
 jobs:
+  authentication:
+    if: inputs.mode == 'auth_check' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run --no-project --python 3.12 --with httpx==0.28.1 python -m scripts.auth_check
+        env:
+          YT_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          YT_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authentication
+          path: authentication_report.json
   publication:
-    if: github.ref == 'refs/heads/main'
+    if: inputs.mode != 'auth_check' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -44,12 +62,12 @@ jobs:
           YT_MODE: ${{ inputs.mode }}
           YT_CHOICES: ${{ inputs.choices }}
           YT_APPROVAL: ${{ inputs.approval }}
-          YT_CHANNEL_ID: ${{ vars.YT_CHANNEL_ID }}
+          YT_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
           YT_APPROVERS: ${{ vars.YT_APPROVERS }}
           YT_POLICY: ${{ vars.YT_POLICY }}
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           root=$(find data/phase7/release -name publishing_package.json -print -quit)
           video=$(find data/phase7/video -name video_package.json -print -quit)
