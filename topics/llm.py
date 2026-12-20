@@ -101,7 +101,8 @@ class Groq:
         )
         feedback = ""
         last = None
-        for attempt in range(3):
+        repaired = False
+        for attempt in range(4):
             reservation = len((system + user + feedback).encode()) + cap + 256
             if (
                 self.requests >= self.settings.request_budget
@@ -172,7 +173,8 @@ class Groq:
                         detail.get("code") if isinstance(detail, dict) else None
                     )
                     if event["provider_code"] == "json_validate_failed":
-                        retry = attempt == 0
+                        retry = not repaired
+                        repaired = True
                         failed = detail.get("failed_generation")
                         event["failure_shape"] = dict(
                             finish_reason=None,
@@ -205,7 +207,8 @@ class Groq:
                 try:
                     parsed = json.loads(content)
                 except (ValueError, TypeError) as exc:
-                    retry = attempt == 0
+                    retry = not repaired
+                    repaired = True
                     event["invalid_content_length"] = len(content)
                     feedback = "\nReturn valid JSON without markdown."
                     raise Deferred("completion is not valid JSON", "json") from exc
@@ -236,7 +239,9 @@ class Groq:
                 last = exc
             event["outcome"] = last.code
             event["detail"] = str(last)
-            if not retry or attempt == 2:
+            if not retry or (
+                attempt >= 2 and not (attempt == 2 and repaired and last.code == "json")
+            ):
                 raise last
             await asyncio.sleep(min(delay, 60))
         raise last

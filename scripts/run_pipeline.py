@@ -50,6 +50,10 @@ def main():
             "--run-id",
             "research",
         )
+    if not list(research.glob("topic_packages/*.json")):
+        summary["status"] = "NO_SELECTION"
+        (root / "pipeline_summary.json").write_text(json.dumps(summary, indent=2))
+        raise SystemExit("NO_SELECTION: see research/rejected_topics.json")
     story = root / "phase3" / "story"
     if not list(story.glob("*/production_package.json")):
         stage("phase3", "--input", research, "--run-id", "story", "--max-packages", 2)
