@@ -16,6 +16,21 @@
         "payload": "{\"fingerprint\": \"823118796e406551b138bb9deff171ea6f8c0d1c88585453b9c584362961db2e\", \"status\": \"script_deferred\", \"updated_at\": \"2026-12-20T18:08:58.411209+00:00\", \"stage\": \"review_2\", \"enriched\": [{\"text\": \"Dinoflagellates include bioluminescent forms that were historically called \\\"fire algae\\\".\", \"central\": true, \"risk\": \"ordinary\", \"supporting\": [{\"url\": \"https://en.wikipedia.org/wiki/Dinoflagellate\", \"excerpt\": \"Botanists treated them as a division of algae, named Pyrrophyta or Pyrrhophyta (\\\"fire algae\\\"; Greek pyrr(h)os, fire) after the bioluminescent forms, or Dinophyta.\"}], \"contradictory\": [], \"claim_id\": \"319ce4273e7132519704ecb1\", \"verification_status\": \"Supported\", \"confidence\": \"high\", \"publication_dates\": {\"https://en.wikipedia.org/wiki/Dinoflagellate\": \"2001-03-25\"}, \"policy_explanation\": \"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\", \"source_tiers\": {\"https://en.wikipedia.org/wiki/Dinoflagellate\": 2}, \"independent_sources\": 1}, {\"text\": \"The formation of thecal plates in dinoflagellates has been studied in detail through ultrastructural studies.\", \"central\": true, \"risk\": \"ordinary\", \"supporting\": [{\"url\": \"https://en.wikipedia.org/wiki/Dinoflagellate\", \"excerpt\": \"The formation of thecal plates has been studied in detail through ultrastructural studies.[22]\"}], \"contradictory\": [], \"claim_id\": \"c3c9c02c6997572fd345af36\", \"verification_status\": \"Supported\", \"confidence\": \"high\", \"publication_dates\": {\"https://en.wikipedia.org/wiki/Dinoflagellate\": \"2001-03-25\"}, \"policy_explanation\": \"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\", \"source_tiers\": {\"https://en.wikipedia.org/wiki/Dinoflagellate\": 2}, \"independent_sources\": 1}, {\"text\": \"Dinoflagellates were historically classified as the division Pyrrophyta or Pyrrhophyta, named after the bioluminescent \\\"fire algae\\\".\", \"central\": false, \"risk\": \"ordinary\", \"supporting\": [{\"url\": \"https://en.wikipedia.org/wiki/Dinoflagellate\", \"excerpt\": \"Botanists treated them as a division of algae, named Pyrrophyta or Pyrrhophyta (\\\"fire algae\\\"; Greek pyrr(h)os, fire) after the bioluminescent forms, or Dinophyta.\"}], \"contradictory\": [], \"claim_id\": \"ffbc30ebd882c5c9e344a595\", \"verification_status\": \"Supported\", \"confidence\": \"high\", \"publication_dates\": {\"https://en.wikipedia.org/wiki/Dinoflagellate\": \"2001-03-25\"}, \"policy_explanation\": \"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\", \"source_tiers\": {\"https://en.wikipedia.org/wiki/Dinoflagellate\": 2}, \"independent_sources\": 1}], \"bindings\": {\"draft\": \"fe861d0a345f07d4b95dedfde145cd1186e546ca1faae70fd72cbae9f41c2387\", \"visuals_0\": \"6265a4e69884a4feaa267c47981f50bf4a713199820941a8f8d3d7b139963b8a\", \"review_0\": \"6b8bccdf83a6eafb9c12a976b092bda45699d9ca0709483f2c2aebfeab8d87da\", \"visuals_1\": \"b7c69c4c6100ebd11decfa534cacfdebcb1f04045f386be0c708ef08df12f4bf\", \"review_1\": \"6b8bccdf83a6eafb9c12a976b092bda45699d9ca0709483f2c2aebfeab8d87da\", \"visuals_2\": \"b7c69c4c6100ebd11decfa534cacfdebcb1f04045f386be0c708ef08df12f4bf\", \"review_2\": \"6b8bccdf83a6eafb9c12a976b092bda45699d9ca0709483f2c2aebfeab8d87da\"}, \"draft\": {\"title\": \"Fire Algae Explained\", \"angle\": \"Dinoflagellates are bioluminescent algae historically called fire algae.\", \"structure\": \"compact\", \"hooks\": [{\"hook_id\": \"H1\", \"text\": \"What are fire algae?\", \"claim_ids\": [\"C1\", \"C3\"], \"style\": \"question\"}, {\"hook_id\": \"H2\", \"text\": \"Why do fire algae glow?\", \"claim_ids\": [\"C1\"], \"style\": \"question\"}, {\"hook_id\": \"H3\", \"text\": \"What makes fire algae light?\", \"claim_ids\": [\"C1\"], \"style\": \"question\"}], \"selected_hook_id\": \"H1\", \"segments\": [{\"segment_id\": \"S1\", \"text\": \"What are fire algae?\", \"claim_ids\": [\"C1\", \"C3\"], \"factual\": true}, {\"segment_id\": \"S2\", \"text\": \"They are dinoflagellates, a group of single\\u2011cell organisms that produce light.\", \"claim_ids\": [\"C1\", \"C3\"], \"factual\": true}, {\"segment_id\": \"S3\", \"text\": \"Scientists have studied the formation of their thecal plates in detail.\", \"claim_ids\": [\"C2\"], \"factual\": true}], \"voice\": \"curious\", \"pronunciation_hints\": {}}, \"visuals_0\": {\"scenes\": [{\"segment_id\": \"S1\", \"media_id\": \"M1\", \"purpose\": \"Explain what fire algae are.\", \"framing\": \"contain\", \"motion\": \"push_in\", \"transition\": \"cut\", \"emphasis_words\": [\"fire\", \"algae\"]}, {\"segment_id\": \"S2\", \"media_id\": \"M2\", \"purpose\": \"Describe dinoflagellates and bioluminescence.\", \"framing\": \"contain\", \"motion\": \"none\", \"transition\": \"cut\", \"emphasis_words\": [\"dinoflagellates\", \"light\"]}, {\"segment_id\": \"S3\", \"media_id\": \"M3\", \"purpose\": \"Discuss research on thecal plates.\", \"framing\": \"contain\", \"motion\": \"none\", \"transition\": \"cut\", \"emphasis_words\": [\"thecal\", \"plates\"]}]}, \"review_0\": {\"decisions\": [{\"assertion_id\": \"title\", \"supported\": false, \"reason\": \"Title is not a factual claim; no claim text supports it.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"angle\", \"supported\": true, \"reason\": \"Matches claim C1: dinoflagellates include bioluminescent forms historically called \\\"fire algae\\\".\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H1\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H2\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H3\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S1\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S2\", \"supported\": true, \"reason\": \"Matches claim C1: dinoflagellates produce light.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S3\", \"supported\": true, \"reason\": \"Matches claim C2: thecal plates studied in detail.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"C1\", \"supported\": true, \"reason\": \"Self\\u2011evidence from claim text.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"C2\", \"supported\": true, \"reason\": \"Self\\u2011evidence from claim text.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"C3\", \"supported\": true, \"reason\": \"Self\\u2011evidence from claim text.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS1\", \"supported\": false, \"reason\": \"Visual context statement, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS2\", \"supported\": false, \"reason\": \"Visual context statement, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS3\", \"supported\": false, \"reason\": \"Visual context statement, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}], \"scores\": {\"hook\": 0.8, \"continuity\": 0.7, \"retention\": 0.6, \"naturalness\": 0.9, \"visual\": 0.5, \"payoff\": 0.4, \"originality\": 0.7}, \"issues\": []}, \"visuals_1\": {\"scenes\": [{\"segment_id\": \"S1\", \"media_id\": \"M1\", \"purpose\": \"Show image of fire algae\", \"framing\": \"contain\", \"motion\": \"push_in\", \"transition\": \"cut\", \"emphasis_words\": [\"fire\", \"algae\"]}, {\"segment_id\": \"S2\", \"media_id\": \"M2\", \"purpose\": \"Show image of dinoflagellates\", \"framing\": \"contain\", \"motion\": \"none\", \"transition\": \"cut\", \"emphasis_words\": [\"dinoflagellates\", \"light\"]}, {\"segment_id\": \"S3\", \"media_id\": \"M3\", \"purpose\": \"Show image of thecal plates\", \"framing\": \"contain\", \"motion\": \"none\", \"transition\": \"cut\", \"emphasis_words\": [\"scientists\", \"thecal\"]}]}, \"review_1\": {\"decisions\": [{\"assertion_id\": \"title\", \"supported\": false, \"reason\": \"Title is not a factual claim; no claim text supports it.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"angle\", \"supported\": true, \"reason\": \"Matches claim C1: dinoflagellates include bioluminescent forms historically called \\\"fire algae\\\".\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H1\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H2\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H3\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S1\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S2\", \"supported\": true, \"reason\": \"Matches claim C1: dinoflagellates produce light.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S3\", \"supported\": true, \"reason\": \"Matches claim C2: thecal plates studied in detail.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"C1\", \"supported\": true, \"reason\": \"Self\\u2011evidence from claim text.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"C2\", \"supported\": true, \"reason\": \"Self\\u2011evidence from claim text.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"C3\", \"supported\": true, \"reason\": \"Self\\u2011evidence from claim text.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS1\", \"supported\": false, \"reason\": \"Visual context statement, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS2\", \"supported\": false, \"reason\": \"Visual context statement, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS3\", \"supported\": false, \"reason\": \"Visual context statement, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}], \"scores\": {\"hook\": 0.8, \"continuity\": 0.7, \"retention\": 0.6, \"naturalness\": 0.9, \"visual\": 0.5, \"payoff\": 0.4, \"originality\": 0.7}, \"issues\": []}, \"visuals_2\": {\"scenes\": [{\"segment_id\": \"S1\", \"media_id\": \"M1\", \"purpose\": \"Show image of fire algae\", \"framing\": \"contain\", \"motion\": \"push_in\", \"transition\": \"cut\", \"emphasis_words\": [\"fire\", \"algae\"]}, {\"segment_id\": \"S2\", \"media_id\": \"M2\", \"purpose\": \"Show image of dinoflagellates\", \"framing\": \"contain\", \"motion\": \"none\", \"transition\": \"cut\", \"emphasis_words\": [\"dinoflagellates\", \"light\"]}, {\"segment_id\": \"S3\", \"media_id\": \"M3\", \"purpose\": \"Show image of thecal plates\", \"framing\": \"contain\", \"motion\": \"none\", \"transition\": \"cut\", \"emphasis_words\": [\"scientists\", \"thecal\"]}]}, \"review_2\": {\"decisions\": [{\"assertion_id\": \"title\", \"supported\": false, \"reason\": \"Title is not a factual claim; no claim text supports it.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"angle\", \"supported\": true, \"reason\": \"Matches claim C1: dinoflagellates include bioluminescent forms historically called \\\"fire algae\\\".\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H1\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H2\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H3\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S1\", \"supported\": false, \"reason\": \"Question, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S2\", \"supported\": true, \"reason\": \"Matches claim C1: dinoflagellates produce light.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S3\", \"supported\": true, \"reason\": \"Matches claim C2: thecal plates studied in detail.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"C1\", \"supported\": true, \"reason\": \"Self\\u2011evidence from claim text.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"C2\", \"supported\": true, \"reason\": \"Self\\u2011evidence from claim text.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"C3\", \"supported\": true, \"reason\": \"Self\\u2011evidence from claim text.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS1\", \"supported\": false, \"reason\": \"Visual context statement, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS2\", \"supported\": false, \"reason\": \"Visual context statement, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS3\", \"supported\": false, \"reason\": \"Visual context statement, not a factual claim.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}], \"scores\": {\"hook\": 0.8, \"continuity\": 0.7, \"retention\": 0.6, \"naturalness\": 0.9, \"visual\": 0.5, \"payoff\": 0.4, \"originality\": 0.7}, \"issues\": []}}",
         "status": "script_deferred",
         "topic_id": "c1c9f435f8e29b88386930e9"
+      },
+      {
+        "payload": "{}",
+        "status": "pending",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "payload": "{}",
+        "status": "pending",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "payload": "{}",
+        "status": "pending",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
       }
     ],
     "research_sources": [
@@ -105,61 +120,6 @@
         "url": "https://www.sciencedaily.com/news/matter_energy/automotive_and_transportation/"
       },
       {
-        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Mantis_shrimp\", \"title\": \"Mantis shrimp\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2003-08-16\", \"retrieved_at\": \"2026-12-10T17:48:33.902192+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Mantis_shrimp\", \"author\": \"Authority control databases International GND National United States France BnF data Japan Israel Other Yale LUX\", \"relevance\": 1.0, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
-        "topic_id": "8fbbf5f26af696a92af20270",
-        "url": "https://en.wikipedia.org/wiki/Mantis_shrimp"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10807375/fullTextXML\", \"title\": \"Multifunctionality in Nature: Structure-Function Relationships in Biological Materials.\", \"publisher\": \"Multidisciplinary Digital Publishing Institute  (MDPI)\", \"credible\": true, \"publication_date\": \"2023-07-02\", \"retrieved_at\": \"2026-12-10T17:48:53.136675+00:00\", \"canonical_url\": \"https://doi.org/10.3390/biomimetics8030284\", \"author\": \"Zhong J, Huang W, Zhou H.\", \"relevance\": 1.0, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.3390/biomimetics8030284\", \"references\": []}",
-        "topic_id": "8fbbf5f26af696a92af20270",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10807375/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6204534/fullTextXML\", \"title\": \"Biomechanical Design of the Mantis Shrimp Saddle: A Biomineralized Spring Used for Rapid Raptorial Strikes.\", \"publisher\": \"Elsevier\", \"credible\": true, \"publication_date\": \"2018-10-18\", \"retrieved_at\": \"2026-12-10T17:49:11.891008+00:00\", \"canonical_url\": \"https://doi.org/10.1016/j.isci.2018.08.022\", \"author\": \"Tadayon M, Amini S, Wang Z, Miserez A.\", \"relevance\": 1.0, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1016/j.isci.2018.08.022\", \"references\": []}",
-        "topic_id": "8fbbf5f26af696a92af20270",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6204534/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13771507/fullTextXML\", \"title\": \"Breaking the Strength-Deformability Tradeoff in Lattice Metamaterials by Mantis Shrimp Saddle-Inspired Topological Design.\", \"publisher\": \"Wiley\", \"credible\": true, \"publication_date\": \"2026-11-15\", \"retrieved_at\": \"2026-12-10T17:49:13.433076+00:00\", \"canonical_url\": \"https://doi.org/10.1002/advs.78757\", \"author\": \"Wu H, Jiang Y, Hu W, Yang S, Ye J, Ruan T, Zheng J, Zhu S, Zhu J, Wu H.\", \"relevance\": 0.82, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1002/advs.78757\", \"references\": []}",
-        "topic_id": "8fbbf5f26af696a92af20270",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13771507/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13666058/fullTextXML\", \"title\": \"Spectral tuning and signaling of diverse and far red-sensitive rhodopsins in mantis shrimp eyes.\", \"publisher\": \"American Association for the Advancement of Science\", \"credible\": true, \"publication_date\": \"2026-10-14\", \"retrieved_at\": \"2026-12-10T17:49:36.286907+00:00\", \"canonical_url\": \"https://doi.org/10.1126/sciadv.aef5666\", \"author\": \"Brouillon C, Pushkarev A, Li\\u00e9nard MA, Hwang S, Munhoven A, McDowell R, Lucas RJ, Porter M, Sun H, Hegemann P.\", \"relevance\": 0.88, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1126/sciadv.aef5666\", \"references\": []}",
-        "topic_id": "8fbbf5f26af696a92af20270",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13666058/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12925138/fullTextXML\", \"title\": \"Mantis shrimp saddle-mimetic amorphous calcium (zinc) phosphate/chitin scaffolds with superior mechanical properties and bioactivity for bone regeneration.\", \"publisher\": \"KeAi Publishing\", \"credible\": true, \"publication_date\": \"2026-02-12\", \"retrieved_at\": \"2026-12-10T17:49:58.675996+00:00\", \"canonical_url\": \"https://doi.org/10.1016/j.bioactmat.2026.02.001\", \"author\": \"Zhao Z, Gao J, Vecchio KS, Cao L, Liu X, Wang H, Yang R, Tang P, Li M, Zhang X.\", \"relevance\": 0.88, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1016/j.bioactmat.2026.02.001\", \"references\": []}",
-        "topic_id": "8fbbf5f26af696a92af20270",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12925138/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Octopus\", \"title\": \"Octopus\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2002-01-02\", \"retrieved_at\": \"2026-12-10T17:52:57.504004+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Octopus\", \"author\": \"Authority control databases\", \"relevance\": 1.0, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
-        "topic_id": "5633c9b8af6d089859afcbec",
-        "url": "https://en.wikipedia.org/wiki/Octopus"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12838968/fullTextXML\", \"title\": \"Design and Experimental Study of Octopus-Inspired Soft Underwater Robot with Integrated Walking and Swimming Modes.\", \"publisher\": \"Multidisciplinary Digital Publishing Institute  (MDPI)\", \"credible\": true, \"publication_date\": \"2026-01-09\", \"retrieved_at\": \"2026-12-10T17:53:21.593664+00:00\", \"canonical_url\": \"https://doi.org/10.3390/biomimetics11010059\", \"author\": \"Dai X, Chi X, Pan L, Zhou H, Wu Q, Hu Z, Wang J.\", \"relevance\": 1.0, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.3390/biomimetics11010059\", \"references\": []}",
-        "topic_id": "5633c9b8af6d089859afcbec",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12838968/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13700834/fullTextXML\", \"title\": \"Temporal Dynamics of Reproductive Activity and Sexual Group Maturity of &lt;i&gt;Octopus minor&lt;/i&gt; in the Deukryang Bay, Southern Coast of Korea.\", \"publisher\": \"Multidisciplinary Digital Publishing Institute  (MDPI)\", \"credible\": true, \"publication_date\": \"2026-10-16\", \"retrieved_at\": \"2026-12-10T17:54:06.176977+00:00\", \"canonical_url\": \"https://doi.org/10.3390/ani16203267\", \"author\": \"Kim SJ, Kim HJ, Shin SR, Kim SH, Jin YG, Lee JS.\", \"relevance\": 0.775, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.3390/ani16203267\", \"references\": []}",
-        "topic_id": "5633c9b8af6d089859afcbec",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13700834/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13669787/fullTextXML\", \"title\": \"Diversity and divergence of two sympatric, sibling octopus species.\", \"publisher\": \"Oxford University Press\", \"credible\": true, \"publication_date\": \"2026-10-01\", \"retrieved_at\": \"2026-12-10T17:54:36.035491+00:00\", \"canonical_url\": \"https://doi.org/10.1093/molbev/msag248\", \"author\": \"Coffing GC, Tittes S, Small ST, Kern AD.\", \"relevance\": 0.775, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1093/molbev/msag248\", \"references\": []}",
-        "topic_id": "5633c9b8af6d089859afcbec",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13669787/fullTextXML"
-      },
-      {
-        "payload": "{\"url\": \"https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13841661/fullTextXML\", \"title\": \"4D-Printed Octopus-Inspired Microneedle Patch With Spatially Programmed Shape-Memory Responses for Robust Tissue Adhesion and Active Withdrawal.\", \"publisher\": \"Wiley\", \"credible\": true, \"publication_date\": \"2026-12-06\", \"retrieved_at\": \"2026-12-10T17:54:50.499701+00:00\", \"canonical_url\": \"https://doi.org/10.1002/advs.79158\", \"author\": \"Nam G, Zhu J, Yoon S, Han D.\", \"relevance\": 0.775, \"source_kind\": \"peer_reviewed_open_access\", \"origin_id\": \"https://doi.org/10.1002/advs.79158\", \"references\": []}",
-        "topic_id": "5633c9b8af6d089859afcbec",
-        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13841661/fullTextXML"
-      },
-      {
         "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Eleusinian_Mysteries\", \"title\": \"Eleusinian Mysteries\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2002-05-13\", \"retrieved_at\": \"2026-12-11T06:56:52.316962+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Eleusinian_Mysteries\", \"author\": \"Authority control databases National United States Israel Other Yale LUX\", \"relevance\": 0.9, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
         "topic_id": "34c48f0fb088256b94744f8a",
         "url": "https://en.wikipedia.org/wiki/Eleusinian_Mysteries"
@@ -243,6 +203,41 @@
         "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Printing_press\", \"title\": \"Printing press\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2001-10-14\", \"retrieved_at\": \"2026-12-20T18:06:06.584191+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Printing_press\", \"author\": \"Authority control databases International GND National Latvia Other Yale LUX\", \"relevance\": 0.925, \"reliability_tier\": 2, \"reliability_warnings\": [\"Wikipedia references missing or material reliability warning\"], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
         "topic_id": "5bebe4b948683362feab006f",
         "url": "https://en.wikipedia.org/wiki/Printing_press"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Mantis_shrimp\", \"title\": \"Mantis shrimp\", \"publisher\": \"en.wikipedia.org\", \"credible\": false, \"publication_date\": \"2003-08-16\", \"retrieved_at\": \"2026-12-20T18:10:09.300777+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Mantis_shrimp\", \"author\": \"Authority control databases International GND National United States France BnF data Japan Israel Other Yale LUX\", \"relevance\": 1.0, \"reliability_tier\": 2, \"reliability_warnings\": [\"Wikipedia references missing or material reliability warning\"], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "8fbbf5f26af696a92af20270",
+        "url": "https://en.wikipedia.org/wiki/Mantis_shrimp"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Odontodactylus_scyllarus\", \"title\": \"Odontodactylus scyllarus\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2006-07-18\", \"retrieved_at\": \"2026-12-20T18:10:39.454471+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Odontodactylus_scyllarus\", \"author\": null, \"relevance\": 1.0, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "8fbbf5f26af696a92af20270",
+        "url": "https://en.wikipedia.org/wiki/Odontodactylus_scyllarus"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\", \"title\": \"This australian frog has a hidden color-shifting superpower\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-18\", \"retrieved_at\": \"2026-12-20T18:10:56.948519+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\", \"author\": null, \"relevance\": 1.0, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "53af85ded6caf68caa83177e",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261215075930.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\", \"title\": \"One of earth\\u2019s toughest creatures could survive on Mars for over 1,000 years\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-18\", \"retrieved_at\": \"2026-12-20T18:11:33.497104+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\", \"author\": null, \"relevance\": 0.925, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "3451a59583a7a1f714f51882",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261215010450.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\", \"title\": \"Ancient \\u201cpenis worms\\u201d hold genetic secrets from the dawn of animal life\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-18\", \"retrieved_at\": \"2026-12-20T18:12:24.446700+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\", \"author\": null, \"relevance\": 1.0, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261217005629.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Chameleon\", \"title\": \"Chameleon\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2003-01-27\", \"retrieved_at\": \"2026-12-20T18:13:04.427359+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Chameleon\", \"author\": \"Authority control databases International GND National United States France BnF data Latvia Israel Other Yale LUX\", \"relevance\": 0.88, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "e3ebdf9fc6badf2cf72ea9bf",
+        "url": "https://en.wikipedia.org/wiki/Chameleon"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Octopus\", \"title\": \"Octopus\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2002-01-02\", \"retrieved_at\": \"2026-12-20T18:13:25.264914+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Octopus\", \"author\": \"Authority control databases\", \"relevance\": 0.9, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "5633c9b8af6d089859afcbec",
+        "url": "https://en.wikipedia.org/wiki/Octopus"
       }
     ],
     "selection_history": [
@@ -1187,6 +1182,198 @@
         "payload": "{\"state\": \"selected\", \"reason\": null, \"at\": \"2026-12-20T18:06:15.352041+00:00\"}",
         "run_id": "research",
         "topic_id": "c1c9f435f8e29b88386930e9"
+      },
+      {
+        "id": 158,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Routine topic, lacks clear surprising payoff\", \"at\": \"2026-12-20T18:09:51.724102+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e01852f59bc499fa59c36b67"
+      },
+      {
+        "id": 159,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Interesting ecological mechanism, explainable in short time\", \"at\": \"2026-12-20T18:09:51.724405+00:00\"}",
+        "run_id": "research",
+        "topic_id": "418001a768e3454812adae36"
+      },
+      {
+        "id": 160,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"A 1\\u2011meter scorpion predating trees offers a striking visual and a concise, surprising story.\", \"at\": \"2026-12-20T18:09:53.409382+00:00\"}",
+        "run_id": "research",
+        "topic_id": "d74efbee9394b7410a929be6"
+      },
+      {
+        "id": 161,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Silphium is a poorly known plant; the story lacks a concrete, visually recognizable subject for a short video.\", \"at\": \"2026-12-20T18:09:53.409612+00:00\"}",
+        "run_id": "research",
+        "topic_id": "27ff116dfe28e7b0bbd96964"
+      },
+      {
+        "id": 162,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"The topic is a literary work, not a concrete, visually recognizable entity.\", \"at\": \"2026-12-20T18:09:53.409756+00:00\"}",
+        "run_id": "research",
+        "topic_id": "a8fc3510ddc99d455295725d"
+      },
+      {
+        "id": 163,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"The subject is a film, not a concrete, visually recognizable entity.\", \"at\": \"2026-12-20T18:09:53.409886+00:00\"}",
+        "run_id": "research",
+        "topic_id": "4c4778fe8e1605b07e34aa72"
+      },
+      {
+        "id": 164,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment missing, duplicate or invalid ID after bounded recovery\", \"at\": \"2026-12-20T18:10:07.441840+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e71e7610331df9d44e3431ee"
+      },
+      {
+        "id": 165,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"assessment missing, duplicate or invalid ID after bounded recovery\", \"at\": \"2026-12-20T18:10:07.442256+00:00\"}",
+        "run_id": "research",
+        "topic_id": "2fe1d615f7fb24b99fb828c5"
+      },
+      {
+        "id": 166,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-20T18:10:07.451385+00:00\"}",
+        "run_id": "research",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "id": 167,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-20T18:10:07.451646+00:00\"}",
+        "run_id": "research",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "id": 168,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims failed risk/evidence verification\", \"at\": \"2026-12-20T18:10:55.304619+00:00\"}",
+        "run_id": "research",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "id": 169,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-20T18:10:55.309268+00:00\"}",
+        "run_id": "research",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "id": 170,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-20T18:10:55.309445+00:00\"}",
+        "run_id": "research",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "id": 171,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-20T18:11:28.033743+00:00\"}",
+        "run_id": "research",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "id": 172,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-20T18:11:31.918623+00:00\"}",
+        "run_id": "research",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "id": 173,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-20T18:11:31.918796+00:00\"}",
+        "run_id": "research",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "id": 174,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-20T18:12:20.420529+00:00\"}",
+        "run_id": "research",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "id": 175,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-20T18:12:22.997888+00:00\"}",
+        "run_id": "research",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
+      },
+      {
+        "id": 176,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-20T18:12:22.998077+00:00\"}",
+        "run_id": "research",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
+      },
+      {
+        "id": 177,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-20T18:12:58.575639+00:00\"}",
+        "run_id": "research",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
+      },
+      {
+        "id": 178,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-20T18:13:00.369105+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
+      },
+      {
+        "id": 179,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-20T18:13:00.369307+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
+      },
+      {
+        "id": 180,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"budget: request/token budget exhausted\", \"at\": \"2026-12-20T18:13:23.231189+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
+      },
+      {
+        "id": 181,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-20T18:13:23.238182+00:00\"}",
+        "run_id": "research",
+        "topic_id": "5633c9b8af6d089859afcbec"
+      },
+      {
+        "id": 182,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-20T18:13:23.238389+00:00\"}",
+        "run_id": "research",
+        "topic_id": "5633c9b8af6d089859afcbec"
+      },
+      {
+        "id": 183,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"budget: request/token budget exhausted\", \"at\": \"2026-12-20T18:13:25.268295+00:00\"}",
+        "run_id": "research",
+        "topic_id": "5633c9b8af6d089859afcbec"
+      },
+      {
+        "id": 184,
+        "payload": "{\"state\": \"media_checked\", \"reason\": null, \"at\": \"2026-12-20T18:16:18.326749+00:00\"}",
+        "run_id": "research",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "id": 185,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"fewer than three distinct eligible relevant assets\", \"at\": \"2026-12-20T18:16:18.327160+00:00\"}",
+        "run_id": "research",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "id": 186,
+        "payload": "{\"state\": \"media_checked\", \"reason\": null, \"at\": \"2026-12-20T18:20:21.470802+00:00\"}",
+        "run_id": "research",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "id": 187,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"fewer than three distinct eligible relevant assets\", \"at\": \"2026-12-20T18:20:21.471119+00:00\"}",
+        "run_id": "research",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "id": 188,
+        "payload": "{\"state\": \"media_checked\", \"reason\": null, \"at\": \"2026-12-20T18:24:25.178614+00:00\"}",
+        "run_id": "research",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
+      },
+      {
+        "id": 189,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"fewer than three distinct eligible relevant assets\", \"at\": \"2026-12-20T18:24:25.178844+00:00\"}",
+        "run_id": "research",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
       }
     ],
     "topic_discovery_history": [
@@ -2023,6 +2210,102 @@
         "payload": "{\"topic_id\": \"17679f325416eec700b74b23\", \"title\": \"Discovery of human antiquity\", \"category\": \"History\", \"original_discovery_subject\": \"Discovery of human antiquity\", \"description\": \"The discovery of human antiquity was a major achievement of science in the middle of the 19th century, and the foundation of scientific paleoanthropology. The antiquity of man, human antiquity, or in simpler language the age of the human race, are names given to the series of scientific debates it involved, which with modifications continue in the 21st century. These debates have clarified and given scientific evidence, from a number of disciplines, towards solving the basic question of dating the first human being.\\nControversy was very active in this area in parts of the 19th century, with some dormant periods also. A key date was the 1859 re-evaluation of archaeological evidence that had been published 12 years earlier by Boucher de Perthes. It was then widely accepted, as validating the suggestion that man was much older than had previously been believed, for example than the 6,000 years implied by some traditional chronologies.\\nIn 1863 T. H. Huxley argued that man was an evolved species; and in 1864 Alfred Russel Wallace combined natural selection with the issue of antiquity. The arguments from science for what was then called the \\\"great antiquity of man\\\" became convincing to most scientists, over the following decade. The separate debate on the antiquity of man had in effect merged into the larger one on evolution, being simply a chronological aspect. It has not ended as a discussion, however, since the current science of human antiquity is still in flux.\", \"primary_subject\": \"Discovery of human antiquity\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Discovery_of_human_antiquity\", \"discovered_at\": \"2026-12-20T18:03:10.842625+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
         "run_id": "research",
         "topic_id": "17679f325416eec700b74b23"
+      },
+      {
+        "id": 140,
+        "payload": "{\"topic_id\": \"05cf089eb5a3159a11edbc1e\", \"title\": \"Axolotl\", \"category\": \"Animals\", \"original_discovery_subject\": \"Axolotl\", \"description\": \"The axolotl ( ; from Classical Nahuatl: \\u0101x\\u014dl\\u014dtl [a\\u02d0\\u02c8\\u0283o\\u02d0lo\\u02d0t\\u026c] ; Ambystoma mexicanum) is a species of mole salamander. It is neotenic, reaching sexual maturity without undergoing metamorphosis, and the adults remain fully aquatic with obvious external gills. Axolotls may be difficult to distinguish from the larval stage of other neotenic adult mole salamanders, in particular the tiger salamander, or other species such as mudpuppies.\\nAxolotls originally inhabited a system of interconnected wetlands and lakes in the highlands of Mexico. They were known to inhabit the smaller lakes of Xochimilco and Chalco and are presumed to have inhabited the larger lakes of Texcoco and Zumpango. The desiccation of these lakes, initiated by the Aztecs and accelerated during the 20th century, has led to the destruction of much of the axolotl's natural habitat, an area now largely occupied by Mexico City. Wild axolotls have been driven to near extinction by the introduction of invasive species such as tilapia and carp; with a decreasing population of around 50 to 1,000 adult individuals, the species has been assessed as critically endangered by the International Union for Conservation of Nature (IUCN) and is listed under Appendix II of the Convention on International Trade in Endangered Species (CITES).\\nThere currently exists a large captive population of axolotls, with specimens used extensively in scientific research because of their unusual ability to regenerate body parts, including limbs, gills and parts of their eyes and brains. The species is also used as a model organism. As aquarium technology has developed, axolotls have become a common exhibit in zoos and public aquariums, as well as an occasional pet in home aquariums. The axolotl is a popular subject in contemporary culture, in\", \"primary_subject\": \"Axolotl\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Axolotl\", \"discovered_at\": \"2026-12-20T18:09:45.483286+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "05cf089eb5a3159a11edbc1e"
+      },
+      {
+        "id": 141,
+        "payload": "{\"topic_id\": \"8fbbf5f26af696a92af20270\", \"title\": \"Mantis shrimp\", \"category\": \"Animals\", \"original_discovery_subject\": \"Mantis shrimp\", \"description\": \"Mantis shrimp are carnivorous marine crustaceans of the order Stomatopoda (from Ancient Greek  \\u03c3\\u03c4\\u03cc\\u03bc\\u03b1 (st\\u00f3ma) 'mouth' and  \\u03c0\\u03bf\\u03cd\\u03c2 (po\\u00fas) 'foot'). Stomatopods branched off from other members of the class Malacostraca around 400 million years ago, with more than 520 extant species of mantis shrimp known. All living species are in the suborder Unipeltata, which arose around 250 million years ago. They are among the most important predators in many shallow, tropical and subtropical marine habitats. Despite being common in their habitats, they are poorly understood, as many species spend most of their lives sheltering in burrows and holes.\\nDubbed \\\"sea locusts\\\" by ancient Assyrians, \\\"prawn killers\\\" in Australia, and now sometimes referred to as \\\"thumb splitters\\\" due to their ability to inflict painful wounds if handled incautiously, mantis shrimp possess powerful raptorial appendages that are used to attack and kill prey either by spearing, stunning, or dismembering; the shape of these appendages is often used to classify them into groups: extant mantis shrimp either have appendages which form heavily mineralized \\\"clubs\\\" that can strike with great power, or they have sharp, grasping forelimbs used to swiftly seize prey (similar to those of mantises, hence their common name).\", \"primary_subject\": \"Mantis shrimp\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Mantis_shrimp\", \"discovered_at\": \"2026-12-20T18:09:45.571629+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "id": 142,
+        "payload": "{\"topic_id\": \"5633c9b8af6d089859afcbec\", \"title\": \"Octopus\", \"category\": \"Animals\", \"original_discovery_subject\": \"Octopus\", \"description\": \"An octopus (pl.: octopuses or octopodes) is a soft-bodied, eight-limbed mollusc of the order Octopoda (, ok-TOP-\\u0259-d\\u0259). The order consists of some 300 species and is grouped within the class Cephalopoda with squids, cuttlefish, and nautiloids. Like other cephalopods, an octopus is bilaterally symmetric with two eyes and a beaked mouth at the centre point of the eight limbs. An octopus can radically deform its shape, enabling it to squeeze through small gaps. They trail their appendages behind them as they swim backwards. The siphon is used for respiration and locomotion (by water jet propulsion). Octopuses have a complex nervous system and excellent sight, and are among the most intelligent and behaviourally diverse invertebrates.\\nOctopuses inhabit various ocean habitats, including coral reefs, pelagic waters, and the seabed; some live in the intertidal zone and others at abyssal depths. Most species grow quickly, mature early, and are short-lived. In most species, the male uses a specially-adapted arm to deliver sperm directly into the female's mantle cavity, after which he breaks down and dies, while the female deposits fertilised eggs in a den and cares for them until they hatch, after which she also dies. They are predators and hunt crustaceans, bivalves, gastropods and fish. Strategies to defend themselves against their own predators include expelling ink, camouflage, and threat displays, the ability to jet quickly through the water and hide, and deceit. All octopuses are venomous, but only the blue-ringed octopuses are known to be deadly to humans.\\nOctopuses appear in mythology as sea monsters such as the kraken of Norway and the Akkorokamui of the Ainu, and possibly the Gorgons of ancient Greece. A battle with an octopus appears in Victor Hugo's book Toilers of th\", \"primary_subject\": \"Octopus\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Octopus\", \"discovered_at\": \"2026-12-20T18:09:45.633424+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "5633c9b8af6d089859afcbec"
+      },
+      {
+        "id": 143,
+        "payload": "{\"topic_id\": \"e47ba9cec28d9d5421862ce0\", \"title\": \"Honeybee semen contains a secret weapon against a deadly parasite\", \"category\": \"Animals\", \"original_discovery_subject\": \"Honeybee semen contains a secret weapon against a deadly parasite\", \"description\": \"Scientists have uncovered a surprising natural defense that could help protect honeybees from a deadly fungal parasite threatening colonies worldwide. Researchers at UC Riverside discovered that male honeybees produce protective acids in their seminal fluid to prevent the spread of Nosema, a parasite that damages the gut and can cause bees to starve from the inside out.\", \"primary_subject\": \"Honeybee semen contains a secret weapon against a deadly parasite\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261217005639.htm\", \"discovered_at\": \"2026-12-20T18:09:45.409639+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "e47ba9cec28d9d5421862ce0"
+      },
+      {
+        "id": 144,
+        "payload": "{\"topic_id\": \"098d87eb7fdcd79ed4df1cbb\", \"title\": \"Ancient \\u201cpenis worms\\u201d hold genetic secrets from the dawn of animal life\", \"category\": \"Animals\", \"original_discovery_subject\": \"Ancient \\u201cpenis worms\\u201d hold genetic secrets from the dawn of animal life\", \"description\": \"Ancient marine worms with remarkably well-preserved genomes are helping scientists uncover the secrets of animal evolution stretching back 540 million years. A surprising discovery hidden in their DNA challenges long-held beliefs about how genetic changes drive evolutionary innovation.\", \"primary_subject\": \"Ancient \\u201cpenis worms\\u201d hold genetic secrets from the dawn of animal life\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\", \"discovered_at\": \"2026-12-20T18:09:45.409676+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
+      },
+      {
+        "id": 145,
+        "payload": "{\"topic_id\": \"e01852f59bc499fa59c36b67\", \"title\": \"Your pet may not be the stress reliever you think it is\", \"category\": \"Animals\", \"original_discovery_subject\": \"Your pet may not be the stress reliever you think it is\", \"description\": \"Cats and dogs appear to offer similar emotional benefits, but scientists have uncovered a surprising difference in how interactions with them may affect stressed owners. The findings challenge the popular belief that pets improve emotional well-being by relieving stress.\", \"primary_subject\": \"Your pet may not be the stress reliever you think it is\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261215225742.htm\", \"discovered_at\": \"2026-12-20T18:09:45.409689+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "e01852f59bc499fa59c36b67"
+      },
+      {
+        "id": 146,
+        "payload": "{\"topic_id\": \"53af85ded6caf68caa83177e\", \"title\": \"This australian frog has a hidden color-shifting superpower\", \"category\": \"Animals\", \"original_discovery_subject\": \"This australian frog has a hidden color-shifting superpower\", \"description\": \"An endangered Australian frog has been hiding a remarkable optical secret: color-shifting skin that shimmers between blue and green. The discovery may explain how frogs use sophisticated tricks of light to enhance their defenses against predators.\", \"primary_subject\": \"This australian frog has a hidden color-shifting superpower\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\", \"discovered_at\": \"2026-12-20T18:09:45.409700+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "id": 147,
+        "payload": "{\"topic_id\": \"418001a768e3454812adae36\", \"title\": \"Scientists discover a hidden threat to the Arctic\\u2019s elusive narwhals\", \"category\": \"Animals\", \"original_discovery_subject\": \"Scientists discover a hidden threat to the Arctic\\u2019s elusive narwhals\", \"description\": \"Warming Arctic waters could intensify competition for food between seals and narwhals as the marine ecosystem undergoes dramatic changes. Narwhals may be particularly vulnerable because their highly specialized diet could make it harder for them to adapt.\", \"primary_subject\": \"Scientists discover a hidden threat to the Arctic\\u2019s elusive narwhals\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261215075921.htm\", \"discovered_at\": \"2026-12-20T18:09:45.409711+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "418001a768e3454812adae36"
+      },
+      {
+        "id": 148,
+        "payload": "{\"topic_id\": \"3451a59583a7a1f714f51882\", \"title\": \"One of earth\\u2019s toughest creatures could survive on Mars for over 1,000 years\", \"category\": \"Animals\", \"original_discovery_subject\": \"One of earth\\u2019s toughest creatures could survive on Mars for over 1,000 years\", \"description\": \"Microscopic creatures known as tardigrades could survive on Mars for more than 1,000 years if properly shielded from ultraviolet radiation while in a dormant state. Their remarkable resilience, along with their surprising vulnerability to Martian soil, could reveal important clues about the survival of Earth-based life on other planets.\", \"primary_subject\": \"One of earth\\u2019s toughest creatures could survive on Mars for over 1,000 years\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\", \"discovered_at\": \"2026-12-20T18:09:45.409723+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "id": 149,
+        "payload": "{\"topic_id\": \"d74efbee9394b7410a929be6\", \"title\": \"A scorpion the size of a coffee table roamed Earth before trees existed\", \"category\": \"Animals\", \"original_discovery_subject\": \"A scorpion the size of a coffee table roamed Earth before trees existed\", \"description\": \"Scientists have confirmed that a meter-long prehistoric predator was the largest scorpion ever known to exist, solving a fossil mystery that lasted more than 150 years. The enormous creature lived 415 million years ago, before trees had even evolved. Fossil evidence suggests it may have moved between water and land. Its remarkable size challenges long-standing assumptions about what allowed prehistoric creatures to become giants.\", \"primary_subject\": \"A scorpion the size of a coffee table roamed Earth before trees existed\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261214203434.htm\", \"discovered_at\": \"2026-12-20T18:09:45.409733+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "d74efbee9394b7410a929be6"
+      },
+      {
+        "id": 150,
+        "payload": "{\"topic_id\": \"27ff116dfe28e7b0bbd96964\", \"title\": \"Ancient Romans may have loved this mysterious plant into extinction\", \"category\": \"Animals\", \"original_discovery_subject\": \"Ancient Romans may have loved this mysterious plant into extinction\", \"description\": \"Silphium was one of the ancient world\\u2019s most treasured plants, valued by Greeks and Romans for its purported contraceptive properties, medicinal uses, and distinctive flavor. The elusive herb resisted cultivation and eventually disappeared, possibly because of excessive demand, environmental changes, and overgrazing. A giant fennel found in modern-day Turkey bears a remarkable resemblance to the lost plant. Could one of antiquity\\u2019s most valuable commodities have survived unnoticed for nearly 2,000 years?\", \"primary_subject\": \"Ancient Romans may have loved this mysterious plant into extinction\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261213004709.htm\", \"discovered_at\": \"2026-12-20T18:09:45.409741+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "27ff116dfe28e7b0bbd96964"
+      },
+      {
+        "id": 151,
+        "payload": "{\"topic_id\": \"e3ebdf9fc6badf2cf72ea9bf\", \"title\": \"Anti-predator adaptation\", \"category\": \"Animals\", \"original_discovery_subject\": \"Anti-predator adaptation\", \"description\": \"Anti-predator adaptations are mechanisms developed through evolution that assist prey organisms in their constant struggle against predators. Throughout the animal kingdom, adaptations have evolved for every stage of this struggle, namely by avoiding detection, warding off attack, fighting back, or escaping when found.\\nThe first line of defence consists in avoiding detection, through mechanisms such as camouflage, masquerade, apostatic selection, living underground, or nocturnality.\\nAlternatively, prey animals may ward off attack, whether by advertising the presence of strong defences in aposematism, by mimicking animals which do possess such defences, by startling the attacker, by signalling to the predator that pursuit is not worthwhile, by distraction, by using defensive structures such as spines, and by living in a group. Members of groups are at reduced risk of predation, despite the increased conspicuousness of a group, through improved vigilance, predator confusion, and the likelihood that the predator will attack some other individual.\\n\\n\", \"primary_subject\": \"Anti-predator adaptation\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Anti-predator_adaptation\", \"discovered_at\": \"2026-12-20T18:09:45.938513+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
+      },
+      {
+        "id": 152,
+        "payload": "{\"topic_id\": \"a8fc3510ddc99d455295725d\", \"title\": \"Adaptations of A Christmas Carol\", \"category\": \"Animals\", \"original_discovery_subject\": \"Adaptations of A Christmas Carol\", \"description\": \"A Christmas Carol, the 1843 novella by Charles Dickens (1812\\u20131870), is one of the English author's best-known works. It is the story of Ebenezer Scrooge, a greedy miser who hates Christmas but who is transformed into a caring, kindly person through the visitations of four ghosts (Jacob Marley and the ghosts of Christmas past, present, and future). The classic work has been dramatised and adapted countless times for virtually every medium and performance genre, and new versions appear regularly.\", \"primary_subject\": \"Adaptations of A Christmas Carol\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Adaptations_of_A_Christmas_Carol\", \"discovered_at\": \"2026-12-20T18:09:46.035076+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "a8fc3510ddc99d455295725d"
+      },
+      {
+        "id": 153,
+        "payload": "{\"topic_id\": \"4c4778fe8e1605b07e34aa72\", \"title\": \"Animal Farm (2025 film)\", \"category\": \"Animals\", \"original_discovery_subject\": \"Animal Farm (2025 film)\", \"description\": \"Animal Farm is a 2025 animated satirical dark comedy film directed by Andy Serkis and written by Nicholas Stoller, loosely based on the 1945 novella by George Orwell. The cast includes Seth Rogen, Gaten Matarazzo, Steve Buscemi, Glenn Close, Laverne Cox, Kieran Culkin, Woody Harrelson, Jim Parsons, Serkis, Kathleen Turner, and Iman Vellani. It is the third adaptation of the novella, following the 1954 animated film, and the 1999 live-action television film. This version introduces an alternative, coming-of-age plot with original, new characters such as a piglet called Lucky, who is the film's main protagonist.\\nAnimal Farm premiered at the Annecy International Animation Film Festival on 9 June 2025, and was released in the United States and Canada on 1 May 2026, by Angel Studios. The film received generally negative reviews from critics and grossed $7.2 million against a $35 million budget.\", \"primary_subject\": \"Animal Farm (2025 film)\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Animal_Farm_(2025_film)\", \"discovered_at\": \"2026-12-20T18:09:46.119481+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "4c4778fe8e1605b07e34aa72"
+      },
+      {
+        "id": 154,
+        "payload": "{\"topic_id\": \"e71e7610331df9d44e3431ee\", \"title\": \"Adaptations of Australian animals to cane toads\", \"category\": \"Animals\", \"original_discovery_subject\": \"Adaptations of Australian animals to cane toads\", \"description\": \"Native to both South and Central America, Cane toads were introduced to Australia in the 1930s and have since become an invasive species and a threat to the continent's native predators and scavengers.\\nThe primary mechanism of impact cane toads have on Australian ecosystems is through poisoning of native species. The parotoid gland on either side of the head of a cane toad secretes a bufotoxin (a mixture of bufadienolides) that is toxic to most animals. This poison does not exist in any native Australian toad or frog; consequently, many Australian native animals that prey on frogs and toads experienced significant population decline immediately following the introduction of this toad species to Australia.\\nWhilst the invasion of cane toads has had devastating impacts on the populations of native predators in many Australian ecosystems in which the species has spread, it is unlikely that cane toads are solely responsible for the extinction of any native species. Furthermore, many of the populations that initially experienced a decline following the cane toad invasion have subsequently been observed to recover. The persistence of these populations suggests that over time, native predator species have adapted to the presence of the cane toad. Native predators may have adjusted to the ubiquity of these toxic anurans either individually through learning from a survived toad poisoning, or collectively as a result of selective pressure applied by the invader, killing off those individuals prone to incautiously consuming cane toads, before those predators produce offspring with similar inclinations.\", \"primary_subject\": \"Adaptations of Australian animals to cane toads\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Adaptations_of_Australian_animals_to_cane_toads\", \"discovered_at\": \"2026-12-20T18:09:46.188277+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "e71e7610331df9d44e3431ee"
+      },
+      {
+        "id": 155,
+        "payload": "{\"topic_id\": \"2fe1d615f7fb24b99fb828c5\", \"title\": \"Adaptation\", \"category\": \"Animals\", \"original_discovery_subject\": \"Adaptation\", \"description\": \"In biology, adaptation has three related meanings. Firstly, it is the dynamic evolutionary process of natural selection that fits organisms to their environment, enhancing their evolutionary fitness. Secondly, it is a state reached by the population during that process. Thirdly, it is a phenotypic trait or adaptive trait, with a functional role in each individual organism, that is maintained and has evolved through natural selection. \\nHistorically, adaptation has been described from the time of the ancient Greek philosophers such as Empedocles and Aristotle. In 18th and 19th-century natural theology, adaptation was taken as evidence for the existence of a deity. Charles Darwin and Alfred Russel Wallace proposed instead that it was explained by natural selection.\\nAdaptation is related to biological fitness, which governs the rate of evolution as measured by changes in allele frequencies. Often, two or more species co-adapt and co-evolve as they develop adaptations that interlock with those of the other species, such as with flowering plants and pollinating insects. In mimicry, species evolve to resemble other species; in mimicry this is a mutually beneficial co-evolution as each of a group of strongly defended species (such as wasps able to sting) come to advertise their defences in the same way. Features evolved for one purpose may be co-opted for a different one, as when the insulating feathers of dinosaurs were co-opted for bird flight.\\nAdaptation is a major topic in the philosophy of biology, as it concerns function and purpose (teleology). Some biologists try to avoid terms which imply purpose in adaptation, not least because they suggest a deity's intentions, but others note that adaptation is necessarily purposeful.\", \"primary_subject\": \"Adaptation\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Adaptation\", \"discovered_at\": \"2026-12-20T18:09:46.231902+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "2fe1d615f7fb24b99fb828c5"
       }
     ],
     "topic_media": [
@@ -2090,6 +2373,21 @@
         "candidate_id": "b44e4a9d8f8a2eae",
         "payload": "{\"candidate_id\": \"b44e4a9d8f8a2eae\", \"media_url\": \"https://live.staticflickr.com/3063/2947122619_d4399c0843_b.jpg\", \"source_page_url\": \"https://www.flickr.com/photos/95165469@N00/2947122619\", \"license_name\": \"CC BY 2.0\", \"license_url\": \"https://creativecommons.org/licenses/by/2.0/\", \"attribution\": \"catalano82 / CC BY 2.0\", \"claim_mapping\": [{\"claim_id\": \"319ce4273e7132519704ecb1\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}, {\"claim_id\": \"c3c9c02c6997572fd345af36\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"0ecf4a6ad94b6b55c4ac8a449486c10b51ee163c471fc85e0af1cf858be2b071\"}",
         "topic_id": "c1c9f435f8e29b88386930e9"
+      },
+      {
+        "candidate_id": "993b18887a4689a0",
+        "payload": "{\"candidate_id\": \"993b18887a4689a0\", \"media_url\": \"https://upload.wikimedia.org/wikipedia/commons/4/41/Australian_Wood_Frog_-_Flickr_-_GregTheBusker.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original\", \"source_page_url\": \"https://commons.wikimedia.org/wiki/File:Australian_Wood_Frog_-_Flickr_-_GregTheBusker.jpg\", \"license_name\": \"CC BY 2.0\", \"license_url\": \"https://creativecommons.org/licenses/by/2.0\", \"attribution\": \"Greg Schechter from San Francisco, USA / CC BY 2.0\", \"claim_mapping\": [{\"claim_id\": \"86b762cfbc64c17c8bddd15c\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}, {\"claim_id\": \"18e1d722a47b779b810b8814\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}, {\"claim_id\": \"8d30919b92aef3e53c39a6d2\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"14960d6e4618aa65cb86dde857fdcd22c5925cdabd6d847489c14a4a694ed07f\"}",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "candidate_id": "57c8b1ca31ed9af4",
+        "payload": "{\"candidate_id\": \"57c8b1ca31ed9af4\", \"media_url\": \"https://upload.wikimedia.org/wikipedia/commons/c/cb/The_Green_and_Golden_Bell_Frog.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original\", \"source_page_url\": \"https://commons.wikimedia.org/wiki/File:The_Green_and_Golden_Bell_Frog.jpg\", \"license_name\": \"CC0\", \"license_url\": \"http://creativecommons.org/publicdomain/zero/1.0/deed.en\", \"attribution\": \"Bernard Spragg. NZ / CC0\", \"claim_mapping\": [{\"claim_id\": \"86b762cfbc64c17c8bddd15c\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}, {\"claim_id\": \"18e1d722a47b779b810b8814\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}, {\"claim_id\": \"8d30919b92aef3e53c39a6d2\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"7a0f3ac2b611c19dafd0834dfd172f7e62fccb2670209d4ede33b3a3086b0b31\"}",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "candidate_id": "ee115fe0175911ba",
+        "payload": "{\"candidate_id\": \"ee115fe0175911ba\", \"media_url\": \"https://images-assets.nasa.gov/image/jsc2021e019949/jsc2021e019949~orig.jpg\", \"source_page_url\": \"https://images.nasa.gov/details-jsc2021e019949\", \"license_name\": \"NASA Public Domain (US Government work)\", \"license_url\": \"https://www.nasa.gov/nasa-brand-center/images-and-media/\", \"attribution\": \"JSC / NASA Public Domain (US Government work)\", \"claim_mapping\": [{\"claim_id\": \"aa6b281009d64df1441b0cc6\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}, {\"claim_id\": \"886ce6fee71d151f5aeeb784\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"b0ab983ce70e4cee10b29ce2dd651886715df9d049d9523b03c98b516cb2d6b1\"}",
+        "topic_id": "3451a59583a7a1f714f51882"
       }
     ],
     "topic_scores": [
@@ -2112,6 +2410,18 @@
       {
         "payload": "{\"components\": {\"curiosity\": 0.85, \"novelty\": 0.9, \"short_form\": 1.0, \"media\": 0.5, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.8, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
         "topic_id": "c1c9f435f8e29b88386930e9"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.9, \"novelty\": 0.8, \"short_form\": 0.9, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.9450000000000001, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.8, \"novelty\": 0.6, \"short_form\": 1.0, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.9199999999999999, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.8, \"novelty\": 0.9, \"short_form\": 0.7, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.89, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
       }
     ],
     "topics": [
@@ -2212,10 +2522,10 @@
         "topic_id": "56bcb26dc8887fa9f5b7147d"
       },
       {
-        "normalized_subject": "anti predator adaptation",
+        "normalized_subject": "chameleon",
         "normalized_title": "anti predator adaptation",
-        "payload": "{\"topic_id\":\"e3ebdf9fc6badf2cf72ea9bf\",\"title\":\"Anti-predator adaptation\",\"category\":\"Animals\",\"description\":\"Anti-predator adaptations are mechanisms developed through evolution that assist prey organisms in their constant struggle against predators. Throughout the animal kingdom, adaptations have evolved for every stage of this struggle, namely by avoiding detection, warding off attack, fighting back, or escaping when found.\\nThe first line of defence consists in avoiding detection, through mechanisms such as camouflage, masquerade, apostatic selection, living underground, or nocturnality.\\nAlternatively, prey animals may ward off attack, whether by advertising the presence of strong defences in aposematism, by mimicking animals which do possess such defences, by startling the attacker, by signalling to the predator that pursuit is not worthwhile, by distraction, by using defensive structures such as spines, and by living in a group. Members of groups are at reduced risk of predation, despite the increased conspicuousness of a group, through improved vigilance, predator confusion, and the likelihood that the predator will attack some other individual.\",\"primary_subject\":\"Anti-predator adaptation\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Anti-predator_adaptation\",\"discovered_at\":\"2026-12-10T17:06:22.830897+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.122941+00:00\",\"popularity\":0}",
-        "retry_at": "2026-12-11T17:06:25.122941+00:00",
+        "payload": "{\"topic_id\":\"e3ebdf9fc6badf2cf72ea9bf\",\"title\":\"Anti-predator adaptation\",\"category\":\"Animals\",\"original_discovery_subject\":\"Anti-predator adaptation\",\"description\":\"Anti-predator adaptations are mechanisms developed through evolution that assist prey organisms in their constant struggle against predators. Throughout the animal kingdom, adaptations have evolved for every stage of this struggle, namely by avoiding detection, warding off attack, fighting back, or escaping when found.\\nThe first line of defence consists in avoiding detection, through mechanisms such as camouflage, masquerade, apostatic selection, living underground, or nocturnality.\\nAlternatively, prey animals may ward off attack, whether by advertising the presence of strong defences in aposematism, by mimicking animals which do possess such defences, by startling the attacker, by signalling to the predator that pursuit is not worthwhile, by distraction, by using defensive structures such as spines, and by living in a group. Members of groups are at reduced risk of predation, despite the increased conspicuousness of a group, through improved vigilance, predator confusion, and the likelihood that the predator will attack some other individual.\\n\\n\",\"primary_subject\":\"chameleon\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Anti-predator_adaptation\",\"discovered_at\":\"2026-12-20T18:09:45.938513+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"budget: request/token budget exhausted\",\"retry_at\":\"2026-12-20T18:28:23.231081+00:00\",\"popularity\":0,\"narrative_angle\":\"How does a chameleon use color change to evade predators?\",\"research_query\":\"chameleon color change predator evasion\"}",
+        "retry_at": "2026-12-20T18:28:23.231081+00:00",
         "state": "deferred",
         "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
       },
@@ -2422,16 +2732,16 @@
       {
         "normalized_subject": "mantis shrimp",
         "normalized_title": "mantis shrimp",
-        "payload": "{\"topic_id\":\"8fbbf5f26af696a92af20270\",\"title\":\"Mantis shrimp\",\"category\":\"Animals\",\"original_discovery_subject\":\"Mantis shrimp\",\"description\":\"Mantis shrimp are carnivorous marine crustaceans of the order Stomatopoda (from Ancient Greek  \u03c3\u03c4\u03cc\u03bc\u03b1 (st\u00f3ma) 'mouth' and  \u03c0\u03bf\u03cd\u03c2 (po\u00fas) 'foot'). Stomatopods branched off from other members of the class Malacostraca around 400 million years ago, with more than 520 extant species of mantis shrimp known. All living species are in the suborder Unipeltata, which arose around 250 million years ago. They are among the most important predators in many shallow, tropical and subtropical marine habitats. Despite being common in their habitats, they are poorly understood, as many species spend most of their lives sheltering in burrows and holes.\\nDubbed \\\"sea locusts\\\" by ancient Assyrians, \\\"prawn killers\\\" in Australia, and now sometimes referred to as \\\"thumb splitters\\\" due to their ability to inflict painful wounds if handled incautiously, mantis shrimp possess powerful raptorial appendages that are used to attack and kill prey either by spearing, stunning, or dismembering; the shape of these appendages is often used to classify them into groups: extant mantis shrimp either have appendages which form heavily mineralized \\\"clubs\\\" that can strike with great power, or they have sharp, grasping forelimbs used to swiftly seize prey (similar to those of mantises, hence their common name).\",\"primary_subject\":\"Mantis shrimp\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Mantis_shrimp\",\"discovered_at\":\"2026-12-12T04:47:27.226761+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-12T05:47:32.023617+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
-        "retry_at": "2026-12-12T05:47:32.023617+00:00",
+        "payload": "{\"topic_id\":\"8fbbf5f26af696a92af20270\",\"title\":\"Mantis shrimp\",\"category\":\"Animals\",\"original_discovery_subject\":\"Mantis shrimp\",\"description\":\"Mantis shrimp are carnivorous marine crustaceans of the order Stomatopoda (from Ancient Greek  \u03c3\u03c4\u03cc\u03bc\u03b1 (st\u00f3ma) 'mouth' and  \u03c0\u03bf\u03cd\u03c2 (po\u00fas) 'foot'). Stomatopods branched off from other members of the class Malacostraca around 400 million years ago, with more than 520 extant species of mantis shrimp known. All living species are in the suborder Unipeltata, which arose around 250 million years ago. They are among the most important predators in many shallow, tropical and subtropical marine habitats. Despite being common in their habitats, they are poorly understood, as many species spend most of their lives sheltering in burrows and holes.\\nDubbed \\\"sea locusts\\\" by ancient Assyrians, \\\"prawn killers\\\" in Australia, and now sometimes referred to as \\\"thumb splitters\\\" due to their ability to inflict painful wounds if handled incautiously, mantis shrimp possess powerful raptorial appendages that are used to attack and kill prey either by spearing, stunning, or dismembering; the shape of these appendages is often used to classify them into groups: extant mantis shrimp either have appendages which form heavily mineralized \\\"clubs\\\" that can strike with great power, or they have sharp, grasping forelimbs used to swiftly seize prey (similar to those of mantises, hence their common name).\",\"primary_subject\":\"mantis shrimp\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Mantis_shrimp\",\"discovered_at\":\"2026-12-20T18:09:45.571629+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.9,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims failed risk/evidence verification\",\"retry_at\":\"2026-12-20T19:10:55.304530+00:00\",\"popularity\":0,\"narrative_angle\":\"How does the mantis shrimp\u2019s club strike reach speeds faster than a bullet?\",\"research_query\":\"mantis shrimp club strike speed\"}",
+        "retry_at": "2026-12-20T19:10:55.304530+00:00",
         "state": "deferred",
         "topic_id": "8fbbf5f26af696a92af20270"
       },
       {
         "normalized_subject": "octopus",
         "normalized_title": "octopus",
-        "payload": "{\"topic_id\":\"5633c9b8af6d089859afcbec\",\"title\":\"Octopus\",\"category\":\"Animals\",\"original_discovery_subject\":\"Octopus\",\"description\":\"An octopus (pl.: octopuses or octopodes) is a soft-bodied, eight-limbed mollusc of the order Octopoda (, ok-TOP-\u0259-d\u0259). The order consists of some 300 species and is grouped within the class Cephalopoda with squids, cuttlefish, and nautiloids. Like other cephalopods, an octopus is bilaterally symmetric with two eyes and a beaked mouth at the centre point of the eight limbs. An octopus can radically deform its shape, enabling it to squeeze through small gaps. They trail their appendages behind them as they swim backwards. The siphon is used for respiration and locomotion (by water jet propulsion). Octopuses have a complex nervous system and excellent sight, and are among the most intelligent and behaviourally diverse invertebrates.\\nOctopuses inhabit various ocean habitats, including coral reefs, pelagic waters, and the seabed; some live in the intertidal zone and others at abyssal depths. Most species grow quickly, mature early, and are short-lived. In most species, the male uses a specially-adapted arm to deliver sperm directly into the female's mantle cavity, after which he becomes senescent and dies, while the female deposits fertilised eggs in a den and cares for them until they hatch, after which she also dies. They are predators and hunt crustaceans, bivalves, gastropods and fish. Strategies to defend themselves against their own predators include expelling ink, camouflage, and threat displays, the ability to jet quickly through the water and hide, and deceit. All octopuses are venomous, but only the blue-ringed octopuses are known to be deadly to humans.\\nOctopuses appear in mythology as sea monsters such as the kraken of Norway and the Akkorokamui of the Ainu, and possibly the Gorgons of ancient Greece. A battle with an octopus appears in Victor Hugo's book Toilers\",\"primary_subject\":\"Octopus\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Octopus\",\"discovered_at\":\"2026-12-12T04:47:27.418541+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-12T05:47:32.023766+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
-        "retry_at": "2026-12-12T05:47:32.023766+00:00",
+        "payload": "{\"topic_id\":\"5633c9b8af6d089859afcbec\",\"title\":\"Octopus\",\"category\":\"Animals\",\"original_discovery_subject\":\"Octopus\",\"description\":\"An octopus (pl.: octopuses or octopodes) is a soft-bodied, eight-limbed mollusc of the order Octopoda (, ok-TOP-\u0259-d\u0259). The order consists of some 300 species and is grouped within the class Cephalopoda with squids, cuttlefish, and nautiloids. Like other cephalopods, an octopus is bilaterally symmetric with two eyes and a beaked mouth at the centre point of the eight limbs. An octopus can radically deform its shape, enabling it to squeeze through small gaps. They trail their appendages behind them as they swim backwards. The siphon is used for respiration and locomotion (by water jet propulsion). Octopuses have a complex nervous system and excellent sight, and are among the most intelligent and behaviourally diverse invertebrates.\\nOctopuses inhabit various ocean habitats, including coral reefs, pelagic waters, and the seabed; some live in the intertidal zone and others at abyssal depths. Most species grow quickly, mature early, and are short-lived. In most species, the male uses a specially-adapted arm to deliver sperm directly into the female's mantle cavity, after which he breaks down and dies, while the female deposits fertilised eggs in a den and cares for them until they hatch, after which she also dies. They are predators and hunt crustaceans, bivalves, gastropods and fish. Strategies to defend themselves against their own predators include expelling ink, camouflage, and threat displays, the ability to jet quickly through the water and hide, and deceit. All octopuses are venomous, but only the blue-ringed octopuses are known to be deadly to humans.\\nOctopuses appear in mythology as sea monsters such as the kraken of Norway and the Akkorokamui of the Ainu, and possibly the Gorgons of ancient Greece. A battle with an octopus appears in Victor Hugo's book Toilers of th\",\"primary_subject\":\"octopus\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Octopus\",\"discovered_at\":\"2026-12-20T18:09:45.633424+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"budget: request/token budget exhausted\",\"retry_at\":\"2026-12-20T18:28:25.268198+00:00\",\"popularity\":0,\"narrative_angle\":\"How does an octopus squeeze through a coin\u2011sized hole?\",\"research_query\":\"octopus shape deformation\"}",
+        "retry_at": "2026-12-20T18:28:25.268198+00:00",
         "state": "deferred",
         "topic_id": "5633c9b8af6d089859afcbec"
       },
@@ -2546,6 +2856,94 @@
         "retry_at": null,
         "state": "rejected",
         "topic_id": "17679f325416eec700b74b23"
+      },
+      {
+        "normalized_subject": "ancient worm",
+        "normalized_title": "unraveling the hidden genetic threads priapulids fruit flies and nematodes",
+        "payload": "{\"topic_id\":\"098d87eb7fdcd79ed4df1cbb\",\"title\":\"Unraveling the Hidden Genetic Threads: Priapulids, Fruit Flies, and Nematodes\",\"category\":\"Animals\",\"original_discovery_subject\":\"Ancient \u201cpenis worms\u201d hold genetic secrets from the dawn of animal life\",\"description\":\"Ancient marine worms with remarkably well-preserved genomes are helping scientists uncover the secrets of animal evolution stretching back 540 million years. A surprising discovery hidden in their DNA challenges long-held beliefs about how genetic changes drive evolutionary innovation.\",\"primary_subject\":\"ancient worm\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\",\"discovered_at\":\"2026-12-20T18:09:45.409676+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"verified\",\"media_status\":\"insufficient_verified_media\",\"state\":\"deferred\",\"reason\":\"fewer than three distinct eligible relevant assets\",\"retry_at\":\"2026-12-20T19:24:25.178786+00:00\",\"popularity\":0,\"narrative_angle\":\"How do priapulids share developmental genes with fruit flies and nematodes?\",\"research_query\":\"ancient worm genome evolution\"}",
+        "retry_at": "2026-12-20T19:24:25.178786+00:00",
+        "state": "deferred",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
+      },
+      {
+        "normalized_subject": "pet dog",
+        "normalized_title": "your pet may not be the stress reliever you think it is",
+        "payload": "{\"topic_id\":\"e01852f59bc499fa59c36b67\",\"title\":\"Your pet may not be the stress reliever you think it is\",\"category\":\"Animals\",\"original_discovery_subject\":\"Your pet may not be the stress reliever you think it is\",\"description\":\"Cats and dogs appear to offer similar emotional benefits, but scientists have uncovered a surprising difference in how interactions with them may affect stressed owners. The findings challenge the popular belief that pets improve emotional well-being by relieving stress.\",\"primary_subject\":\"pet dog\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261215225742.htm\",\"discovered_at\":\"2026-12-20T18:09:45.409689+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.4,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Routine topic, lacks clear surprising payoff\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"Why might dogs not reduce owner stress as much as cats?\",\"research_query\":\"dog stress relief mechanism\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "e01852f59bc499fa59c36b67"
+      },
+      {
+        "normalized_subject": "australian frog",
+        "normalized_title": "angle dependent iridescence in the endangered green and golden bell frog",
+        "payload": "{\"topic_id\":\"53af85ded6caf68caa83177e\",\"title\":\"Angle\u2011Dependent Iridescence in the Endangered Green and Golden Bell Frog\",\"category\":\"Animals\",\"original_discovery_subject\":\"This australian frog has a hidden color-shifting superpower\",\"description\":\"An endangered Australian frog has been hiding a remarkable optical secret: color-shifting skin that shimmers between blue and green. The discovery may explain how frogs use sophisticated tricks of light to enhance their defenses against predators.\",\"primary_subject\":\"Australian frog\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\",\"discovered_at\":\"2026-12-20T18:09:45.409700+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.9,\"research_status\":\"verified\",\"media_status\":\"insufficient_verified_media\",\"state\":\"deferred\",\"reason\":\"fewer than three distinct eligible relevant assets\",\"retry_at\":\"2026-12-20T19:16:18.327094+00:00\",\"popularity\":0,\"narrative_angle\":\"Angle\u2011dependent iridescence in the endangered green and golden bell frog\",\"research_query\":\"frog color\u2011shifting mechanism\"}",
+        "retry_at": "2026-12-20T19:16:18.327094+00:00",
+        "state": "deferred",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "normalized_subject": "narwhal",
+        "normalized_title": "scientists discover a hidden threat to the arctic s elusive narwhals",
+        "payload": "{\"topic_id\":\"418001a768e3454812adae36\",\"title\":\"Scientists discover a hidden threat to the Arctic\u2019s elusive narwhals\",\"category\":\"Animals\",\"original_discovery_subject\":\"Scientists discover a hidden threat to the Arctic\u2019s elusive narwhals\",\"description\":\"Warming Arctic waters could intensify competition for food between seals and narwhals as the marine ecosystem undergoes dramatic changes. Narwhals may be particularly vulnerable because their highly specialized diet could make it harder for them to adapt.\",\"primary_subject\":\"narwhal\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261215075921.htm\",\"discovered_at\":\"2026-12-20T18:09:45.409711+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Interesting ecological mechanism, explainable in short time\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"How could warming Arctic waters intensify food competition between seals and narwhals?\",\"research_query\":\"narwhal food competition warming\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "418001a768e3454812adae36"
+      },
+      {
+        "normalized_subject": "tardigrade",
+        "normalized_title": "tardigrades vs mars can the tun state survive the red planet",
+        "payload": "{\"topic_id\":\"3451a59583a7a1f714f51882\",\"title\":\"Tardigrades vs. Mars: Can the Tun State Survive the Red Planet?\",\"category\":\"Animals\",\"original_discovery_subject\":\"One of earth\u2019s toughest creatures could survive on Mars for over 1,000 years\",\"description\":\"Microscopic creatures known as tardigrades could survive on Mars for more than 1,000 years if properly shielded from ultraviolet radiation while in a dormant state. Their remarkable resilience, along with their surprising vulnerability to Martian soil, could reveal important clues about the survival of Earth-based life on other planets.\",\"primary_subject\":\"tardigrade\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\",\"discovered_at\":\"2026-12-20T18:09:45.409723+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"verified\",\"media_status\":\"insufficient_verified_media\",\"state\":\"deferred\",\"reason\":\"fewer than three distinct eligible relevant assets\",\"retry_at\":\"2026-12-20T19:20:21.471059+00:00\",\"popularity\":0,\"narrative_angle\":\"How does the tun state enable tardigrades to withstand the combined effects of radiation and Martian regolith?\",\"research_query\":\"tardigrade Mars survival UV shielding\"}",
+        "retry_at": "2026-12-20T19:20:21.471059+00:00",
+        "state": "deferred",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "normalized_subject": "giant scorpion",
+        "normalized_title": "a scorpion the size of a coffee table roamed earth before trees existed",
+        "payload": "{\"topic_id\":\"d74efbee9394b7410a929be6\",\"title\":\"A scorpion the size of a coffee table roamed Earth before trees existed\",\"category\":\"Animals\",\"original_discovery_subject\":\"A scorpion the size of a coffee table roamed Earth before trees existed\",\"description\":\"Scientists have confirmed that a meter-long prehistoric predator was the largest scorpion ever known to exist, solving a fossil mystery that lasted more than 150 years. The enormous creature lived 415 million years ago, before trees had even evolved. Fossil evidence suggests it may have moved between water and land. Its remarkable size challenges long-standing assumptions about what allowed prehistoric creatures to become giants.\",\"primary_subject\":\"giant scorpion\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261214203434.htm\",\"discovered_at\":\"2026-12-20T18:09:45.409733+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"A 1\u2011meter scorpion predating trees offers a striking visual and a concise, surprising story.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"What made a 1\u2011meter scorpion the largest ever, and how did it live before trees?\",\"research_query\":\"giant scorpion prehistoric size\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "d74efbee9394b7410a929be6"
+      },
+      {
+        "normalized_subject": "silphium plant",
+        "normalized_title": "ancient romans may have loved this mysterious plant into extinction",
+        "payload": "{\"topic_id\":\"27ff116dfe28e7b0bbd96964\",\"title\":\"Ancient Romans may have loved this mysterious plant into extinction\",\"category\":\"Animals\",\"original_discovery_subject\":\"Ancient Romans may have loved this mysterious plant into extinction\",\"description\":\"Silphium was one of the ancient world\u2019s most treasured plants, valued by Greeks and Romans for its purported contraceptive properties, medicinal uses, and distinctive flavor. The elusive herb resisted cultivation and eventually disappeared, possibly because of excessive demand, environmental changes, and overgrazing. A giant fennel found in modern-day Turkey bears a remarkable resemblance to the lost plant. Could one of antiquity\u2019s most valuable commodities have survived unnoticed for nearly 2,000 years?\",\"primary_subject\":\"silphium plant\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261213004709.htm\",\"discovered_at\":\"2026-12-20T18:09:45.409741+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.4,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Silphium is a poorly known plant; the story lacks a concrete, visually recognizable subject for a short video.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "27ff116dfe28e7b0bbd96964"
+      },
+      {
+        "normalized_subject": "a christmas carol",
+        "normalized_title": "adaptations of a christmas carol",
+        "payload": "{\"topic_id\":\"a8fc3510ddc99d455295725d\",\"title\":\"Adaptations of A Christmas Carol\",\"category\":\"Animals\",\"original_discovery_subject\":\"Adaptations of A Christmas Carol\",\"description\":\"A Christmas Carol, the 1843 novella by Charles Dickens (1812\u20131870), is one of the English author's best-known works. It is the story of Ebenezer Scrooge, a greedy miser who hates Christmas but who is transformed into a caring, kindly person through the visitations of four ghosts (Jacob Marley and the ghosts of Christmas past, present, and future). The classic work has been dramatised and adapted countless times for virtually every medium and performance genre, and new versions appear regularly.\",\"primary_subject\":\"A Christmas Carol\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Adaptations_of_A_Christmas_Carol\",\"discovered_at\":\"2026-12-20T18:09:46.035076+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.3,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"The topic is a literary work, not a concrete, visually recognizable entity.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "a8fc3510ddc99d455295725d"
+      },
+      {
+        "normalized_subject": "animal farm film",
+        "normalized_title": "animal farm 2025 film",
+        "payload": "{\"topic_id\":\"4c4778fe8e1605b07e34aa72\",\"title\":\"Animal Farm (2025 film)\",\"category\":\"Animals\",\"original_discovery_subject\":\"Animal Farm (2025 film)\",\"description\":\"Animal Farm is a 2025 animated satirical dark comedy film directed by Andy Serkis and written by Nicholas Stoller, loosely based on the 1945 novella by George Orwell. The cast includes Seth Rogen, Gaten Matarazzo, Steve Buscemi, Glenn Close, Laverne Cox, Kieran Culkin, Woody Harrelson, Jim Parsons, Serkis, Kathleen Turner, and Iman Vellani. It is the third adaptation of the novella, following the 1954 animated film, and the 1999 live-action television film. This version introduces an alternative, coming-of-age plot with original, new characters such as a piglet called Lucky, who is the film's main protagonist.\\nAnimal Farm premiered at the Annecy International Animation Film Festival on 9 June 2025, and was released in the United States and Canada on 1 May 2026, by Angel Studios. The film received generally negative reviews from critics and grossed $7.2 million against a $35 million budget.\",\"primary_subject\":\"Animal Farm film\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Animal_Farm_(2025_film)\",\"discovered_at\":\"2026-12-20T18:09:46.119481+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.2,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"The subject is a film, not a concrete, visually recognizable entity.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "4c4778fe8e1605b07e34aa72"
+      },
+      {
+        "normalized_subject": "adaptations of australian animals to cane toads",
+        "normalized_title": "adaptations of australian animals to cane toads",
+        "payload": "{\"topic_id\":\"e71e7610331df9d44e3431ee\",\"title\":\"Adaptations of Australian animals to cane toads\",\"category\":\"Animals\",\"original_discovery_subject\":\"Adaptations of Australian animals to cane toads\",\"description\":\"Native to both South and Central America, Cane toads were introduced to Australia in the 1930s and have since become an invasive species and a threat to the continent's native predators and scavengers.\\nThe primary mechanism of impact cane toads have on Australian ecosystems is through poisoning of native species. The parotoid gland on either side of the head of a cane toad secretes a bufotoxin (a mixture of bufadienolides) that is toxic to most animals. This poison does not exist in any native Australian toad or frog; consequently, many Australian native animals that prey on frogs and toads experienced significant population decline immediately following the introduction of this toad species to Australia.\\nWhilst the invasion of cane toads has had devastating impacts on the populations of native predators in many Australian ecosystems in which the species has spread, it is unlikely that cane toads are solely responsible for the extinction of any native species. Furthermore, many of the populations that initially experienced a decline following the cane toad invasion have subsequently been observed to recover. The persistence of these populations suggests that over time, native predator species have adapted to the presence of the cane toad. Native predators may have adjusted to the ubiquity of these toxic anurans either individually through learning from a survived toad poisoning, or collectively as a result of selective pressure applied by the invader, killing off those individuals prone to incautiously consuming cane toads, before those predators produce offspring with similar inclinations.\",\"primary_subject\":\"Adaptations of Australian animals to cane toads\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Adaptations_of_Australian_animals_to_cane_toads\",\"discovered_at\":\"2026-12-20T18:09:46.188277+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-20T19:10:07.441713+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": "2026-12-20T19:10:07.441713+00:00",
+        "state": "deferred",
+        "topic_id": "e71e7610331df9d44e3431ee"
+      },
+      {
+        "normalized_subject": "adaptation",
+        "normalized_title": "adaptation",
+        "payload": "{\"topic_id\":\"2fe1d615f7fb24b99fb828c5\",\"title\":\"Adaptation\",\"category\":\"Animals\",\"original_discovery_subject\":\"Adaptation\",\"description\":\"In biology, adaptation has three related meanings. Firstly, it is the dynamic evolutionary process of natural selection that fits organisms to their environment, enhancing their evolutionary fitness. Secondly, it is a state reached by the population during that process. Thirdly, it is a phenotypic trait or adaptive trait, with a functional role in each individual organism, that is maintained and has evolved through natural selection. \\nHistorically, adaptation has been described from the time of the ancient Greek philosophers such as Empedocles and Aristotle. In 18th and 19th-century natural theology, adaptation was taken as evidence for the existence of a deity. Charles Darwin and Alfred Russel Wallace proposed instead that it was explained by natural selection.\\nAdaptation is related to biological fitness, which governs the rate of evolution as measured by changes in allele frequencies. Often, two or more species co-adapt and co-evolve as they develop adaptations that interlock with those of the other species, such as with flowering plants and pollinating insects. In mimicry, species evolve to resemble other species; in mimicry this is a mutually beneficial co-evolution as each of a group of strongly defended species (such as wasps able to sting) come to advertise their defences in the same way. Features evolved for one purpose may be co-opted for a different one, as when the insulating feathers of dinosaurs were co-opted for bird flight.\\nAdaptation is a major topic in the philosophy of biology, as it concerns function and purpose (teleology). Some biologists try to avoid terms which imply purpose in adaptation, not least because they suggest a deity's intentions, but others note that adaptation is necessarily purposeful.\",\"primary_subject\":\"Adaptation\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Adaptation\",\"discovered_at\":\"2026-12-20T18:09:46.231902+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-20T19:10:07.442149+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
+        "retry_at": "2026-12-20T19:10:07.442149+00:00",
+        "state": "deferred",
+        "topic_id": "2fe1d615f7fb24b99fb828c5"
       }
     ],
     "verified_claims": [
@@ -2673,6 +3071,66 @@
         "claim_id": "cef3171b3877ac76245db33c",
         "payload": "{\"text\":\"Supplementing bees with citric acid reduces parasite spores in the gut and lowers bee mortality\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005639.htm\",\"excerpt\":\"Even among supplemented worker bees that remained infected, the number of parasite spores in their digestive systems was lower.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005639.htm\",\"excerpt\":\"Bees receiving citric acid also experienced fewer deaths.\"}],\"contradictory\":[],\"claim_id\":\"cef3171b3877ac76245db33c\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261217005639.htm\":\"2026-12-19\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261217005639.htm\":2},\"independent_sources\":1}",
         "topic_id": "e47ba9cec28d9d5421862ce0"
+      },
+      {
+        "claim_id": "f8dd8fdf5a85ec3053d0fee3",
+        "payload": "{\"text\":\"Mantis shrimp have specialized second thoracic appendages that form powerful club\u2011like raptorial claws used to smash prey.\",\"central\":false,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Mantis_shrimp\",\"excerpt\":\"Dubbed \\\"sea locusts\\\" by ancient Assyrians, \\\"prawn killers\\\" in Australia,[5] and now sometimes referred to as \\\"thumb splitters\\\" due to their ability to inflict painful wounds if handled incautiously,[6] mantis shrimp possess powerful raptorial appendages that are used to attack and kill prey either by spearing, stunning, or dismembering; the shape of these appendages is often used to classify them into groups: extant mantis shrimp either have appendages which form heavily mineralized \\\"clubs\\\" that can strike with great power, or they have sharp, grasping forelimbs used to swiftly seize prey (similar to those of mantises, hence their common name).\"},{\"url\":\"https://en.wikipedia.org/wiki/Mantis_shrimp\",\"excerpt\":\"The mantis shrimp's second pair of thoracic appendages is adapted for powerful close-range combat.\"},{\"url\":\"https://en.wikipedia.org/wiki/Mantis_shrimp\",\"excerpt\":\"The appendage differences divide mantis shrimp into two main types: those that hunt by impaling their prey with spear-like structures and those that smash prey with a powerful blow from a heavily mineralised club-like appendage.\"},{\"url\":\"https://en.wikipedia.org/wiki/Mantis_shrimp\",\"excerpt\":\"A considerable amount of damage can be inflicted after impact with these robust, hammer-like claws.\"}],\"contradictory\":[],\"claim_id\":\"f8dd8fdf5a85ec3053d0fee3\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Mantis_shrimp\":\"2003-08-16\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=0; independent origins=0; exact excerpt and entailment required\",\"source_tiers\":{},\"independent_sources\":0}",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "claim_id": "b0544c32d5e8b041bc73064b",
+        "payload": "{\"text\":\"The club strike of the peacock mantis shrimp can reach velocities that generate cavitation, indicating speeds comparable to or exceeding those of a bullet.\",\"central\":true,\"risk\":\"extraordinary\",\"supporting\":[],\"contradictory\":[],\"claim_id\":\"b0544c32d5e8b041bc73064b\",\"verification_status\":\"Unverified\",\"confidence\":\"low\",\"publication_dates\":{},\"policy_explanation\":\"adaptive policy; risk=extraordinary; reliable sources=0; independent origins=0; exact excerpt and entailment required\",\"source_tiers\":{},\"independent_sources\":0}",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "claim_id": "a952edad655b80ca94cd76d3",
+        "payload": "{\"text\":\"The strike forces of the peacock mantis shrimp are among the highest recorded in biological systems, producing extreme impact and cavitation forces.\",\"central\":false,\"risk\":\"ordinary\",\"supporting\":[],\"contradictory\":[],\"claim_id\":\"a952edad655b80ca94cd76d3\",\"verification_status\":\"Unverified\",\"confidence\":\"low\",\"publication_dates\":{},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=0; independent origins=0; exact excerpt and entailment required\",\"source_tiers\":{},\"independent_sources\":0}",
+        "topic_id": "8fbbf5f26af696a92af20270"
+      },
+      {
+        "claim_id": "86b762cfbc64c17c8bddd15c",
+        "payload": "{\"text\":\"The endangered green and golden bell frog (Ranoidea aurea) has skin that appears to change color between blue and green depending on the angle from which it is viewed.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\",\"excerpt\":\"Researchers at the University of Newcastle have discovered that the endangered green and golden bell frog (Ranoidea aurea) has skin that appears to change color depending on the angle from which it is viewed.\"}],\"contradictory\":[],\"claim_id\":\"86b762cfbc64c17c8bddd15c\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\":\"2026-12-18\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\":2},\"independent_sources\":1}",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "claim_id": "18e1d722a47b779b810b8814",
+        "payload": "{\"text\":\"The color shift is produced by iridescence, with ordered reflective platelets creating a structural blue color rather than random scattering.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\",\"excerpt\":\"\\\"The presence of iridescence in this frog shows the blue color isn't being produced through random scattering alone.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\",\"excerpt\":\"Instead, it indicates that ordered reflective platelets are responsible for creating the structural blue color.\\\"\"}],\"contradictory\":[],\"claim_id\":\"18e1d722a47b779b810b8814\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\":\"2026-12-18\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\":2},\"independent_sources\":1}",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "claim_id": "8d30919b92aef3e53c39a6d2",
+        "payload": "{\"text\":\"The frog\u2019s bright blue markings on its inner thighs may be more effective at warding off predators than previously realized.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\",\"excerpt\":\"It also suggests that the brilliant blue markings concealed on the frog's inner thighs may be more effective at warding off predators than previously realized.\"}],\"contradictory\":[],\"claim_id\":\"8d30919b92aef3e53c39a6d2\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\":\"2026-12-18\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261215075930.htm\":2},\"independent_sources\":1}",
+        "topic_id": "53af85ded6caf68caa83177e"
+      },
+      {
+        "claim_id": "a94b93c6914427aa2e9fdc82",
+        "payload": "{\"text\":\"Tardigrades can survive more than 1,000 years on Mars if shielded from ultraviolet radiation while in their tun state\",\"central\":false,\"risk\":\"quantitative\",\"supporting\":[],\"contradictory\":[],\"claim_id\":\"a94b93c6914427aa2e9fdc82\",\"verification_status\":\"Unverified\",\"confidence\":\"low\",\"publication_dates\":{},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=0; independent origins=0; exact excerpt and entailment required\",\"source_tiers\":{},\"independent_sources\":0}",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "claim_id": "aa6b281009d64df1441b0cc6",
+        "payload": "{\"text\":\"Radiation and simulated Martian regolith significantly reduce tardigrade survival, but the tun state provides extreme hardiness\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\",\"excerpt\":\"Although the atmosphere appeared relatively harmless, both radiation and simulated Martian regolith significantly reduced tardigrade survival.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\",\"excerpt\":\"It allows a tardigrade to survive extreme conditions for a long time -- it's one of the very coolest things about tardigrades.\"}],\"contradictory\":[],\"claim_id\":\"aa6b281009d64df1441b0cc6\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\":\"2026-12-18\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\":2},\"independent_sources\":1}",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "claim_id": "886ce6fee71d151f5aeeb784",
+        "payload": "{\"text\":\"The combined effects of radiation and regolith are particularly damaging to tardigrades\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\",\"excerpt\":\"Their effects were particularly damaging when combined.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\",\"excerpt\":\"Although the atmosphere appeared relatively harmless, both radiation and simulated Martian regolith significantly reduced tardigrade survival.\"}],\"contradictory\":[],\"claim_id\":\"886ce6fee71d151f5aeeb784\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\":\"2026-12-18\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261215010450.htm\":2},\"independent_sources\":1}",
+        "topic_id": "3451a59583a7a1f714f51882"
+      },
+      {
+        "claim_id": "84f3704560fe7747e2ed9c44",
+        "payload": "{\"text\":\"The genomes of ancient priapulid worms, preserved for 540\u202fmillion years, provide a genetic window into the earliest stages of animal evolution.\",\"central\":false,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\",\"excerpt\":\"  Ancient marine worms with remarkably well-preserved genomes are helping scientists uncover the secrets of animal evolution stretching back 540 million years.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\",\"excerpt\":\"A Genetic Window Into Early Animal Evolution\"}],\"contradictory\":[],\"claim_id\":\"84f3704560fe7747e2ed9c44\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\":\"2026-12-18\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\":2},\"independent_sources\":1}",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
+      },
+      {
+        "claim_id": "00510285fe16c1c92a565596",
+        "payload": "{\"text\":\"Analysis of these genomes shows that ancient gene groups are present on multiple chromosomes, a finding that challenges long\u2011held beliefs about how genetic changes drive evolutionary innovation.\",\"central\":false,\"risk\":\"extraordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\",\"excerpt\":\"A surprising discovery hidden in their DNA challenges long-held beliefs about how genetic changes drive evolutionary innovation.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\",\"excerpt\":\"The researchers identified evidence of such an event by discovering that some of the ancient groups of genes preserved in priapulids appeared on multiple chromosomes.\"}],\"contradictory\":[],\"claim_id\":\"00510285fe16c1c92a565596\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\":\"2026-12-18\"},\"policy_explanation\":\"adaptive policy; risk=extraordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\":2},\"independent_sources\":1}",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
+      },
+      {
+        "claim_id": "c7d80dc216f7d5b418ee6e99",
+        "payload": "{\"text\":\"Priapulids are evolutionary relatives of a diverse array of animals, including arthropods and water bears, and are related to model organisms such as the fruit fly and the nematode worm.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\",\"excerpt\":\"Despite their distinctive appearance, priapulids are evolutionary relatives of a surprisingly diverse collection of animals, from arthropods (e.g., insects) to water bears.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\",\"excerpt\":\"This group also includes species widely used in biological research, such as the fruit fly D.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\",\"excerpt\":\"melanogaster and the nematode worm C.\"}],\"contradictory\":[],\"claim_id\":\"c7d80dc216f7d5b418ee6e99\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\":\"2026-12-18\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261217005629.htm\":2},\"independent_sources\":1}",
+        "topic_id": "098d87eb7fdcd79ed4df1cbb"
       }
     ]
   },
