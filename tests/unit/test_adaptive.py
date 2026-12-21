@@ -62,3 +62,13 @@ def test_paraphrase_and_numerical_equivalence():
     check_quantities("about one hundred centimeters", claims)
     with pytest.raises(PackageError):
         check_meaning("All species reach exactly 100 centimeters.", claims)
+
+
+def test_weak_alias_requires_strong_context():
+    text = "The division was historically called Pyrrophyta or Pyrrhophyta"
+    rows = [(w, i / 5, (i + 1) / 5, 0.92) for i, w in enumerate(text.split())]
+    rows[5] = ("Pyrrhophyta", 1, 1.2, 0.12)
+    assert align(text.split(), rows, 0, 2 * RATE, "S2")[5]["warnings"]
+    rows[4] = ("never", 0.8, 1, 0.99)
+    with pytest.raises(ValueError):
+        align(text.split(), rows, 0, 2 * RATE, "S2")

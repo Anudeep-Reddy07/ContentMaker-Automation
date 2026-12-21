@@ -103,7 +103,15 @@ def align(displays, recognized, offset, limit, segment):
                 and (f"{x} or {y}" in sentence or f"{y} or {x}" in sentence)
                 for x, y in POLICY.spellings
             )
-            if alias and confidence >= POLICY.vocabulary_confidence:
+            surrounding = [
+                r[3] for n, r in enumerate(recognized) if n != i and key(r[0]) == key(displays[n])
+            ]
+            strong_context = (
+                len(surrounding) >= POLICY.min_context_words
+                and len(surrounding) == len(displays) - 1
+                and float(np.median(surrounding)) >= POLICY.context_confidence
+            )
+            if alias and (confidence >= POLICY.vocabulary_confidence or strong_context):
                 warnings.append("Review scientific spelling by ear")
             elif (
                 key(label) != "".join(alternatives.get(key(display), ()))
@@ -414,6 +422,7 @@ def run(args, p, db, out):
                 )
                 break
             except ValueError:
+                write(out / f"recognition-{s['segment_id']}-{attempt}.json", recognized)
                 if attempt == 2 or (attempt == 1 and not vocabulary):
                     raise
         for word in matched:
