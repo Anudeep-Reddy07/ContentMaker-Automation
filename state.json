@@ -56,6 +56,21 @@
         "payload": "{\"fingerprint\": \"c6e8e53b88f475ea6ac8cf0f64f6439e2532acbc66ac9c4874cac99eae5b1970\", \"status\": \"script_deferred\", \"updated_at\": \"2026-12-21T14:18:00.199836+00:00\", \"stage\": \"review_2\", \"enriched\": [{\"text\": \"Ants engage in exploratory behavior to locate food sources, gathering information about their environment.\", \"central\": true, \"risk\": \"ordinary\", \"supporting\": [{\"url\": \"https://en.wikipedia.org/wiki/Exploration\", \"excerpt\": \"  Exploratory behavior has been defined as behavior directed toward getting information about the environment,[13] or to locate things such as food or individuals.\"}], \"contradictory\": [], \"claim_id\": \"c13ad0dc0685495f1e2c12ac\", \"verification_status\": \"Supported\", \"confidence\": \"high\", \"publication_dates\": {\"https://en.wikipedia.org/wiki/Exploration\": \"2023-01-23\"}, \"policy_explanation\": \"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\", \"source_tiers\": {\"https://en.wikipedia.org/wiki/Exploration\": 2}, \"independent_sources\": 1}, {\"text\": \"Ants follow a systematic sequence of exploration stages, beginning with search and potentially interrupted by flight or return to search.\", \"central\": true, \"risk\": \"ordinary\", \"supporting\": [{\"url\": \"https://en.wikipedia.org/wiki/Exploration\", \"excerpt\": \"Exploration usually follows a sequence, in which four stages can be identified.[14]\"}, {\"url\": \"https://en.wikipedia.org/wiki/Exploration\", \"excerpt\": \"The first phase is search, in which the subject moves around to contact relevant stimuli, to which the subject pays attention, and may approach and investigate.\"}], \"contradictory\": [], \"claim_id\": \"35c0c41cdcc7e383f69a1a25\", \"verification_status\": \"Supported\", \"confidence\": \"high\", \"publication_dates\": {\"https://en.wikipedia.org/wiki/Exploration\": \"2023-01-23\"}, \"policy_explanation\": \"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\", \"source_tiers\": {\"https://en.wikipedia.org/wiki/Exploration\": 2}, \"independent_sources\": 1}, {\"text\": \"Ants' exploratory behavior is a form of directed locomotion and learning common to many organisms, including social insects foraging behavior.\", \"central\": true, \"risk\": \"ordinary\", \"supporting\": [{\"url\": \"https://en.wikipedia.org/wiki/Exploration\", \"excerpt\": \"Organised exploration is largely a human activity, but exploratory activity is common to most organisms capable of directed locomotion and the ability to learn, and has been described in, amongst others, social insects foraging behaviour, where feedback from returning individuals affects the activity of other members of the group.[1]\"}], \"contradictory\": [], \"claim_id\": \"cd704be90f6d7f76e063cdfd\", \"verification_status\": \"Supported\", \"confidence\": \"high\", \"publication_dates\": {\"https://en.wikipedia.org/wiki/Exploration\": \"2023-01-23\"}, \"policy_explanation\": \"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\", \"source_tiers\": {\"https://en.wikipedia.org/wiki/Exploration\": 2}, \"independent_sources\": 1}], \"bindings\": {\"draft\": \"3954080f0bd7275729b453af6ef5cd51b1fa0fe47ceb61ecee54be2195cbda1b\", \"visuals_0\": \"a0f64519a05a3d99a8909d1691e4e5d0b38e13f53e09bd6f8626e58665c8ba8c\", \"visuals_1\": \"47738f4ee362898f31ab32e663d4ecfdd29553a713db61d819ba7c2448830baa\", \"review_1\": \"bd96f8b7dbd43acc94bad49287fb5ff9005f8415a5bcb69518d36f273bc62c51\", \"correction_1\": \"5e7ae972372219f0526552190a9ca49fe72ff93e0e61b246ec92a8ee22cfb8db\", \"visuals_2\": \"64730a1c542d89aeb8305236d7319cf6f1b70ff6b03f47c7418ad8f922b2d0b5\"}, \"draft\": {\"title\": \"Ants' Exploration Decision Process\", \"angle\": \"How ants decide when to search, fly, or return during exploration\", \"structure\": \"compact\", \"hooks\": [{\"hook_id\": \"H1\", \"text\": \"How do ants decide when to search?\", \"claim_ids\": [\"C1\", \"C2\"], \"style\": \"question\"}, {\"hook_id\": \"H2\", \"text\": \"Why do ants switch from searching to flying?\", \"claim_ids\": [\"C2\"], \"style\": \"question\"}, {\"hook_id\": \"H3\", \"text\": \"Do ants learn from returning members?\", \"claim_ids\": [\"C3\"], \"style\": \"question\"}], \"selected_hook_id\": \"H1\", \"segments\": [{\"segment_id\": \"S1\", \"text\": \"How do ants decide when to search?\", \"claim_ids\": [\"C1\", \"C2\"], \"factual\": true}, {\"segment_id\": \"S2\", \"text\": \"They follow a systematic sequence: search, then flight, and finally return, learning from returning members to guide others toward food.\", \"claim_ids\": [\"C2\", \"C3\"], \"factual\": true}], \"voice\": \"curious\", \"pronunciation_hints\": {}}, \"visuals_0\": {\"scenes\": [{\"segment_id\": \"S1\", \"media_id\": \"M2\", \"purpose\": \"Show ants exploring a leaf to illustrate search behavior\", \"framing\": \"contain\", \"motion\": \"none\", \"transition\": \"cut\", \"emphasis_words\": []}, {\"segment_id\": \"S2\", \"media_id\": \"M4\", \"purpose\": \"Highlight social interaction and learning during return phase\", \"framing\": \"contain\", \"motion\": \"none\", \"transition\": \"cut\", \"emphasis_words\": []}]}, \"visuals_1\": {\"scenes\": [{\"segment_id\": \"S1\", \"media_id\": \"M2\", \"purpose\": \"Show ants exploring a leaf to illustrate search behavior\", \"framing\": \"contain\", \"motion\": \"none\", \"transition\": \"cut\", \"emphasis_words\": [\"search\"]}, {\"segment_id\": \"S2\", \"media_id\": \"M4\", \"purpose\": \"Highlight social interaction and learning during return phase\", \"framing\": \"contain\", \"motion\": \"pan_horizontal\", \"transition\": \"cut\", \"emphasis_words\": [\"return\"]}]}, \"review_1\": {\"decisions\": [{\"assertion_id\": \"title\", \"supported\": true, \"reason\": \"No factual assertion.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"angle\", \"supported\": true, \"reason\": \"No factual assertion.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H1\", \"supported\": true, \"reason\": \"Question, no factual assertion.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H2\", \"supported\": true, \"reason\": \"Question, no factual assertion.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H3\", \"supported\": true, \"reason\": \"Question, no factual assertion.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S1\", \"supported\": true, \"reason\": \"Question, no factual assertion.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S2\", \"supported\": false, \"reason\": \"Sequence 'search, then flight, then return' not supported by claim C2.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS1\", \"supported\": true, \"reason\": \"Instruction, no factual assertion.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS2\", \"supported\": true, \"reason\": \"Instruction, no factual assertion.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}], \"scores\": {\"hook\": 0.6, \"continuity\": 0.7, \"retention\": 0.8, \"naturalness\": 0.9, \"visual\": 0.5, \"payoff\": 0.6, \"originality\": 0.5}, \"issues\": []}, \"correction_1\": {\"title\": \"Ants' Search Strategy\", \"angle\": \"How ants search for food\", \"structure\": \"compact\", \"hooks\": [{\"hook_id\": \"H1\", \"text\": \"How do ants search for food?\", \"claim_ids\": [\"C1\"], \"style\": \"question\"}, {\"hook_id\": \"H2\", \"text\": \"Do ants learn from returning members?\", \"claim_ids\": [\"C3\"], \"style\": \"question\"}, {\"hook_id\": \"H3\", \"text\": \"Do ants explore systematically?\", \"claim_ids\": [\"C1\", \"C3\"], \"style\": \"question\"}], \"selected_hook_id\": \"H1\", \"segments\": [{\"segment_id\": \"S1\", \"text\": \"How do ants search for food?\", \"claim_ids\": [\"C1\"], \"factual\": true}, {\"segment_id\": \"S2\", \"text\": \"They explore systematically, learning from returning members to guide others.\", \"claim_ids\": [\"C1\", \"C3\"], \"factual\": true}], \"voice\": \"curious\", \"pronunciation_hints\": {}}, \"visuals_2\": {\"scenes\": [{\"segment_id\": \"S1\", \"media_id\": \"M2\", \"purpose\": \"Show ants exploring a green leaf to illustrate systematic search\", \"framing\": \"contain\", \"motion\": \"push_in\", \"transition\": \"cut\", \"emphasis_words\": [\"search\"]}, {\"segment_id\": \"S2\", \"media_id\": \"M4\", \"purpose\": \"Highlight ants learning from returning members on a green rope\", \"framing\": \"contain\", \"motion\": \"push_in\", \"transition\": \"cut\", \"emphasis_words\": [\"systematically\"]}]}}",
         "status": "script_deferred",
         "topic_id": "1c6f6840875e87c7ce769432"
+      },
+      {
+        "payload": "{}",
+        "status": "pending",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "payload": "{}",
+        "status": "pending",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "payload": "{}",
+        "status": "pending",
+        "topic_id": "f181cc28c9825c748c93ef09"
       }
     ],
     "research_sources": [
@@ -308,6 +323,36 @@
         "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Exploration\", \"title\": \"Exploration\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2023-01-23\", \"retrieved_at\": \"2026-12-21T14:11:55.388796+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Exploration\", \"author\": null, \"relevance\": 0.9, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
         "topic_id": "1c6f6840875e87c7ce769432",
         "url": "https://en.wikipedia.org/wiki/Exploration"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\", \"title\": \"Scientists discover the secret behind the tiny sparks that may have started life on Earth\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-21\", \"retrieved_at\": \"2026-12-21T14:19:38.346379+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\", \"author\": null, \"relevance\": 0.825, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "3cb54704970f5ce2cd78c61d",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261217005712.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Serendipity\", \"title\": \"Serendipity\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2001-05-10\", \"retrieved_at\": \"2026-12-21T14:20:18.317978+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Serendipity\", \"author\": null, \"relevance\": 1.0, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "e865c09c756daad2fcc9424f",
+        "url": "https://en.wikipedia.org/wiki/Serendipity"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\", \"title\": \"Scientists discover a bizarre worm that deletes 61% of its own DNA\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-21\", \"retrieved_at\": \"2026-12-21T14:20:36.046409+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\", \"author\": null, \"relevance\": 0.6467, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "7efe405547d5ccfda7d4d635",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261218015837.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\", \"title\": \"James Webb\\u2019s mysterious Little Red Dots may not be what we thought\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-21\", \"retrieved_at\": \"2026-12-21T14:21:56.964848+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\", \"author\": null, \"relevance\": 1.0, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "d5c5db693c82736286691825",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261219225145.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\", \"title\": \"One of the biggest ozone holes in nearly 50 years has formed over Antarctica\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-21\", \"retrieved_at\": \"2026-12-21T14:22:39.546333+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\", \"author\": null, \"relevance\": 0.95, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "f6722c0ee861c83522c724aa",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261220024128.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\", \"title\": \"Scientists discover a hidden weakness in \\u201cforever chemicals\\u201d\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-21\", \"retrieved_at\": \"2026-12-21T14:24:23.657620+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\", \"author\": null, \"relevance\": 0.94, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "f181cc28c9825c748c93ef09",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261218015830.htm"
       }
     ],
     "selection_history": [
@@ -1828,6 +1873,216 @@
         "payload": "{\"state\": \"deferred\", \"reason\": \"media or selection budget exhausted\", \"at\": \"2026-12-21T14:15:31.001296+00:00\"}",
         "run_id": "research",
         "topic_id": "56ff6b7ccb92af3386fbe5c2"
+      },
+      {
+        "id": 254,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Generic definition, no clear payoff\", \"at\": \"2026-12-21T14:19:01.218865+00:00\"}",
+        "run_id": "research",
+        "topic_id": "819dbe63151e0a72e6158ddd"
+      },
+      {
+        "id": 255,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Philosophical book, no vivid payoff\", \"at\": \"2026-12-21T14:19:01.219179+00:00\"}",
+        "run_id": "research",
+        "topic_id": "5eaf29271d26cb87f52fc341"
+      },
+      {
+        "id": 256,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Interesting but lacks a single surprising payoff\", \"at\": \"2026-12-21T14:19:01.219395+00:00\"}",
+        "run_id": "research",
+        "topic_id": "8bfe5bdc431172280080953d"
+      },
+      {
+        "id": 257,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Conceptual, no vivid payoff\", \"at\": \"2026-12-21T14:19:01.219586+00:00\"}",
+        "run_id": "research",
+        "topic_id": "1b5a1571cdee545f848c7902"
+      },
+      {
+        "id": 258,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Standard explanation, no surprising payoff\", \"at\": \"2026-12-21T14:19:01.219837+00:00\"}",
+        "run_id": "research",
+        "topic_id": "4bfc1da6fc1679c505a0a87c"
+      },
+      {
+        "id": 259,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-21T14:19:36.657839+00:00\"}",
+        "run_id": "research",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "id": 260,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-21T14:19:36.658049+00:00\"}",
+        "run_id": "research",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "id": 261,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-21T14:20:11.420127+00:00\"}",
+        "run_id": "research",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "id": 262,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-21T14:20:16.717950+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "id": 263,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-21T14:20:16.718153+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "id": 264,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-21T14:20:20.195810+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "id": 265,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-21T14:20:34.612403+00:00\"}",
+        "run_id": "research",
+        "topic_id": "7efe405547d5ccfda7d4d635"
+      },
+      {
+        "id": 266,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-21T14:20:34.612659+00:00\"}",
+        "run_id": "research",
+        "topic_id": "7efe405547d5ccfda7d4d635"
+      },
+      {
+        "id": 267,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-21T14:21:38.057193+00:00\"}",
+        "run_id": "research",
+        "topic_id": "7efe405547d5ccfda7d4d635"
+      },
+      {
+        "id": 268,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-21T14:21:55.407842+00:00\"}",
+        "run_id": "research",
+        "topic_id": "d5c5db693c82736286691825"
+      },
+      {
+        "id": 269,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-21T14:21:55.408096+00:00\"}",
+        "run_id": "research",
+        "topic_id": "d5c5db693c82736286691825"
+      },
+      {
+        "id": 270,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-21T14:22:34.551047+00:00\"}",
+        "run_id": "research",
+        "topic_id": "d5c5db693c82736286691825"
+      },
+      {
+        "id": 271,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-21T14:22:37.990901+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f6722c0ee861c83522c724aa"
+      },
+      {
+        "id": 272,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-21T14:22:37.991126+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f6722c0ee861c83522c724aa"
+      },
+      {
+        "id": 273,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-21T14:23:21.182906+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f6722c0ee861c83522c724aa"
+      },
+      {
+        "id": 274,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-21T14:24:21.931007+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f181cc28c9825c748c93ef09"
+      },
+      {
+        "id": 275,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-21T14:24:21.931248+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f181cc28c9825c748c93ef09"
+      },
+      {
+        "id": 276,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-21T14:24:25.622851+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f181cc28c9825c748c93ef09"
+      },
+      {
+        "id": 277,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"research budget exhausted\", \"at\": \"2026-12-21T14:25:55.660032+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "id": 278,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"research budget exhausted\", \"at\": \"2026-12-21T14:25:55.660279+00:00\"}",
+        "run_id": "research",
+        "topic_id": "232bf191f2ff7cabf55d9641"
+      },
+      {
+        "id": 279,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"research budget exhausted\", \"at\": \"2026-12-21T14:25:55.660504+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f07612c4911400dfb8176223"
+      },
+      {
+        "id": 280,
+        "payload": "{\"state\": \"media_checked\", \"reason\": null, \"at\": \"2026-12-21T14:30:16.498319+00:00\"}",
+        "run_id": "research",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "id": 281,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"fewer than three distinct eligible relevant assets\", \"at\": \"2026-12-21T14:30:16.498763+00:00\"}",
+        "run_id": "research",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "id": 282,
+        "payload": "{\"state\": \"media_checked\", \"reason\": null, \"at\": \"2026-12-21T14:34:42.621536+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "id": 283,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"fewer than three distinct eligible relevant assets\", \"at\": \"2026-12-21T14:34:42.621909+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "id": 284,
+        "payload": "{\"state\": \"media_checked\", \"reason\": null, \"at\": \"2026-12-21T14:38:59.436735+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f181cc28c9825c748c93ef09"
+      },
+      {
+        "id": 285,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"fewer than three distinct eligible relevant assets\", \"at\": \"2026-12-21T14:38:59.437054+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f181cc28c9825c748c93ef09"
+      },
+      {
+        "id": 286,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"media or selection budget exhausted\", \"at\": \"2026-12-21T14:38:59.446762+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f6722c0ee861c83522c724aa"
+      },
+      {
+        "id": 287,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"media or selection budget exhausted\", \"at\": \"2026-12-21T14:38:59.446964+00:00\"}",
+        "run_id": "research",
+        "topic_id": "7efe405547d5ccfda7d4d635"
+      },
+      {
+        "id": 288,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"media or selection budget exhausted\", \"at\": \"2026-12-21T14:38:59.447159+00:00\"}",
+        "run_id": "research",
+        "topic_id": "d5c5db693c82736286691825"
       }
     ],
     "topic_discovery_history": [
@@ -3144,6 +3399,102 @@
         "payload": "{\"topic_id\": \"17679f325416eec700b74b23\", \"title\": \"Discovery of human antiquity\", \"category\": \"History\", \"original_discovery_subject\": \"Discovery of human antiquity\", \"description\": \"The discovery of human antiquity was a major achievement of science in the middle of the 19th century, and the foundation of scientific paleoanthropology. The antiquity of man, human antiquity, or in simpler language the age of the human race, are names given to the series of scientific debates it involved, which with modifications continue in the 21st century. These debates have clarified and given scientific evidence, from a number of disciplines, towards solving the basic question of dating the first human being.\\nControversy was very active in this area in parts of the 19th century, with some dormant periods also. A key date was the 1859 re-evaluation of archaeological evidence that had been published 12 years earlier by Boucher de Perthes. It was then widely accepted, as validating the suggestion that man was much older than had previously been believed, for example than the 6,000 years implied by some traditional chronologies.\\nIn 1863 T. H. Huxley argued that man was an evolved species; and in 1864 Alfred Russel Wallace combined natural selection with the issue of antiquity. The arguments from science for what was then called the \\\"great antiquity of man\\\" became convincing to most scientists, over the following decade. The separate debate on the antiquity of man had in effect merged into the larger one on evolution, being simply a chronological aspect. It has not ended as a discussion, however, since the current science of human antiquity is still in flux.\\n\\n\", \"primary_subject\": \"Discovery of human antiquity\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Discovery_of_human_antiquity\", \"discovered_at\": \"2026-12-21T14:10:43.586180+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
         "run_id": "research",
         "topic_id": "17679f325416eec700b74b23"
+      },
+      {
+        "id": 220,
+        "payload": "{\"topic_id\": \"fff239e1ef0cc1d4573c8a56\", \"title\": \"Scientists found the missing nutrients bees need, boosting colonies up to 15-fold\", \"category\": \"Science\", \"original_discovery_subject\": \"Scientists found the missing nutrients bees need, boosting colonies up to 15-fold\", \"description\": \"Researchers discovered that supplying missing pollen nutrients enabled honeybee colonies to raise up to 15 times as many developing young to the pupal stage. More recent field trials of a related feed nearly halved winter colony losses, revealing the remarkable potential of improved bee nutrition.\", \"primary_subject\": \"Scientists found the missing nutrients bees need, boosting colonies up to 15-fold\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261220203223.htm\", \"discovered_at\": \"2026-12-21T14:18:53.856563+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "fff239e1ef0cc1d4573c8a56"
+      },
+      {
+        "id": 221,
+        "payload": "{\"topic_id\": \"f6722c0ee861c83522c724aa\", \"title\": \"One of the biggest ozone holes in nearly 50 years has formed over Antarctica\", \"category\": \"Science\", \"original_discovery_subject\": \"One of the biggest ozone holes in nearly 50 years has formed over Antarctica\", \"description\": \"Antarctica\\u2019s ozone hole has ballooned to one of its largest sizes in nearly half a century, driven by an unusually powerful and persistent polar vortex. Yet satellite observations reveal reassuring news: the ozone layer\\u2019s long-term recovery remains on track.\", \"primary_subject\": \"One of the biggest ozone holes in nearly 50 years has formed over Antarctica\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\", \"discovered_at\": \"2026-12-21T14:18:53.856598+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "f6722c0ee861c83522c724aa"
+      },
+      {
+        "id": 222,
+        "payload": "{\"topic_id\": \"d5c5db693c82736286691825\", \"title\": \"James Webb\\u2019s mysterious Little Red Dots may not be what we thought\", \"category\": \"Science\", \"original_discovery_subject\": \"James Webb\\u2019s mysterious Little Red Dots may not be what we thought\", \"description\": \"Astronomers propose that the mysterious Little Red Dots detected by James Webb may be ancient globular clusters in the making, powered by extraordinarily massive stars. This surprising connection could explain both the apparent disappearance of these enigmatic cosmic objects and the strange chemical composition of some of the universe\\u2019s oldest stars.\", \"primary_subject\": \"James Webb\\u2019s mysterious Little Red Dots may not be what we thought\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\", \"discovered_at\": \"2026-12-21T14:18:53.856621+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "d5c5db693c82736286691825"
+      },
+      {
+        "id": 223,
+        "payload": "{\"topic_id\": \"e5d5a0f678f040409918536c\", \"title\": \"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\\u2019s ice\", \"category\": \"Science\", \"original_discovery_subject\": \"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\\u2019s ice\", \"description\": \"Ancient sediment buried beneath a former secret U.S. military base reveals that Greenland\\u2019s ice sheet experienced a dramatic retreat when summers were just 4.7\\u00b0C (8.5\\u00b0F) warmer than today. The discovery suggests that sustained warming could have profound consequences for the future of Greenland\\u2019s ice sheet.\", \"primary_subject\": \"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\\u2019s ice\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\", \"discovered_at\": \"2026-12-21T14:18:53.856657+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "id": 224,
+        "payload": "{\"topic_id\": \"7efe405547d5ccfda7d4d635\", \"title\": \"Scientists discover a bizarre worm that deletes 61% of its own DNA\", \"category\": \"Science\", \"original_discovery_subject\": \"Scientists discover a bizarre worm that deletes 61% of its own DNA\", \"description\": \"Scientists have discovered a remarkable worm that systematically deletes around 61% of its DNA during early development, while preserving its full genome in just two cells. Understanding this mysterious biological process could pave the way for powerful new genome-editing technologies.\", \"primary_subject\": \"Scientists discover a bizarre worm that deletes 61% of its own DNA\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\", \"discovered_at\": \"2026-12-21T14:18:53.856674+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "7efe405547d5ccfda7d4d635"
+      },
+      {
+        "id": 225,
+        "payload": "{\"topic_id\": \"f07612c4911400dfb8176223\", \"title\": \"Scientists discover a better way to make materials glow in the dark\", \"category\": \"Science\", \"original_discovery_subject\": \"Scientists discover a better way to make materials glow in the dark\", \"description\": \"Researchers have uncovered the molecular secrets to creating more efficient, long-lasting organic glow-in-the-dark materials without relying on rare earth elements. The breakthrough could unlock a new generation of customizable glowing materials for safety, security, and sensing technologies.\", \"primary_subject\": \"Scientists discover a better way to make materials glow in the dark\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261218015834.htm\", \"discovered_at\": \"2026-12-21T14:18:53.856687+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "f07612c4911400dfb8176223"
+      },
+      {
+        "id": 226,
+        "payload": "{\"topic_id\": \"f181cc28c9825c748c93ef09\", \"title\": \"Scientists discover a hidden weakness in \\u201cforever chemicals\\u201d\", \"category\": \"Science\", \"original_discovery_subject\": \"Scientists discover a hidden weakness in \\u201cforever chemicals\\u201d\", \"description\": \"Scientists have captured previously elusive chemical reactions that reveal how \\u201cforever chemicals\\u201d break apart under extreme heat. The discovery could unlock more effective ways to destroy PFAS while reducing harmful byproducts, energy consumption, and treatment costs.\", \"primary_subject\": \"Scientists discover a hidden weakness in \\u201cforever chemicals\\u201d\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\", \"discovered_at\": \"2026-12-21T14:18:53.856701+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "f181cc28c9825c748c93ef09"
+      },
+      {
+        "id": 227,
+        "payload": "{\"topic_id\": \"3cb54704970f5ce2cd78c61d\", \"title\": \"Scientists discover the secret behind the tiny sparks that may have started life on Earth\", \"category\": \"Science\", \"original_discovery_subject\": \"Scientists discover the secret behind the tiny sparks that may have started life on Earth\", \"description\": \"Physicists have discovered that an extraordinarily thin coating of environmental carbon-based molecules can control how electrical charge flows between colliding particles, solving a longstanding scientific mystery. The breakthrough could help explain the tiny electrical sparks that may have kick-started life on Earth and contributed to the formation of planets.\", \"primary_subject\": \"Scientists discover the secret behind the tiny sparks that may have started life on Earth\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\", \"discovered_at\": \"2026-12-21T14:18:53.856713+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "id": 228,
+        "payload": "{\"topic_id\": \"d3ebc8a58d008cf7e0ecf642\", \"title\": \"Timeline of scientific discoveries\", \"category\": \"Science\", \"original_discovery_subject\": \"Timeline of scientific discoveries\", \"description\": \"The timeline below shows the date of publication of possible major scientific breakthroughs, theories and discoveries, along with the discoverer.  This article discounts mere speculation as discovery, although imperfect reasoned arguments, arguments based on elegance/simplicity, and numerically/experimentally verified conjectures qualify (as otherwise no scientific discovery before the late 19th century would count). The timeline begins at the Bronze Age, as it is difficult to give even estimates for the timing of events prior to this, such as of the discovery of counting, natural numbers and arithmetic.\\nTo avoid overlap with timeline of historic inventions, the timeline does not list examples of documentation for manufactured substances and devices unless they reveal a more fundamental leap in the theoretical ideas in a field.\", \"primary_subject\": \"Timeline of scientific discoveries\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Timeline_of_scientific_discoveries\", \"discovered_at\": \"2026-12-21T14:18:54.218221+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "d3ebc8a58d008cf7e0ecf642"
+      },
+      {
+        "id": 229,
+        "payload": "{\"topic_id\": \"819dbe63151e0a72e6158ddd\", \"title\": \"Discovery (observation)\", \"category\": \"Science\", \"original_discovery_subject\": \"Discovery (observation)\", \"description\": \"Discovery is the act of detecting something new, or something previously unrecognized as meaningful. In the sciences and other academic disciplines, discovery is the observation of new phenomena, new actions, or new events and involves providing new reasoning to explain the knowledge gathered through such observations, using knowledge previously acquired through abstract thought and from everyday experiences. \\nSome discoveries represent a radical breakthrough in knowledge or technology. Others are based on earlier discoveries, collaborations or ideas. In such cases, the process of discovery requires at least the awareness that an existing concept or method could be modified or transformed. New discoveries are made using various senses, and are usually added to pre-existing knowledge. Questioning plays a key role in discovery; discoveries are often made due to questions. Some discoveries lead to the invention of objects, processes, or techniques. \\n\\n\", \"primary_subject\": \"Discovery (observation)\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Discovery_(observation)\", \"discovered_at\": \"2026-12-21T14:18:54.255296+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "819dbe63151e0a72e6158ddd"
+      },
+      {
+        "id": 230,
+        "payload": "{\"topic_id\": \"5eaf29271d26cb87f52fc341\", \"title\": \"The Logic of Scientific Discovery\", \"category\": \"Science\", \"original_discovery_subject\": \"The Logic of Scientific Discovery\", \"description\": \"The Logic of Scientific Discovery is a 1959 book about the philosophy of science by the philosopher Karl Popper. Popper rewrote his book in English from the 1934 (imprint '1935') German original, titled Logik der Forschung. Zur Erkenntnistheorie der modernen Naturwissenschaft, which literally translates as, \\\"Logic of Research: On the Epistemology of Modern Natural Science\\\"'.\", \"primary_subject\": \"The Logic of Scientific Discovery\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/The_Logic_of_Scientific_Discovery\", \"discovered_at\": \"2026-12-21T14:18:54.322564+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "5eaf29271d26cb87f52fc341"
+      },
+      {
+        "id": 231,
+        "payload": "{\"topic_id\": \"8bfe5bdc431172280080953d\", \"title\": \"Role of chance in scientific discoveries\", \"category\": \"Science\", \"original_discovery_subject\": \"Role of chance in scientific discoveries\", \"description\": \"The role of chance, or \\\"luck\\\", in science comprises all ways in which unexpected discoveries are made.\\nMany domains, especially psychology, are concerned with the way science interacts with chance \\u2013particularly \\\"serendipity\\\" (accidents that, through sagacity, are transformed into opportunity). Psychologist Kevin Dunbar and colleagues estimate that between 30% and 50% of all scientific discoveries are accidental in some sense (see examples below). Scientists themselves in the 19th and 20th century acknowledged the role of fortunate luck or serendipity in discoveries.\\nPsychologist Alan A. Baumeister says a scientist must be \\\"sagacious\\\" (attentive and clever) to benefit from an accident. Dunbar quotes Louis Pasteur's saying that \\\"Chance favors only the prepared mind\\\". The prepared mind, Dunbar suggests, is one trained for observational rigor. Dunbar adds that there is a great deal of writing about the role that serendipity (\\\"happy accidents\\\") plays in the scientific method.\\nResearch suggests that scientists are taught various heuristics and practices that allow their investigations to benefit, and not suffer, from accidents. First, careful control conditions allow scientists to properly identify something as \\\"unexpected\\\". Once a finding is recognized as legitimately unexpected and in need of explaining, researchers can attempt to explain it: They work across various disciplines, with various colleagues, trying various analogies in order to understand the first curious finding.\\n\\n\", \"primary_subject\": \"Role of chance in scientific discoveries\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Role_of_chance_in_scientific_discoveries\", \"discovered_at\": \"2026-12-21T14:18:54.378710+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "8bfe5bdc431172280080953d"
+      },
+      {
+        "id": 232,
+        "payload": "{\"topic_id\": \"1b5a1571cdee545f848c7902\", \"title\": \"Multiple discovery\", \"category\": \"Science\", \"original_discovery_subject\": \"Multiple discovery\", \"description\": \"The concept of multiple discovery (also known as simultaneous invention) is the hypothesis that most scientific discoveries and inventions are made independently and more or less simultaneously by multiple scientists and inventors. The concept of multiple discovery opposes a traditional view\\u2014the \\\"heroic theory\\\" of invention and discovery. Multiple discovery is analogous to convergent evolution in biological evolution.\", \"primary_subject\": \"Multiple discovery\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Multiple_discovery\", \"discovered_at\": \"2026-12-21T14:18:54.420609+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "1b5a1571cdee545f848c7902"
+      },
+      {
+        "id": 233,
+        "payload": "{\"topic_id\": \"4bfc1da6fc1679c505a0a87c\", \"title\": \"Scientific method\", \"category\": \"Science\", \"original_discovery_subject\": \"Scientific method\", \"description\": \"The scientific method is an empirical method for acquiring knowledge through careful observation, rigorous skepticism, hypothesis testing, and experimental validation. Developed from ancient and medieval practices, it acknowledges that cognitive assumptions can distort the interpretation of the observation. The scientific method has characterized science since at least the 17th century. Scientific inquiry includes creating a testable hypothesis through inductive reasoning, testing it through experiments and statistical analysis, and adjusting or discarding the hypothesis based on the results.\\nAlthough procedures vary across fields, the underlying process is often similar. In more detail: the scientific method involves making conjectures (hypothetical explanations), predicting the logical consequences of hypothesis, then carrying out experiments or empirical observations based on those predictions. A hypothesis is a conjecture based on knowledge obtained while seeking answers to the question. Hypotheses can be very specific or broad but must be falsifiable, implying that it is possible to identify a possible outcome of an experiment or observation that conflicts with predictions deduced from the hypothesis; otherwise, the hypothesis cannot be meaningfully tested.\\nWhile the scientific method is often presented as a fixed sequence of steps, it actually represents a set of general principles. Not all steps take place in every scientific inquiry (nor to the same degree), and they are not always in the same order. Numerous discoveries have not followed the textbook model of the scientific method, and, in some cases, chance has played a role.\", \"primary_subject\": \"Scientific method\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Scientific_method\", \"discovered_at\": \"2026-12-21T14:18:54.491362+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "4bfc1da6fc1679c505a0a87c"
+      },
+      {
+        "id": 234,
+        "payload": "{\"topic_id\": \"e865c09c756daad2fcc9424f\", \"title\": \"Serendipity\", \"category\": \"Science\", \"original_discovery_subject\": \"Serendipity\", \"description\": \"Serendipity is an unplanned fortunate discovery. The term was coined by Horace Walpole in 1754, after he read a Persian fairy tale called The Three Princes of Serendip, whose heroes constantly made lucky discoveries.\\nThe concept is often associated with scientific and technological breakthroughs, where accidental discoveries led to new insights or inventions. Many significant discoveries in history were serendipitous, including penicillin, Post-it notes, Popsicles, and the microwave oven, arising from unforeseen circumstances that were then recognized and capitalized upon.\", \"primary_subject\": \"Serendipity\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Serendipity\", \"discovered_at\": \"2026-12-21T14:18:54.535341+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "id": 235,
+        "payload": "{\"topic_id\": \"232bf191f2ff7cabf55d9641\", \"title\": \"Physical phemomenon\", \"category\": \"Science\", \"original_discovery_subject\": \"Physical phemomenon\", \"description\": \"A physical phenomenon  is a change in the physical structure of matter \\u2014 regarding shape, size, appearance, motion, and physical state \\u2014 that does not alter the chemical composition of the matter.\\nA physical phenomenon is a set of changes and processes occurring in nature. A force is required for physical phenomena to occur. Forces encompass various interactions, such as fundamental interactions (e.g., electric, magnetic, or gravitational) or derived interactions (e.g., intermolecular interactions or friction).\\n\\n\", \"primary_subject\": \"Physical phemomenon\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Physical_phemomenon\", \"discovered_at\": \"2026-12-21T14:18:54.677393+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "232bf191f2ff7cabf55d9641"
       }
     ],
     "topic_media": [
@@ -3409,6 +3760,30 @@
       {
         "payload": "{\"components\": {\"curiosity\": 0.65, \"novelty\": 0.6, \"short_form\": 0.85, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.8525, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
         "topic_id": "1c6f6840875e87c7ce769432"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.85, \"novelty\": 0.8, \"short_form\": 0.9, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.93, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.85, \"novelty\": 0.8, \"short_form\": 0.85, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.9225, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.8, \"novelty\": 0.68, \"short_form\": 0.9, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.909, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "7efe405547d5ccfda7d4d635"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.82, \"novelty\": 0.7, \"short_form\": 0.85, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.9085, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "d5c5db693c82736286691825"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.78, \"novelty\": 0.65, \"short_form\": 0.9, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.9015, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "f6722c0ee861c83522c724aa"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.77, \"novelty\": 0.6, \"short_form\": 0.88, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.893, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "f181cc28c9825c748c93ef09"
       }
     ],
     "topics": [
@@ -3533,11 +3908,11 @@
         "topic_id": "b259bf19ca0842247fe4991e"
       },
       {
-        "normalized_subject": "discovery observation",
+        "normalized_subject": "discovery process",
         "normalized_title": "discovery observation",
-        "payload": "{\"topic_id\":\"819dbe63151e0a72e6158ddd\",\"title\":\"Discovery (observation)\",\"category\":\"Science\",\"description\":\"Discovery is the act of detecting something new, or something previously unrecognized as meaningful. In the sciences and other academic disciplines, discovery is the observation of new phenomena, new actions, or new events and involves providing new reasoning to explain the knowledge gathered through such observations, using knowledge previously acquired through abstract thought and from everyday experiences. \\nSome discoveries represent a radical breakthrough in knowledge or technology. Others are based on earlier discoveries, collaborations or ideas. In such cases, the process of discovery requires at least the awareness that an existing concept or method could be modified or transformed. New discoveries are made using various senses, and are usually added to pre-existing knowledge. Questioning plays a key role in discovery; discoveries are often made due to questions. Some discoveries lead to the invention of objects, processes, or techniques.\",\"primary_subject\":\"Discovery (observation)\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Discovery_(observation)\",\"discovered_at\":\"2026-12-10T17:06:22.681316+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"GROQ_API_KEY is not configured\",\"retry_at\":\"2026-12-11T17:06:25.123152+00:00\",\"popularity\":0}",
-        "retry_at": "2026-12-11T17:06:25.123152+00:00",
-        "state": "deferred",
+        "payload": "{\"topic_id\":\"819dbe63151e0a72e6158ddd\",\"title\":\"Discovery (observation)\",\"category\":\"Science\",\"original_discovery_subject\":\"Discovery (observation)\",\"description\":\"Discovery is the act of detecting something new, or something previously unrecognized as meaningful. In the sciences and other academic disciplines, discovery is the observation of new phenomena, new actions, or new events and involves providing new reasoning to explain the knowledge gathered through such observations, using knowledge previously acquired through abstract thought and from everyday experiences. \\nSome discoveries represent a radical breakthrough in knowledge or technology. Others are based on earlier discoveries, collaborations or ideas. In such cases, the process of discovery requires at least the awareness that an existing concept or method could be modified or transformed. New discoveries are made using various senses, and are usually added to pre-existing knowledge. Questioning plays a key role in discovery; discoveries are often made due to questions. Some discoveries lead to the invention of objects, processes, or techniques. \\n\\n\",\"primary_subject\":\"Discovery process\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Discovery_(observation)\",\"discovered_at\":\"2026-12-21T14:18:54.255296+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.4,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Generic definition, no clear payoff\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"What makes an observation a true discovery in science?\",\"research_query\":\"Discovery definition scientific process\"}",
+        "retry_at": null,
+        "state": "rejected",
         "topic_id": "819dbe63151e0a72e6158ddd"
       },
       {
@@ -4155,6 +4530,110 @@
         "retry_at": "2026-12-21T14:30:31.001148+00:00",
         "state": "deferred",
         "topic_id": "56ff6b7ccb92af3386fbe5c2"
+      },
+      {
+        "normalized_subject": "antarctic ozone layer",
+        "normalized_title": "antarctic ozone recovery on track or at risk",
+        "payload": "{\"topic_id\":\"f6722c0ee861c83522c724aa\",\"title\":\"Antarctic Ozone: Recovery on Track or at Risk?\",\"category\":\"Science\",\"original_discovery_subject\":\"One of the biggest ozone holes in nearly 50 years has formed over Antarctica\",\"description\":\"Antarctica\u2019s ozone hole has ballooned to one of its largest sizes in nearly half a century, driven by an unusually powerful and persistent polar vortex. Yet satellite observations reveal reassuring news: the ozone layer\u2019s long-term recovery remains on track.\",\"primary_subject\":\"Antarctic ozone layer\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\",\"discovered_at\":\"2026-12-21T14:18:53.856598+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.78,\"research_status\":\"verified\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"media or selection budget exhausted\",\"retry_at\":\"2026-12-21T14:53:59.446655+00:00\",\"popularity\":0,\"narrative_angle\":\"Will the Antarctic ozone layer\u2019s recovery be threatened by a stronger polar vortex?\",\"research_query\":\"Antarctic ozone hole polar vortex impact\"}",
+        "retry_at": "2026-12-21T14:53:59.446655+00:00",
+        "state": "deferred",
+        "topic_id": "f6722c0ee861c83522c724aa"
+      },
+      {
+        "normalized_subject": "james webb little red dots",
+        "normalized_title": "unveiling the mystery of little red dots",
+        "payload": "{\"topic_id\":\"d5c5db693c82736286691825\",\"title\":\"Unveiling the Mystery of Little Red Dots\",\"category\":\"Science\",\"original_discovery_subject\":\"James Webb\u2019s mysterious Little Red Dots may not be what we thought\",\"description\":\"Astronomers propose that the mysterious Little Red Dots detected by James Webb may be ancient globular clusters in the making, powered by extraordinarily massive stars. This surprising connection could explain both the apparent disappearance of these enigmatic cosmic objects and the strange chemical composition of some of the universe\u2019s oldest stars.\",\"primary_subject\":\"James Webb Little Red Dots\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\",\"discovered_at\":\"2026-12-21T14:18:53.856621+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.82,\"research_status\":\"verified\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"media or selection budget exhausted\",\"retry_at\":\"2026-12-21T14:53:59.447081+00:00\",\"popularity\":0,\"narrative_angle\":\"How do Little Red Dots emit both red and ultraviolet light?\",\"research_query\":\"Little Red Dots globular cluster hypothesis\"}",
+        "retry_at": "2026-12-21T14:53:59.447081+00:00",
+        "state": "deferred",
+        "topic_id": "d5c5db693c82736286691825"
+      },
+      {
+        "normalized_subject": "greenland ice sheet retreat",
+        "normalized_title": "a secret cold war project uncovered a 416 000 year old warning beneath greenland s ice",
+        "payload": "{\"topic_id\":\"e5d5a0f678f040409918536c\",\"title\":\"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\u2019s ice\",\"category\":\"Science\",\"original_discovery_subject\":\"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\u2019s ice\",\"description\":\"Ancient sediment buried beneath a former secret U.S. military base reveals that Greenland\u2019s ice sheet experienced a dramatic retreat when summers were just 4.7\u00b0C (8.5\u00b0F) warmer than today. The discovery suggests that sustained warming could have profound consequences for the future of Greenland\u2019s ice sheet.\",\"primary_subject\":\"Greenland ice sheet retreat\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\",\"discovered_at\":\"2026-12-21T14:18:53.856657+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.75,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"research budget exhausted\",\"retry_at\":\"2026-12-21T14:40:55.659875+00:00\",\"popularity\":0,\"narrative_angle\":\"What does a 416,000\u2011year\u2011old warning beneath Greenland\u2019s ice tell us about today\u2019s warming?\",\"research_query\":\"Greenland ice sheet ancient retreat evidence\"}",
+        "retry_at": "2026-12-21T14:40:55.659875+00:00",
+        "state": "deferred",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "normalized_subject": "dna deleting worm",
+        "normalized_title": "can a dna deleting worm cut large dna segments",
+        "payload": "{\"topic_id\":\"7efe405547d5ccfda7d4d635\",\"title\":\"Can a DNA\u2011deleting worm cut large DNA segments?\",\"category\":\"Science\",\"original_discovery_subject\":\"Scientists discover a bizarre worm that deletes 61% of its own DNA\",\"description\":\"Scientists have discovered a remarkable worm that systematically deletes around 61% of its DNA during early development, while preserving its full genome in just two cells. Understanding this mysterious biological process could pave the way for powerful new genome-editing technologies.\",\"primary_subject\":\"DNA\u2011deleting worm\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\",\"discovered_at\":\"2026-12-21T14:18:53.856674+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"verified\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"media or selection budget exhausted\",\"retry_at\":\"2026-12-21T14:53:59.446882+00:00\",\"popularity\":0,\"narrative_angle\":\"How could the worm\u2019s DNA\u2011deletion mechanism aid editing?\",\"research_query\":\"worm DNA deletion developmental mechanism\"}",
+        "retry_at": "2026-12-21T14:53:59.446882+00:00",
+        "state": "deferred",
+        "topic_id": "7efe405547d5ccfda7d4d635"
+      },
+      {
+        "normalized_subject": "organic glow in the dark materials",
+        "normalized_title": "scientists discover a better way to make materials glow in the dark",
+        "payload": "{\"topic_id\":\"f07612c4911400dfb8176223\",\"title\":\"Scientists discover a better way to make materials glow in the dark\",\"category\":\"Science\",\"original_discovery_subject\":\"Scientists discover a better way to make materials glow in the dark\",\"description\":\"Researchers have uncovered the molecular secrets to creating more efficient, long-lasting organic glow-in-the-dark materials without relying on rare earth elements. The breakthrough could unlock a new generation of customizable glowing materials for safety, security, and sensing technologies.\",\"primary_subject\":\"Organic glow\u2011in\u2011the\u2011dark materials\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261218015834.htm\",\"discovered_at\":\"2026-12-21T14:18:53.856687+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"research budget exhausted\",\"retry_at\":\"2026-12-21T14:40:55.660419+00:00\",\"popularity\":0,\"narrative_angle\":\"What molecular secrets enable efficient, long\u2011lasting organic glow without rare earths?\",\"research_query\":\"organic glow\u2011in\u2011the\u2011dark molecular design\"}",
+        "retry_at": "2026-12-21T14:40:55.660419+00:00",
+        "state": "deferred",
+        "topic_id": "f07612c4911400dfb8176223"
+      },
+      {
+        "normalized_subject": "forever chemicals breakdown",
+        "normalized_title": "heat induced breakage unveiling the hidden pathways to destroy forever chemicals",
+        "payload": "{\"topic_id\":\"f181cc28c9825c748c93ef09\",\"title\":\"Heat\u2011Induced Breakage: Unveiling the Hidden Pathways to Destroy Forever Chemicals\",\"category\":\"Science\",\"original_discovery_subject\":\"Scientists discover a hidden weakness in \u201cforever chemicals\u201d\",\"description\":\"Scientists have captured previously elusive chemical reactions that reveal how \u201cforever chemicals\u201d break apart under extreme heat. The discovery could unlock more effective ways to destroy PFAS while reducing harmful byproducts, energy consumption, and treatment costs.\",\"primary_subject\":\"Forever chemicals breakdown\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\",\"discovered_at\":\"2026-12-21T14:18:53.856701+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.77,\"research_status\":\"verified\",\"media_status\":\"insufficient_verified_media\",\"state\":\"deferred\",\"reason\":\"fewer than three distinct eligible relevant assets\",\"retry_at\":\"2026-12-21T15:38:59.436972+00:00\",\"popularity\":0,\"narrative_angle\":\"Heat\u2011Induced Breakage: Unveiling the Hidden Pathways to Destroy Forever Chemicals\",\"research_query\":\"PFAS heat\u2011induced breakdown reactions\"}",
+        "retry_at": "2026-12-21T15:38:59.436972+00:00",
+        "state": "deferred",
+        "topic_id": "f181cc28c9825c748c93ef09"
+      },
+      {
+        "normalized_subject": "carbon based molecular coating",
+        "normalized_title": "tiny carbon coatings spark life how microscopic sparks may have started earth s chemistry",
+        "payload": "{\"topic_id\":\"3cb54704970f5ce2cd78c61d\",\"title\":\"Tiny Carbon Coatings Spark Life: How Microscopic Sparks May Have Started Earth\u2019s Chemistry\",\"category\":\"Science\",\"original_discovery_subject\":\"Scientists discover the secret behind the tiny sparks that may have started life on Earth\",\"description\":\"Physicists have discovered that an extraordinarily thin coating of environmental carbon-based molecules can control how electrical charge flows between colliding particles, solving a longstanding scientific mystery. The breakthrough could help explain the tiny electrical sparks that may have kick-started life on Earth and contributed to the formation of planets.\",\"primary_subject\":\"Carbon-based molecular coating\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\",\"discovered_at\":\"2026-12-21T14:18:53.856713+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.85,\"research_status\":\"verified\",\"media_status\":\"insufficient_verified_media\",\"state\":\"deferred\",\"reason\":\"fewer than three distinct eligible relevant assets\",\"retry_at\":\"2026-12-21T15:30:16.498597+00:00\",\"popularity\":0,\"narrative_angle\":\"A microscopic carbon coating directs charge during particle collisions, generating sparks that may have sparked life\",\"research_query\":\"Carbon coating electrical charge control sparks life\"}",
+        "retry_at": "2026-12-21T15:30:16.498597+00:00",
+        "state": "deferred",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "normalized_subject": "karl popper",
+        "normalized_title": "the logic of scientific discovery",
+        "payload": "{\"topic_id\":\"5eaf29271d26cb87f52fc341\",\"title\":\"The Logic of Scientific Discovery\",\"category\":\"Science\",\"original_discovery_subject\":\"The Logic of Scientific Discovery\",\"description\":\"The Logic of Scientific Discovery is a 1959 book about the philosophy of science by the philosopher Karl Popper. Popper rewrote his book in English from the 1934 (imprint '1935') German original, titled Logik der Forschung. Zur Erkenntnistheorie der modernen Naturwissenschaft, which literally translates as, \\\"Logic of Research: On the Epistemology of Modern Natural Science\\\"'.\",\"primary_subject\":\"Karl Popper\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/The_Logic_of_Scientific_Discovery\",\"discovered_at\":\"2026-12-21T14:18:54.322564+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.45,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Philosophical book, no vivid payoff\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"How Popper\u2019s logic reshaped scientific theory testing\",\"research_query\":\"Popper logic scientific discovery\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "5eaf29271d26cb87f52fc341"
+      },
+      {
+        "normalized_subject": "chance in science",
+        "normalized_title": "role of chance in scientific discoveries",
+        "payload": "{\"topic_id\":\"8bfe5bdc431172280080953d\",\"title\":\"Role of chance in scientific discoveries\",\"category\":\"Science\",\"original_discovery_subject\":\"Role of chance in scientific discoveries\",\"description\":\"The role of chance, or \\\"luck\\\", in science comprises all ways in which unexpected discoveries are made.\\nMany domains, especially psychology, are concerned with the way science interacts with chance \u2013particularly \\\"serendipity\\\" (accidents that, through sagacity, are transformed into opportunity). Psychologist Kevin Dunbar and colleagues estimate that between 30% and 50% of all scientific discoveries are accidental in some sense (see examples below). Scientists themselves in the 19th and 20th century acknowledged the role of fortunate luck or serendipity in discoveries.\\nPsychologist Alan A. Baumeister says a scientist must be \\\"sagacious\\\" (attentive and clever) to benefit from an accident. Dunbar quotes Louis Pasteur's saying that \\\"Chance favors only the prepared mind\\\". The prepared mind, Dunbar suggests, is one trained for observational rigor. Dunbar adds that there is a great deal of writing about the role that serendipity (\\\"happy accidents\\\") plays in the scientific method.\\nResearch suggests that scientists are taught various heuristics and practices that allow their investigations to benefit, and not suffer, from accidents. First, careful control conditions allow scientists to properly identify something as \\\"unexpected\\\". Once a finding is recognized as legitimately unexpected and in need of explaining, researchers can attempt to explain it: They work across various disciplines, with various colleagues, trying various analogies in order to understand the first curious finding.\\n\\n\",\"primary_subject\":\"Chance in science\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Role_of_chance_in_scientific_discoveries\",\"discovered_at\":\"2026-12-21T14:18:54.378710+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.55,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Interesting but lacks a single surprising payoff\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"Can luck truly drive scientific breakthroughs?\",\"research_query\":\"Chance serendipity scientific discovery\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "8bfe5bdc431172280080953d"
+      },
+      {
+        "normalized_subject": "multiple discovery",
+        "normalized_title": "multiple discovery",
+        "payload": "{\"topic_id\":\"1b5a1571cdee545f848c7902\",\"title\":\"Multiple discovery\",\"category\":\"Science\",\"original_discovery_subject\":\"Multiple discovery\",\"description\":\"The concept of multiple discovery (also known as simultaneous invention) is the hypothesis that most scientific discoveries and inventions are made independently and more or less simultaneously by multiple scientists and inventors. The concept of multiple discovery opposes a traditional view\u2014the \\\"heroic theory\\\" of invention and discovery. Multiple discovery is analogous to convergent evolution in biological evolution.\",\"primary_subject\":\"Multiple discovery\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Multiple_discovery\",\"discovered_at\":\"2026-12-21T14:18:54.420609+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.5,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Conceptual, no vivid payoff\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"Why do scientists often invent the same thing at once?\",\"research_query\":\"Multiple discovery simultaneous invention\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "1b5a1571cdee545f848c7902"
+      },
+      {
+        "normalized_subject": "scientific method",
+        "normalized_title": "scientific method",
+        "payload": "{\"topic_id\":\"4bfc1da6fc1679c505a0a87c\",\"title\":\"Scientific method\",\"category\":\"Science\",\"original_discovery_subject\":\"Scientific method\",\"description\":\"The scientific method is an empirical method for acquiring knowledge through careful observation, rigorous skepticism, hypothesis testing, and experimental validation. Developed from ancient and medieval practices, it acknowledges that cognitive assumptions can distort the interpretation of the observation. The scientific method has characterized science since at least the 17th century. Scientific inquiry includes creating a testable hypothesis through inductive reasoning, testing it through experiments and statistical analysis, and adjusting or discarding the hypothesis based on the results.\\nAlthough procedures vary across fields, the underlying process is often similar. In more detail: the scientific method involves making conjectures (hypothetical explanations), predicting the logical consequences of hypothesis, then carrying out experiments or empirical observations based on those predictions. A hypothesis is a conjecture based on knowledge obtained while seeking answers to the question. Hypotheses can be very specific or broad but must be falsifiable, implying that it is possible to identify a possible outcome of an experiment or observation that conflicts with predictions deduced from the hypothesis; otherwise, the hypothesis cannot be meaningfully tested.\\nWhile the scientific method is often presented as a fixed sequence of steps, it actually represents a set of general principles. Not all steps take place in every scientific inquiry (nor to the same degree), and they are not always in the same order. Numerous discoveries have not followed the textbook model of the scientific method, and, in some cases, chance has played a role.\",\"primary_subject\":\"Scientific method\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Scientific_method\",\"discovered_at\":\"2026-12-21T14:18:54.491362+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.4,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Standard explanation, no surprising payoff\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"What steps make a hypothesis testable?\",\"research_query\":\"Scientific method steps\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "4bfc1da6fc1679c505a0a87c"
+      },
+      {
+        "normalized_subject": "penicillin mold",
+        "normalized_title": "from mold to miracle fleming s serendipitous penicillin",
+        "payload": "{\"topic_id\":\"e865c09c756daad2fcc9424f\",\"title\":\"From Mold to Miracle: Fleming\u2019s Serendipitous Penicillin\",\"category\":\"Science\",\"original_discovery_subject\":\"Serendipity\",\"description\":\"Serendipity is an unplanned fortunate discovery. The term was coined by Horace Walpole in 1754, after he read a Persian fairy tale called The Three Princes of Serendip, whose heroes constantly made lucky discoveries.\\nThe concept is often associated with scientific and technological breakthroughs, where accidental discoveries led to new insights or inventions. Many significant discoveries in history were serendipitous, including penicillin, Post-it notes, Popsicles, and the microwave oven, arising from unforeseen circumstances that were then recognized and capitalized upon.\",\"primary_subject\":\"Penicillin mold\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Serendipity\",\"discovered_at\":\"2026-12-21T14:18:54.535341+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.85,\"research_status\":\"verified\",\"media_status\":\"insufficient_verified_media\",\"state\":\"deferred\",\"reason\":\"fewer than three distinct eligible relevant assets\",\"retry_at\":\"2026-12-21T15:34:42.621824+00:00\",\"popularity\":0,\"narrative_angle\":\"The accidental mold that saved millions: Fleming\u2019s serendipitous discovery of penicillin\",\"research_query\":\"penicillin mold accidental discovery mechanism\"}",
+        "retry_at": "2026-12-21T15:34:42.621824+00:00",
+        "state": "deferred",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "normalized_subject": "spinning soccer ball",
+        "normalized_title": "physical phemomenon",
+        "payload": "{\"topic_id\":\"232bf191f2ff7cabf55d9641\",\"title\":\"Physical phemomenon\",\"category\":\"Science\",\"original_discovery_subject\":\"Physical phemomenon\",\"description\":\"A physical phenomenon  is a change in the physical structure of matter \u2014 regarding shape, size, appearance, motion, and physical state \u2014 that does not alter the chemical composition of the matter.\\nA physical phenomenon is a set of changes and processes occurring in nature. A force is required for physical phenomena to occur. Forces encompass various interactions, such as fundamental interactions (e.g., electric, magnetic, or gravitational) or derived interactions (e.g., intermolecular interactions or friction).\\n\\n\",\"primary_subject\":\"Spinning soccer ball\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Physical_phemomenon\",\"discovered_at\":\"2026-12-21T14:18:54.677393+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.75,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"research budget exhausted\",\"retry_at\":\"2026-12-21T14:40:55.660199+00:00\",\"popularity\":0,\"narrative_angle\":\"Why does a spinning soccer ball curve?\",\"research_query\":\"Magnus effect spinning ball curvature\"}",
+        "retry_at": "2026-12-21T14:40:55.660199+00:00",
+        "state": "deferred",
+        "topic_id": "232bf191f2ff7cabf55d9641"
       }
     ],
     "verified_claims": [
@@ -4432,6 +4911,96 @@
         "claim_id": "35c0c41cdcc7e383f69a1a25",
         "payload": "{\"text\":\"Ants follow a systematic sequence of exploration stages, beginning with search and potentially interrupted by flight or return to search.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Exploration\",\"excerpt\":\"Exploration usually follows a sequence, in which four stages can be identified.[14]\"},{\"url\":\"https://en.wikipedia.org/wiki/Exploration\",\"excerpt\":\"The first phase is search, in which the subject moves around to contact relevant stimuli, to which the subject pays attention, and may approach and investigate.\"}],\"contradictory\":[],\"claim_id\":\"35c0c41cdcc7e383f69a1a25\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Exploration\":\"2023-01-23\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Exploration\":2},\"independent_sources\":1}",
         "topic_id": "1c6f6840875e87c7ce769432"
+      },
+      {
+        "claim_id": "f40863dee680254c325af545",
+        "payload": "{\"text\":\"An extraordinarily thin coating of environmental carbon-based molecules can control how electrical charge flows between colliding particles.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\",\"excerpt\":\"  Physicists have discovered that an extraordinarily thin coating of environmental carbon-based molecules can control how electrical charge flows between colliding particles, solving a longstanding scientific mystery.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\",\"excerpt\":\"Now, a study published in Nature by researchers at the Institute of Science and Technology Austria (ISTA) has identified an unexpected factor: carbon-based molecules from the surrounding environment that accumulate on material surfaces.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\",\"excerpt\":\"A team led by Scott Waitukaitis, assistant professor at the Institute of Science and Technology Austria (ISTA), has now traced this behavior to an extraordinarily thin coating of environmental carbon-based molecules.\"}],\"contradictory\":[],\"claim_id\":\"f40863dee680254c325af545\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\":2},\"independent_sources\":1}",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "claim_id": "d249a19b32dfe57ae3a7a66c",
+        "payload": "{\"text\":\"This breakthrough could help explain the tiny electrical sparks that may have kick\u2011started life on Earth and contributed to the formation of planets.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\",\"excerpt\":\"The breakthrough could help explain the tiny electrical sparks that may have kick-started life on Earth and contributed to the formation of planets.\"}],\"contradictory\":[],\"claim_id\":\"d249a19b32dfe57ae3a7a66c\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\":2},\"independent_sources\":1}",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "claim_id": "b62cd2dda76b9c05d73b3965",
+        "payload": "{\"text\":\"When two microscopic grains collide, they can generate a tiny electrical spark.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\",\"excerpt\":\"When two microscopic grains collide, they can generate a tiny electrical spark.\"}],\"contradictory\":[],\"claim_id\":\"b62cd2dda76b9c05d73b3965\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261217005712.htm\":2},\"independent_sources\":1}",
+        "topic_id": "3cb54704970f5ce2cd78c61d"
+      },
+      {
+        "claim_id": "1ec23bdf2a563aecabfad73a",
+        "payload": "{\"text\":\"Serendipity is associated with accidental discoveries that lead to major breakthroughs.\",\"central\":false,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Serendipity\",\"excerpt\":\"The concept is often associated with scientific and technological breakthroughs, where accidental discoveries led to new insights or inventions.\"},{\"url\":\"https://en.wikipedia.org/wiki/Serendipity\",\"excerpt\":\"Many significant discoveries in history were serendipitous, including penicillin, Post-it notes, Popsicles, and the microwave oven, arising from unforeseen circumstances that were then recognized and capitalized upon.[1][2][3]\"}],\"contradictory\":[],\"claim_id\":\"1ec23bdf2a563aecabfad73a\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Serendipity\":\"2001-05-10\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Serendipity\":2},\"independent_sources\":1}",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "claim_id": "d702e0152af819892eb56ccf",
+        "payload": "{\"text\":\"Sir Alexander Fleming discovered penicillin when a Penicillium mold infected a Petri dish of staphylococcus culture, preventing bacterial growth.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Serendipity\",\"excerpt\":\"- The antibiotic penicillin, which was discovered by Sir Alexander Fleming after returning from a vacation to find that a Petri dish containing staphylococcus culture had been infected by a Penicillium mold, and no bacteria grew near it.[26]\"}],\"contradictory\":[],\"claim_id\":\"d702e0152af819892eb56ccf\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Serendipity\":\"2001-05-10\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Serendipity\":2},\"independent_sources\":1}",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "claim_id": "1e672cb77f64091553447b0a",
+        "payload": "{\"text\":\"Fleming\u2019s discovery of penicillin earned him a Nobel Prize.\",\"central\":false,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Serendipity\",\"excerpt\":\"- \u2191 \\\"Alexander Fleming: Fleming's serendipitous discovery of penicillin changed the course of medicine and earned him a Nobel Prize\\\".\"}],\"contradictory\":[],\"claim_id\":\"1e672cb77f64091553447b0a\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Serendipity\":\"2001-05-10\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Serendipity\":2},\"independent_sources\":1}",
+        "topic_id": "e865c09c756daad2fcc9424f"
+      },
+      {
+        "claim_id": "1a40cdaca14e2b206c7a1e02",
+        "payload": "{\"text\":\"The worm deletes approximately 61% of its DNA during early embryonic development.\",\"central\":false,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\",\"excerpt\":\"  Scientists have discovered a remarkable worm that systematically deletes around 61% of its DNA during early development, while preserving its full genome in just two cells.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\",\"excerpt\":\"Scientists have discovered a tiny worm that eliminates more than 60% of its genome during early development.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\",\"excerpt\":\"The worm undergoes this extraordinary genetic transformation while it is still an embryo, removing approximately 61% of its DNA.\"}],\"contradictory\":[],\"claim_id\":\"1a40cdaca14e2b206c7a1e02\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\":2},\"independent_sources\":1}",
+        "topic_id": "7efe405547d5ccfda7d4d635"
+      },
+      {
+        "claim_id": "c1c84f1d63e3aa9e0fb572f9",
+        "payload": "{\"text\":\"Only two cells retain the full genome, likely the future egg and sperm cells.\",\"central\":false,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\",\"excerpt\":\"The only cells that retain the entire genome are believed to be those that will eventually produce eggs and sperm.\"}],\"contradictory\":[],\"claim_id\":\"c1c84f1d63e3aa9e0fb572f9\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\":2},\"independent_sources\":1}",
+        "topic_id": "7efe405547d5ccfda7d4d635"
+      },
+      {
+        "claim_id": "4f5984e5ecb35158c04e8b59",
+        "payload": "{\"text\":\"Understanding this process could lead to new genome\u2011editing technologies capable of removing large DNA segments.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\",\"excerpt\":\"Understanding this mysterious biological process could pave the way for powerful new genome-editing technologies.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\",\"excerpt\":\"Understanding how it accomplishes this remarkable feat could eventually lead to new tools for altering or removing large sections of DNA.\"}],\"contradictory\":[],\"claim_id\":\"4f5984e5ecb35158c04e8b59\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261218015837.htm\":2},\"independent_sources\":1}",
+        "topic_id": "7efe405547d5ccfda7d4d635"
+      },
+      {
+        "claim_id": "d6bbf14084d6595881d2d540",
+        "payload": "{\"text\":\"Little Red Dots are compact, exceptionally bright objects emitting a combination of red and ultraviolet light.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\",\"excerpt\":\"Discovered in 2022 by the James Webb Space Telescope (JWST), Little Red Dots are compact, exceptionally bright objects that emit an unusual combination of red and ultraviolet light.\"}],\"contradictory\":[],\"claim_id\":\"d6bbf14084d6595881d2d540\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\":2},\"independent_sources\":1}",
+        "topic_id": "d5c5db693c82736286691825"
+      },
+      {
+        "claim_id": "d8fbc341e37037c2e087781b",
+        "payload": "{\"text\":\"Little Red Dots appear approximately 600 million years after the Big Bang and disappear about 1.5 billion years later.\",\"central\":false,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\",\"excerpt\":\"They first appear in observations of the universe approximately 600 million years after the Big Bang and seemingly vanish 1.5 billion years later.\"}],\"contradictory\":[],\"claim_id\":\"d8fbc341e37037c2e087781b\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\":2},\"independent_sources\":1}",
+        "topic_id": "d5c5db693c82736286691825"
+      },
+      {
+        "claim_id": "7a707218fb900dc0c6a8b489",
+        "payload": "{\"text\":\"Little Red Dots may be globular clusters in their infancy, powered by extraordinarily massive stars.\",\"central\":false,\"risk\":\"disputed\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\",\"excerpt\":\"  Astronomers propose that the mysterious Little Red Dots detected by James Webb may be ancient globular clusters in the making, powered by extraordinarily massive stars.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\",\"excerpt\":\"Little Red Dots could be globular clusters in their infancy.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\",\"excerpt\":\"Their new study suggests that these seemingly different astronomical objects may represent different stages in the same evolutionary process.\"}],\"contradictory\":[],\"claim_id\":\"7a707218fb900dc0c6a8b489\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=disputed; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261219225145.htm\":2},\"independent_sources\":1}",
+        "topic_id": "d5c5db693c82736286691825"
+      },
+      {
+        "claim_id": "4a9b2b4e707f6dc0d24c84c1",
+        "payload": "{\"text\":\"Antarctica\u2019s ozone hole ballooned to one of its largest sizes in nearly half a century, driven by an unusually powerful and persistent polar vortex.\",\"central\":false,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\",\"excerpt\":\"  Antarctica\u2019s ozone hole has ballooned to one of its largest sizes in nearly half a century, driven by an unusually powerful and persistent polar vortex.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\",\"excerpt\":\"An exceptionally strong and long-lasting polar vortex was responsible for the unusually large ozone hole in 2026.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\",\"excerpt\":\"It maintained conditions in the Antarctic stratosphere that promote ozone destruction for an extended period, allowing the hole to spread across a much greater area than usual.\"}],\"contradictory\":[],\"claim_id\":\"4a9b2b4e707f6dc0d24c84c1\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\":2},\"independent_sources\":1}",
+        "topic_id": "f6722c0ee861c83522c724aa"
+      },
+      {
+        "claim_id": "e134b3ea45bbcaa86ae9ad66",
+        "payload": "{\"text\":\"Satellite observations reveal that the ozone layer\u2019s long\u2011term recovery remains on track.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\",\"excerpt\":\"Yet satellite observations reveal reassuring news: the ozone layer\u2019s long-term recovery remains on track.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\",\"excerpt\":\"Ozone Layer Recovery Remains on Track\"}],\"contradictory\":[],\"claim_id\":\"e134b3ea45bbcaa86ae9ad66\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\":2},\"independent_sources\":1}",
+        "topic_id": "f6722c0ee861c83522c724aa"
+      },
+      {
+        "claim_id": "d84f3c1410bfd3c06f829278",
+        "payload": "{\"text\":\"The polar vortex\u2019s strength and persistence maintain conditions that promote ozone destruction, causing the hole to spread across a greater area.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\",\"excerpt\":\"  Antarctica\u2019s ozone hole has ballooned to one of its largest sizes in nearly half a century, driven by an unusually powerful and persistent polar vortex.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\",\"excerpt\":\"An exceptionally strong and long-lasting polar vortex was responsible for the unusually large ozone hole in 2026.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\",\"excerpt\":\"It maintained conditions in the Antarctic stratosphere that promote ozone destruction for an extended period, allowing the hole to spread across a much greater area than usual.\"}],\"contradictory\":[],\"claim_id\":\"d84f3c1410bfd3c06f829278\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261220024128.htm\":2},\"independent_sources\":1}",
+        "topic_id": "f6722c0ee861c83522c724aa"
+      },
+      {
+        "claim_id": "2afa857967ee22559f1ee08b",
+        "payload": "{\"text\":\"Scientists captured previously elusive chemical reactions that reveal how forever chemicals break apart under extreme heat.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\",\"excerpt\":\"  Scientists have captured previously elusive chemical reactions that reveal how \u201cforever chemicals\u201d break apart under extreme heat.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\",\"excerpt\":\"Researchers have spent years searching for effective ways to destroy PFAS, a group of persistent synthetic substances commonly known as \\\"forever chemicals.\\\" Although extreme heat can break down these compounds, the complex series of chemical reactions that takes place during this process has remained poorly understood.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\",\"excerpt\":\"By revealing previously inaccessible stages of PFAS decomposition, the research provides a foundation for understanding how forever chemicals break apart and developing future treatment technologies that can more precisely control their destruction.\"}],\"contradictory\":[],\"claim_id\":\"2afa857967ee22559f1ee08b\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\":2},\"independent_sources\":1}",
+        "topic_id": "f181cc28c9825c748c93ef09"
+      },
+      {
+        "claim_id": "2cde14b15d62e85cfb0129ac",
+        "payload": "{\"text\":\"The discovery could unlock more effective ways to destroy PFAS while reducing harmful byproducts, energy consumption, and treatment costs.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\",\"excerpt\":\"The discovery could unlock more effective ways to destroy PFAS while reducing harmful byproducts, energy consumption, and treatment costs.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\",\"excerpt\":\"Published in Nature Communications, the findings could guide the development of more effective methods for treating materials contaminated with PFAS, potentially lowering energy demands and operating expenses while minimizing harmful byproducts.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\",\"excerpt\":\"By revealing previously inaccessible stages of PFAS decomposition, the research provides a foundation for understanding how forever chemicals break apart and developing future treatment technologies that can more precisely control their destruction.\"}],\"contradictory\":[],\"claim_id\":\"2cde14b15d62e85cfb0129ac\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\":2},\"independent_sources\":1}",
+        "topic_id": "f181cc28c9825c748c93ef09"
+      },
+      {
+        "claim_id": "11a925100dc8a0c073bae4f1",
+        "payload": "{\"text\":\"The findings were published in Nature Communications and could guide the development of more effective methods for treating PFAS\u2011contaminated materials, potentially lowering energy demands and operating expenses while minimizing harmful byproducts.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\",\"excerpt\":\"Published in Nature Communications, the findings could guide the development of more effective methods for treating materials contaminated with PFAS, potentially lowering energy demands and operating expenses while minimizing harmful byproducts.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\",\"excerpt\":\"By revealing previously inaccessible stages of PFAS decomposition, the research provides a foundation for understanding how forever chemicals break apart and developing future treatment technologies that can more precisely control their destruction.\"}],\"contradictory\":[],\"claim_id\":\"11a925100dc8a0c073bae4f1\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261218015830.htm\":2},\"independent_sources\":1}",
+        "topic_id": "f181cc28c9825c748c93ef09"
       }
     ]
   },
