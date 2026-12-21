@@ -162,6 +162,8 @@ class FrameAnalysis(BaseModel):
     quality_score: float
     composition_score: float = 0.0
     clip_similarity: float = 0.0
+    subject_similarity: float | None = None
+    negative_similarity: float | None = None
     phash: str | None = None
     is_duplicate_of: float | None = None
     thumbnail_b64: str | None = None

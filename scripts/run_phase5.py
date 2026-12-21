@@ -156,22 +156,33 @@ def images(path, media_type, count, offset=0):
             str(path),
             "-an",
             "-vf",
-            "fps=30,scale=960:960:force_original_aspect_ratio=decrease,pad=960:960:(ow-iw)/2:(oh-ih)/2",
+            "fps=30,scale=1080:1080:force_original_aspect_ratio=decrease",
             "-frames:v",
             str(count),
             "-pix_fmt",
             "rgb24",
+            "-c:v",
+            "ppm",
             "-f",
-            "rawvideo",
+            "image2pipe",
             "-",
         ]
         with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:
             try:
                 for _ in range(count):
-                    data = proc.stdout.read(960 * 960 * 3)
-                    if len(data) != 960 * 960 * 3:
+                    if proc.stdout.readline(16).strip() != b"P6":
                         raise ValueError("source video insufficient or corrupt")
-                    yield Image.frombytes("RGB", (960, 960), data)
+                    width, height = map(int, proc.stdout.readline(32).split())
+                    if not (
+                        0 < width <= 1080
+                        and 0 < height <= 1080
+                        and proc.stdout.readline(16).strip() == b"255"
+                    ):
+                        raise ValueError("invalid decoded dimensions")
+                    data = proc.stdout.read(width * height * 3)
+                    if len(data) != width * height * 3:
+                        raise ValueError("source video insufficient or corrupt")
+                    yield Image.frombytes("RGB", (width, height), data)
             finally:
                 proc.stdout.close()
                 proc.terminate()

@@ -51,6 +51,7 @@ class Groq:
         self.model_checks = 0
         self.validated = False
         self.usage = []
+        self.cache_events = []
         self.attempts = []
 
     @property
@@ -93,6 +94,9 @@ class Groq:
             try:
                 result = schema.model_validate_json(cached[0]["payload"])
                 self.cache_hits += 1
+                self.cache_events.append(
+                    dict(schema=schema.__name__, cached=True, input_tokens=0, output_tokens=0)
+                )
                 return result
             except ValidationError:
                 pass
@@ -286,6 +290,7 @@ class Groq:
             charged_or_reserved_tokens=self.reserved_tokens,
             unknown_usage_attempts=sum(e["reported_tokens"] is None for e in self.attempts),
             cache_hits=self.cache_hits,
+            cached_operations=self.cache_events,
             usage=self.usage,
             attempts=self.attempts,
         )

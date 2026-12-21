@@ -28,6 +28,30 @@ def summarize(root):
                     queries=stats["queries_sent"],
                     status=stats["status"],
                     videos=len(clips),
+                    qualified_beyond_limit=sum(
+                        a.get("rejection_reasons") == ["budget_exceeded"] for a in clips
+                    ),
+                    unevaluated=sum(a.get("semantic_score") is None for a in clips),
+                    sampled_windows=[
+                        dict(
+                            id=a["candidate_id"],
+                            window=a.get("clip_window"),
+                            scores=[
+                                {
+                                    key: f.get(key)
+                                    for key in (
+                                        "timestamp_s",
+                                        "clip_similarity",
+                                        "subject_similarity",
+                                        "negative_similarity",
+                                        "subject_score",
+                                    )
+                                }
+                                for f in a.get("frames", [])
+                            ],
+                        )
+                        for a in clips
+                    ],
                     downloaded=sum(a.get("download_status") == "downloaded" for a in clips),
                     accepted=sum(a["decision"] == "accepted" for a in clips),
                     rejections=[

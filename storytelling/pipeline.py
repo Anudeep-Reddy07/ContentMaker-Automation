@@ -276,7 +276,16 @@ class Pipeline:
             content = brief(package)
             write(self.output / "content_brief.json", content)
             payload = compact(content)
-            draft = await self.call("draft", DRAFT_PROMPT, payload, Draft)
+            # Draft from the permitted propositions alone. Only the independent reviewer
+            # needs raw evidence, which may contain tempting but unapproved facts.
+            creative = dict(
+                payload,
+                claims={
+                    key: dict(text=c["text"], risk=c["risk"], uncertainty=c["uncertainty"])
+                    for key, c in payload["claims"].items()
+                },
+            )
+            draft = await self.call("draft", DRAFT_PROMPT, creative, Draft)
             failures = set()
             for key, value in list(self.saved.items()):
                 if key.startswith("review_") and isinstance(value, dict):
@@ -461,7 +470,7 @@ class Pipeline:
                         DRAFT_PROMPT
                         + " Correct only the listed defects; preserve valid content. Shorten if over duration.",
                         dict(
-                            brief=payload,
+                            brief=creative,
                             previous=draft.model_dump(),
                             defects=str(exc),
                             maximum_seconds=self.settings.max_seconds,

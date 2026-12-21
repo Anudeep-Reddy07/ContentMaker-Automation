@@ -121,6 +121,35 @@ def localized_motion(previous, current):
     return median < 5 and p99 > max(24, 3 * p90)
 
 
+def continuous_window(samples, ranker, identity_sensitive):
+    """Only rescue contiguous interior intervals meeting the original visual gates."""
+    gates = ranker.gates
+    required = gates.identity_sensitive_subject_min if identity_sensitive else gates.subject_min
+    options = []
+    for i in range(len(samples) - 2):
+        for end in range(i + 3, len(samples) + 1):
+            group = samples[i:end]
+            if any(
+                f.semantic_score < gates.video.frame_semantic_min
+                or f.subject_score < required
+                or f.quality_score < gates.quality_min
+                or (
+                    f.negative_similarity is not None
+                    and f.subject_similarity is not None
+                    and f.subject_similarity - f.negative_similarity < gates.subject_margin_min
+                )
+                for f in group
+            ):
+                continue
+            unique = [f for f in group if f.is_duplicate_of is None]
+            if len(unique) < 3:
+                continue
+            a = ranker.aggregate_video(unique)
+            if a.semantic_score >= gates.semantic_relevance_min and a.subject_score >= required:
+                options.append(group)
+    return max(options, key=lambda g: g[-1].timestamp_s - g[0].timestamp_s, default=[])
+
+
 def reserve_footage(ranked, limit):
     """Only reorder already approved, distinct assets. Retain a strong still."""
     if limit < 2:
@@ -1085,6 +1114,8 @@ class Phase1Pipeline:
                         quality_score=quality.quality_score,
                         composition_score=quality.composition_score,
                         clip_similarity=assessment.clip_topic_similarity,
+                        subject_similarity=assessment.clip_subject_similarity,
+                        negative_similarity=assessment.clip_negative_similarity,
                         phash=frame_hash,
                         is_duplicate_of=duplicate_of,
                         thumbnail_b64=candidate_thumbnail_b64(frame.path, max_edge=240),
@@ -1117,6 +1148,18 @@ class Phase1Pipeline:
                     continue
                 _, start, frame_analyses = max(eligible, key=lambda row: row[0])
                 candidate.clip_window = (start, 12.0)
+            if (
+                self.options.run_id
+                and "/media/" in self.options.run_id
+                and len(frame_analyses) == frames_per_video
+            ):
+                group = continuous_window(frame_analyses, self._ranker, identity_sensitive)
+                if group and len(group) < frames_per_video:
+                    frame_analyses = group
+                    candidate.clip_window = (
+                        group[0].timestamp_s,
+                        group[-1].timestamp_s - group[0].timestamp_s,
+                    )
             distinct = [f for f in frame_analyses if f.is_duplicate_of is None] or frame_analyses
             aggregate: VideoAggregate | None = self._ranker.aggregate_video(distinct)
             if aggregate is None:

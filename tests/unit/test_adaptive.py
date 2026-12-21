@@ -72,3 +72,19 @@ def test_weak_alias_requires_strong_context():
     rows[4] = ("never", 0.8, 1, 0.99)
     with pytest.raises(ValueError):
         align(text.split(), rows, 0, 2 * RATE, "S2")
+
+
+def test_contiguous_subject_run_does_not_stitch_separate_shots():
+    from core.config import load_config
+    from core.pipeline import continuous_window
+    from core.schemas import FrameAnalysis
+    from vision.ranker import Ranker
+
+    ranker = Ranker(load_config().scoring)
+    samples = [
+        FrameAnalysis(timestamp_s=i, semantic_score=v, subject_score=v, quality_score=0.9)
+        for i, v in enumerate([0.1, 0.9, 0.9, 0.9, 0.1])
+    ]
+    assert continuous_window(samples, ranker, False) == samples[1:4]
+    samples[2].semantic_score = 0.2
+    assert not continuous_window(samples, ranker, False)
