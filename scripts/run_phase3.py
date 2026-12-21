@@ -16,6 +16,18 @@ from topics.http import USER_AGENT
 from topics.llm import Groq
 
 
+def priority(path):
+    try:
+        package = json.loads(path.read_text())
+        return (
+            len(package["verified_claims"]),
+            sum(m["media_type"] == "video" for m in package["accepted_media"]),
+            package["scoring"]["total"],
+        )
+    except (ValueError, KeyError, TypeError):
+        return (0, 0, 0)
+
+
 async def run(args):
     core = load_config()
     settings = Settings(
@@ -32,18 +44,6 @@ async def run(args):
     source = Path(args.input)
     packages = [source] if source.is_file() else sorted(source.rglob("topic_packages/*.json"))
     if not source.is_file():
-
-        def priority(path):
-            try:
-                package = json.loads(path.read_text())
-                return (
-                    len(package["verified_claims"]),
-                    sum(m["media_type"] == "video" for m in package["accepted_media"]),
-                    package["scoring"]["total"],
-                )
-            except (ValueError, KeyError, TypeError):
-                return (0, 0, 0)
-
         packages.sort(key=priority, reverse=True)
     if args.topic_id:
         packages = [p for p in packages if p.stem == args.topic_id]

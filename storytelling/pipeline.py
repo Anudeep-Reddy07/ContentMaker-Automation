@@ -552,7 +552,7 @@ class Pipeline:
                 total_seconds=time.perf_counter() - self.started,
                 peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
                 / (1024**2 if sys.platform == "darwin" else 1024),
-                billing_run=f"{os.getenv('GITHUB_RUN_ID', 'local')}-{os.getenv('GITHUB_RUN_ATTEMPT', '1')}",
+                billing_run=f"{os.getenv('GITHUB_RUN_ID', 'local')}-{os.getenv('GITHUB_RUN_ATTEMPT', '1')}-{os.getenv('STORY_BILLING_SUFFIX', '')}",
                 groq=self.llm.metrics(),
                 revisions=self.revisions,
             )

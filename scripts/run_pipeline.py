@@ -11,6 +11,7 @@ from pathlib import Path
 
 from core.config import load_config
 from database.connection import Database
+from scripts.run_phase3 import priority
 from scripts.run_phase6 import rights, validate
 from topics.package import validate_package
 
@@ -72,7 +73,7 @@ def main():
         finally:
             if name == "phase3":
                 story_spend(root / "phase3" / "story")
-            summary[name] = time.monotonic() - start
+            summary[name] = summary.get(name, 0) + time.monotonic() - start
             (root / "pipeline_summary.json").write_text(json.dumps(summary, indent=2))
 
     root.mkdir(exist_ok=True)
@@ -104,31 +105,36 @@ def main():
         (root / "pipeline_summary.json").write_text(json.dumps(summary, indent=2))
         raise SystemExit("NO_SELECTION: see research/rejected_topics.json")
     story = root / "phase3" / "story"
-    if not list(story.glob("*/production_package.json")):
-        metrics = json.loads((research / "performance.json").read_text())["groq"]
-        previous_calls, previous_cost = story_spend(story)
-        remaining = 75000 - metrics["charged_or_reserved_tokens"] - previous_cost
-        calls = 37 - metrics["requests"] - previous_calls
-        if remaining < 1000 or calls < 1:
-            raise SystemExit("Shared research and story budget exhausted")
-        stage(
-            "phase3",
-            "--input",
-            research,
-            "--run-id",
-            "story",
-            "--max-packages",
-            3,
-            "--token-budget",
-            min(remaining, 35000),
-            "--request-budget",
-            min(calls, 15),
-        )
-    for script in sorted(story.glob("*/production_package.json")):
+    candidates = sorted(research.glob("topic_packages/*.json"), key=priority, reverse=True)
+    candidates.sort(key=lambda p: not (story / p.stem / "production_package.json").exists())
+    for candidate in candidates[:3]:
+        script = story / candidate.stem / "production_package.json"
         ident = script.parent.name
         audio = root / "phase4" / ident
         video = root / "video" / ident
         try:
+            if not script.exists():
+                os.environ["STORY_BILLING_SUFFIX"] = ident
+                metrics = json.loads((research / "performance.json").read_text())["groq"]
+                previous_calls, previous_cost = story_spend(story)
+                remaining = 75000 - metrics["charged_or_reserved_tokens"] - previous_cost
+                calls = 37 - metrics["requests"] - previous_calls
+                if remaining < 1000 or calls < 1:
+                    summary[ident] = "Shared research and story budget exhausted"
+                    continue
+                stage(
+                    "phase3",
+                    "--input",
+                    research,
+                    "--run-id",
+                    "story",
+                    "--topic-id",
+                    ident,
+                    "--token-budget",
+                    min(remaining, 35000),
+                    "--request-budget",
+                    min(calls, 15),
+                )
             if not (audio / "audio_production_package.json").exists():
                 stage("phase4", "--input", script, "--run-id", ident)
             if not (video / "video_package.json").exists():
@@ -149,8 +155,9 @@ def main():
             shutil.copyfile(script.parent / "narration.txt", release / "narration.txt")
             (root / "chosen.txt").write_text(ident)
             return
-        except subprocess.CalledProcessError as exc:
+        except (subprocess.CalledProcessError, ValueError) as exc:
             summary[ident] = str(exc)
+    (root / "pipeline_summary.json").write_text(json.dumps(summary, indent=2))
     raise SystemExit("NO_PRODUCTION_PACKAGE")
 
 

@@ -15,7 +15,7 @@ class AssessmentBatch(Model):
 
 
 INSTRUCTION = """Act as an educational YouTube Shorts editor. Use the supplied short IDs exactly.
-Choose one specific curiosity-driven question or surprising mechanism explainable in 45-60 seconds.
+Choose one specific curiosity-driven question or surprising mechanism explainable in 25–45 seconds. Prefer a familiar subject with a visible action and an unexpected explanation. Include the missing comparison or mechanism in research_query.
 For a broad subject, propose a narrow angle grounded in the supplied background, not invented facts.
 The primary_subject must be a concrete visually recognizable entity (e.g. axolotl, not regeneration).
 Reject routine appointments, fellowships, meetings, product/institutional announcements, generic overviews,

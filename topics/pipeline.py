@@ -225,6 +225,11 @@ class Pipeline:
             self.checkpoint()
             assessed = []
             for start in range(0, len(fresh), 6):
+                if (
+                    os.getenv("CONTENTMAKER_REVIEW_DRAFT")
+                    and len(assessed) >= self.settings.research_budget
+                ):
+                    break
                 batch = fresh[start : start + 6]
                 mapping, invalid = await assess(self.llm, batch)
                 for topic in batch:
@@ -265,6 +270,17 @@ class Pipeline:
                     self.defer(topic, "duplicate assessed subject")
                     continue
                 seen_subjects.add(subject)
+                if (
+                    os.getenv("CONTENTMAKER_REVIEW_DRAFT")
+                    and len(ready) >= self.settings.media_budget
+                    and sum(
+                        media_signals(t.primary_subject, s["preflight"])[0] >= 0.5
+                        for t, _, _, s in ready
+                    )
+                    >= self.settings.selected
+                ):
+                    self.defer(topic, "sufficient preflight leads for full retrieval budget")
+                    continue
                 if self.research_attempts >= self.settings.research_budget:
                     self.defer(topic, "research budget exhausted")
                     continue
