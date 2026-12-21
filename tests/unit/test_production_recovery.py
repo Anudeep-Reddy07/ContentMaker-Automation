@@ -113,3 +113,15 @@ def test_missing_review_preserves_rejection_and_requires_evidence_decisions():
     review.decisions *= 2
     with pytest.raises(PackageError):
         missing_reviews(rows, review)
+
+
+def test_stock_volume_is_not_subject_support():
+    from topics.pipeline import media_signals
+
+    wrong = dict(provider="stock", title="sunset", media_type="video")
+    relevant = dict(wrong, title="sea otters feeding")
+    assert media_signals("sea otter", dict(candidates=[wrong] * 20)) == (0, 0)
+    assert media_signals("sea otter", dict(candidates=[relevant] * 20)) == (0.5, 1)
+    assert media_signals(
+        "sea otter", dict(candidates=[relevant] * 3 + [dict(relevant, provider="second")] * 3)
+    ) == (1, 1)

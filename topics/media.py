@@ -2,6 +2,7 @@
 
 import asyncio
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from core.pipeline import Phase1Pipeline, PipelineOptions, visual_queries
 from core.schemas import LicenseStatus
@@ -36,6 +37,9 @@ class Media:
                                 candidate_id=item.candidate_id,
                                 license=item.license_name,
                                 title=item.title,
+                                visual_hint=urlsplit(getattr(item, "source_page_url", None) or "")
+                                .path.rstrip("/")
+                                .split("/")[-1][:100],
                             )
                 except Exception as exc:
                     errors.append(f"{name}: {type(exc).__name__}")

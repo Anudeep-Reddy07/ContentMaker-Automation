@@ -2,6 +2,7 @@
 
 import html
 import json
+import re
 import resource
 import sys
 import time
@@ -10,6 +11,26 @@ from pathlib import Path
 
 from topics.assessment import assess
 from topics.models import now
+
+
+def media_signals(subject, assets):
+    """Rank metadata leads only. CLIP and licensing remain mandatory downstream."""
+
+    def words(text):
+        return {w.removesuffix("s") for w in re.findall(r"[^\W_]+", text.casefold()) if len(w) > 2}
+
+    terms = words(subject)
+    counts = {}
+    footage = 0.0
+    for candidate in assets.get("candidates", []):
+        label = candidate.get("title") or candidate.get("visual_hint") or ""
+        hits = terms & words(label)
+        strength = len(hits) / len(terms) if terms and label else 0.15
+        provider = candidate["provider"]
+        counts[provider] = min(3, counts.get(provider, 0) + strength)
+        if candidate.get("media_type") == "video":
+            footage = max(footage, strength)
+    return min(sum(counts.values()) / 6, 1), footage
 
 
 def score(assessment, media, reliability, weights):
@@ -280,7 +301,7 @@ class Pipeline:
                     self.checkpoint()
 
             def production_rank(item):
-                _, assessment, evidence, scores = item
+                candidate, assessment, evidence, scores = item
                 depth = len(
                     {
                         c.text.casefold()
@@ -289,13 +310,14 @@ class Pipeline:
                     }
                 )
                 assets = scores["preflight"]
+                availability, footage = media_signals(candidate.primary_subject, assets)
                 values = (
                     min(depth / 4, 1),
-                    min(assets["eligible_estimate"] / 6, 1),
+                    availability,
                     assessment.short_form,
                     assessment.curiosity,
                     assessment.novelty,
-                    any(c.get("media_type") == "video" for c in assets.get("candidates", [])),
+                    footage,
                 )
                 return sum(
                     w * x for w, x in zip(self.settings.production_weights, values, strict=True)
