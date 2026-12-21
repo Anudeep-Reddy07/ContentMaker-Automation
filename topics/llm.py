@@ -4,6 +4,8 @@ import asyncio
 import hashlib
 import json
 import os
+import re
+import time
 
 import httpx
 from pydantic import ValidationError
@@ -44,6 +46,7 @@ class Groq:
 
     def __init__(self, client, settings, db):
         self.client, self.settings, self.db = client, settings, db
+        self.next_request = 0.0
         self.requests = self.tokens = self.reserved_tokens = self.cache_hits = 0
         self.model_checks = 0
         self.validated = False
@@ -109,6 +112,9 @@ class Groq:
                 or self.reserved_tokens + reservation > self.settings.token_budget
             ):
                 raise Deferred("request/token budget exhausted", "budget")
+            wait = self.next_request - time.monotonic()
+            if wait > 0:
+                await asyncio.sleep(wait)
             self.requests += 1
             self.reserved_tokens += reservation
             event = dict(
@@ -139,6 +145,13 @@ class Groq:
                     },
                     timeout=60,
                 )
+                reset = response.headers.get("x-ratelimit-reset-tokens", "")
+                remaining = response.headers.get("x-ratelimit-remaining-tokens", "")
+                if response.is_success and remaining.isdigit() and int(remaining) < 4096:
+                    match = re.fullmatch(r"(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?", reset)
+                    if match and reset:
+                        delay_s = int(match[1] or 0) * 60 + float(match[2] or 0)
+                        self.next_request = time.monotonic() + min(60, delay_s + 1)
                 event["status"] = response.status_code
                 event["request_id"] = response.headers.get("x-request-id")
                 try:
@@ -165,6 +178,7 @@ class Groq:
                     except ValueError:
                         delay = 2
                     retry = delay <= 60
+                    delay = max(delay + 2, 6 * (attempt + 1))
                     raise Deferred("HTTP 429; retry-after=" + str(delay), "rate_limit")
                 if response.status_code >= 400:
                     retry = response.status_code >= 500
