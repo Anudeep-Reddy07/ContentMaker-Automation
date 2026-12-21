@@ -91,3 +91,12 @@ def test_resume_counts_each_shared_client_once(tmp_path):
         )
     )
     assert story_spend(tmp_path) == story_spend(tmp_path) == (4, 1570)
+
+
+def test_visual_search_tiers_use_claim_words():
+    from core.pipeline import visual_queries
+
+    terms = visual_queries(
+        "river otter", "Some river otter populations use swimming and diving to hunt."
+    )
+    assert terms == ["river otter", "river otter swimming", "river otter diving"]

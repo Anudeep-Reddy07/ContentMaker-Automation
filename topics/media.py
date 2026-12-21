@@ -3,19 +3,14 @@
 import asyncio
 from pathlib import Path
 
-from core.pipeline import Phase1Pipeline, PipelineOptions
+from core.pipeline import Phase1Pipeline, PipelineOptions, visual_queries
 from core.schemas import LicenseStatus
 from scrapers import build_providers
 from topics.assets import distinct_accepted
 
 
 def queries(topic, claims):
-    return list(
-        dict.fromkeys(
-            [topic.primary_subject]
-            + [topic.primary_subject + " " + c.text for c in claims if c.central]
-        )
-    )[:3]
+    return visual_queries(topic.primary_subject, " ".join(c.text for c in claims if c.central))
 
 
 class Media:

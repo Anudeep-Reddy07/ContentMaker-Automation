@@ -15,6 +15,7 @@ Design guarantees:
 from __future__ import annotations
 
 import asyncio
+import re
 import shutil
 import sys
 import time
@@ -102,6 +103,42 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+def visual_queries(subject: str, context: str) -> list[str]:
+    """Short search terms only. A keyword match is never evidence of an action."""
+    excluded = set(subject.casefold().split()) | set(
+        [
+            "their",
+            "these",
+            "those",
+            "there",
+            "being",
+            "found",
+            "about",
+            "often",
+            "usually",
+            "sometimes",
+            "other",
+            "some",
+            "which",
+            "while",
+            "where",
+            "because",
+            "using",
+            "under",
+            "through",
+            "during",
+            "produce",
+        ]
+    )
+    terms = list(
+        dict.fromkeys(
+            w for w in re.findall(r"[^\W\d_]{5,}", context.casefold()) if w not in excluded
+        )
+    )
+    terms.sort(key=lambda word: not word.endswith(("ing", "tion", "flight", "ment")))
+    return [subject, *(f"{subject} {word}" for word in terms[:2])]
+
+
 class Phase1Pipeline:
     def __init__(
         self,
@@ -146,6 +183,7 @@ class Phase1Pipeline:
         self._provider_stats: list[ProviderStats] = []
         self._warnings: list[str] = []
         self._seen_urls: set[str] = set()
+        self._empty_searches: set[tuple] = set()
         self._seen_ids: set[str] = set()
         self._max_results = options.max_results or self.limits.max_final_results
         self._stages: dict[str, float] = {}
@@ -431,7 +469,21 @@ class Phase1Pipeline:
         page_size = max(1, min(self.settings.discovery.page_size, budget))
         query_limit = getattr(provider, "max_queries", None) or len(queries)
 
-        for query in queries[:query_limit]:
+        texts = [q.text for q in queries]
+        if (
+            name in {"pexels", "unsplash", "pixabay"}
+            and self.options.context
+            and self.options.subject
+        ):
+            texts = list(
+                dict.fromkeys(visual_queries(self.options.subject, self.options.context) + texts)
+            )
+            if len(texts) > 1 and query_limit > 1 and budget >= 4:
+                page_size = min(page_size, (budget + 1) // 2)
+        for text in texts[:query_limit]:
+            cache_key = (name, text.casefold(), self._media_filter())
+            if cache_key in self._empty_searches:
+                continue
             if len(collected) >= budget:
                 break
             remaining = budget - len(collected)
@@ -439,7 +491,7 @@ class Phase1Pipeline:
             try:
                 found = await asyncio.wait_for(
                     provider.search(
-                        query.text,
+                        text,
                         limit=max(1, min(page_size, remaining)),
                         media_type=self._media_filter(),
                     ),
@@ -447,11 +499,11 @@ class Phase1Pipeline:
                 )
             except TimeoutError:
                 stats.timeouts += 1
-                errors.append(f"timeout for query {query.text!r}")
+                errors.append(f"timeout for query {text!r}")
                 continue
             except ProviderRateLimited as exc:
                 stats.rate_limited_hits += 1
-                errors.append(f"rate limited on query {query.text!r}")
+                errors.append(f"rate limited on query {text!r}")
                 logger.warning("%s: rate limited (%s)", name, exc.message)
                 break
             except ProviderAuthError as exc:
@@ -459,14 +511,16 @@ class Phase1Pipeline:
                 logger.warning("%s: %s", name, exc.message)
                 break
             except ProviderError as exc:
-                errors.append(f"{exc.message} for query {query.text!r}")
+                errors.append(f"{exc.message} for query {text!r}")
                 logger.warning("%s: %s", name, exc.message)
                 continue
             except Exception as exc:
                 errors.append(f"{type(exc).__name__}: {exc}")
-                logger.warning("%s: unexpected error for query %r: %s", name, query.text, exc)
+                logger.warning("%s: unexpected error for query %r: %s", name, text, exc)
                 continue
 
+            if not found:
+                self._empty_searches.add(cache_key)
             stats.raw_items += len(found)
             empty_streak = 0 if found else empty_streak + 1
             for candidate in found:
