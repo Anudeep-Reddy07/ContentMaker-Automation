@@ -100,3 +100,16 @@ def test_visual_search_tiers_use_claim_words():
         "river otter", "Some river otter populations use swimming and diving to hunt."
     )
     assert terms == ["river otter", "river otter swimming", "river otter diving"]
+
+
+def test_missing_review_preserves_rejection_and_requires_evidence_decisions():
+    from storytelling.pipeline import missing_reviews
+    from topics.package import PackageError
+
+    rows = [dict(id="C1"), dict(id="S1")]
+    review = SimpleNamespace(decisions=[SimpleNamespace(assertion_id="S1", supported=False)])
+    assert missing_reviews(rows, review) == [rows[0]]
+    assert not review.decisions[0].supported
+    review.decisions *= 2
+    with pytest.raises(PackageError):
+        missing_reviews(rows, review)

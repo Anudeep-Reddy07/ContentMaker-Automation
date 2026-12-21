@@ -10,6 +10,7 @@ import sys
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from storytelling.content import brief, compact, enrich, restore_media
 from storytelling.integrity import (
@@ -74,6 +75,25 @@ def faithful_revision(draft, claims, failures):
             revised.angle = central
             changed = True
     return revised if changed else None
+
+
+def visual_brief(payload, content):
+    media = {}
+    for key, data in payload["media"].items():
+        item = dict(data)
+        if item.get("media_type") == "video" and not item.get("title"):
+            path = urlsplit(content["media"][key].get("source_page_url") or "").path
+            item["search_hint_only"] = path.rstrip("/").split("/")[-1][:100].replace("-", " ")
+        media[key] = item
+    return media
+
+
+def missing_reviews(rows, review):
+    expected = {r["id"] for r in rows}
+    seen = [d.assertion_id for d in review.decisions]
+    if len(set(seen)) != len(seen) or set(seen) - expected:
+        raise PackageError("duplicate or unknown review decision")
+    return [r for r in rows if r["id"] not in seen]
 
 
 class Pipeline:
@@ -236,7 +256,7 @@ class Pipeline:
                         VISUAL_PROMPT,
                         dict(
                             script=draft.model_dump(),
-                            media=payload["media"],
+                            media=visual_brief(payload, content),
                             defects=visual_feedback,
                         ),
                         VisualPlan,
@@ -245,6 +265,12 @@ class Pipeline:
                         visual.purpose = (
                             "Use as contextual imagery only. Avoid implying direct evidence."
                         )
+                    if visuals.scenes and all(
+                        v.motion == "none"
+                        and content["media"].get(v.media_id, {}).get("media_type") == "image"
+                        for v in visuals.scenes
+                    ):
+                        visuals.scenes[0].motion = "push_in"
                     scenes, groups, duration = build(draft, visuals, content, self.settings)
                     review_assertions = (
                         assertions(draft)
@@ -295,13 +321,31 @@ class Pipeline:
                             ),
                             MeaningReview,
                         )
+                    missing = missing_reviews(review_assertions, review)
+                    if missing:
+                        extra = await self.call(
+                            f"missing_review_{revision}",
+                            REVIEW_PROMPT
+                            + " Return decisions ONLY for the missing IDs listed in assertions. Audit C-number claims against their actual evidence. Context is for meaning only.",
+                            dict(
+                                assertions=missing,
+                                context=[s.text for s in draft.segments],
+                                claims=payload["claims"],
+                            ),
+                            MeaningReview,
+                        )
+                        if missing_reviews(missing, extra):
+                            raise Deferred("incomplete independent factual review", "schema")
+                        review = review.model_copy(
+                            update={"decisions": review.decisions + extra.decisions}
+                        )
                     claim_decisions = [
                         d for d in review.decisions if d.assertion_id in content["claims"]
                     ]
                     if {d.assertion_id for d in claim_decisions} != set(content["claims"]) or any(
                         not d.supported for d in claim_decisions
                     ):
-                        raise PackageError("approved claim failed final evidence audit")
+                        raise Deferred("approved claim failed final evidence audit", "evidence")
                     visual_decisions = [
                         d for d in review.decisions if d.assertion_id.startswith("V")
                     ]
