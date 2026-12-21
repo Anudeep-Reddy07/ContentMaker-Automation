@@ -23,7 +23,7 @@ low-interest daily news, health advice, dangerous instructions and unverified se
 Reject if you cannot describe a clear surprising payoff in one sentence or it needs multiple stories.
 Scores are editorial judgments, not probabilities: .8+ curiosity requires an unusual, memorable payoff;
 .5 is ordinary educational background; below .5 is routine news. Be selective.
-Return items with topic_id, primary_subject, curiosity (0..1), novelty (0..1), short_form (0..1),
+Use exactly the top-level key "items" with an array of objects. Return items with topic_id, primary_subject, curiosity (0..1), novelty (0..1), short_form (0..1),
 suitable (boolean), reason, narrative_angle (a specific question/premise, not a script),
 research_query (subject plus the key mechanism, at most 10 words).
 Do not invent quotations, evidence or source URLs. Return one item per input ID."""
@@ -42,7 +42,7 @@ async def assess(llm, topics):
                     dict(
                         topic_id=key,
                         title=t.title,
-                        description=t.description[:1400],
+                        description=t.description[:650],
                         category=t.category,
                     )
                     for key, t in pending.items()
