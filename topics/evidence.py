@@ -63,7 +63,14 @@ def explicit_causal_support(claim):
     pattern = r"\b(?:explain\w*|caus\w*|because|therefore|due to|enabl\w*|allow\w*)\b"
     if not re.search(pattern, claim.text, re.I):
         return True
-    return any(re.search(pattern, citation.excerpt, re.I) for citation in claim.supporting)
+    if any(re.search(pattern, citation.excerpt, re.I) for citation in claim.supporting):
+        return True
+    # Tentative help is evidence of possible enablement only, never proof of causation.
+    return bool(
+        re.search(r"\b(may|might|could) (enable|allow)\b", claim.text, re.I)
+        and not re.search(r"\b(caus\w*|because|therefore|due to)\b", claim.text, re.I)
+        and any(re.search(r"\b(may|might|could) help\b", c.excerpt, re.I) for c in claim.supporting)
+    )
 
 
 def explicit_population(text, support):

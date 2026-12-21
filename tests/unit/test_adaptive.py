@@ -88,3 +88,15 @@ def test_contiguous_subject_run_does_not_stitch_separate_shots():
     assert continuous_window(samples, ranker, False) == samples[1:4]
     samples[2].semantic_score = 0.2
     assert not continuous_window(samples, ranker, False)
+
+
+def test_tentative_help_does_not_establish_causation():
+    from topics.evidence import explicit_causal_support
+
+    claim = SimpleNamespace(
+        text="This may enable survival.",
+        supporting=[SimpleNamespace(excerpt="It may help survival.")],
+    )
+    assert explicit_causal_support(claim)
+    claim.text = "This causes survival."
+    assert not explicit_causal_support(claim)

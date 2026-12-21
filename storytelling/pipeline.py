@@ -38,9 +38,9 @@ from topics.models import Topic, now
 from topics.package import PackageError, validate_package, web_url
 from topics.store import Store
 
-DRAFT_PROMPT = """Write a spoken, story-led educational Short. Use only supplied claims, preserving subject, uncertainty, numbers, conditions and comparisons. Evidence cannot extend them. Pick a question, visual mystery, surprising contrast or miniature story. Three distinct hooks H1,H2,H3, eight words or fewer. Copy the best verbatim into S1. Map implications (including questions) to C IDs. Pure transitions may use factual=false and no IDs. Natural synonyms and careful comparisons are welcome. Spell numbers and units as spoken. For connected claims aim for 60-100 words in 5-9 short scenes. Set up a specific puzzle, develop a clue at a time and finish by resolving it. Explain rather than list. If facts are sparse, use a shorter complete answer. Never pad, repeat or end on an unrelated detail. Avoid clickbait, generic introductions, unsupported mechanisms and copied passages. Match the available visuals. Use S1,S2,... IDs. Return the requested schema."""
+DRAFT_PROMPT = """Write a spoken, story-led educational Short. Use only supplied claims, preserving subject, uncertainty, numbers, conditions and comparisons. Evidence cannot extend them. Pick a question, visual mystery, surprising contrast or miniature story. Three distinct hooks H1,H2,H3, eight words or fewer. Copy the best verbatim into S1. Map implications (including questions) to C IDs. Pure transitions may use factual=false and no IDs. Natural synonyms and careful comparisons are welcome. Spell numbers and units as spoken. For connected claims aim for 60-100 words in 5-9 short scenes. Set up a specific puzzle, develop a clue at a time and finish by resolving it. Explain rather than list. With one or two facts use just one short question plus one segment per answer. A comparison is not a mechanism. Ask which or what instead of why when causes are unknown. Do not invent physical details or metaphors. Proposals and imagery are not evidence. Never pad, repeat or end on an unrelated detail. Avoid clickbait, generic introductions, unsupported mechanisms and copied passages. Match the available visuals. Use S1,S2,... IDs. Return the requested schema."""
 VISUAL_PROMPT = """Prefer actual accepted video for motion when duration permits, aiming for 40–70 percent footage for active subjects. Plan exactly one scene per narration segment, preserve its ID, and choose actual M-number assets. Use three distinct assets when available and enough segments, otherwise vary the available ones. Never reuse a clip. Match subject context honestly; no invented visuals or footage. Preserve comparison labels. Prefer contain or fit_background without subject coordinates. Vary restrained motion to serve the story. An image-only story must use a slow push-in, pull-out or pan in at least one scene. No explanatory text beyond narration. emphasis_words must be words actually spoken; use sparingly. A cut or short crossfade must stay within the timeline. Do not generate code."""
-REVIEW_PROMPT = """For a question or title check each implied premise. Purely stylistic text and instructions to use contextual imagery have no factual assertions and are supported if they imply no extra fact. Independently audit EVERY supplied assertion ID, including all hooks, title, angle, narration and visual purpose. The approved CLAIM TEXT is the complete permitted factual scope. Excerpts may contain additional information that was NEVER approved. Reject any narration detail found only in an excerpt and absent from approved claim text, even if the excerpt itself is authentic. Verify implications against the claim text first; use excerpts only to check its support, never to expand scope. Do not trust the author's claim mapping. Mark unsupported implications, quantities, comparisons, causal mechanisms, uncertainty changes and factual questions false. Nonfactual connective language is acceptable only if it implies no unsupported fact. Visual purpose must not claim contextual images show the actual mechanism. Return one decision per ID with a specific reason. Score hook, continuity, retention, naturalness, visual, payoff, originality from zero to one as editorial heuristics. Concise single-fact stories are valid; do not require a mechanism absent from evidence. Flag unnatural repetition, filler and unsupported payoff."""
+REVIEW_PROMPT = """For a question or title check each implied premise. Purely stylistic text and instructions to use contextual imagery have no factual assertions and are supported if they imply no extra fact. Independently audit EVERY supplied assertion ID, including all hooks, title, angle, narration and visual purpose. The approved CLAIM TEXT is the complete permitted factual scope. Excerpts may contain additional information that was NEVER approved. Reject any narration detail found only in an excerpt and absent from approved claim text, even if the excerpt itself is authentic. Verify implications against the claim text first; use excerpts only to check its support, never to expand scope. Do not trust the author's claim mapping. Mark unsupported implications, quantities, comparisons, causal mechanisms, uncertainty changes and factual questions false. Nonfactual connective language is acceptable only if it implies no unsupported fact. Visual purpose must not claim contextual images show the actual mechanism. Return exactly one decision per ID, including C IDs against the excerpts, with a specific reason of at most ten words. Reject unsupported metaphors implying changed outcomes. Score hook, continuity, retention, naturalness, visual, payoff, originality from zero to one as editorial heuristics. Concise single-fact stories are valid; do not require a mechanism absent from evidence. Flag unnatural repetition, filler and unsupported payoff."""
 
 REVIEW_PROMPT += """ Compare each proposition against its cited claims and excerpts. Preserve population, taxon, location, period, frequency, modality, range, unit, causal direction, efficiency and comparison strength. Birds of prey -> birds, similar -> identical, may -> does, association -> causation, and roughly twenty -> exactly twenty are unsupported. Allow natural paraphrases and valid narrower implications. For every assertion give verdict supported/unsupported/uncertain, precise reason, changed_qualifier and corrected_wording (null when inapplicable). Uncertain is not supported. Reject scope changes even when IDs are correct."""
 
@@ -75,7 +75,21 @@ def faithful_revision(draft, claims, failures):
         if len(central) <= 250 and central != draft.angle:
             revised.angle = central
             changed = True
-    return revised if changed else None
+    if changed:
+        # Several failed sentences can reduce to exactly the same supported proposition.
+        protected = {s.text.casefold() for s in revised.segments if s.segment_id not in failures}
+        kept = []
+        for index, segment in enumerate(revised.segments):
+            key = segment.text.casefold()
+            if index and segment.segment_id in failures and key in protected:
+                continue
+            protected.add(key)
+            kept.append(segment)
+        if len(kept) < 2:
+            return None
+        revised.segments = kept
+        return revised
+    return None
 
 
 def visual_brief(payload, content):
@@ -285,6 +299,7 @@ class Pipeline:
                     for key, c in payload["claims"].items()
                 },
             )
+            previous_draft = self.saved.get("draft")
             draft = await self.call("draft", DRAFT_PROMPT, creative, Draft)
             failures = set()
             for key, value in list(self.saved.items()):
@@ -294,7 +309,7 @@ class Pipeline:
                         for d in value.get("decisions", [])
                         if d.get("supported") is False
                     )
-            if failures:
+            if failures and previous_draft == draft.model_dump():
                 draft = faithful_revision(draft, content["claims"], failures) or draft
             quality = None
             visual_feedback = ""
