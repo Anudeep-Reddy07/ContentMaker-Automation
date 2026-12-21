@@ -42,7 +42,7 @@ async def assess(llm, topics):
                     dict(
                         topic_id=key,
                         title=t.title,
-                        description=t.description[:650],
+                        description=t.description[:320],
                         category=t.category,
                     )
                     for key, t in pending.items()

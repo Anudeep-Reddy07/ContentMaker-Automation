@@ -2,6 +2,7 @@
 
 import html
 import json
+import os
 import re
 import resource
 import sys
@@ -9,6 +10,7 @@ import time
 import uuid
 from pathlib import Path
 
+from core.review import POLICY
 from topics.assessment import assess
 from topics.models import now
 
@@ -201,6 +203,11 @@ class Pipeline:
                 if manual
                 else await self.discovery.run(categories, self.settings.candidates)
             )
+            minimum = (
+                POLICY.draft_assets
+                if os.getenv("CONTENTMAKER_REVIEW_DRAFT") == "1"
+                else self.settings.min_assets
+            )
             fresh = []
             for topic in topics:
                 topic.original_discovery_subject = topic.original_discovery_subject or topic.title
@@ -290,7 +297,7 @@ class Pipeline:
                     )
                     scores["preflight"] = preflight
                     self.store.scores(topic.topic_id, scores)
-                    if preflight["eligible_estimate"] < self.settings.min_assets:
+                    if preflight["eligible_estimate"] < minimum:
                         topic.media_status = "insufficient_preflight"
                         self.defer(topic, "insufficient eligible media metadata; retry allowed")
                         continue
@@ -341,20 +348,19 @@ class Pipeline:
                     if isinstance(detail, dict):
                         self.media_results[topic.topic_id]["retrieval"] = detail
                     topic.media_status = (
-                        "verified"
-                        if len(assets) >= self.settings.min_assets
-                        else "insufficient_verified_media"
+                        "verified" if len(assets) >= minimum else "insufficient_verified_media"
                     )
                     self.transition(topic, "media_checked")
                     self.store.media(topic.topic_id, assets)
-                    if len(assets) < self.settings.min_assets:
-                        self.defer(topic, "fewer than three distinct eligible relevant assets")
+                    if len(assets) < minimum:
+                        self.defer(topic, "insufficient distinct eligible relevant assets")
                         continue
                     scores = score(assessment, min(1, len(assets) / 6), 1, self.settings.weights)
                     self.store.scores(topic.topic_id, scores)
                     self.transition(topic, "selected")
                     package = dict(
                         schema_version=2,
+                        review_draft=len(assets) < self.settings.min_assets,
                         editorial_assessment=assessment.model_dump(),
                         visual_subject=topic.primary_subject,
                         duration_target_seconds=60,

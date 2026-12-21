@@ -56,7 +56,10 @@ def compact(content):
 
 async def enrich(package, research_path, llm):
     """One extraction and one independent verification, using existing documents only."""
-    if len(package["verified_claims"]) >= 3 or not research_path.exists():
+    if (
+        len({e["excerpt"] for c in package["verified_claims"] for e in c["supporting"]}) >= 3
+        and len(package["verified_claims"]) >= 3
+    ) or not research_path.exists():
         return package, dict(
             attempted=False, reason="sufficient claims or no archived source bodies"
         )
@@ -72,10 +75,11 @@ async def enrich(package, research_path, llm):
     blocks = evidence_blocks(documents)
     draft = materialize(
         await llm.ask(
-            "Extract up to three connected interesting facts that add useful context to the approved facts. Prefer ordinary mechanisms over unnecessary dates, measurements or records. Classify risk honestly. Use only supplied evidence IDs. No unsupported explanation. Preserve qualifications.",
+            "Answer the missing step in the proposed story: what contrast, mechanism or consequence resolves its question? Extract at most three new, connected, directly supported facts. Never extend general findings to a named species. Prefer ordinary mechanisms over unnecessary dates, measurements or records. Classify risk honestly. Use only supplied evidence IDs. No unsupported explanation. Preserve qualifications.",
             dict(
+                question=topic.narrative_angle,
                 approved=[c["text"] for c in package["verified_claims"]],
-                evidence={k: v.model_dump() for k, v in blocks.items()},
+                evidence={k: v.excerpt for k, v in blocks.items()},
             ),
             EvidenceDraft,
         ),

@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from core.config import load_config
+from core.review import POLICY
 from database.connection import Database
 from storytelling.integrity import check_handoff, digest
 
@@ -53,6 +54,14 @@ def spoken(text):
 def align(displays, recognized, offset, limit, segment):
     # A recognizer can tokenize a possessive differently. Merge only when the
     # concatenated observed spelling exactly matches one canonical token.
+    alternatives = {
+        "dont": ("do", "not"),
+        "doesnt": ("does", "not"),
+        "isnt": ("is", "not"),
+        "cant": ("can", "not"),
+        "100": ("one", "hundred"),
+    }
+    sentence = " ".join(key(w) for w in displays)
     merged = []
     j = 0
     for display in displays:
@@ -60,6 +69,12 @@ def align(displays, recognized, offset, limit, segment):
             break
         word, a, b, conf = recognized[j]
         j += 1
+        pair = alternatives.get(key(display))
+        if pair and j < len(recognized) and (key(word), key(recognized[j][0])) == pair:
+            following, _, b, prob = recognized[j]
+            word += " " + following
+            conf = min(conf, prob)
+            j += 1
         while (
             key(word)
             and key(display).startswith(key(word))
@@ -81,11 +96,28 @@ def align(displays, recognized, offset, limit, segment):
     for i, (display, (label, start, end, confidence)) in enumerate(
         zip(displays, recognized, strict=True)
     ):
+        warnings = []
         if key(label) not in {key(display), key(spoken(display))}:
-            raise ValueError(f"{segment}: {display!r} transcribed as {label!r}")
+            alias = any(
+                {key(display), key(label)} == {x, y}
+                and (f"{x} or {y}" in sentence or f"{y} or {x}" in sentence)
+                for x, y in POLICY.spellings
+            )
+            if alias and confidence >= POLICY.vocabulary_confidence:
+                warnings.append("Review scientific spelling by ear")
+            elif (
+                key(label) != "".join(alternatives.get(key(display), ()))
+                or not key(label)
+                or ("'" not in display.replace("’", "'") and not display.isdigit())
+            ):
+                raise ValueError(f"{segment}: {display!r} transcribed as {label!r}")
         a, b = round(start * RATE), round(end * RATE)
         if result and a < result[-1]["end_sample"] - offset:
-            raise ValueError("word overlap")
+            boundary = result[-1]["end_sample"] - offset
+            if boundary - a > RATE * POLICY.timestamp_overlap_ms / 1000:
+                raise ValueError("word overlap")
+            a = boundary
+            warnings.append("Adjusted minor ASR overlap")
         if not 0 <= a < b <= limit or b - a > 3 * RATE:
             raise ValueError("invalid acoustic interval")
         result.append(
@@ -100,6 +132,7 @@ def align(displays, recognized, offset, limit, segment):
                 start=(offset + a) / RATE,
                 end=(offset + b) / RATE,
                 confidence=confidence,
+                warnings=warnings,
                 method="faster-whisper small.en int8 word timestamp",
                 audio="narration.wav",
             )

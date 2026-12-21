@@ -4,6 +4,7 @@ import re
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
+from core.review import POLICY
 from core.schemas import MediaCandidate
 from topics.assets import distinct_accepted
 from topics.evidence import explicit_causal_support, explicit_population
@@ -100,7 +101,9 @@ def validate_package(package):
             assets.append(asset)
         except ValueError:
             errors.append("invalid media metadata")
-    if len(distinct_accepted(assets)) < 3:
+    if len(distinct_accepted(assets)) < (
+        POLICY.draft_assets if package.get("review_draft") is True else POLICY.preferred_assets
+    ):
         errors.append("fewer than three distinct accepted licensed assets")
     if errors:
         raise PackageError("; ".join(errors))

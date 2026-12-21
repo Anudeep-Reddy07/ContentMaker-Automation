@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageStat
 
 from core.config import load_config
+from core.review import POLICY
 from database.connection import Database
 from media.licensing import classify_license
 from scripts.run_phase4 import sha, write
@@ -203,7 +204,40 @@ def editorial(p):
     segments = p["script"]["segments"]
     sets = [tuple(sorted(s["claim_ids"])) for s in segments if s["factual"]]
     warnings = []
-    score = 85
+    quality = p.get("quality", {})
+    score = round(100 * quality.get("total", 0.85))
+    warnings.extend(quality.get("issues", []))
+
+    def terms(text):
+        return set(re.findall(r"[a-z]{4,}", text.casefold())) - {
+            "that",
+            "this",
+            "with",
+            "have",
+            "they",
+            "from",
+            "their",
+            "what",
+            "where",
+        }
+
+    if len(segments) > 2:
+        closing = terms(segments[-1]["text"])
+        prior = set().union(*(terms(s["text"]) for s in segments[:-1]))
+        if closing and len(closing & prior) / len(closing) >= 0.5:
+            warnings.append(
+                "Ending reuses much of the setup. Verify the final reveal adds information."
+            )
+            score -= 12
+    if (
+        len(set(sets)) < POLICY.preferred_facts
+        and len(segments) >= 3
+        and len(p["narration"].split()) < 45
+    ):
+        warnings.append(
+            "Limited factual progression. Check whether the opening question is fully answered."
+        )
+        score -= 6
     if len(sets) >= 3 and len(set(sets)) == 1:
         warnings.append(
             "All factual segments draw on one approved claim. Check for repeated setup and payoff."
@@ -232,7 +266,12 @@ def editorial(p):
     if p["estimated_seconds"] < 12 and len(sets) <= 2 and len(segments) > 2:
         warnings.append("Very brief explanation. Review pacing and connection between facts.")
         score -= 7
-    return dict(score=score, kind="editorial heuristic", warnings=warnings)
+    return dict(
+        score=max(0, score),
+        kind="editorial heuristic",
+        warnings=warnings,
+        dimensions=quality.get("scores", {}),
+    )
 
 
 def record(db, topic, value):
@@ -366,6 +405,21 @@ def build(video, audio, media, out, db, source_run, policy):
         sheet.save(out / "thumbnail-preview.jpg", quality=94)
         meta = metadata(p, credits, concise=True, reviewed_hook=True)
         review = editorial(p)
+        audio_data = json.loads((audio / "audio_production_package.json").read_text())
+        warnings = list(review["warnings"])
+        if len(used) < POLICY.preferred_assets:
+            warnings.append("Limited distinct visuals")
+        if not any(s["media_type"] == "video" for s in v["scene_plan"]):
+            warnings.append("Still imagery only")
+        if not POLICY.preferred_seconds[0] <= audio_data["duration"] <= POLICY.preferred_seconds[1]:
+            warnings.append("Outside preferred duration; review completeness")
+        if review["score"] < POLICY.editorial_review:
+            warnings.append("Editorial review recommended")
+        warnings.extend(reason for w in audio_data["words"] for reason in w.get("warnings", []))
+        review["validation"] = dict(
+            outcome="WARNING" if warnings else "PASS", warnings=list(dict.fromkeys(warnings))
+        )
+        write(out / "review_warnings.json", review["validation"])
         state = (
             "release_deferred"
             if policy == "defer_weak" and review["score"] < 60

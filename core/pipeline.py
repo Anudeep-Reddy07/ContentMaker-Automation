@@ -103,6 +103,43 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+def localized_motion(previous, current):
+    """Localized pixel changes missed by a global hash on a stationary background."""
+    import cv2
+    import numpy as np
+
+    def gray(path):
+        image = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+        return (
+            None if image is None else cv2.resize(image, (320, 180), interpolation=cv2.INTER_AREA)
+        )
+
+    a, b = gray(previous), gray(current)
+    if a is None or b is None:
+        return False
+    median, p90, p99 = np.percentile(cv2.absdiff(a, b), [50, 90, 99])
+    return median < 5 and p99 > max(24, 3 * p90)
+
+
+def reserve_footage(ranked, limit):
+    """Only reorder already approved, distinct assets. Retain a strong still."""
+    if limit < 2:
+        return ranked
+    clips = [
+        a
+        for a in ranked
+        if a.media_type == MediaType.VIDEO and sum(f.is_duplicate_of is None for f in a.frames) >= 3
+    ][: limit // 2]
+    ids = {a.candidate_id for a in clips}
+    return (
+        sorted(
+            [*clips, *[a for a in ranked if a.candidate_id not in ids][: limit - len(clips)]],
+            key=lambda a: ranked.index(a),
+        )
+        + [a for a in ranked if a.candidate_id not in ids][limit - len(clips) :]
+    )
+
+
 def visual_queries(subject: str, context: str) -> list[str]:
     """Short search terms only. A keyword match is never evidence of an action."""
     excluded = set(subject.casefold().split()) | set(
@@ -1000,6 +1037,7 @@ class Phase1Pipeline:
             identity_sensitive = bool(self._plan and self._plan.identity_sensitive)
             seen_hashes: list[tuple[str, float]] = []
             frame_analyses: list[FrameAnalysis] = []
+            previous_path = None
             for frame, embedding in zip(extracted, embeddings, strict=False):
                 try:
                     assessment = self._scorer.assess(
@@ -1032,6 +1070,13 @@ class Phase1Pipeline:
                         except ValueError:
                             continue
                     seen_hashes.append((frame_hash, frame.timestamp_s))
+                if (
+                    duplicate_of is not None
+                    and previous_path
+                    and localized_motion(previous_path, frame.path)
+                ):
+                    duplicate_of = None
+                previous_path = frame.path
                 frame_analyses.append(
                     FrameAnalysis(
                         timestamp_s=frame.timestamp_s,
@@ -1259,6 +1304,8 @@ class Phase1Pipeline:
     # ------------------------------------------------------------------
     async def _finalize_accepted(self) -> None:
         accepted = self._ranker.rank(self._accepted)
+        if self.options.run_id and "/media/" in self.options.run_id:
+            accepted = reserve_footage(accepted, self._max_results)
         selected = accepted[: self._max_results]
         for candidate in accepted[self._max_results :]:
             candidate.decision = Decision.REJECTED

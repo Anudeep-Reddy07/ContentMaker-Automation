@@ -121,6 +121,10 @@ class Groq:
                 request=self.requests,
                 attempt=attempt + 1,
                 schema=schema.__name__,
+                phase="story" if schema.__module__.startswith("storytelling") else "research",
+                cached=False,
+                input_tokens=None,
+                output_tokens=None,
                 status=None,
                 outcome="pending",
                 reported_tokens=None,
@@ -172,6 +176,10 @@ class Groq:
                     self.reserved_tokens += used - reservation
                     event["reported_tokens"] = used
                     event["reserved_tokens"] = 0
+                    event.update(
+                        input_tokens=body["usage"].get("prompt_tokens"),
+                        output_tokens=body["usage"].get("completion_tokens"),
+                    )
                     self.usage.append(body["usage"])
                 elif response.status_code in {401, 403, 404, 413, 429}:
                     # Explicit rejection before inference. Other unknown usage stays reserved.

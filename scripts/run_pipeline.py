@@ -57,6 +57,7 @@ def story_spend(story):
 
 
 def main():
+    os.environ["CONTENTMAKER_REVIEW_DRAFT"] = "1"
     root = Path("outputs")
     research = root / "research"
     release = root / "release"

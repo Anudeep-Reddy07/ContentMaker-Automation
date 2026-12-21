@@ -531,10 +531,14 @@ class Researcher:
         ]
         blocks = evidence_blocks(documents)
         extracted = await self.llm.ask(
-            "Extract up to three interesting facts directly supported by these documents. The initial angle is only a proposal: revise it to a specific, visually clear narrative supported by available facts. Return narrative_angle and final_title. Prefer ordinary established facts. Classify risk honestly; quantitative, extraordinary, disputed and high-risk claims require stronger evidence. Mark essential claims central. For supporting and contradictory evidence return only the provided E-number IDs. Never invent evidence IDs or use unsupported prior knowledge.",
+            "Find a specific question behind the proposed angle. Extract up to three connected facts answering what happens, how or why, and what changes as a result. Preserve the exact population named in each excerpt. Never infer species from a general mechanism. The initial angle is only a proposal: revise it to a specific, visually clear narrative supported by available facts. Return narrative_angle and final_title. Prefer ordinary established facts. Classify risk honestly; quantitative, extraordinary, disputed and high-risk claims require stronger evidence. Mark essential claims central. For supporting and contradictory evidence return only the provided E-number IDs. Never invent evidence IDs or use unsupported prior knowledge.",
             {
-                "topic": topic.model_dump(),
-                "evidence": {key: value.model_dump() for key, value in blocks.items()},
+                "topic": dict(
+                    subject=topic.primary_subject,
+                    question=topic.narrative_angle,
+                    query=topic.research_query,
+                ),
+                "evidence": {key: value.excerpt for key, value in blocks.items()},
             },
             EvidenceDraft,
         )

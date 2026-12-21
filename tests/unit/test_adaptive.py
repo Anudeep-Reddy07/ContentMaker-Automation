@@ -1,0 +1,64 @@
+from types import SimpleNamespace
+
+import pytest
+
+from core.pipeline import reserve_footage
+from core.schemas import MediaType
+from scripts.run_phase4 import RATE, align
+from storytelling.grounding import check_quantities
+from storytelling.integrity import check_meaning
+from topics.package import PackageError
+
+
+def match(display, heard, confidence=0.95):
+    return align(
+        display.split(),
+        [(w, i / 5, (i + 1) / 5, confidence) for i, w in enumerate(heard.split())],
+        0,
+        3 * RATE,
+        "S1",
+    )
+
+
+def test_measured_forms_keep_real_boundaries():
+    result = match("Don't count 100", "do not count one hundred")
+    assert [w["end"] for w in result] == [0.4, 0.6, 1]
+    for bad in ["do count one hundred", "do not count two hundred", "do not count hundred"]:
+        with pytest.raises(ValueError):
+            match("Don't count 100", bad)
+
+
+def test_parallel_taxonomic_spellings_require_context():
+    words = match("Pyrrophyta or Pyrrhophyta", "Pyrrhophyta or Pyrrhophyta")
+    assert words[0]["warnings"]
+    with pytest.raises(ValueError):
+        match("Pyrrophyta", "Pyrrhophyta")
+    with pytest.raises(ValueError):
+        match("Pyrrophyta or Pyrrhophyta", "Pyrrhophyta or Pyrrhophyta", 0.01)
+
+
+def test_minor_overlaps_only():
+    rows = [("Take", 0, 0.4, 1), ("care", 0.39, 0.6, 1)]
+    assert align(["Take", "care"], rows, 0, RATE, "S")[1]["start"] == 0.4
+    with pytest.raises(ValueError):
+        align(["Take", "care"], [rows[0], ("care", 0.25, 0.6, 1)], 0, RATE, "S")
+
+
+def test_reserve_only_distinct_footage():
+    def item(i, n):
+        return SimpleNamespace(
+            candidate_id=i,
+            media_type=MediaType.VIDEO if n else MediaType.IMAGE,
+            frames=[SimpleNamespace(is_duplicate_of=None)] * n,
+        )
+
+    pool = [item(1, 0), item(2, 0), item(3, 1), item(4, 4)]
+    assert [m.candidate_id for m in reserve_footage(pool, 2)] == [1, 4, 2, 3]
+
+
+def test_paraphrase_and_numerical_equivalence():
+    claims = [dict(text="Some species can grow to approximately 100 centimeters.")]
+    check_meaning("Some species can reach about one hundred centimeters.", claims)
+    check_quantities("about one hundred centimeters", claims)
+    with pytest.raises(PackageError):
+        check_meaning("All species reach exactly 100 centimeters.", claims)
