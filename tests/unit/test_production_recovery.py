@@ -68,3 +68,26 @@ async def test_tracking_rejects_offsite_location():
             SimpleNamespace(download_location="https://example.org/photos/a/download"),
             "fixture",
         )
+
+
+def test_resume_counts_each_shared_client_once(tmp_path):
+    import json
+
+    from scripts.run_pipeline import story_spend
+
+    for name, n in (("a", 1), ("b", 3)):
+        path = tmp_path / name
+        path.mkdir()
+        (path / "performance.json").write_text(
+            json.dumps(dict(groq=dict(requests=n, tokens=10, charged_or_reserved_tokens=500 * n)))
+        )
+    assert story_spend(tmp_path) == (3, 1500)
+    (path / "performance.json").write_text(
+        json.dumps(
+            dict(
+                billing_run="resume",
+                groq=dict(requests=1, tokens=70, charged_or_reserved_tokens=70),
+            )
+        )
+    )
+    assert story_spend(tmp_path) == story_spend(tmp_path) == (4, 1570)

@@ -85,3 +85,14 @@ def test_protect_published_alias():
     with pytest.raises(ValueError, match="already published"):
         exclude_published(State(), "topic", "abc")
     exclude_published(State(), "topic", "def")
+
+
+def test_reviewed_question_and_abrupt_payoff():
+    p = fixture()
+    p["script"]["segments"][0] = dict(
+        text="How do birds of prey hunt?", claim_ids=["C1"], factual=False
+    )
+    assert metadata(p, {}, reviewed_hook=True)["title"] == "How do birds of prey hunt?"
+    assert metadata(p, {})["title"] != "How do birds of prey hunt?"
+    p["script"]["segments"][-1] = dict(text="Some live near water.", claim_ids=["C2"], factual=True)
+    assert editorial(p)["score"] < 80

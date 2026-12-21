@@ -126,7 +126,7 @@ def plate(path, subject, layout, target):
     )
 
 
-def metadata(p, credits, budget=85, concise=False):
+def metadata(p, credits, budget=85, concise=False, reviewed_hook=False):
     brief = p["brief"]
     subject = brief["topic"]["primary_subject"]
     category = brief["topic"]["category"]
@@ -138,6 +138,14 @@ def metadata(p, credits, budget=85, concise=False):
         and subject.casefold() in s["text"].casefold()
         and s == p["script"]["segments"][0]
     ]
+    opening = p["script"]["segments"][0]
+    if (
+        reviewed_hook
+        and opening["claim_ids"]
+        and opening["text"].endswith("?")
+        and re.search(r"\b" + re.escape(subject) + r"(?:es|s)?\b", opening["text"], re.I)
+    ):
+        options.insert(0, opening["text"])
     options.extend([subject + " in focus", "A closer look at " + subject, subject])
     titles = [
         t for t in dict.fromkeys(options) if len(t) <= min(100, budget) and not re.search("[<>]", t)
@@ -210,6 +218,20 @@ def editorial(p):
     if len(sets) > 1 and len(set(sets)) > 1 and sets[-1] == sets[0]:
         warnings.append("Closing claim repeats the hook. Check for an additional payoff.")
         score -= 10
+    if len(segments) >= 3 and segments[0]["text"].endswith("?"):
+        setup = set(segments[0]["claim_ids"])
+        if (
+            setup
+            and setup.intersection(segments[1]["claim_ids"])
+            and setup.isdisjoint(segments[-1]["claim_ids"])
+        ):
+            warnings.append(
+                "Question answered early. Check whether the ending develops that answer or changes subject."
+            )
+            score -= 7
+    if p["estimated_seconds"] < 12 and len(sets) <= 2 and len(segments) > 2:
+        warnings.append("Very brief explanation. Review pacing and connection between facts.")
+        score -= 7
     return dict(score=score, kind="editorial heuristic", warnings=warnings)
 
 
@@ -257,7 +279,13 @@ def validate(out, video, audio, db):
     ):
         raise ValueError("stale release decision")
     if (
-        pkg["metadata"] != metadata(p, pkg["credits"], concise=pkg.get("copy_version") == 2)
+        pkg["metadata"]
+        != metadata(
+            p,
+            pkg["credits"],
+            concise=pkg.get("copy_version") in (2, 3),
+            reviewed_hook=pkg.get("copy_version") == 3,
+        )
         or sha(out / "short.mp4") != v["sha256"]
     ):
         raise ValueError("altered metadata or video")
@@ -336,7 +364,7 @@ def build(video, audio, media, out, db, source_run, policy):
             with Image.open(out / c["file"]) as im:
                 sheet.paste(im.resize((180, 320), Image.Resampling.LANCZOS), (180 * i, 0))
         sheet.save(out / "thumbnail-preview.jpg", quality=94)
-        meta = metadata(p, credits, concise=True)
+        meta = metadata(p, credits, concise=True, reviewed_hook=True)
         review = editorial(p)
         state = (
             "release_deferred"
@@ -345,7 +373,7 @@ def build(video, audio, media, out, db, source_run, policy):
         )
         package = dict(
             schema_version=1,
-            copy_version=2,
+            copy_version=3,
             topic_id=topic,
             release_id=digest([topic, v["sha256"]]),
             duplicate_key=v["sha256"],

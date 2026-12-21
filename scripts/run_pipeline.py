@@ -36,6 +36,26 @@ def inventory(db, research):
             path.write_text(json.dumps(package))
 
 
+def story_spend(story):
+    """Each package reports cumulative client counters for its invocation."""
+    ledger = story / "usage_history.json"
+    history = json.loads(ledger.read_text()) if ledger.exists() else {}
+    for path in story.glob("*/performance.json"):
+        data = json.loads(path.read_text())
+        key = data.get("billing_run") or "legacy"
+        usage = data["groq"]
+        if usage["requests"] >= history.get(key, {}).get("requests", 0):
+            history[key] = {
+                field: usage[field]
+                for field in ("requests", "tokens", "charged_or_reserved_tokens")
+            }
+    if history:
+        ledger.write_text(json.dumps(history, indent=2))
+    return sum(m["requests"] for m in history.values()), sum(
+        m["charged_or_reserved_tokens"] for m in history.values()
+    )
+
+
 def main():
     root = Path("outputs")
     research = root / "research"
@@ -49,6 +69,8 @@ def main():
                 [sys.executable, "-m", "scripts.run_" + name, *map(str, args)], check=True
             )
         finally:
+            if name == "phase3":
+                story_spend(root / "phase3" / "story")
             summary[name] = time.monotonic() - start
             (root / "pipeline_summary.json").write_text(json.dumps(summary, indent=2))
 
@@ -83,8 +105,9 @@ def main():
     story = root / "phase3" / "story"
     if not list(story.glob("*/production_package.json")):
         metrics = json.loads((research / "performance.json").read_text())["groq"]
-        remaining = 75000 - metrics["charged_or_reserved_tokens"]
-        calls = 37 - metrics["requests"]
+        previous_calls, previous_cost = story_spend(story)
+        remaining = 75000 - metrics["charged_or_reserved_tokens"] - previous_cost
+        calls = 37 - metrics["requests"] - previous_calls
         if remaining < 1000 or calls < 1:
             raise SystemExit("Shared research and story budget exhausted")
         stage(

@@ -3,6 +3,7 @@
 import hashlib
 import html
 import json
+import os
 import re
 import resource
 import sys
@@ -448,6 +449,7 @@ class Pipeline:
                 total_seconds=time.perf_counter() - self.started,
                 peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
                 / (1024**2 if sys.platform == "darwin" else 1024),
+                billing_run=f"{os.getenv('GITHUB_RUN_ID', 'local')}-{os.getenv('GITHUB_RUN_ATTEMPT', '1')}",
                 groq=self.llm.metrics(),
                 revisions=self.revisions,
             )
