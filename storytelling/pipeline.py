@@ -32,6 +32,7 @@ from storytelling.planning import (
     select_supported_hook,
     validate_production,
 )
+from storytelling.timing import estimate
 from topics.llm import Deferred
 from topics.models import Topic, now
 from topics.package import PackageError, validate_package, web_url
@@ -86,6 +87,58 @@ def visual_brief(payload, content):
             item["search_hint_only"] = path.rstrip("/").split("/")[-1][:100].replace("-", " ")
         media[key] = item
     return media
+
+
+def prefer_matching_motion(visuals, draft, media, settings):
+    """Prefer comparable, temporally verified subject footage over a still for an action."""
+    if any(media.get(v.media_id, {}).get("media_type") != "image" for v in visuals.scenes):
+        return
+    pairs = []
+    for segment in draft.segments:
+        words = set(re.findall(r"[a-z]{4,}", segment.text.casefold()))
+        visual = next((v for v in visuals.scenes if v.segment_id == segment.segment_id), None)
+        if not visual:
+            continue
+        still = media[visual.media_id]
+        for key, clip in media.items():
+            if (
+                clip.get("media_type") != "video"
+                or clip.get("subject_status") != "verified"
+                or len(clip.get("frame_evidence", [])) < 3
+            ):
+                continue
+            label = " ".join(
+                [clip.get("title") or "", urlsplit(clip.get("source_page_url") or "").path]
+            )
+            matches = words.intersection(re.findall(r"[a-z]{4,}", label.casefold())) - {
+                "video",
+                "with",
+                "from",
+                "this",
+                "that",
+                "their",
+                "they",
+                "when",
+                "into",
+            }
+            if (
+                not matches
+                or clip["subject_score"] < still["subject_score"]
+                or clip["final_score"] + 0.05 < still["final_score"]
+            ):
+                continue
+            available = (
+                clip.get("clip_window")
+                or (0, clip.get("analysis_window_seconds") or clip.get("duration") or 0)
+            )[1]
+            duration = estimate(segment.text, settings.words_per_minute)
+            if duration * 1.25 + 0.5 < available:
+                pairs.append((len(matches), duration, key, visual))
+    if pairs:
+        _, _, key, visual = max(pairs, key=lambda pair: pair[:2])
+        visual.media_id = key
+        visual.motion = "none"
+        visual.framing = "contain"
 
 
 def missing_reviews(rows, review):
@@ -261,6 +314,7 @@ class Pipeline:
                         ),
                         VisualPlan,
                     )
+                    prefer_matching_motion(visuals, draft, content["media"], self.settings)
                     for visual in visuals.scenes:
                         visual.purpose = (
                             "Use as contextual imagery only. Avoid implying direct evidence."

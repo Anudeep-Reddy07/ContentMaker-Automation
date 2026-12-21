@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 from core.schemas import MediaCandidate
 from topics.assets import distinct_accepted
-from topics.evidence import explicit_causal_support
+from topics.evidence import explicit_causal_support, explicit_population
 from topics.models import Claim, Source, Topic
 
 
@@ -50,6 +50,8 @@ def validate_package(package):
             claim = Claim.model_validate(c)
             if claim.verification_status != "Supported" or not claim.supporting:
                 errors.append("claim is not approved with evidence: " + claim.claim_id)
+            if not explicit_population(claim.text, claim.supporting):
+                errors.append("unsupported population in claim: " + claim.claim_id)
             if not explicit_causal_support(claim):
                 errors.append("unsupported causal explanation in claim: " + claim.claim_id)
             for citation in claim.supporting:

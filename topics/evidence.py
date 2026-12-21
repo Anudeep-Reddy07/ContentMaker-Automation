@@ -64,3 +64,23 @@ def explicit_causal_support(claim):
     if not re.search(pattern, claim.text, re.I):
         return True
     return any(re.search(pattern, citation.excerpt, re.I) for citation in claim.supporting)
+
+
+def explicit_population(text, support):
+    """Guard against attributing a general process to a newly named population."""
+    match = re.match(
+        r"(?:(?:some|many|most|all|these) )?([a-z]{2,}s)(?:['’]| (?:follow|engage|use|produce|show|exhibit|display|rely|perform|can|may|often|usually|typically|are|have)\b)",
+        text.casefold(),
+    )
+    if not match:
+        return True
+    population = match[1]
+    if population in {"this", "species", "others", "these", "those", "organisms"}:
+        return True
+    root = population[:-1]
+    variants = {population, root}
+    if population.endswith("ies"):
+        variants.add(population[:-3] + "y")
+    if population.endswith(("ses", "ches", "xes", "shes")):
+        variants.add(population[:-2])
+    return any(variants.intersection(re.findall("[a-z]+", c.excerpt.casefold())) for c in support)

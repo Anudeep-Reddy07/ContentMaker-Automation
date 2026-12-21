@@ -125,3 +125,41 @@ def test_stock_volume_is_not_subject_support():
     assert media_signals(
         "sea otter", dict(candidates=[relevant] * 3 + [dict(relevant, provider="second")] * 3)
     ) == (1, 1)
+
+
+def test_population_cannot_be_invented_from_general_process():
+    from topics.evidence import explicit_population
+
+    general = [SimpleNamespace(excerpt="Exploration usually follows a sequence in social insects.")]
+    assert not explicit_population("Ants follow a sequence.", general)
+    assert not explicit_population("Ants' exploratory behavior follows a sequence.", general)
+    assert not explicit_population("Some dinoflagellates produce light.", general)
+    assert explicit_population(
+        "Mosses produce spores.", [SimpleNamespace(excerpt="Moss produces spores.")]
+    )
+
+
+def test_footage_preference_requires_temporal_coverage_and_subject_score():
+    from storytelling.pipeline import prefer_matching_motion
+
+    shot = SimpleNamespace(segment_id="S1", media_id="M1")
+    draft = SimpleNamespace(segments=[SimpleNamespace(segment_id="S1", text="Otters swim.")])
+    still = dict(media_type="image", subject_score=0.8, final_score=0.86)
+    clip = dict(
+        media_type="video",
+        title="Otters swim",
+        duration=8,
+        subject_score=0.7,
+        final_score=0.85,
+        subject_status="verified",
+        frame_evidence=[1, 2, 3],
+    )
+    for score, frames, expected in [(0.7, 3, "M1"), (0.9, 1, "M1"), (0.9, 3, "M2")]:
+        clip.update(subject_score=score, frame_evidence=list(range(frames)))
+        prefer_matching_motion(
+            SimpleNamespace(scenes=[shot]),
+            draft,
+            {"M1": still, "M2": clip},
+            SimpleNamespace(words_per_minute=155),
+        )
+        assert shot.media_id == expected

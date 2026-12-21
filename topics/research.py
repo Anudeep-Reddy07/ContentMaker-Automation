@@ -12,7 +12,13 @@ import trafilatura
 from bs4 import BeautifulSoup
 
 from media.downloader import SafeDownloader
-from topics.evidence import EvidenceDraft, SupportedAngle, evidence_blocks, materialize
+from topics.evidence import (
+    EvidenceDraft,
+    SupportedAngle,
+    evidence_blocks,
+    explicit_population,
+    materialize,
+)
 from topics.http import Wikipedia, failure
 from topics.links import article_url, body_links, excerpt_window, relevance
 from topics.llm import Deferred
@@ -395,6 +401,9 @@ def verify(draft, sources, review, mode="strict"):
         )
         count = independent_count(credible)
         risk, accepted, explanation = decide(item.text, item.risk, credible, count, mode)
+        if accepted and not explicit_population(item.text, support):
+            accepted = False
+            explanation = "Population absent from cited evidence"
         status = (
             "Disputed"
             if contrary
