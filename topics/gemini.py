@@ -30,6 +30,15 @@ async def available(client):
 
 
 async def generate(client, model, system, user, spec, cap):
+    def inline(value):
+        if isinstance(value, list):
+            return [inline(v) for v in value]
+        if isinstance(value, dict):
+            if "$ref" in value:
+                return inline(spec["$defs"][value["$ref"].split("/")[-1]])
+            return {k: inline(v) for k, v in value.items() if k not in {"$defs", "default"}}
+        return value
+
     response = await client.post(
         f"{BASE}/models/{model}:generateContent",
         headers=headers(),
@@ -38,7 +47,7 @@ async def generate(client, model, system, user, spec, cap):
             "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": {
                 "responseMimeType": "application/json",
-                "responseJsonSchema": spec,
+                "responseJsonSchema": inline(spec),
                 "maxOutputTokens": cap,
                 "thinkingConfig": {
                     "thinkingLevel": "low" if model == "gemini-3.8-flash" else "minimal"
@@ -59,7 +68,28 @@ async def generate(client, model, system, user, spec, cap):
             }
         }
         if not response.is_success:
-            result["error"] = {"code": response.status_code}
+            reason = str(raw.get("error", {}).get("message", "")).lower()
+            result["error"] = {
+                "code": next(
+                    (
+                        x
+                        for x in [
+                            "high demand",
+                            "overloaded",
+                            "unavailable",
+                            "quota",
+                            "thinking",
+                            "schema",
+                            "unsupported",
+                            "location",
+                            "billing",
+                            "permission",
+                        ]
+                        if x in reason
+                    ),
+                    response.status_code,
+                )
+            }
         else:
             item = next(iter(raw.get("candidates", [])), {})
             reason = item.get("finishReason")

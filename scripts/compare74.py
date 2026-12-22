@@ -25,7 +25,9 @@ async def main():
         async with httpx.AsyncClient() as client:
             llm = Groq(client, settings, db)
             for subject, claims in json.load(source).items():
-                for provider in ("gemini", "groq"):
+                for provider in (
+                    ("gemini", "groq") if not results or results[0].get("draft") else ("groq",)
+                ):
                     os.environ["GEMINI_TASKS"] = "Draft" if provider == "gemini" else ""
                     row = dict(subject=subject, provider=provider)
                     start = len(llm.attempts)
@@ -42,8 +44,6 @@ async def main():
                     results.append(row)
                     Path("comparison.json").write_text(json.dumps(results, indent=2))
                     print(subject, provider, row["checks"], flush=True)
-                    if provider == "gemini" and not row.get("draft") and len(results) == 1:
-                        raise SystemExit("Gemini preflight failed")
                 await asyncio.sleep(12)
 
 
