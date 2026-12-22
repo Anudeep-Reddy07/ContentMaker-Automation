@@ -187,3 +187,11 @@ def test_hook_replacement_preserves_the_explanation():
         bind_opening(draft, {"C1": {}})
     assert [s.segment_id for s in draft.segments] == ["S1", "S2", "S3"]
     assert draft.segments[1].text == "Both factors may matter."
+
+
+def test_extraction_excludes_reference_titles_before_ranking():
+    from topics.links import excerpt_window
+
+    sentence = "Its appendages produce cavitation bubbles."
+    text = sentence + '\n- ↑ Author (2012). "Title about a resilient club".'
+    assert excerpt_window(text, None).strip() == sentence

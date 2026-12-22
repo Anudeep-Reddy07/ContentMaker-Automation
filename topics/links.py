@@ -135,6 +135,9 @@ def relevance(topic, title, text=""):
 
 
 def excerpt_window(text, topic, limit=6500):
+    # Strip numbered citation entries before ranking. Titles of linked studies
+    # are discovery leads, not passages from those studies.
+    text = re.sub(r"(?m)^\s*[-*]?\s*[↑^]\s+[^\n]*", "", text)
     if len(text) <= limit:
         return text
     # Preserve contiguous verbatim paragraphs; select the relevant part, not just the introduction.

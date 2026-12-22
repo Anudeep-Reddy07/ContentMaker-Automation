@@ -45,6 +45,12 @@ REVIEW_PROMPT = """For a question or title check each implied premise. Purely st
 REVIEW_PROMPT += """ Compare each proposition against its cited claims and excerpts. Preserve population, taxon, location, period, frequency, modality, range, unit, causal direction, efficiency and comparison strength. Birds of prey -> birds, similar -> identical, may -> does, association -> causation, and roughly twenty -> exactly twenty are unsupported. Allow natural paraphrases and valid narrower implications. For every assertion give verdict supported/unsupported/uncertain, precise reason, changed_qualifier and corrected_wording (null when inapplicable). Uncertain is not supported. Reject scope changes even when IDs are correct."""
 
 
+HOOK_REVIEW_PROMPT = (
+    REVIEW_PROMPT
+    + " The selected hook is now a previously supported alternative. Audit the new S1 narration independently. Reject unsupported unused candidates explicitly, but score the actual selected narration, not rejected alternatives."
+)
+
+
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
@@ -261,6 +267,39 @@ def prefer_matching_motion(visuals, draft, media, settings):
         visual.media_id = key
         visual.motion = "none"
         visual.framing = "contain"
+
+
+def prior_claim_reviews(saved, previous, current):
+    """Recover only identical evidence decisions bound to a prior independent request."""
+    if previous["brief"]["claims"] != current or previous.get("approval", {}).get("digest") != seal(
+        previous
+    ):
+        return []
+    draft = Draft.model_validate(previous["script"])
+    payload = compact(previous["brief"])
+    rows = (
+        assertions(draft)
+        + [dict(id=k, text=c["text"], claim_ids=[k]) for k, c in payload["claims"].items()]
+        + [
+            dict(id="V" + v["segment_id"], text=v["purpose"], claim_ids=[])
+            for v in previous["visual_plan"]["scenes"]
+        ]
+    )
+    for key, value in saved.get("prior_reviews", {}).items():
+        if value != previous["full_review"]:
+            continue
+        body = dict(assertions=rows, claims=payload["claims"], media_policy=payload["media_policy"])
+        if key.startswith("hook_review_"):
+            body["selected_hook_id"] = draft.selected_hook_id
+        if saved.get("bindings", {}).get(key) == digest(
+            [POLICY, HOOK_REVIEW_PROMPT if key.startswith("hook_review_") else REVIEW_PROMPT, body]
+        ):
+            return [
+                d
+                for d in MeaningReview.model_validate(value).decisions
+                if d.assertion_id in current and d.supported
+            ]
+    return []
 
 
 def missing_reviews(rows, review):
@@ -534,8 +573,7 @@ class Pipeline:
                         )
                         review = await self.call(
                             f"hook_review_{revision}",
-                            REVIEW_PROMPT
-                            + " The selected hook is now a previously supported alternative. Audit the new S1 narration independently. Reject unsupported unused candidates explicitly, but score the actual selected narration, not rejected alternatives.",
+                            HOOK_REVIEW_PROMPT,
                             dict(
                                 assertions=review_assertions,
                                 claims=payload["claims"],
@@ -545,6 +583,23 @@ class Pipeline:
                             MeaningReview,
                         )
                     missing = missing_reviews(review_assertions, review)
+                    if missing and self.saved.get("prior_reviews"):
+                        archive = (
+                            root.parent
+                            / "before_opening_repair"
+                            / (self.topic_id + "-production_package.json")
+                        )
+                        if archive.is_file():
+                            decisions = prior_claim_reviews(
+                                self.saved, json.loads(archive.read_text()), content["claims"]
+                            )
+                            absent = {r["id"] for r in missing}
+                            reused = [d for d in decisions if d.assertion_id in absent]
+                            self.metrics["reused_claim_decisions"] = len(reused)
+                            review = review.model_copy(
+                                update={"decisions": review.decisions + reused}
+                            )
+                            missing = missing_reviews(review_assertions, review)
                     if missing:
                         extra = await self.call(
                             f"missing_review_{revision}",
