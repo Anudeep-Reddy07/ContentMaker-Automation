@@ -127,7 +127,7 @@ def plate(path, subject, layout, target):
     )
 
 
-def metadata(p, credits, budget=85, concise=False, reviewed_hook=False):
+def metadata(p, credits, budget=85, concise=False, reviewed_hook=False, story_title=False):
     brief = p["brief"]
     subject = brief["topic"]["primary_subject"]
     category = brief["topic"]["category"]
@@ -147,7 +147,27 @@ def metadata(p, credits, budget=85, concise=False, reviewed_hook=False):
         and re.search(r"\b" + re.escape(subject) + r"(?:es|s)?\b", opening["text"], re.I)
     ):
         options.insert(0, opening["text"])
-    options.extend([subject + " in focus", "A closer look at " + subject, subject])
+    if story_title:
+        # No invented subtitle or title claim. Use the sealed question or independently reviewed title.
+        question = opening["text"]
+        if (
+            question.endswith("?")
+            and opening["claim_ids"]
+            and not re.search(r"\b(this|that|they|it|these|those|here)\b", question, re.I)
+            and set(re.findall(r"\w{4,}", subject.casefold()))
+            & set(re.findall(r"\w{4,}", question.casefold()))
+        ):
+            options.append(question)
+        title = p["script"]["title"]
+        if any(
+            d["assertion_id"] == "title" and d["supported"] for d in p["full_review"]["decisions"]
+        ) and set(re.findall(r"\w{4,}", title.casefold())) & set(
+            re.findall(r"\w{4,}", p["narration"].casefold())
+        ):
+            options.append(title)
+        options.extend(["A closer look at " + subject, subject])
+    else:
+        options.extend([subject + " in focus", "A closer look at " + subject, subject])
     titles = [
         t for t in dict.fromkeys(options) if len(t) <= min(100, budget) and not re.search("[<>]", t)
     ]
@@ -322,8 +342,9 @@ def validate(out, video, audio, db):
         != metadata(
             p,
             pkg["credits"],
-            concise=pkg.get("copy_version") in (2, 3),
-            reviewed_hook=pkg.get("copy_version") == 3,
+            concise=pkg.get("copy_version") in (2, 3, 4),
+            reviewed_hook=pkg.get("copy_version") in (3, 4),
+            story_title=pkg.get("copy_version") == 4,
         )
         or sha(out / "short.mp4") != v["sha256"]
     ):
@@ -403,7 +424,7 @@ def build(video, audio, media, out, db, source_run, policy):
             with Image.open(out / c["file"]) as im:
                 sheet.paste(im.resize((180, 320), Image.Resampling.LANCZOS), (180 * i, 0))
         sheet.save(out / "thumbnail-preview.jpg", quality=94)
-        meta = metadata(p, credits, concise=True, reviewed_hook=True)
+        meta = metadata(p, credits, concise=True, reviewed_hook=True, story_title=True)
         review = editorial(p)
         audio_data = json.loads((audio / "audio_production_package.json").read_text())
         warnings = list(review["warnings"])
@@ -427,7 +448,7 @@ def build(video, audio, media, out, db, source_run, policy):
         )
         package = dict(
             schema_version=1,
-            copy_version=3,
+            copy_version=4,
             topic_id=topic,
             release_id=digest([topic, v["sha256"]]),
             duplicate_key=v["sha256"],

@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from core.review import POLICY
 from core.schemas import MediaCandidate
 from topics.assets import distinct_accepted
-from topics.evidence import explicit_causal_support, explicit_population
+from topics.evidence import explicit_causal_support, explicit_population, missing_evidence
 from topics.models import Claim, Source, Topic
 
 
@@ -51,6 +51,8 @@ def validate_package(package):
             claim = Claim.model_validate(c)
             if claim.verification_status != "Supported" or not claim.supporting:
                 errors.append("claim is not approved with evidence: " + claim.claim_id)
+            if missing_evidence(claim.text):
+                errors.append("missing factual evidence: " + claim.claim_id)
             if not explicit_population(claim.text, claim.supporting):
                 errors.append("unsupported population in claim: " + claim.claim_id)
             if not explicit_causal_support(claim):

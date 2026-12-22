@@ -135,4 +135,9 @@ class Discovery:
                     topic.classification, topic.popularity = "trending", popular[topic.title]
         except Exception as exc:
             self.errors.append(f"Pageviews: {failure(exc, url)}")
-        return list({t.topic_id: t for t in topics}.values())[:count]
+        pool = list({t.topic_id: t for t in topics}.values())
+        # Filter the bounded round-robin pool before truncation. The store still
+        # checks aliases and same-run duplicates on admission.
+        if getattr(self, "covered", None):
+            pool = [t for t in pool if not self.covered(t)]
+        return pool[:count]

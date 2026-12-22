@@ -18,6 +18,7 @@ from topics.evidence import (
     evidence_blocks,
     explicit_population,
     materialize,
+    missing_evidence,
 )
 from topics.http import Wikipedia, failure
 from topics.links import article_url, body_links, excerpt_window, relevance
@@ -404,6 +405,9 @@ def verify(draft, sources, review, mode="strict"):
         if accepted and not explicit_population(item.text, support):
             accepted = False
             explanation = "Population absent from cited evidence"
+        if missing_evidence(item.text):
+            accepted = False
+            explanation = "No factual evidence in extraction"
         status = (
             "Disputed"
             if contrary

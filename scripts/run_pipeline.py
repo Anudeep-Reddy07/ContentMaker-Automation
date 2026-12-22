@@ -13,6 +13,7 @@ from core.config import load_config
 from database.connection import Database
 from scripts.run_phase3 import priority
 from scripts.run_phase6 import rights, validate
+from topics.evidence import missing_evidence
 from topics.package import validate_package
 
 
@@ -77,7 +78,31 @@ def main():
             (root / "pipeline_summary.json").write_text(json.dumps(summary, indent=2))
 
     root.mkdir(exist_ok=True)
+    story = root / "phase3" / "story"
+    archive = root / "prior_research"
+    paths = list(research.glob("topic_packages/*.json"))
+    if (
+        paths
+        and not archive.exists()
+        and not list(story.glob("*/production_package.json"))
+        and all(
+            all(
+                missing_evidence(c["text"]) for c in json.loads(path.read_text())["verified_claims"]
+            )
+            for path in paths
+        )
+    ):
+        research.rename(archive)
+    prior = json.loads((archive / "performance.json").read_text()) if archive.exists() else {}
+    prior_groq = prior.get("groq", {})
+    spent = prior_groq.get("charged_or_reserved_tokens", 0)
+    attempts = prior_groq.get("requests", 0)
     if not list(research.glob("topic_packages/*.json")):
+        previous_calls, cost = story_spend(story)
+        request_limit = min(25 - attempts, 37 - attempts - previous_calls)
+        token_limit = min(50000 - spent, 75000 - spent - cost)
+        if request_limit < 1 or token_limit < 1000 or prior.get("full_media_runs", 0) >= 3:
+            raise SystemExit("shared recovery budget exhausted")
         stage(
             "phase2",
             "--category",
@@ -87,13 +112,13 @@ def main():
             "--selected",
             2,
             "--research-budget",
-            6,
+            6 - prior.get("research_attempted", 0),
             "--media-budget",
-            3,
+            3 - prior.get("full_media_runs", 0),
             "--request-budget",
-            25,
+            request_limit,
             "--token-budget",
-            50000,
+            token_limit,
             "--run-id",
             "research",
         )
@@ -117,8 +142,8 @@ def main():
                 os.environ["STORY_BILLING_SUFFIX"] = ident
                 metrics = json.loads((research / "performance.json").read_text())["groq"]
                 previous_calls, previous_cost = story_spend(story)
-                remaining = 75000 - metrics["charged_or_reserved_tokens"] - previous_cost
-                calls = 37 - metrics["requests"] - previous_calls
+                remaining = 75000 - spent - metrics["charged_or_reserved_tokens"] - previous_cost
+                calls = 37 - attempts - metrics["requests"] - previous_calls
                 if remaining < 1000 or calls < 1:
                     summary[ident] = "Shared research and story budget exhausted"
                     continue

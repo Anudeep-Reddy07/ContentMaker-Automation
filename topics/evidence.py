@@ -73,6 +73,17 @@ def explicit_causal_support(claim):
     )
 
 
+def missing_evidence(text):
+    """A retrieval disclaimer cannot supply a story premise."""
+    return bool(
+        re.search(
+            r"\b(?:no (?:direct |supporting )?(?:evidence|information|data|facts?) (?:is |was )?(?:provided|available|supplied|found)|(?:provided|supplied) (?:text|evidence|sources?) (?:does?|did) not|insufficient (?:evidence|information) to)\b",
+            text,
+            re.I,
+        )
+    )
+
+
 def explicit_population(text, support):
     """Guard against attributing a general process to a newly named population."""
     match = re.match(

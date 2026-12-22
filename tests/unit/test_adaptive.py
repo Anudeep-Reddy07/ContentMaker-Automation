@@ -100,3 +100,23 @@ def test_tentative_help_does_not_establish_causation():
     assert explicit_causal_support(claim)
     claim.text = "This causes survival."
     assert not explicit_causal_support(claim)
+
+
+def test_retrieval_disclaimer_is_not_an_approved_proposition():
+    from topics.evidence import missing_evidence
+
+    assert missing_evidence("No evidence provided regarding a mechanism.")
+    assert not missing_evidence("A new instrument provided evidence of movement.")
+
+
+def test_constrained_story_generation_does_not_omit_required_fields():
+    from storytelling.integrity import MeaningReview
+    from storytelling.models import WEIGHTS, Draft, VisualPlan
+    from topics.llm import response_format
+
+    for schema in (Draft, VisualPlan, MeaningReview):
+        fmt = response_format("openai/gpt-oss-20b", schema)
+        data = fmt["json_schema"]["schema"]
+        assert set(data["required"]) >= set(schema.model_json_schema()["required"])
+        assert data["additionalProperties"] is False
+    assert set(data["properties"]["scores"]["required"]) == set(WEIGHTS)

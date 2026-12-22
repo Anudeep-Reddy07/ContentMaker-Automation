@@ -62,6 +62,7 @@ async def run(args):
         ) as client:
             llm = Groq(client, settings, db)
             discovery = Discovery(client, settings)
+            discovery.covered = store.duplicate
             researcher = Researcher(
                 Retriever(client, settings, core.settings), llm, settings, store
             )
