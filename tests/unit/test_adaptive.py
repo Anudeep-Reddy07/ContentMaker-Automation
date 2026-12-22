@@ -129,3 +129,20 @@ def test_setting_must_occur_in_claim_and_metadata():
     assert setting_for("Life in the forest", clip) == "forest"
     assert setting_for("Deforestation", clip) is None
     assert setting_for("A river", clip) is None
+
+
+def test_resume_no_selection_preserves_research_budget(tmp_path, monkeypatch):
+    from scripts import run_pipeline
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CATEGORY", "nature")
+    monkeypatch.setenv("CONTENTMAKER_REVIEW_DRAFT", "1")
+    ledger = tmp_path / "outputs/research/performance.json"
+    ledger.parent.mkdir(parents=True)
+    ledger.write_text('{"research_attempted":6}')
+    monkeypatch.setattr(
+        run_pipeline.subprocess, "run", lambda *a, **kw: pytest.fail("unexpected regeneration")
+    )
+    with pytest.raises(SystemExit, match="NO_SELECTION"):
+        run_pipeline.main()
+    assert ledger.read_text() == '{"research_attempted":6}'

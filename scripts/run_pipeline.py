@@ -97,11 +97,20 @@ def main():
     prior_groq = prior.get("groq", {})
     spent = prior_groq.get("charged_or_reserved_tokens", 0)
     attempts = prior_groq.get("requests", 0)
-    if not list(research.glob("topic_packages/*.json")):
+    # Preserve completed NO_SELECTION ledgers. Resume can still use fresh inventory.
+    if (
+        not list(research.glob("topic_packages/*.json"))
+        and not (research / "performance.json").exists()
+    ):
         previous_calls, cost = story_spend(story)
         request_limit = min(25 - attempts, 37 - attempts - previous_calls)
         token_limit = min(50000 - spent, 75000 - spent - cost)
-        if request_limit < 1 or token_limit < 1000 or prior.get("full_media_runs", 0) >= 3:
+        if (
+            request_limit < 1
+            or token_limit < 1000
+            or prior.get("full_media_runs", 0) >= 3
+            or prior.get("research_attempted", 0) >= 6
+        ):
             raise SystemExit("shared recovery budget exhausted")
         stage(
             "phase2",
