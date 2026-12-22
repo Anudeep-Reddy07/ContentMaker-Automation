@@ -52,6 +52,30 @@ def write(path, value):
     temporary.replace(path)
 
 
+def bind_opening(draft, claims):
+    """Use the chosen hook as the opening before any checks or independent review."""
+    selected = next((h for h in draft.hooks if h.hook_id == draft.selected_hook_id), None)
+    opening = draft.segments[0]
+    if (
+        selected
+        and set(selected.claim_ids) <= claims.keys()
+        and set(opening.claim_ids) <= claims.keys()
+    ):
+        opening.text = selected.text
+        opening.claim_ids = selected.claim_ids.copy()
+        opening.factual = True
+        if len(claims) == 1 and len(draft.segments) > 3 and selected.style == "question":
+            # A padded single-answer draft is unusable. Retain the question and
+            # supply only the approved answer, still subject to full review.
+            key, claim = next(iter(claims.items()))
+            if 0 < len(claim["text"]) <= 500:
+                answer = draft.segments[1].model_copy(
+                    update=dict(segment_id="S2", text=claim["text"], claim_ids=[key], factual=True)
+                )
+                draft.segments = [opening, answer]
+                draft.structure = "compact"
+
+
 def faithful_revision(draft, claims, failures):
     """Use reviewed propositions for rejected fields only. All changes return to review."""
     revised = draft.model_copy(deep=True)
@@ -316,6 +340,7 @@ class Pipeline:
             visual_feedback = ""
             for revision in range(self.settings.revisions + 1):
                 try:
+                    bind_opening(draft, content["claims"])
                     draft = canonical_punctuation(draft)
                     check_draft(draft, content)
                     if any(

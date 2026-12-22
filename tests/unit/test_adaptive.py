@@ -146,3 +146,22 @@ def test_resume_no_selection_preserves_research_budget(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="NO_SELECTION"):
         run_pipeline.main()
     assert ledger.read_text() == '{"research_attempted":6}'
+
+
+def test_bind_opening_without_rewriting_the_story():
+    from storytelling.models import Hook, Segment
+    from storytelling.pipeline import bind_opening
+
+    selected = Hook(hook_id="H1", text="Which matters more?", style="question", claim_ids=["C1"])
+    first = Segment(segment_id="S1", text="Picture a summer.", claim_ids=[], factual=False)
+    last = Segment(segment_id="S2", text="Both may matter.", claim_ids=["C1"], factual=True)
+    draft = SimpleNamespace(hooks=[selected], selected_hook_id="H1", segments=[first, last])
+    bind_opening(draft, {})
+    assert first.text == "Picture a summer."
+    bind_opening(draft, {"C1": {}})
+    assert first.text == selected.text and first.claim_ids == ["C1"] and first.factual
+    assert last.text == "Both may matter."
+    draft.segments.extend([last, last])
+    bind_opening(draft, {"C1": {"text": "Duration may matter as much as intensity."}})
+    assert len(draft.segments) == 2
+    assert draft.segments[1].text == "Duration may matter as much as intensity."
