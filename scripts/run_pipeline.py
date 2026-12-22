@@ -13,6 +13,7 @@ from core.config import load_config
 from database.connection import Database
 from scripts.run_phase3 import priority
 from scripts.run_phase6 import rights, validate
+from storytelling.content import bibliography_only
 from storytelling.models import Draft
 from storytelling.pipeline import split_opening
 from topics.evidence import missing_evidence
@@ -60,7 +61,7 @@ def story_spend(story):
     )
 
 
-def recover_lost_answer(root, db):
+def reopen_defective_draft(root, db):
     """Reopen only a matching, unpublished review draft with a proven missing sentence."""
     chosen = root / "chosen.txt"
     if not chosen.exists():
@@ -87,12 +88,21 @@ def recover_lost_answer(root, db):
     ):
         return
     draft = Draft.model_validate(old["draft"])
-    if not split_opening(draft) or draft.segments[1].text in previous["narration"]:
-        return
-    # Keep the independently selected hook; audit the reconstructed story afresh.
-    draft.selected_hook_id = previous["script"]["selected_hook_id"]
-    draft.angle = next(h.text for h in draft.hooks if h.hook_id == draft.selected_hook_id)
-    old["draft"] = draft.model_dump()
+    references = bibliography_only(
+        previous["input_package"], root / "research" / "research_results.json"
+    )
+    if references:
+        old["replace_references"] = True
+        old.pop("enriched", None)
+        old.pop("draft", None)
+        old.pop("bindings", None)
+    else:
+        if not split_opening(draft) or draft.segments[1].text in previous["narration"]:
+            return
+        # Keep the independently selected hook; audit the reconstructed story afresh.
+        draft.selected_hook_id = previous["script"]["selected_hook_id"]
+        draft.angle = next(h.text for h in draft.hooks if h.hook_id == draft.selected_hook_id)
+        old["draft"] = draft.model_dump()
     old["prior_reviews"] = {
         key: old.pop(key) for key in list(old) if key.startswith(("review_", "hook_review_"))
     }
@@ -136,7 +146,7 @@ def main():
     story = root / "phase3" / "story"
     if os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
         with Database(load_config().database_path) as db:
-            recover_lost_answer(root, db)
+            reopen_defective_draft(root, db)
     archive = root / "prior_research"
     # Separate one explicitly requested legacy-to-hybrid recovery experiment.
     # Preserve original usage, then charge all later retries to this same allowance.

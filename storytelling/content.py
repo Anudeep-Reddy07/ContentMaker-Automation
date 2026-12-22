@@ -62,6 +62,31 @@ def compact(content):
     )
 
 
+def bibliography_only(package, path):
+    """A paper title listed in a bibliography is not the underlying paper."""
+    if not path.is_file():
+        return False
+    records = json.loads(path.read_text())
+    texts = {
+        s["url"]: s["text"]
+        for record in records
+        if record["topic_id"] == package["topic"]["topic_id"]
+        for s in record["sources"]
+        if s.get("text")
+    }
+
+    def reference(e):
+        lines = [
+            line.strip() for line in texts.get(e["url"], "").splitlines() if e["excerpt"] in line
+        ]
+        return bool(lines) and all(line.startswith(("- ↑", "- ^", "↑ ")) for line in lines)
+
+    return any(
+        c["supporting"] and all(reference(e) for e in c["supporting"])
+        for c in package["verified_claims"]
+    )
+
+
 async def enrich(package, research_path, llm):
     """One extraction and one independent verification, using existing documents only."""
     if (
@@ -119,6 +144,20 @@ async def enrich(package, research_path, llm):
         for c in claims
         if c.verification_status == "Supported" and c.claim_id not in existing
     ]
+    if not package["verified_claims"] and added:
+        central = [c for c in added if c["central"]] or added[:1]
+        for c in central:
+            c["central"] = True
+        package["narrative_angle"] = central[0]["text"]
+        for asset in package["accepted_media"]:
+            asset["claim_mapping"] = [
+                dict(
+                    claim_id=c["claim_id"],
+                    relation="subject_context",
+                    verified_fact_depiction=False,
+                )
+                for c in central
+            ]
     package["verified_claims"].extend(added)
     return package, dict(
         attempted=True,

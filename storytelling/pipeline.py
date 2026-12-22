@@ -425,7 +425,42 @@ class Pipeline:
             ):
                 package["verified_claims"] = self.saved.pop("enriched")
                 self.saved["hybrid_expansion"] = True
-            if "enriched" in self.saved:
+            if self.saved.get("replace_references"):
+                from copy import deepcopy
+
+                replacement = deepcopy(package)
+                replacement["verified_claims"] = []
+                replacement["accepted_media"] = [
+                    m for m in package["accepted_media"] if not m.get("context_only")
+                ]
+                replacement, result = await enrich(
+                    replacement, root / "research_results.json", self.llm
+                )
+                validate_package(replacement)
+                self.saved["revised_evidence"] = {
+                    k: replacement[k] for k in ("verified_claims", "narrative_angle")
+                }
+                self.saved["replace_references"] = False
+                write(self.output / "replacement_claims.json", result)
+                self.checkpoint()
+            if "revised_evidence" in self.saved:
+                package.update(self.saved["revised_evidence"])
+                package["accepted_media"] = [
+                    m for m in package["accepted_media"] if not m.get("context_only")
+                ]
+                for m in package["accepted_media"]:
+                    m["claim_mapping"] = [
+                        dict(
+                            claim_id=c["claim_id"],
+                            relation="subject_context",
+                            verified_fact_depiction=False,
+                        )
+                        for c in package["verified_claims"]
+                        if c["central"]
+                    ]
+                validate_package(package)
+                write(self.output / "input_package.json", package)
+            elif "enriched" in self.saved:
                 package["verified_claims"] = self.saved["enriched"]
             elif self.settings.enrichment:
                 before = self.llm.requests

@@ -195,3 +195,17 @@ def test_extraction_excludes_reference_titles_before_ranking():
     sentence = "Its appendages produce cavitation bubbles."
     text = sentence + '\n- ↑ Author (2012). "Title about a resilient club".'
     assert excerpt_window(text, None).strip() == sentence
+
+
+def test_recovery_identifies_bibliography_only_not_article_text(tmp_path):
+    from storytelling.content import bibliography_only
+
+    excerpt = '"A paper about the structure of a club".'
+    evidence = dict(url="https://example.org/article", excerpt=excerpt)
+    package = dict(topic=dict(topic_id="id"), verified_claims=[dict(supporting=[evidence])])
+    source = tmp_path / "records.json"
+    for text, expected in [("- ↑ Smith. " + excerpt, True), ("Article states " + excerpt, False)]:
+        source.write_text(
+            json.dumps([dict(topic_id="id", sources=[dict(url=evidence["url"], text=text)])])
+        )
+        assert bibliography_only(package, source) is expected
