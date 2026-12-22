@@ -52,8 +52,25 @@ def write(path, value):
     temporary.replace(path)
 
 
+def split_opening(draft):
+    """Preserve the answer if the writer grouped hook and explanation in S1."""
+    first = draft.segments[0]
+    hook = next((h for h in draft.hooks if h.hook_id == draft.selected_hook_id), None)
+    if not hook or not first.text.startswith(hook.text + " "):
+        return False
+    rest = first.text[len(hook.text) :].strip()
+    if not rest or len(draft.segments) >= 12 or not hook.text.endswith(("?", ".", "!")):
+        return False
+    draft.segments.insert(1, first.model_copy(update=dict(text=rest)))
+    first.text = hook.text
+    for i, seg in enumerate(draft.segments, 1):
+        seg.segment_id = f"S{i}"
+    return True
+
+
 def bind_opening(draft, claims):
     """Use the chosen hook as the opening before any checks or independent review."""
+    split_opening(draft)
     selected = next((h for h in draft.hooks if h.hook_id == draft.selected_hook_id), None)
     opening = draft.segments[0]
     if (
@@ -167,6 +184,7 @@ def plan_context(draft, media, settings):
                 (
                     key not in used,
                     video and (i % 2 == 0 or bool(common)),
+                    -length if video else 0,
                     len(common),
                     item.get("final_score", 0),
                     key,

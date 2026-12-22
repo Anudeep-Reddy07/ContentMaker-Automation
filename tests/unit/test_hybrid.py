@@ -166,3 +166,24 @@ def test_outage_fallback_keeps_usage_and_avoids_google_retry(monkeypatch):
                 assert "sensitive" not in json.dumps(m)
 
     asyncio.run(run())
+
+
+def test_hook_replacement_preserves_the_explanation():
+    from types import SimpleNamespace
+
+    from storytelling.models import Segment
+    from storytelling.pipeline import bind_opening
+
+    a = Segment(
+        segment_id="S1",
+        text="What matters? Both factors may matter.",
+        claim_ids=["C1"],
+        factual=True,
+    )
+    b = Segment(segment_id="S2", text="Look closely.", claim_ids=[], factual=False)
+    hook = SimpleNamespace(hook_id="H1", text="What matters?", claim_ids=["C1"], style="question")
+    draft = SimpleNamespace(segments=[a, b], hooks=[hook], selected_hook_id="H1")
+    for _ in range(2):
+        bind_opening(draft, {"C1": {}})
+    assert [s.segment_id for s in draft.segments] == ["S1", "S2", "S3"]
+    assert draft.segments[1].text == "Both factors may matter."

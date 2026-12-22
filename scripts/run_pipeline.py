@@ -13,6 +13,8 @@ from core.config import load_config
 from database.connection import Database
 from scripts.run_phase3 import priority
 from scripts.run_phase6 import rights, validate
+from storytelling.models import Draft
+from storytelling.pipeline import split_opening
 from topics.evidence import missing_evidence
 from topics.package import validate_package
 
@@ -58,6 +60,59 @@ def story_spend(story):
     )
 
 
+def recover_lost_answer(root, db):
+    """Reopen only a matching, unpublished review draft with a proven missing sentence."""
+    chosen = root / "chosen.txt"
+    if not chosen.exists():
+        return
+    ident = chosen.read_text().strip()
+    if not ident.isalnum():
+        return
+    rows = db.query(
+        "SELECT payload FROM production_status WHERE status='script_ready' AND topic_id=?", (ident,)
+    )
+    if not rows:
+        return
+    old = json.loads(rows[0]["payload"])
+    previous = old.get("production_package")
+    story = root / "phase3" / "story" / ident
+    source = story / "production_package.json"
+    if (
+        not previous
+        or not source.exists()
+        or json.loads(source.read_text()) != previous
+        or old.get("publications")
+        or old.get("release", {}).get("status") != "review_required"
+        or not old.get("draft")
+    ):
+        return
+    draft = Draft.model_validate(old["draft"])
+    if not split_opening(draft) or draft.segments[1].text in previous["narration"]:
+        return
+    # Keep the independently selected hook; audit the reconstructed story afresh.
+    draft.selected_hook_id = previous["script"]["selected_hook_id"]
+    draft.angle = next(h.text for h in draft.hooks if h.hook_id == draft.selected_hook_id)
+    old["draft"] = draft.model_dump()
+    old["prior_reviews"] = {
+        key: old.pop(key) for key in list(old) if key.startswith(("review_", "hook_review_"))
+    }
+    old.setdefault("prior_releases", []).append(old.pop("release"))
+    for k in ("production_package", "video", "audio"):
+        old.pop(k, None)
+    old["status"] = "script_deferred"
+    story_spend(story.parent)
+    archive = root / "before_opening_repair"
+    archive.mkdir()
+    for f in [source, chosen, root / "release", root / "phase4" / ident, root / "video" / ident]:
+        if f.exists():
+            f.rename(archive / (f.parent.name + "-" + f.name))
+    with db.cursor() as cur:
+        cur.execute(
+            "UPDATE production_status SET status='script_deferred',payload=? WHERE topic_id=?",
+            (json.dumps(old), ident),
+        )
+
+
 def main():
     os.environ["CONTENTMAKER_REVIEW_DRAFT"] = "1"
     root = Path("outputs")
@@ -79,6 +134,9 @@ def main():
 
     root.mkdir(exist_ok=True)
     story = root / "phase3" / "story"
+    if os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
+        with Database(load_config().database_path) as db:
+            recover_lost_answer(root, db)
     archive = root / "prior_research"
     # Separate one explicitly requested legacy-to-hybrid recovery experiment.
     # Preserve original usage, then charge all later retries to this same allowance.
