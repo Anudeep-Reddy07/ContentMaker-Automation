@@ -1,0 +1,52 @@
+{
+  "Greenland ice sheet": {
+    "C1": {
+      "text": "The duration of a warm period may be as important as its intensity for Greenland ice sheet shrinkage.",
+      "excerpt": "The contrast suggests that the length of a warm period may be as influential as the degree of warming itself."
+    }
+  },
+  "Chimborazo": {
+    "C1": {
+      "text": "Chimborazo’s summit is the farthest point from Earth’s center because it lies near the equator where the planet’s radius is greatest due to its oblate spheroid shape.",
+      "excerpt": "Although not the tallest mountain on Earth relative to sea level—it reaches a height of 6,263 m (20,548 ft), well below that of Mount Everest at 8,849 m (29,032 ft)—its summit is the farthest point on Earth's surface from its center due to its location along the equatorial bulge.[5]"
+    },
+    "C2": {
+      "text": "Chimborazo is located one degree south of the Equator, and Earth’s diameter at the equator is greater than at the latitude of Everest.",
+      "excerpt": "Chimborazo is one degree south of the Equator and the Earth's diameter at the Equator is greater than at the latitude of Everest (8,848 m (29,029 ft) above sea level), nearly 28° north, with sea level also elevated."
+    }
+  },
+  "bioluminescent algae": {
+    "C1": {
+      "text": "Dinoflagellates include bioluminescent forms that were historically called \"fire algae\".",
+      "excerpt": "Botanists treated them as a division of algae, named Pyrrophyta or Pyrrhophyta (\"fire algae\"; Greek pyrr(h)os, fire) after the bioluminescent forms, or Dinophyta."
+    },
+    "C2": {
+      "text": "The formation of thecal plates in dinoflagellates has been studied in detail through ultrastructural studies.",
+      "excerpt": "The formation of thecal plates has been studied in detail through ultrastructural studies.[22]"
+    }
+  },
+  "social insects": {
+    "C1": {
+      "text": "Ants engage in exploratory behavior to locate food sources, gathering information about their environment.",
+      "excerpt": "  Exploratory behavior has been defined as behavior directed toward getting information about the environment,[13] or to locate things such as food or individuals."
+    },
+    "C2": {
+      "text": "Ants follow a systematic sequence of exploration stages, beginning with search and potentially interrupted by flight or return to search.",
+      "excerpt": "Exploration usually follows a sequence, in which four stages can be identified.[14]"
+    }
+  },
+  "moss": {
+    "C1": {
+      "text": "Mosses are small, non‑vascular, flowerless plants in the division Bryophyta.",
+      "excerpt": "Mosses are small, non-vascular flowerless plants in the taxonomic division Bryophyta (//,[4] //) sensu stricto."
+    },
+    "C2": {
+      "text": "Mosses typically form dense green clumps or mats in damp or shady locations.",
+      "excerpt": "Mosses typically form dense green clumps or mats, often in damp or shady locations."
+    },
+    "C3": {
+      "text": "Mosses lack seeds and reproduce via spores on unbranched stalks.",
+      "excerpt": "Mosses do not have seeds and after fertilisation develop sporophytes with unbranched stalks topped with single capsules containing spores."
+    }
+  }
+}

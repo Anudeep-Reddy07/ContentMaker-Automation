@@ -1,4 +1,4 @@
-"""One bounded, observable Groq JSON client; no paid-service fallback."""
+"""One bounded, observable hybrid JSON client; no paid-service fallback."""
 
 import asyncio
 import hashlib
@@ -9,6 +9,8 @@ import time
 
 import httpx
 from pydantic import ValidationError
+
+from topics import gemini
 
 
 def response_format(model, schema):
@@ -75,6 +77,7 @@ class Groq:
 
     def __init__(self, client, settings, db):
         self.client, self.settings, self.db = client, settings, db
+        self.gemini_model = None
         self.next_request = 0.0
         self.requests = self.tokens = self.reserved_tokens = self.cache_hits = 0
         self.model_checks = 0
@@ -109,7 +112,34 @@ class Groq:
             raise Deferred("model availability response failed", "model_response") from exc
 
     async def ask(self, instruction, payload, schema):
-        fmt = response_format(self.settings.model, schema)
+        routes = os.getenv("GEMINI_TASKS", "").split(",")
+        google = (
+            bool(os.getenv("GEMINI_API_KEY"))
+            and schema.__name__ in routes
+            and schema.__name__ not in {"MeaningReview", "EvidenceReview"}
+        )
+        model = self.settings.model
+        fmt = response_format(model, schema)
+        if google:
+            if not self.gemini_model:
+                try:
+                    supported = await gemini.available(self.client)
+                except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+                    raise Deferred("Gemini model discovery failed", "model") from exc
+                requested = os.getenv("GEMINI_MODEL", "")
+                self.gemini_model = next(
+                    (
+                        m
+                        for m in gemini.FREE_MODELS
+                        if m in supported and (not requested or requested == m)
+                    ),
+                    None,
+                )
+                if not self.gemini_model:
+                    raise Deferred("No configured free-tier Gemini Flash model available", "model")
+            model = self.gemini_model
+            spec = fmt.get("json_schema", {}).get("schema", schema.model_json_schema())
+            fmt = {"type": "json_schema", "schema": spec}
         system = (
             "Return only a JSON object matching this schema: "
             + (
@@ -123,7 +153,7 @@ class Groq:
         )
         user = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         key = hashlib.sha256(
-            (self.settings.model + json.dumps(fmt, sort_keys=True) + system + user).encode()
+            (model + json.dumps(fmt, sort_keys=True) + system + user).encode()
         ).hexdigest()
         cached = self.db.query("SELECT payload FROM llm_cache WHERE cache_key=?", (key,))
         if cached:
@@ -136,7 +166,8 @@ class Groq:
                 return result
             except ValidationError:
                 pass
-        await self.validate_model()
+        if not google:
+            await self.validate_model()
         cap = (
             min(self.settings.completion_tokens, 2048)
             if schema.__name__ == "MeaningReview"
@@ -163,6 +194,8 @@ class Groq:
             self.reserved_tokens += reservation
             event = dict(
                 request=self.requests,
+                provider="gemini" if google else "groq",
+                model=model,
                 attempt=attempt + 1,
                 schema=schema.__name__,
                 phase="story" if schema.__module__.startswith("storytelling") else "research",
@@ -178,27 +211,33 @@ class Groq:
             delay = 2**attempt
             retry = True
             try:
-                response = await self.client.post(
-                    self.base + "/chat/completions",
-                    headers=self.headers,
-                    json={
-                        "model": self.settings.model,
-                        "messages": [
-                            {"role": "system", "content": system + feedback},
-                            {"role": "user", "content": user},
-                        ],
-                        "response_format": fmt,
-                        "max_completion_tokens": cap,
-                        "temperature": 0,
-                        **(
-                            {"reasoning_effort": "low"}
-                            if self.settings.model == "openai/gpt-oss-20b"
-                            and schema.__name__ in {"AssessmentBatch", "VisualPlan"}
-                            else {}
-                        ),
-                    },
-                    timeout=60,
+                started = time.monotonic()
+                response = (
+                    await gemini.generate(self.client, model, system + feedback, user, spec, cap)
+                    if google
+                    else await self.client.post(
+                        self.base + "/chat/completions",
+                        headers=self.headers,
+                        json={
+                            "model": self.settings.model,
+                            "messages": [
+                                {"role": "system", "content": system + feedback},
+                                {"role": "user", "content": user},
+                            ],
+                            "response_format": fmt,
+                            "max_completion_tokens": cap,
+                            "temperature": 0,
+                            **(
+                                {"reasoning_effort": "low"}
+                                if self.settings.model == "openai/gpt-oss-20b"
+                                and schema.__name__ in {"AssessmentBatch", "VisualPlan"}
+                                else {}
+                            ),
+                        },
+                        timeout=60,
+                    )
                 )
+                event["latency_s"] = round(time.monotonic() - started, 3)
                 reset = response.headers.get("x-ratelimit-reset-tokens", "")
                 remaining = response.headers.get("x-ratelimit-remaining-tokens", "")
                 if response.is_success and remaining.isdigit() and int(remaining) < 4096:
@@ -313,8 +352,10 @@ class Groq:
                 last = exc
             event["outcome"] = last.code
             event["detail"] = str(last)
-            if not retry or (
-                attempt >= 2 and not (attempt == 2 and repaired and last.code == "json")
+            if (
+                (google and attempt >= 1)
+                or not retry
+                or (attempt >= 2 and not (attempt == 2 and repaired and last.code == "json"))
             ):
                 raise last
             await asyncio.sleep(min(delay, 60))
