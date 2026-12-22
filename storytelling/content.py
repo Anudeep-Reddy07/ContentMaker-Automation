@@ -83,7 +83,7 @@ async def enrich(package, research_path, llm):
     blocks = evidence_blocks(documents)
     draft = materialize(
         await llm.ask(
-            "Answer the missing step in the proposed story: what contrast, mechanism or consequence resolves its question? Extract at most three new, connected, directly supported facts. Never extend general findings to a named species. Prefer ordinary mechanisms over unnecessary dates, measurements or records. Classify risk honestly. Use only supplied evidence IDs. No unsupported explanation. Preserve qualifications.",
+            "Answer the missing step in the proposed story: what contrast, mechanism or consequence resolves its question? Extract up to three distinct, concrete pieces of the story: the object or setting, the observation, and the implication. Each must stand on ONE exact excerpt, including names. Prefer background and observable details over speculative findings. Do not combine separate results or restate approved claims. Never extend general findings to a named species. Prefer ordinary mechanisms over unnecessary dates, measurements or records. Classify risk honestly. Use only supplied evidence IDs. No unsupported explanation. Preserve qualifications.",
             dict(
                 question=topic.narrative_angle,
                 approved=[c["text"] for c in package["verified_claims"]],

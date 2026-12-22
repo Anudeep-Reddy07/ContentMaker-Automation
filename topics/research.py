@@ -535,7 +535,7 @@ class Researcher:
         ]
         blocks = evidence_blocks(documents)
         extracted = await self.llm.ask(
-            "Find a specific question behind the proposed angle. Extract up to three connected facts answering what happens, how or why, and what changes as a result. Preserve the exact population named in each excerpt. Never infer species from a general mechanism. The initial angle is only a proposal: revise it to a specific, visually clear narrative supported by available facts. Return narrative_angle and final_title. Prefer ordinary established facts. Classify risk honestly; quantitative, extraordinary, disputed and high-risk claims require stronger evidence. Mark essential claims central. For supporting and contradictory evidence return only the provided E-number IDs. Never invent evidence IDs or use unsupported prior knowledge.",
+            "Find a specific question behind the proposed angle. Extract three to five connected facts where supported, each independently established by its evidence excerpt, answering what happens, how or why, and what changes as a result. Preserve the exact population named in each excerpt. Never infer species from a general mechanism. The initial angle is only a proposal: revise it to a specific, visually clear narrative supported by available facts. Return narrative_angle and final_title. Prefer ordinary established facts. Classify risk honestly; quantitative, extraordinary, disputed and high-risk claims require stronger evidence. Mark essential claims central. For supporting and contradictory evidence return only the provided E-number IDs. Never invent evidence IDs or use unsupported prior knowledge.",
             {
                 "topic": dict(
                     subject=topic.primary_subject,
@@ -558,7 +558,7 @@ class Researcher:
                     )
         review = await self.llm.ask(
             "Independently check entailment against the retrieved documents. Return supported_pairs IDs only where the evidence actually establishes the whole claim, including qualifiers. Return contradicted_pairs IDs for evidence that contradicts it. Do not accept mere keyword overlap or speculation.",
-            {"pairs": pairs, "documents": documents},
+            {"pairs": pairs, "subject": topic.primary_subject},
             EvidenceReview,
         )
         result.claims = verify(draft, sources, review, self.settings.acceptance_policy)

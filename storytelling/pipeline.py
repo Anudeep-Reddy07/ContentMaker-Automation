@@ -127,6 +127,71 @@ def visual_brief(payload, content):
     return media
 
 
+def plan_context(draft, media, settings):
+    """Assign approved assets to compatible time slots, never assert visual proof."""
+    scenes = []
+    used = set()
+    for i, segment in enumerate(draft.segments):
+        words = set(re.findall(r"[a-z]{4,}", segment.text.lower()))
+        seconds = estimate(segment.text, settings.words_per_minute) * 1.25 + 0.5
+        options = []
+        for key, item in media.items():
+            video = item.get("media_type") == "video"
+            if item.get("context_only") and item["context_only"] not in words:
+                continue
+            if video:
+                length = (
+                    item.get("clip_window")
+                    or (0, item.get("analysis_window_seconds") or item.get("duration") or 0)
+                )[1]
+                if (
+                    key in used
+                    or length < seconds
+                    or len(item.get("frame_evidence", [])) < 3
+                    or item.get("subject_status") != "verified"
+                ):
+                    continue
+            label = (
+                (item.get("title") or "") + " " + urlsplit(item.get("source_page_url") or "").path
+            )
+            common = words.intersection(re.findall(r"[a-z]{4,}", label.lower())) - {
+                "from",
+                "with",
+                "into",
+                "this",
+                "when",
+                "that",
+                "their",
+            }
+            options.append(
+                (
+                    key not in used,
+                    video and (i % 2 == 0 or bool(common)),
+                    len(common),
+                    item.get("final_score", 0),
+                    key,
+                )
+            )
+        if not options:
+            raise PackageError("no suitable media reference for duration")
+        key = max(options)[-1]
+        used.add(key)
+        scenes.append(
+            dict(
+                segment_id=segment.segment_id,
+                media_id=key,
+                purpose="Use as contextual imagery only. Avoid implying direct evidence.",
+                framing="fit_background",
+                motion="none"
+                if media[key]["media_type"] == "video"
+                else ["push_in", "pull_out", "pan_horizontal"][i % 3],
+                transition="cut" if i % 2 == 0 else "crossfade",
+                emphasis_words=[max(words, key=lambda s: (len(s), s))] if words else [],
+            )
+        )
+    return VisualPlan(scenes=scenes)
+
+
 def prefer_matching_motion(visuals, draft, media, settings):
     """Prefer comparable, temporally verified subject footage over a still for an action."""
     if any(media.get(v.media_id, {}).get("media_type") != "image" for v in visuals.scenes):
@@ -295,6 +360,14 @@ class Pipeline:
                 package, root, self.output, self.core, self.client
             )
             self.stage = "enrichment"
+            if (
+                os.getenv("GEMINI_TASKS")
+                and "enriched" in self.saved
+                and len(self.saved["enriched"]) < 3
+                and not self.saved.get("hybrid_expansion")
+            ):
+                package["verified_claims"] = self.saved.pop("enriched")
+                self.saved["hybrid_expansion"] = True
             if "enriched" in self.saved:
                 package["verified_claims"] = self.saved["enriched"]
             elif self.settings.enrichment:
@@ -310,6 +383,8 @@ class Pipeline:
                         error=str(exc), fallback="original approved claims"
                     )
                 self.metrics["enrichment_requests"] = self.llm.requests - before
+                if os.getenv("GEMINI_TASKS"):
+                    self.saved["hybrid_expansion"] = True
                 self.saved["enriched"] = package["verified_claims"]
                 self.checkpoint()
             content = brief(package)
@@ -319,6 +394,7 @@ class Pipeline:
             # needs raw evidence, which may contain tempting but unapproved facts.
             creative = dict(
                 payload,
+                story_goal="Answer a specific question the claims actually resolve. Never ask for an exact duration, quantity or cause unless the answer is supplied. Prefer a concrete discovery and its implication over listing facts.",
                 claims={
                     key: dict(text=c["text"], risk=c["risk"], uncertainty=c["uncertainty"])
                     for key, c in payload["claims"].items()
@@ -359,16 +435,19 @@ class Pipeline:
                             raise PackageError(
                                 f"unsupported factual assertion: {segment.segment_id}: {exc}"
                             ) from exc
-                    visuals = await self.call(
-                        f"visuals_{revision}",
-                        VISUAL_PROMPT,
-                        dict(
-                            script=draft.model_dump(),
-                            media=visual_brief(payload, content),
-                            defects=visual_feedback,
-                        ),
-                        VisualPlan,
-                    )
+                    if os.getenv("LOCAL_SCENES") == "1" and not visual_feedback:
+                        visuals = plan_context(draft, content["media"], self.settings)
+                    else:
+                        visuals = await self.call(
+                            f"visuals_{revision}",
+                            VISUAL_PROMPT,
+                            dict(
+                                script=draft.model_dump(),
+                                media=visual_brief(payload, content),
+                                defects=visual_feedback,
+                            ),
+                            VisualPlan,
+                        )
                     prefer_matching_motion(visuals, draft, content["media"], self.settings)
                     for visual in visuals.scenes:
                         visual.purpose = (

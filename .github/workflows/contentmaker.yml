@@ -55,6 +55,12 @@ jobs:
           echo 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin' | sha256sum -c -
       - if: inputs.mode == 'resume' || startsWith(inputs.mode, 'generate')
         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
+          GEMINI_TASKS: ${{ vars.GEMINI_TASKS || 'EvidenceDraft,SupportedAngle,Draft' }}
+          GEMINI_FALLBACK: '1'
+          LOCAL_SCENES: '1'
+          HYBRID_RECOVERY: ${{ inputs.mode == 'resume' && '1' || '0' }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           CATEGORY: ${{ inputs.category }}

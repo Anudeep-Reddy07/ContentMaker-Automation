@@ -80,6 +80,32 @@ def main():
     root.mkdir(exist_ok=True)
     story = root / "phase3" / "story"
     archive = root / "prior_research"
+    # Separate one explicitly requested legacy-to-hybrid recovery experiment.
+    # Preserve original usage, then charge all later retries to this same allowance.
+    experiment = root / "hybrid_baseline.json"
+    if (
+        os.getenv("HYBRID_RECOVERY") == "1"
+        and not experiment.exists()
+        and (story / "usage_history.json").exists()
+        and (research / "performance.json").exists()
+        and not list(story.glob("*/production_package.json"))
+    ):
+        previous = list(story.glob("*/performance.json"))
+        if previous and all(
+            "provider" not in event
+            for file in previous
+            for event in json.loads(file.read_text())["groq"]["attempts"]
+        ):
+            baseline = dict(
+                story=json.loads((story / "usage_history.json").read_text()),
+                research=[
+                    json.loads(f.read_text())["groq"]
+                    for f in (research / "performance.json", archive / "performance.json")
+                    if f.exists()
+                ],
+            )
+            experiment.write_text(json.dumps(baseline, indent=2))
+            story.rename(root / "legacy_story")
     paths = list(research.glob("topic_packages/*.json"))
     if (
         paths
@@ -153,6 +179,9 @@ def main():
                 previous_calls, previous_cost = story_spend(story)
                 remaining = 75000 - spent - metrics["charged_or_reserved_tokens"] - previous_cost
                 calls = 37 - attempts - metrics["requests"] - previous_calls
+                if experiment.exists():
+                    remaining = 35000 - previous_cost
+                    calls = 12 - previous_calls
                 if remaining < 1000 or calls < 1:
                     summary[ident] = "Shared research and story budget exhausted"
                     continue

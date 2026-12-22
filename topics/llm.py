@@ -78,6 +78,7 @@ class Groq:
     def __init__(self, client, settings, db):
         self.client, self.settings, self.db = client, settings, db
         self.gemini_model = None
+        self.gemini_disabled = False
         self.next_request = 0.0
         self.requests = self.tokens = self.reserved_tokens = self.cache_hits = 0
         self.model_checks = 0
@@ -114,10 +115,24 @@ class Groq:
     async def ask(self, instruction, payload, schema):
         routes = os.getenv("GEMINI_TASKS", "").split(",")
         google = (
-            bool(os.getenv("GEMINI_API_KEY"))
+            not self.gemini_disabled
+            and bool(os.getenv("GEMINI_API_KEY"))
             and schema.__name__ in routes
             and schema.__name__ not in {"MeaningReview", "EvidenceReview"}
         )
+        try:
+            return await self._ask(instruction, payload, schema, google)
+        except Deferred as exc:
+            if (
+                not google
+                or os.getenv("GEMINI_FALLBACK") != "1"
+                or exc.code not in {"timeout", "transport", "rate_limit", "http", "model"}
+            ):
+                raise
+            self.gemini_disabled = True
+            return await self._ask(instruction, payload, schema, False)
+
+    async def _ask(self, instruction, payload, schema, google):
         model = self.settings.model
         fmt = response_format(model, schema)
         if google:
@@ -161,7 +176,14 @@ class Groq:
                 result = schema.model_validate_json(cached[0]["payload"])
                 self.cache_hits += 1
                 self.cache_events.append(
-                    dict(schema=schema.__name__, cached=True, input_tokens=0, output_tokens=0)
+                    dict(
+                        schema=schema.__name__,
+                        provider="gemini" if google else "groq",
+                        model=model,
+                        cached=True,
+                        input_tokens=0,
+                        output_tokens=0,
+                    )
                 )
                 return result
             except ValidationError:
@@ -353,7 +375,16 @@ class Groq:
             event["outcome"] = last.code
             event["detail"] = str(last)
             if (
-                (google and attempt >= 1)
+                (
+                    google
+                    and (
+                        attempt >= 1
+                        or (
+                            os.getenv("GEMINI_FALLBACK") == "1"
+                            and last.code in {"http", "rate_limit", "timeout", "transport"}
+                        )
+                    )
+                )
                 or not retry
                 or (attempt >= 2 and not (attempt == 2 and repaired and last.code == "json"))
             ):
@@ -364,6 +395,15 @@ class Groq:
     def metrics(self):
         return dict(
             model=self.settings.model,
+            by_provider={
+                name: dict(
+                    requests=len(group),
+                    reported=sum(x["reported_tokens"] or 0 for x in group),
+                    unknown_reserved=sum(x["reserved_tokens"] for x in group),
+                )
+                for name in ("gemini", "groq")
+                if (group := [e for e in self.attempts if e["provider"] == name])
+            },
             model_verified=self.validated,
             model_checks=self.model_checks,
             requests=self.requests,

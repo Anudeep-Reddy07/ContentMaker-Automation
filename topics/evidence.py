@@ -20,7 +20,7 @@ class ExtractedClaim(Model):
 class EvidenceDraft(Model):
     narrative_angle: str
     final_title: str
-    claims: list[ExtractedClaim] = Field(min_length=1, max_length=3)
+    claims: list[ExtractedClaim] = Field(min_length=1, max_length=5)
 
 
 def evidence_blocks(documents):
