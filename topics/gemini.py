@@ -71,4 +71,8 @@ async def generate(client, model, system, user, spec, cap):
             ]
     except (ValueError, TypeError, AttributeError, KeyError):
         result = {}
-    return httpx.Response(response.status_code, json=result, headers=response.headers)
+    return httpx.Response(
+        response.status_code,
+        json=result,
+        headers={"retry-after": response.headers.get("retry-after", "2")},
+    )
