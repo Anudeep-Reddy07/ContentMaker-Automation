@@ -369,6 +369,16 @@ def render(source, root, out, db, size, face, color, run_id):
                         if n in timeline:
                             caption(canvas, *timeline[n], face, color)
                         draw = ImageDraw.Draw(canvas)
+                        if m.get("context_only"):
+                            draw.text(
+                                (size[0] / 2, size[1] * 0.12),
+                                "Illustrative footage",
+                                font=font(round(size[0] * 0.034), face),
+                                anchor="mm",
+                                fill="white",
+                                stroke_width=2,
+                                stroke_fill="black",
+                            )
                         credit = s["attribution"]
                         f = font(round(size[0] * 0.023), face)
                         while f.getlength(credit) > size[0] * 0.84 and f.size > 9:

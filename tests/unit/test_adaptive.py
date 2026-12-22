@@ -120,3 +120,12 @@ def test_constrained_story_generation_does_not_omit_required_fields():
         assert set(data["required"]) >= set(schema.model_json_schema()["required"])
         assert data["additionalProperties"] is False
     assert set(data["properties"]["scores"]["required"]) == set(WEIGHTS)
+
+
+def test_setting_must_occur_in_claim_and_metadata():
+    from core.pipeline import setting_for
+
+    clip = SimpleNamespace(title="Coastal forests", source_page_url=None)
+    assert setting_for("Life in the forest", clip) == "forest"
+    assert setting_for("Deforestation", clip) is None
+    assert setting_for("A river", clip) is None

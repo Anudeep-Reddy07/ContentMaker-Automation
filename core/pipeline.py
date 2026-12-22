@@ -121,6 +121,58 @@ def localized_motion(previous, current):
     return median < 5 and p99 > max(24, 3 * p90)
 
 
+def score_setting(engine, scoring, term, frames, embeddings):
+    plan = QueryPlan(
+        topic=term,
+        subject=term,
+        positive_prompts=[f"a photo of a {term} landscape", f"a video of {term} scenery"],
+        negative_prompts=["a person indoors", "a product advertisement", "a text screen"],
+    )
+    scorer = SemanticScorer(scoring, PromptSet.build(engine, plan))
+    rows = []
+    for frame, embedding in zip(frames, embeddings, strict=True):
+        score = scorer.assess(embedding, identity_sensitive=True)
+        rows.append(
+            frame.model_copy(
+                update=dict(
+                    semantic_score=score.semantic_score,
+                    subject_score=score.subject_score,
+                    clip_similarity=score.clip_topic_similarity,
+                    subject_similarity=score.clip_subject_similarity,
+                    negative_similarity=score.clip_negative_similarity,
+                )
+            )
+        )
+    return rows
+
+
+def setting_for(context, candidate):
+    """A shared environment is eligible for its own visual test, never for subject identity."""
+    label = " ".join(
+        [candidate.title or "", (candidate.source_page_url or "").split("?")[0].replace("-", " ")]
+    )
+    for term in (
+        "coastal",
+        "wetland",
+        "farmland",
+        "forest",
+        "glacier",
+        "desert",
+        "ocean",
+        "reef",
+        "river",
+        "mountain",
+        "grassland",
+        "arctic",
+        "rainforest",
+        "volcano",
+        "underwater",
+    ):
+        if all(re.search(rf"\b{term}s?\b", text, re.I) for text in (context or "", label)):
+            return term
+    return None
+
+
 def continuous_window(samples, ranker, identity_sensitive):
     """Only rescue contiguous interior intervals meeting the original visual gates."""
     gates = ranker.gates
@@ -1128,6 +1180,28 @@ class Phase1Pipeline:
                     RejectionReason.CORRUPTED_MEDIA, "no frames could be scored"
                 )
                 continue
+
+            if (
+                self.options.run_id
+                and "/media/" in self.options.run_id
+                and self._plan
+                and not self._plan.provenance_sensitive
+                and len(frame_analyses) == len(embeddings) == frames_per_video
+                and not continuous_window(frame_analyses, self._ranker, identity_sensitive)
+            ):
+                setting = setting_for(self.options.context, candidate)
+                if setting:
+                    context_frames = score_setting(
+                        self._engine, self.config.scoring, setting, frame_analyses, embeddings
+                    )
+                    match = continuous_window(context_frames, self._ranker, True)
+                    if match:
+                        candidate.context_only = setting
+                        candidate.clip_window = (
+                            match[0].timestamp_s,
+                            match[-1].timestamp_s - match[0].timestamp_s,
+                        )
+                        frame_analyses = match
 
             if windows:
                 eligible = []

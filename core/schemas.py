@@ -240,6 +240,7 @@ class MediaCandidate(BaseModel):
     #: Full source duration when only a bounded segment was analysed.
     original_duration: float | None = None
     analysis_window_start_s: float | None = None
+    context_only: str | None = None
     clip_window: tuple[float, float] | None = None
     analysis_window_seconds: float | None = None
 

@@ -371,6 +371,8 @@ def build(video, audio, media, out, db, source_run, policy):
             m = p["brief"]["media"][mid]
             path = media_path(media, m)
             credits[mid] = rights(m)
+            if m.get("context_only"):
+                continue
             if m["media_type"] == "image":
                 images.append((mid, path))
             elif m["media_type"] == "video":
@@ -428,6 +430,8 @@ def build(video, audio, media, out, db, source_run, policy):
         review = editorial(p)
         audio_data = json.loads((audio / "audio_production_package.json").read_text())
         warnings = list(review["warnings"])
+        if any(p["brief"]["media"][mid].get("context_only") for mid in used):
+            warnings.append("Review labeled environmental footage for possible misidentification")
         if len(used) < POLICY.preferred_assets:
             warnings.append("Limited distinct visuals")
         if not any(s["media_type"] == "video" for s in v["scene_plan"]):

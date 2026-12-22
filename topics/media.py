@@ -1,6 +1,7 @@
 """Thin Phase 1 adapter: preserve its scoring, licensing and provenance gates."""
 
 import asyncio
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -11,7 +12,10 @@ from topics.assets import distinct_accepted
 
 
 def queries(topic, claims):
-    return visual_queries(topic.primary_subject, " ".join(c.text for c in claims if c.central))
+    return visual_queries(
+        topic.primary_subject,
+        " ".join(c.text for c in claims if c.central and c.verification_status == "Supported"),
+    )
 
 
 class Media:
@@ -63,7 +67,9 @@ class Media:
         )
 
     async def retrieve(self, topic, claims):
-        context = " ".join(c.text for c in claims if c.central)
+        context = " ".join(
+            c.text for c in claims if c.central and c.verification_status == "Supported"
+        )
         report, _path = await Phase1Pipeline(
             self.config,
             PipelineOptions(
@@ -84,6 +90,9 @@ class Media:
         )
         assets = distinct_accepted(report.accepted)
         result = []
+        # Environment-only imagery may supplement the subject, never replace it.
+        direct = [a for a in assets if not a.context_only]
+        assets = direct + [a for a in assets if a.context_only][:1] if direct else []
         for asset in assets:
             data = asset.model_dump(mode="json", exclude={"thumbnail_b64", "raw", "frames"})
             if data["media_type"] == "video":
@@ -96,9 +105,18 @@ class Media:
                 ]
             # Phase 1 establishes subject relevance; it does not establish visual entailment.
             data["claim_mapping"] = [
-                dict(claim_id=c.claim_id, relation="subject_context", verified_fact_depiction=False)
+                dict(
+                    claim_id=c.claim_id,
+                    relation="setting_only" if asset.context_only else "subject_context",
+                    verified_fact_depiction=False,
+                )
                 for c in claims
                 if c.central
+                and c.verification_status == "Supported"
+                and (
+                    not asset.context_only
+                    or re.search(rf"\b{re.escape(asset.context_only)}s?\b", c.text, re.I)
+                )
             ]
             data["attribution"] = asset.attribution
             data["artifact_path"] = str(

@@ -46,7 +46,15 @@ def compact(content):
         media={
             k: {
                 f: a.get(f)
-                for f in ["title", "description", "width", "height", "duration", "media_type"]
+                for f in [
+                    "title",
+                    "description",
+                    "width",
+                    "height",
+                    "duration",
+                    "media_type",
+                    "context_only",
+                ]
             }
             for k, a in content["media"].items()
         },

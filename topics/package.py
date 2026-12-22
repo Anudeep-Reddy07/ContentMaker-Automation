@@ -98,6 +98,19 @@ def validate_package(package):
             mappings = raw.get("claim_mapping", [])
             if not mappings or any(m.get("claim_id") not in claim_ids for m in mappings):
                 errors.append("invalid claim-to-media mapping")
+            if asset.context_only:
+                setting_ids = {
+                    c.claim_id
+                    for c in claims
+                    if re.search(rf"\b{re.escape(asset.context_only)}s?\b", c.text, re.I)
+                }
+                if any(
+                    m.get("claim_id") not in setting_ids
+                    or m.get("relation") != "setting_only"
+                    or m.get("verified_fact_depiction") is not False
+                    for m in mappings
+                ):
+                    errors.append("contextual footage cannot depict the claim")
             # A durable manifest remains valid after the runner's old local file disappears.
             asset.local_path = asset.local_path or "manifest-only"
             assets.append(asset)
