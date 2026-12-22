@@ -40,7 +40,9 @@ async def generate(client, model, system, user, spec, cap):
                 "responseMimeType": "application/json",
                 "responseJsonSchema": spec,
                 "maxOutputTokens": cap,
-                "thinkingConfig": {"thinkingLevel": "minimal"},
+                "thinkingConfig": {
+                    "thinkingLevel": "low" if model == "gemini-3.8-flash" else "minimal"
+                },
             },
         },
         timeout=60,
