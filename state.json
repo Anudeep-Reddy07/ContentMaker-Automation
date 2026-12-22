@@ -86,6 +86,16 @@
         "payload": "{\"fingerprint\": \"8169d67be80638be423d44fc4c84e014635ab5462afd5d17b9f174c3c06f8f15\", \"status\": \"script_deferred\", \"updated_at\": \"2026-12-21T15:41:38.125103+00:00\", \"stage\": \"review_2\", \"enriched\": [{\"text\": \"No evidence provided regarding the bar of NGC 1365 funneling gas to ignite its central black hole and starburst.\", \"central\": true, \"risk\": \"quantitative\", \"supporting\": [{\"url\": \"https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/\", \"excerpt\": \"Each day a different image or photograph of our fascinating universe is featured, along with a brief explanation written by a professional astronomer.\"}], \"contradictory\": [], \"claim_id\": \"f41a8aef75e33a3b989e48d6\", \"verification_status\": \"Supported\", \"confidence\": \"high\", \"publication_dates\": {\"https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/\": \"2026-12-21\"}, \"policy_explanation\": \"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\", \"source_tiers\": {\"https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/\": 1}, \"independent_sources\": 1}], \"bindings\": {\"draft\": \"d3407378bfce6654cfc943424bf4f42bd2aa45777fccebb4cf727d91b458c428\", \"correction_0\": \"431a8ac4c5d0d455da7daeb5e0af72aa6eaecc7ef5889c445c2baf42e755f113\", \"visuals_1\": \"c6af3a5e30aa47f8f68959a0b9ad3e38f0e98a4cff1a27c0133f2d934a415fee\", \"review_1\": \"8d5f43ace0c59dd48028579f37c09a47ca1b20f281c5882c9abbd45f12d603a2\", \"visuals_2\": \"a692256c9d34df0faf623de3d985fd6d97a3afa5e6bbb29e03c46beaf596be0e\", \"review_2\": \"0d65760d37ce3c9219e4fd007e519225722cd859440753d4e28917e2930acdc4\"}, \"draft\": {\"title\": \"NGC 1365: The Bar's Mystery\", \"angle\": \"Is the bar of NGC 1365 funneling gas to ignite its central black hole and starburst?\", \"structure\": \"story\", \"hooks\": [{\"hook_id\": \"H1\", \"text\": \"Is the bar feeding the black hole?\", \"claim_ids\": [\"C1\"], \"style\": \"question\"}, {\"hook_id\": \"H2\", \"text\": \"Could the bar be a cosmic conveyor?\", \"claim_ids\": [\"C1\"], \"style\": \"mystery\"}, {\"hook_id\": \"H3\", \"text\": \"What if the bar drives starburst?\", \"claim_ids\": [\"C1\"], \"style\": \"setup\"}], \"selected_hook_id\": \"H1\", \"segments\": [{\"segment_id\": \"S1\", \"text\": \"Is the bar feeding the black hole?\", \"claim_ids\": [\"C1\"], \"factual\": false}, {\"segment_id\": \"S2\", \"text\": \"We have no evidence that the bar funnels gas to the core.\", \"claim_ids\": [\"C1\"], \"factual\": true}, {\"segment_id\": \"S3\", \"text\": \"Observations show the bar structure but not gas flow.\", \"claim_ids\": [\"C1\"], \"factual\": true}, {\"segment_id\": \"S4\", \"text\": \"Thus, the question remains open.\", \"claim_ids\": [\"C1\"], \"factual\": true}, {\"segment_id\": \"S5\", \"text\": \"Future studies may reveal the bar's role.\", \"claim_ids\": [\"C1\"], \"factual\": false}], \"voice\": \"curious\", \"pronunciation_hints\": {}}, \"correction_0\": {\"title\": \"NGC 1365: The Bar's Mystery\", \"angle\": \"Is the bar of NGC 1365 funneling gas to ignite its central black hole and starburst?\", \"structure\": \"story\", \"hooks\": [{\"hook_id\": \"H1\", \"text\": \"Is the bar feeding the black hole?\", \"claim_ids\": [\"C1\"], \"style\": \"question\"}, {\"hook_id\": \"H2\", \"text\": \"Could the bar be a cosmic conveyor?\", \"claim_ids\": [\"C1\"], \"style\": \"mystery\"}, {\"hook_id\": \"H3\", \"text\": \"What if the bar drives starburst?\", \"claim_ids\": [\"C1\"], \"style\": \"setup\"}], \"selected_hook_id\": \"H1\", \"segments\": [{\"segment_id\": \"S1\", \"text\": \"Is the bar feeding the black hole?\", \"claim_ids\": [], \"factual\": false}, {\"segment_id\": \"S2\", \"text\": \"We have no evidence that the bar funnels gas to the core.\", \"claim_ids\": [\"C1\"], \"factual\": true}, {\"segment_id\": \"S3\", \"text\": \"Thus, the question remains open.\", \"claim_ids\": [], \"factual\": false}], \"voice\": \"curious\", \"pronunciation_hints\": {}}, \"visuals_1\": {\"scenes\": [{\"segment_id\": \"S1\", \"media_id\": \"M2\", \"purpose\": \"Show the galaxy\\u2019s overall structure to introduce the bar\", \"framing\": \"contain\", \"motion\": \"push_in\", \"transition\": \"cut\", \"emphasis_words\": []}, {\"segment_id\": \"S2\", \"media_id\": \"M1\", \"purpose\": \"Highlight the core region to discuss black hole activity\", \"framing\": \"contain\", \"motion\": \"pan_horizontal\", \"transition\": \"cut\", \"emphasis_words\": []}, {\"segment_id\": \"S3\", \"media_id\": \"M3\", \"purpose\": \"Present a recent image to emphasize the open question about the bar\\u2019s role\", \"framing\": \"contain\", \"motion\": \"pan_vertical\", \"transition\": \"cut\", \"emphasis_words\": []}]}, \"review_1\": {\"decisions\": [{\"assertion_id\": \"title\", \"supported\": true, \"reason\": \"No factual claim\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"angle\", \"supported\": false, \"reason\": \"Implies unsupported premise\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H1\", \"supported\": false, \"reason\": \"Implies unsupported premise\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H2\", \"supported\": false, \"reason\": \"Implies unsupported premise\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H3\", \"supported\": false, \"reason\": \"Implies unsupported premise\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S1\", \"supported\": false, \"reason\": \"Implies unsupported premise\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S2\", \"supported\": true, \"reason\": \"Matches claim\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S3\", \"supported\": true, \"reason\": \"Consistent with claim\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"C1\", \"supported\": true, \"reason\": \"Claim itself\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS1\", \"supported\": true, \"reason\": \"Stylistic instruction\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS2\", \"supported\": true, \"reason\": \"Stylistic instruction\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS3\", \"supported\": true, \"reason\": \"Stylistic instruction\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}], \"scores\": {\"hook\": 0.7, \"continuity\": 0.6, \"retention\": 0.5, \"naturalness\": 0.6, \"visual\": 0.8, \"payoff\": 0.4, \"originality\": 0.5}, \"issues\": [\"Unsupported premises in angle and H1-H3\"]}, \"visuals_2\": {\"scenes\": [{\"segment_id\": \"S1\", \"media_id\": \"M1\", \"purpose\": \"Show the galaxy core to illustrate the black hole region\", \"framing\": \"contain\", \"motion\": \"none\", \"transition\": \"cut\", \"emphasis_words\": []}, {\"segment_id\": \"S2\", \"media_id\": \"M2\", \"purpose\": \"Display the bar structure to highlight lack of evidence for gas funneling\", \"framing\": \"contain\", \"motion\": \"pan_horizontal\", \"transition\": \"cut\", \"emphasis_words\": []}, {\"segment_id\": \"S3\", \"media_id\": \"M3\", \"purpose\": \"Conclude with a wide view of the galaxy, leaving the question open\", \"framing\": \"contain\", \"motion\": \"none\", \"transition\": \"cut\", \"emphasis_words\": []}]}, \"review_2\": {\"decisions\": [{\"assertion_id\": \"title\", \"supported\": true, \"reason\": \"No factual claim.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"angle\", \"supported\": true, \"reason\": \"Matches claim statement.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H1\", \"supported\": false, \"reason\": \"No evidence bar feeds.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H2\", \"supported\": false, \"reason\": \"No evidence bar conveyor.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"H3\", \"supported\": false, \"reason\": \"No evidence bar drives starburst.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S1\", \"supported\": false, \"reason\": \"No evidence bar feeds.\", \"verdict\": \"unsupported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S2\", \"supported\": true, \"reason\": \"Matches claim statement.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"S3\", \"supported\": true, \"reason\": \"Question remains open.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"C1\", \"supported\": true, \"reason\": \"Matches claim statement.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS1\", \"supported\": true, \"reason\": \"Instruction only statement.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS2\", \"supported\": true, \"reason\": \"Instruction only statement.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}, {\"assertion_id\": \"VS3\", \"supported\": true, \"reason\": \"Instruction only statement.\", \"verdict\": \"supported\", \"changed_qualifier\": null, \"corrected_wording\": null}], \"scores\": {\"hook\": 0.8, \"continuity\": 0.7, \"retention\": 0.6, \"naturalness\": 0.8, \"visual\": 0.9, \"payoff\": 0.5, \"originality\": 0.7}, \"issues\": []}}",
         "status": "script_deferred",
         "topic_id": "56ff6b7ccb92af3386fbe5c2"
+      },
+      {
+        "payload": "{\"fingerprint\": \"06df4a52369c1ff24bf94eecf0a6657a1e511ff445d08a50b6fcbd8c1ee224c0\", \"status\": \"script_deferred\", \"updated_at\": \"2026-12-22T16:43:38.995543+00:00\", \"stage\": \"correction_1\", \"enriched\": [{\"text\": \"The duration of a warm period may be as important as its intensity for Greenland ice sheet shrinkage.\", \"central\": true, \"risk\": \"ordinary\", \"supporting\": [{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\", \"excerpt\": \"The contrast suggests that the length of a warm period may be as influential as the degree of warming itself.\"}], \"contradictory\": [], \"claim_id\": \"b287aa5f131a2b8b8bb06d72\", \"verification_status\": \"Supported\", \"confidence\": \"high\", \"publication_dates\": {\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\": \"2026-12-22\"}, \"policy_explanation\": \"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\", \"source_tiers\": {\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\": 2}, \"independent_sources\": 1}], \"bindings\": {\"draft\": \"29d81fe3425c69d642ba856f67ef2d55b164acb41f73b16b4648420c39447324\", \"correction_0\": \"b13e51b0b546d00241209c02c629f4791fd7c200b0fc7cd957ba6de5aab64537\"}, \"draft\": {\"title\": \"The Warm Spell Puzzle\", \"angle\": \"Could the duration of a warm period, rather than its intensity, be the key driver behind Greenland ice sheet shrinkage?\", \"structure\": \"mystery\", \"hooks\": [{\"hook_id\": \"H1\", \"text\": \"How long does heat stay to melt ice?\", \"claim_ids\": [\"C1\"], \"style\": \"question\"}, {\"hook_id\": \"H2\", \"text\": \"A warm spell's length may outshine its heat.\", \"claim_ids\": [\"C1\"], \"style\": \"statement\"}, {\"hook_id\": \"H3\", \"text\": \"Can a brief heat burst shrink Greenland?\", \"claim_ids\": [\"C1\"], \"style\": \"question\"}], \"selected_hook_id\": \"H1\", \"segments\": [{\"segment_id\": \"S1\", \"text\": \"Picture a summer in Greenland, bright and long.\", \"claim_ids\": [\"C1\"], \"factual\": true}, {\"segment_id\": \"S2\", \"text\": \"Scientists watch the ice, noting how it thins.\", \"claim_ids\": [\"C1\"], \"factual\": true}, {\"segment_id\": \"S3\", \"text\": \"They ask: does a longer warm spell matter more?\", \"claim_ids\": [\"C1\"], \"factual\": true}, {\"segment_id\": \"S4\", \"text\": \"A graph shows melt rates rising with time, not just temperature.\", \"claim_ids\": [\"C1\"], \"factual\": true}, {\"segment_id\": \"S5\", \"text\": \"The mystery deepens: a brief heat burst can also melt.\", \"claim_ids\": [\"C1\"], \"factual\": true}, {\"segment_id\": \"S6\", \"text\": \"Thus, duration and intensity together shape the ice's fate.\", \"claim_ids\": [\"C1\"], \"factual\": true}], \"voice\": \"curious\", \"pronunciation_hints\": {}}, \"correction_0\": {\"title\": \"The Warm Spell Puzzle\", \"angle\": \"Could the duration of a warm period, rather than its intensity, be the key driver behind Greenland ice sheet shrinkage?\", \"structure\": \"mystery\", \"hooks\": [{\"hook_id\": \"H1\", \"text\": \"How long does heat stay to melt ice?\", \"claim_ids\": [\"C1\"], \"style\": \"question\"}, {\"hook_id\": \"H2\", \"text\": \"A warm spell's length may outshine its heat.\", \"claim_ids\": [\"C1\"], \"style\": \"statement\"}, {\"hook_id\": \"H3\", \"text\": \"Can a brief heat burst shrink Greenland?\", \"claim_ids\": [\"C1\"], \"style\": \"question\"}], \"selected_hook_id\": \"H1\", \"segments\": [{\"segment_id\": \"S1\", \"text\": \"Picture a summer in Greenland, bright and long.\", \"claim_ids\": [\"C1\"], \"factual\": true}, {\"segment_id\": \"S2\", \"text\": \"Scientists measure melt, noting that longer heat spells thin ice faster.\", \"claim_ids\": [\"C2\"], \"factual\": true}, {\"segment_id\": \"S3\", \"text\": \"When a brief heat burst arrives, the ice still melts, proving duration matters.\", \"claim_ids\": [\"C2\"], \"factual\": true}], \"voice\": \"curious\", \"pronunciation_hints\": {}}}",
+        "status": "script_deferred",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "payload": "{}",
+        "status": "pending",
+        "topic_id": "64d3937db07ffbdb91aff656"
       }
     ],
     "research_sources": [
@@ -393,6 +403,31 @@
         "payload": "{\"url\": \"https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/\", \"title\": \"APOD: 2026 December 21 - NGC 1365: The Great Barred Spiral Galaxy\", \"publisher\": \"NASA\", \"credible\": true, \"publication_date\": \"2026-12-21\", \"retrieved_at\": \"2026-12-21T15:38:46.253001+00:00\", \"canonical_url\": \"https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/\", \"author\": \"Cecilia Chirenti; Robert Nemiroff; Jerry Bonnell; Keighley Rockcliffe\", \"relevance\": 0.7857, \"reliability_tier\": 1, \"reliability_warnings\": [], \"primary_document\": true, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
         "topic_id": "56ff6b7ccb92af3386fbe5c2",
         "url": "https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\", \"title\": \"Moon rocks sealed since 1972 reveal a chemical signature unlike anything on Earth\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-22\", \"retrieved_at\": \"2026-12-22T16:36:05.169860+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\", \"author\": null, \"relevance\": 1.0, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "f299f56524773bae3db294ab",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261222065140.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\", \"title\": \"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\\u2019s ice\", \"publisher\": \"ScienceDaily\", \"credible\": true, \"publication_date\": \"2026-12-22\", \"retrieved_at\": \"2026-12-22T16:36:41.144067+00:00\", \"canonical_url\": \"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\", \"author\": null, \"relevance\": 0.95, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "e5d5a0f678f040409918536c",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261219011221.htm"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Leonardo%27s_aerial_screw\", \"title\": \"Leonardo's aerial screw\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2020-12-29\", \"retrieved_at\": \"2026-12-22T16:37:51.053001+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Leonardo%27s_aerial_screw\", \"author\": null, \"relevance\": 0.88, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "5595c5598ac04d70b60bc8b3",
+        "url": "https://en.wikipedia.org/wiki/Leonardo%27s_aerial_screw"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Age_of_Discovery\", \"title\": \"Age of Discovery\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2003-01-09\", \"retrieved_at\": \"2026-12-22T16:37:55.263852+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Age_of_Discovery\", \"author\": \"Authority control databases National Japan Czech Republic\", \"relevance\": 0.94, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "0801d55502825690ac29f604",
+        "url": "https://en.wikipedia.org/wiki/Age_of_Discovery"
+      },
+      {
+        "payload": "{\"url\": \"https://en.wikipedia.org/wiki/Aeolipile\", \"title\": \"Aeolipile\", \"publisher\": \"en.wikipedia.org\", \"credible\": true, \"publication_date\": \"2004-07-30\", \"retrieved_at\": \"2026-12-22T16:37:58.926813+00:00\", \"canonical_url\": \"https://en.wikipedia.org/wiki/Aeolipile\", \"author\": null, \"relevance\": 0.94, \"reliability_tier\": 2, \"reliability_warnings\": [], \"primary_document\": false, \"source_kind\": \"article\", \"origin_id\": null, \"references\": []}",
+        "topic_id": "64d3937db07ffbdb91aff656",
+        "url": "https://en.wikipedia.org/wiki/Aeolipile"
       }
     ],
     "selection_history": [
@@ -2315,6 +2350,186 @@
         "payload": "{\"state\": \"selected\", \"reason\": null, \"at\": \"2026-12-21T15:39:16.213930+00:00\"}",
         "run_id": "research",
         "topic_id": "56ff6b7ccb92af3386fbe5c2"
+      },
+      {
+        "id": 321,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Showing the LMC\\u2019s apparent size compared to the full moon offers a striking visual and a clear, memorable payoff.\", \"at\": \"2026-12-22T16:36:01.921708+00:00\"}",
+        "run_id": "research",
+        "topic_id": "2096cb0958731feea6ab34a8"
+      },
+      {
+        "id": 322,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"The information is too obscure and lacks a clear surprising payoff for a short video.\", \"at\": \"2026-12-22T16:36:01.922034+00:00\"}",
+        "run_id": "research",
+        "topic_id": "84f23b7e9099ddb1774ddcb3"
+      },
+      {
+        "id": 323,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"The topic is too broad and does not provide a specific, surprising mechanism for a short clip.\", \"at\": \"2026-12-22T16:36:01.922214+00:00\"}",
+        "run_id": "research",
+        "topic_id": "c290d05ba69dccb581a36b6d"
+      },
+      {
+        "id": 324,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"The subject is too general and lacks a clear, memorable payoff for a short video.\", \"at\": \"2026-12-22T16:36:01.922394+00:00\"}",
+        "run_id": "research",
+        "topic_id": "fc4b09f07e8e546d661f6891"
+      },
+      {
+        "id": 325,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"The product description is routine and does not offer a surprising payoff for a short educational clip.\", \"at\": \"2026-12-22T16:36:01.922562+00:00\"}",
+        "run_id": "research",
+        "topic_id": "c5463f5fe2467cf0b57afe3f"
+      },
+      {
+        "id": 326,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Highlights a counterintuitive way prey use predator\\u2019s own signals to survive.\", \"at\": \"2026-12-22T16:36:02.801022+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
+      },
+      {
+        "id": 327,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Shows a surprising chemical process on Titan\\u2019s surface.\", \"at\": \"2026-12-22T16:36:02.801319+00:00\"}",
+        "run_id": "research",
+        "topic_id": "4a9af35960dc6555f4ad2e34"
+      },
+      {
+        "id": 328,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Describes a routine corporate initiative, not a surprising payoff.\", \"at\": \"2026-12-22T16:36:02.801511+00:00\"}",
+        "run_id": "research",
+        "topic_id": "12dd1bd714de4e1374f7633b"
+      },
+      {
+        "id": 329,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Shows a surprising geographic fact that can be demonstrated visually in a short.\", \"at\": \"2026-12-22T16:36:03.430859+00:00\"}",
+        "run_id": "research",
+        "topic_id": "b3486bada5efdf51bfa8c7e7"
+      },
+      {
+        "id": 330,
+        "payload": "{\"state\": \"rejected\", \"reason\": \"Common topic but not surprising payoff for a short.\", \"at\": \"2026-12-22T16:36:03.431189+00:00\"}",
+        "run_id": "research",
+        "topic_id": "043a489b8377a97a7cba8f9e"
+      },
+      {
+        "id": 331,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-22T16:36:03.436172+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f299f56524773bae3db294ab"
+      },
+      {
+        "id": 332,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-22T16:36:03.436366+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f299f56524773bae3db294ab"
+      },
+      {
+        "id": 333,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims failed risk/evidence verification\", \"at\": \"2026-12-22T16:36:39.209644+00:00\"}",
+        "run_id": "research",
+        "topic_id": "f299f56524773bae3db294ab"
+      },
+      {
+        "id": 334,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-22T16:36:39.215272+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "id": 335,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-22T16:36:39.215497+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "id": 336,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-22T16:37:21.759020+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "id": 337,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-22T16:37:46.753481+00:00\"}",
+        "run_id": "research",
+        "topic_id": "5595c5598ac04d70b60bc8b3"
+      },
+      {
+        "id": 338,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-22T16:37:46.753692+00:00\"}",
+        "run_id": "research",
+        "topic_id": "5595c5598ac04d70b60bc8b3"
+      },
+      {
+        "id": 339,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims failed risk/evidence verification\", \"at\": \"2026-12-22T16:37:52.159262+00:00\"}",
+        "run_id": "research",
+        "topic_id": "5595c5598ac04d70b60bc8b3"
+      },
+      {
+        "id": 340,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-22T16:37:52.165685+00:00\"}",
+        "run_id": "research",
+        "topic_id": "0801d55502825690ac29f604"
+      },
+      {
+        "id": 341,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-22T16:37:52.165931+00:00\"}",
+        "run_id": "research",
+        "topic_id": "0801d55502825690ac29f604"
+      },
+      {
+        "id": 342,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"central claims failed risk/evidence verification\", \"at\": \"2026-12-22T16:37:57.478636+00:00\"}",
+        "run_id": "research",
+        "topic_id": "0801d55502825690ac29f604"
+      },
+      {
+        "id": 343,
+        "payload": "{\"state\": \"shortlisted\", \"reason\": null, \"at\": \"2026-12-22T16:37:57.485644+00:00\"}",
+        "run_id": "research",
+        "topic_id": "64d3937db07ffbdb91aff656"
+      },
+      {
+        "id": 344,
+        "payload": "{\"state\": \"researching\", \"reason\": null, \"at\": \"2026-12-22T16:37:57.485896+00:00\"}",
+        "run_id": "research",
+        "topic_id": "64d3937db07ffbdb91aff656"
+      },
+      {
+        "id": 345,
+        "payload": "{\"state\": \"researched\", \"reason\": null, \"at\": \"2026-12-22T16:38:36.785344+00:00\"}",
+        "run_id": "research",
+        "topic_id": "64d3937db07ffbdb91aff656"
+      },
+      {
+        "id": 346,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"research budget exhausted\", \"at\": \"2026-12-22T16:38:40.237608+00:00\"}",
+        "run_id": "research",
+        "topic_id": "dba0fdf9c43944337b4af07c"
+      },
+      {
+        "id": 347,
+        "payload": "{\"state\": \"media_checked\", \"reason\": null, \"at\": \"2026-12-22T16:39:01.903171+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "id": 348,
+        "payload": "{\"state\": \"selected\", \"reason\": null, \"at\": \"2026-12-22T16:39:01.903928+00:00\"}",
+        "run_id": "research",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "id": 349,
+        "payload": "{\"state\": \"media_checked\", \"reason\": null, \"at\": \"2026-12-22T16:42:13.302828+00:00\"}",
+        "run_id": "research",
+        "topic_id": "64d3937db07ffbdb91aff656"
+      },
+      {
+        "id": 350,
+        "payload": "{\"state\": \"deferred\", \"reason\": \"insufficient distinct eligible relevant assets\", \"at\": \"2026-12-22T16:42:13.303192+00:00\"}",
+        "run_id": "research",
+        "topic_id": "64d3937db07ffbdb91aff656"
       }
     ],
     "topic_discovery_history": [
@@ -3919,6 +4134,102 @@
         "payload": "{\"topic_id\": \"17679f325416eec700b74b23\", \"title\": \"Discovery of human antiquity\", \"category\": \"History\", \"original_discovery_subject\": \"Discovery of human antiquity\", \"description\": \"The discovery of human antiquity was a major achievement of science in the middle of the 19th century, and the foundation of scientific paleoanthropology. The antiquity of man, human antiquity, or in simpler language the age of the human race, are names given to the series of scientific debates it involved, which with modifications continue in the 21st century. These debates have clarified and given scientific evidence, from a number of disciplines, towards solving the basic question of dating the first human being.\\nControversy was very active in this area in parts of the 19th century, with some dormant periods also. A key date was the 1859 re-evaluation of archaeological evidence that had been published 12 years earlier by Boucher de Perthes. It was then widely accepted, as validating the suggestion that man was much older than had previously been believed, for example than the 6,000 years implied by some traditional chronologies.\\nIn 1863 T. H. Huxley argued that man was an evolved species; and in 1864 Alfred Russel Wallace combined natural selection with the issue of antiquity. The arguments from science for what was then called the \\\"great antiquity of man\\\" became convincing to most scientists, over the following decade. The separate debate on the antiquity of man had in effect merged into the larger one on evolution, being simply a chronological aspect. It has not ended as a discussion, however, since the current science of human antiquity is still in flux.\", \"primary_subject\": \"Discovery of human antiquity\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Discovery_of_human_antiquity\", \"discovered_at\": \"2026-12-21T15:38:35.140670+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
         "run_id": "research",
         "topic_id": "17679f325416eec700b74b23"
+      },
+      {
+        "id": 268,
+        "payload": "{\"topic_id\": \"f299f56524773bae3db294ab\", \"title\": \"Moon rocks sealed since 1972 reveal a chemical signature unlike anything on Earth\", \"category\": \"Science\", \"original_discovery_subject\": \"Moon rocks sealed since 1972 reveal a chemical signature unlike anything on Earth\", \"description\": \"Scientists analyzing Apollo 17 samples discovered a mysterious sulfur signature unlike anything found on Earth. It could reveal evidence of the Moon\\u2019s ancient atmosphere or preserve chemical traces of the planetary collision that created it.\", \"primary_subject\": \"Moon rocks sealed since 1972 reveal a chemical signature unlike anything on Earth\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\", \"discovered_at\": \"2026-12-22T16:35:50.322921+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "f299f56524773bae3db294ab"
+      },
+      {
+        "id": 269,
+        "payload": "{\"topic_id\": \"2096cb0958731feea6ab34a8\", \"title\": \"Space Out in the Large Magellanic Cloud\", \"category\": \"Space\", \"original_discovery_subject\": \"Space Out in the Large Magellanic Cloud\", \"description\": \"The Large Magellanic Cloud (LMC) sparkles with stars in this image captured by NASA\\u2019s Nancy Grace Roman Space Telescope and released December 2026. The LMC, a satellite galaxy of our Milky Way, is so large and near that it spans a sky area twice as tall and 10 times wider than a full moon covers. [&#8230;]\", \"primary_subject\": \"Space Out in the Large Magellanic Cloud\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.nasa.gov/image-article/space-out-in-the-large-magellanic-cloud/\", \"discovered_at\": \"2026-12-22T16:35:50.200905+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "2096cb0958731feea6ab34a8"
+      },
+      {
+        "id": 270,
+        "payload": "{\"topic_id\": \"84f23b7e9099ddb1774ddcb3\", \"title\": \"83-42\", \"category\": \"Geography\", \"original_discovery_subject\": \"83-42\", \"description\": \"83-42 is a rocky ice floe in the Arctic Ocean. It is also sometimes referred to as Eklipse 0, or Schmitt\\u2019s Island, after its discoverer, Dennis Schmitt. It measures 35 by 15 metres (115 by 49 ft) and 4 metres (13 ft) in height, and lies 699.8 kilometres (434.8 mi) from the North Pole. When it was discovered in 2003, lichens were found growing on it, suggesting it was not one of the temporary gravel bars commonly found in that region.\\nThe island was discovered on 6 July 2003 by an American expedition led by Dennis Schmitt and Frank Landsberger. The expedition members gave it the unofficial name 83-42, reflecting its latitude of 83 degrees 42 minutes north.\\nOne definition of a permanent island can be found in the United Nations Convention on the Law of the Sea, which states that \\\"an island is a naturally formed area of land, surrounded by water, which is above water at high tide.\\\" Given its very small size, it is doubtful whether 83-42 has this property. According to its discoverer, 83-42 is composed of rocks and boulders, a relatively resistant material, and is not just a fleeting sand and gravel bank. The height of about four metres (13 feet) above the water surface could indicate that 83-42 is a permanent island given the weak tidal effect in the Arctic Ocean. \\nA bathymetric survey in 2022 determined that all gravel banks north of Kaffeklubben are likely not connected to the seafloor, but rather gravel on top of the sea ice, confirming Kaffeklubben as the northernmost true land in the world.\\nIn most geography books, Kaffeklubben Island is still listed as the northernmost point of land. If 83-42 is granted status as land, it will be the northernmost land area on Earth. Since the classification of a land area as an island is not dependent on the size of the land area, 83\", \"primary_subject\": \"83-42\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/83-42\", \"discovered_at\": \"2026-12-22T16:35:52.615734+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "84f23b7e9099ddb1774ddcb3"
+      },
+      {
+        "id": 271,
+        "payload": "{\"topic_id\": \"c290d05ba69dccb581a36b6d\", \"title\": \"Biochemistry\", \"category\": \"Unusual facts\", \"original_discovery_subject\": \"Biochemistry\", \"description\": \"Biochemistry, or biological chemistry (distinct from chemical biology), is the study of chemical processes within and relating to living organisms.  A sub-discipline of both chemistry and biology, biochemistry may be divided into three fields: structural biology, enzymology, and metabolism. Over the last decades of the 20th century, biochemistry has become successful at explaining living processes through these three disciplines.  Almost all areas of the life sciences are being uncovered and developed through biochemical methodology and research.  \\nBiochemistry focuses on understanding the chemical basis that allows biological molecules to give rise to the processes that occur within living cells and between cells, in turn relating greatly to the understanding of tissues and organs as well as organism structure and function. Biochemistry is closely related to molecular biology, the study of the molecular mechanisms of biological phenomena.\\nMuch of biochemistry deals with the structures, functions, and interactions of biological macromolecules such as proteins, nucleic acids, carbohydrates, and lipids. They provide the structure of cells and perform many of the functions associated with life. The chemistry of the cell also depends upon the reactions of small molecules and ions.  These can be inorganic (for example, water and metal ions) or organic (for example, the amino acids, which are used to synthesize proteins). The mechanisms used by cells to harness energy from their environment via chemical reactions are known as metabolism.\\nThe findings of biochemistry are applied primarily in medicine, nutrition, and agriculture. In medicine, biochemists investigate the causes and cures of diseases. Nutrition studies how to maintain health and wellness and also the effects of n\", \"primary_subject\": \"Biochemistry\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Biochemistry\", \"discovered_at\": \"2026-12-22T16:35:54.717880+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "c290d05ba69dccb581a36b6d"
+      },
+      {
+        "id": 272,
+        "payload": "{\"topic_id\": \"fc4b09f07e8e546d661f6891\", \"title\": \"Greco-Roman mysteries\", \"category\": \"Mysteries\", \"original_discovery_subject\": \"Greco-Roman mysteries\", \"description\": \"Mystery religions, mystery cults, sacred mysteries or simply mysteries (Greek: \\u03bc\\u03c5\\u03c3\\u03c4\\u03ae\\u03c1\\u03b9\\u03b1), were religious schools of the Greco-Roman world for which participation was reserved to initiates (mystai). The main characteristic of these religious schools was the secrecy associated with the particulars of the initiation and the ritual practice, which may not be revealed to outsiders. The most famous mysteries of Greco-Roman antiquity were the Eleusinian Mysteries, which predated the Greek Dark Ages. The mystery schools flourished in Late Antiquity; Emperor Julian, of the mid-4th century, is believed by some scholars to have been associated with various mystery cults\\u2014most notably the mithraists. Due to the secret nature of the schools, and because the mystery religions of Late Antiquity were persecuted by the Christian Roman Empire from the 4th century, the details of these religious practices are derived from descriptions, imagery and cross-cultural studies.\\nJustin Martyr in the 2nd century explicitly noted and identified them as \\\"demonic imitations\\\" of the true faith; \\\"the devils, in imitation of what was said by Moses, asserted that Proserpine was the daughter of Jupiter, and instigated the people to set up an image of her under the name of Kore\\\" (First Apology). Through the 1st to 4th century, Christianity stood in direct competition for adherents with the mystery schools.\\n\\n\", \"primary_subject\": \"Greco-Roman mysteries\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Greco-Roman_mysteries\", \"discovered_at\": \"2026-12-22T16:35:53.767703+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "fc4b09f07e8e546d661f6891"
+      },
+      {
+        "id": 273,
+        "payload": "{\"topic_id\": \"c5463f5fe2467cf0b57afe3f\", \"title\": \"Act+Fast Anti Choking Trainer\", \"category\": \"Real-life stories\", \"original_discovery_subject\": \"Act+Fast Anti Choking Trainer\", \"description\": \"The Act+Fast Anti Choking Trainer, also known as the \\u201cChoking Rescue Training Vest\\u201d, is a simulation device manufactured by Act+Fast LLC, a company based in California. It helps practice choking rescue techniques and is mainly used in basic airway management to teach choking rescue protocols, abdominal thrusts (Heimlich maneuver) and the back slap method. The Anti Choking Trainer was exhibited at the 2008 EMS Expo in Las Vegas, Nevada.\", \"primary_subject\": \"Act+Fast Anti Choking Trainer\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Act%2BFast_Anti_Choking_Trainer\", \"discovered_at\": \"2026-12-22T16:35:52.985469+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "c5463f5fe2467cf0b57afe3f"
+      },
+      {
+        "id": 274,
+        "payload": "{\"topic_id\": \"0801d55502825690ac29f604\", \"title\": \"Age of Discovery\", \"category\": \"Human achievements\", \"original_discovery_subject\": \"Age of Discovery\", \"description\": \"The Age of Discovery (c.\\u20091418 \\u2013 c.\\u20091620), also known as the Age of Exploration, was part of the early modern period and overlapped with the Age of Sail. It was a period from approximately the 15th to the 17th century, during which seafarers from European countries explored, colonized, and conquered regions across the globe. The Age of Discovery was a transformative period when previously isolated parts of the world became connected to form the world-system, and laid the groundwork for globalization. The extensive overseas exploration, particularly the opening of maritime routes to the East Indies and European colonization of the Americas by the Portuguese and Spaniards, later joined by the English, French, and Dutch, spurred international global trade. The interconnected global economy of the 21st century has its origins in the expansion of trade networks during this era. The exploration created European colonial empires and marked an increased adoption of colonialism as a government policy in several European states. As such, it is sometimes synonymous with the first wave of European colonization. This colonization reshaped power dynamics causing geopolitical shifts in Europe and creating new centers of power beyond Europe.\\n\\nPortuguese oceanic exploration began with maritime expeditions to the Macaronesian islands, including the Canary Islands, as well as Madeira and the Azores. It continued with voyages along the coast of West Africa in 1434, and culminated in the establishment of a sea route to India in 1498 by Vasco da Gama, which initiated Portugal's maritime and commercial presence in Kerala and the Indian Ocean. Spain made the transatlantic voyages of Christopher Columbus (1492\\u20131504), which marked the beginning of colonization in the Americas, the Magellan expedi\", \"primary_subject\": \"Age of Discovery\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Age_of_Discovery\", \"discovered_at\": \"2026-12-22T16:35:54.319822+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "0801d55502825690ac29f604"
+      },
+      {
+        "id": 275,
+        "payload": "{\"topic_id\": \"5595c5598ac04d70b60bc8b3\", \"title\": \"Science and inventions of Leonardo da Vinci\", \"category\": \"Inventions and discoveries\", \"original_discovery_subject\": \"Science and inventions of Leonardo da Vinci\", \"description\": \"Leonardo da Vinci (1452\\u20131519) was an Italian polymath, regarded as the epitome of the \\\"Renaissance Man\\\", displaying skills in numerous diverse areas of study. While most famous for his paintings such as the Mona Lisa and the Last Supper, Leonardo is also renowned in the fields of civil engineering, chemistry, geology, geometry, hydrodynamics, mathematics, mechanical engineering, optics, physics, pyrotechnics, and zoology.\\nWhile the entire extent of his scientific studies has only become recognized in the last 150 years, during his lifetime he was employed for his engineering and skill of invention. Many of his designs, such as the movable dikes to protect Venice from invasion, proved too costly or impractical. Some of his less significant inventions entered the world of manufacturing unheralded. As an engineer, Leonardo conceived ideas vastly ahead of his own time, conceptually inventing the parachute, the helicopter, an armored fighting vehicle, the use of concentrated solar power, the car, a gun, a rudimentary theory of plate tectonics and the double hull. In practice, he greatly advanced the state of knowledge in the fields of anatomy, astronomy, civil engineering, optics, and the study of water (hydrodynamics).\\nOne of Leonardo's drawings, the Vitruvian Man, is a study of the proportions of the human body, linking art and science in a single work that has come to represent the concept of macrocosm and microcosm in Renaissance humanism.\\n\\n\", \"primary_subject\": \"Science and inventions of Leonardo da Vinci\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Science_and_inventions_of_Leonardo_da_Vinci\", \"discovered_at\": \"2026-12-22T16:35:53.136391+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "5595c5598ac04d70b60bc8b3"
+      },
+      {
+        "id": 276,
+        "payload": "{\"topic_id\": \"e3ebdf9fc6badf2cf72ea9bf\", \"title\": \"Anti-predator adaptation\", \"category\": \"Animals\", \"original_discovery_subject\": \"Anti-predator adaptation\", \"description\": \"Anti-predator adaptations are mechanisms developed through evolution that assist prey organisms in their constant struggle against predators. Throughout the animal kingdom, adaptations have evolved for every stage of this struggle, namely by avoiding detection, warding off attack, fighting back, or escaping when found.\\nThe first line of defence consists in avoiding detection, through mechanisms such as camouflage, masquerade, apostatic selection, living underground, or nocturnality.\\nAlternatively, prey animals may ward off attack, whether by advertising the presence of strong defences in aposematism, by mimicking animals which do possess such defences, by startling the attacker, by signalling to the predator that pursuit is not worthwhile, by distraction, by using defensive structures such as spines, and by living in a group. Members of groups are at reduced risk of predation, despite the increased conspicuousness of a group, through improved vigilance, predator confusion, and the likelihood that the predator will attack some other individual.\", \"primary_subject\": \"Anti-predator adaptation\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Anti-predator_adaptation\", \"discovered_at\": \"2026-12-22T16:35:54.837549+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
+      },
+      {
+        "id": 277,
+        "payload": "{\"topic_id\": \"4a9af35960dc6555f4ad2e34\", \"title\": \"Moons of Saturn\", \"category\": \"Space\", \"original_discovery_subject\": \"Moons of Saturn\", \"description\": \"Saturn has 293 moons with confirmed orbits as of June 2026, the most of any planet in the Solar System and more than the other planets' moons combined, which is 163 moons altogether. Saturn's moons are diverse in size, ranging from tiny moonlets to Titan, which is larger than the planet Mercury and the second largest moon in the Solar System. Three of these moons possess particularly notable features: Titan has a nitrogen-rich atmosphere and a landscape featuring river networks and hydrocarbon lakes; Enceladus emits jets of ice from its south-polar region and is covered in a deep layer of snow; and Iapetus has contrasting black and white hemispheres as well as an extensive ridge of equatorial mountains which are among the tallest in the Solar System.\\nTwenty-five of the confirmed moons are regular satellites; they have prograde orbits not greatly inclined to Saturn's equatorial plane (except Iapetus, which has a prograde but significantly inclined orbit). They include the seven rounded satellites, and four small moons that exist in a trojan orbit with some of the large moons. Four orbit inside of the diffuse G ring or between the major moons Mimas and Enceladus. Two moons are mutually co-orbital, Janus and Epimetheus. The relatively large Hyperion is locked in an orbital resonance with Titan. The remaining regular moons orbit near the edges of or within gaps in the main rings, some of which act as shepherd moons of the dense A Ring and the narrow F Ring. The regular satellites are traditionally named after Titans and Titanesses or other figures associated with the mythological Saturn, and two, S/2009 S 1 and S/2009 S 2, remain unnamed.\\nThe remaining 268 moons, with mean diameters ranging from 2 to 213 km (1 to 132 mi), orbit much farther from Saturn. They are irregular s\", \"primary_subject\": \"Moons of Saturn\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Moons_of_Saturn\", \"discovered_at\": \"2026-12-22T16:35:55.175585+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "4a9af35960dc6555f4ad2e34"
+      },
+      {
+        "id": 278,
+        "payload": "{\"topic_id\": \"12dd1bd714de4e1374f7633b\", \"title\": \"2023-2024 Accenture Fellows advance technology at the crossroads of business and society\", \"category\": \"Technology\", \"original_discovery_subject\": \"2023-2024 Accenture Fellows advance technology at the crossroads of business and society\", \"description\": \"The MIT and Accenture Convergence Initiative for Industry and Technology announces new graduate fellows.\", \"primary_subject\": \"2023-2024 Accenture Fellows advance technology at the crossroads of business and society\", \"discovery_source\": \"rss\", \"source_url\": \"https://news.mit.edu/2023/accenture-fellows-advance-technology-crossroads-business-society-0919\", \"discovered_at\": \"2026-12-22T16:35:50.263330+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "12dd1bd714de4e1374f7633b"
+      },
+      {
+        "id": 279,
+        "payload": "{\"topic_id\": \"64d3937db07ffbdb91aff656\", \"title\": \"Aeolipile\", \"category\": \"History\", \"original_discovery_subject\": \"Aeolipile\", \"description\": \"An aeolipile, aeolipyle, or eolipile, also known as a Hero's (or Heron's) engine, is a simple, bladeless radial steam turbine which spins when the central water container is heated. Torque is produced by steam jets exiting the turbine. The Greek-Egyptian mathematician and engineer Hero of Alexandria described the device in the 1st century CE, and many sources give him the credit for its invention, although Vitruvius described it a century earlier.\\nThe aeolipile is considered to be the first recorded steam engine or reaction steam turbine, but it is neither a practical source of power nor a direct predecessor of the type of steam engine invented during the Industrial Revolution.\\nThe name \\u2013 derived from the Ancient Greek name \\u0391\\u1f34\\u03bf\\u03bb\\u03bf\\u03c2 and the Latin word pila \\u2013 translates literally to 'the ball of Aeolus', Aeolus being the Greek god of the air and wind.\\nBecause it applies steam to perform work, an aeolipile (depicted in profile) is used as the symbol for the U.S. Navy's Boiler Technician rating, as it was for the earlier Watertender, Boilermaker, and Boilerman ratings.\\n\\n\", \"primary_subject\": \"Aeolipile\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Aeolipile\", \"discovered_at\": \"2026-12-22T16:35:54.644782+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "64d3937db07ffbdb91aff656"
+      },
+      {
+        "id": 280,
+        "payload": "{\"topic_id\": \"b3486bada5efdf51bfa8c7e7\", \"title\": \"Extreme points of Africa\", \"category\": \"Geography\", \"original_discovery_subject\": \"Extreme points of Africa\", \"description\": \"The extreme points of Africa are the points that are further north, south, east or west than any other location on the continent.\", \"primary_subject\": \"Extreme points of Africa\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Extreme_points_of_Africa\", \"discovered_at\": \"2026-12-22T16:35:53.608275+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "b3486bada5efdf51bfa8c7e7"
+      },
+      {
+        "id": 281,
+        "payload": "{\"topic_id\": \"e5d5a0f678f040409918536c\", \"title\": \"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\\u2019s ice\", \"category\": \"Nature\", \"original_discovery_subject\": \"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\\u2019s ice\", \"description\": \"Ancient sediment buried beneath a former secret U.S. military base reveals that Greenland\\u2019s ice sheet experienced a dramatic retreat when summers were just 4.7\\u00b0C (8.5\\u00b0F) warmer than today. The discovery suggests that sustained warming could have profound consequences for the future of Greenland\\u2019s ice sheet.\", \"primary_subject\": \"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\\u2019s ice\", \"discovery_source\": \"rss\", \"source_url\": \"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\", \"discovered_at\": \"2026-12-22T16:35:50.503223+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "id": 282,
+        "payload": "{\"topic_id\": \"043a489b8377a97a7cba8f9e\", \"title\": \"Frauds, Myths, and Mysteries\", \"category\": \"Mysteries\", \"original_discovery_subject\": \"Frauds, Myths, and Mysteries\", \"description\": \"Frauds, Myths, and Mysteries: Science and Pseudoscience in Archaeology is a book by Kenneth L. Feder on the topic of pseudoarchaeology. Feder is an emeritus professor of anthropology at Central Connecticut State University.\\nFrauds, Myths, and Mysteries takes a skeptical look at the many false claims in the field of archaeology and promotes the use of the scientific method to evaluate such claims. It follows in the tradition of Martin Gardner's Fads and Fallacies in the Name of Science. The author attempts to engage the reader through humor and personal anecdotes. The book is intended for both general consumption and as a textbook for archaeology courses. It was originally published in 1990, and in 2025 the 11th edition was published.\", \"primary_subject\": \"Frauds, Myths, and Mysteries\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Frauds,_Myths,_and_Mysteries\", \"discovered_at\": \"2026-12-22T16:35:54.786491+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "043a489b8377a97a7cba8f9e"
+      },
+      {
+        "id": 283,
+        "payload": "{\"topic_id\": \"dba0fdf9c43944337b4af07c\", \"title\": \"Alarm signal (animal communication)\", \"category\": \"Real-life stories\", \"original_discovery_subject\": \"Alarm signal (animal communication)\", \"description\": \"In animal communication, an alarm signal is an antipredator adaptation in the form of signals emitted by social animals in response to danger. Many primates and birds have elaborate alarm calls for warning conspecifics of approaching predators. For example, the alarm call of the blackbird is a familiar sound in many gardens. Other animals, like fish and insects, may use non-auditory signals, such as chemical messages. Visual signs such as the white tail flashes of many deer have been suggested as alarm signals; they are less likely to be received by conspecifics, so have tended to be treated as a signal to the predator instead.\\nDifferent calls may be used for predators on the ground or from the air. Often, the animals can tell which member of the group is making the call, so that they can disregard those of little reliability.\\nEvidently, alarm signals promote survival by allowing the receivers of the alarm to escape from the source of peril; this can evolve by kin selection, assuming the receivers are related to the signaller. However, alarm calls can increase individual fitness, for example by informing the predator it has been detected.\\nAlarm calls are often high-frequency sounds because these sounds are harder to localize.\", \"primary_subject\": \"Alarm signal (animal communication)\", \"discovery_source\": \"wikipedia\", \"source_url\": \"https://en.wikipedia.org/wiki/Alarm_signal_(animal_communication)\", \"discovered_at\": \"2026-12-22T16:35:54.237398+00:00\", \"classification\": \"evergreen\", \"curiosity_score\": null, \"research_status\": \"pending\", \"media_status\": \"pending\", \"state\": \"discovered\", \"reason\": null, \"retry_at\": null, \"popularity\": 0, \"narrative_angle\": \"\", \"research_query\": \"\"}",
+        "run_id": "research",
+        "topic_id": "dba0fdf9c43944337b4af07c"
       }
     ],
     "topic_media": [
@@ -4196,6 +4507,36 @@
         "candidate_id": "2b7ce6b3bd52aaa4",
         "payload": "{\"candidate_id\": \"2b7ce6b3bd52aaa4\", \"media_url\": \"https://live.staticflickr.com/65535/52289670795_e326e225da_b.jpg\", \"source_page_url\": \"https://www.flickr.com/photos/194798982@N02/52289670795\", \"license_name\": \"CC BY 2.0\", \"license_url\": \"https://creativecommons.org/licenses/by/2.0/\", \"attribution\": \"JWST - James Webb Space Telescope / CC BY 2.0\", \"claim_mapping\": [{\"claim_id\": \"f41a8aef75e33a3b989e48d6\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"d7d4e6ca3492a2a2d3677a1c151272d914d6380a126a364a78da3fb0eaa068bd\"}",
         "topic_id": "56ff6b7ccb92af3386fbe5c2"
+      },
+      {
+        "candidate_id": "a22bfb3ac863d741",
+        "payload": "{\"candidate_id\": \"a22bfb3ac863d741\", \"media_url\": \"https://live.staticflickr.com/3874/14805297019_99f5e8a29e_b.jpg\", \"source_page_url\": \"https://www.flickr.com/photos/67975030@N00/14805297019\", \"license_name\": \"CC BY 2.0\", \"license_url\": \"https://creativecommons.org/licenses/by/2.0/\", \"attribution\": \"Bernt Rostad / CC BY 2.0\", \"claim_mapping\": [{\"claim_id\": \"b287aa5f131a2b8b8bb06d72\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"936ed5ec2f6c0936df491a526ecc88dc227164edf754a58b6fedc83dd1ad26d7\"}",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "candidate_id": "90c9e13571871083",
+        "payload": "{\"candidate_id\": \"90c9e13571871083\", \"media_url\": \"https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000213/GSFC_20171208_Archive_e000213~orig.jpg\", \"source_page_url\": \"https://images.nasa.gov/details-GSFC_20171208_Archive_e000213\", \"license_name\": \"NASA Public Domain (US Government work)\", \"license_url\": \"https://www.nasa.gov/nasa-brand-center/images-and-media/\", \"attribution\": \"GSFC / NASA Public Domain (US Government work)\", \"claim_mapping\": [{\"claim_id\": \"b287aa5f131a2b8b8bb06d72\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"5aac10f27c380510b1a4241606e6b09654a1148e899f6192bc00d74d0cb0c1e8\"}",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "candidate_id": "6a5a348a22913b41",
+        "payload": "{\"candidate_id\": \"6a5a348a22913b41\", \"media_url\": \"https://images.unsplash.com/photo-1476249202953-93ec0d185ab7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMDc0OTc0fDB8MXxzZWFyY2h8OHx8R3JlZW5sYW5kJTIwaWNlJTIwc2hlZXQlMjBkdXJhdGlvbnxlbnwxfHx8fDE3OTc5NTc1MjR8MA&ixlib=rb-4.1.0&q=80&w=1080\", \"source_page_url\": \"https://unsplash.com/photos/an-aerial-view-of-a-snow-covered-mountain-range-HzSLh5zV42s?utm_source=contentmaker&utm_medium=referral\", \"license_name\": \"Unsplash License\", \"license_url\": \"https://unsplash.com/license\", \"attribution\": \"Tobias Keller / Unsplash License\", \"claim_mapping\": [{\"claim_id\": \"b287aa5f131a2b8b8bb06d72\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"4de1719cde21a9a93ff8b01798b08f5f675030c565bb960c8c81fc4b543c540b\"}",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "candidate_id": "b60ece9495d5e7d6",
+        "payload": "{\"candidate_id\": \"b60ece9495d5e7d6\", \"media_url\": \"https://images.unsplash.com/photo-1543128166-de72afeb00cc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMDc0OTc0fDB8MXxzZWFyY2h8NXx8R3JlZW5sYW5kJTIwaWNlJTIwc2hlZXR8ZW58MXx8fHwxNzk3OTU3NTIzfDA&ixlib=rb-4.1.0&q=80&w=1080\", \"source_page_url\": \"https://unsplash.com/photos/white-iceberg--hWMtjnsBqY?utm_source=contentmaker&utm_medium=referral\", \"license_name\": \"Unsplash License\", \"license_url\": \"https://unsplash.com/license\", \"attribution\": \"Annie Spratt / Unsplash License\", \"claim_mapping\": [{\"claim_id\": \"b287aa5f131a2b8b8bb06d72\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"3ee9acc057591b8955151cf4c0d179a3e02ba8fe3ddc768364699abbacd77dd7\"}",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "candidate_id": "46deb1cdd4edf33e",
+        "payload": "{\"candidate_id\": \"46deb1cdd4edf33e\", \"media_url\": \"https://videos.pexels.com/video-files/8318417/8318417-hd_1280_720_25fps.mp4\", \"source_page_url\": \"https://www.pexels.com/video/view-of-giant-glaciers-at-greenland-8318417/\", \"license_name\": \"Pexels License\", \"license_url\": \"https://www.pexels.com/license/\", \"attribution\": \"Mikhail Nilov / Pexels License\", \"claim_mapping\": [{\"claim_id\": \"b287aa5f131a2b8b8bb06d72\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"90c1ed21eefa1dc88ce416d777511b35f24268945754142ac536aa0de2cb9cac\"}",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "candidate_id": "ce5f27ff6d5b9a59",
+        "payload": "{\"candidate_id\": \"ce5f27ff6d5b9a59\", \"media_url\": \"https://videos.pexels.com/video-files/8318416/8318416-hd_1280_720_25fps.mp4\", \"source_page_url\": \"https://www.pexels.com/video/a-crevasse-in-a-glacier-8318416/\", \"license_name\": \"Pexels License\", \"license_url\": \"https://www.pexels.com/license/\", \"attribution\": \"Mikhail Nilov / Pexels License\", \"claim_mapping\": [{\"claim_id\": \"b287aa5f131a2b8b8bb06d72\", \"relation\": \"subject_context\", \"verified_fact_depiction\": false}], \"content_sha256\": \"b6f3dd3fd670f1cca4e6a78e4150bd6a6e39a0dd71a9891ca76f2a431643c745\"}",
+        "topic_id": "e5d5a0f678f040409918536c"
       }
     ],
     "topic_scores": [
@@ -4286,6 +4627,14 @@
       {
         "payload": "{\"components\": {\"curiosity\": 0.85, \"novelty\": 0.78, \"short_form\": 0.9, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.929, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
         "topic_id": "56ff6b7ccb92af3386fbe5c2"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.7, \"novelty\": 0.6, \"short_form\": 0.8, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.86, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "64d3937db07ffbdb91aff656"
+      },
+      {
+        "payload": "{\"components\": {\"curiosity\": 0.9, \"novelty\": 0.8, \"short_form\": 0.8, \"media\": 1, \"reliability\": 1}, \"weights\": {\"curiosity\": 0.3, \"media\": 0.3, \"reliability\": 0.2, \"short_form\": 0.15, \"novelty\": 0.05}, \"total\": 0.93, \"interpretation\": \"Editorial assessments; not measured engagement probabilities\"}",
+        "topic_id": "e5d5a0f678f040409918536c"
       }
     ],
     "topics": [
@@ -4386,11 +4735,11 @@
         "topic_id": "56bcb26dc8887fa9f5b7147d"
       },
       {
-        "normalized_subject": "anti predator adaptation",
+        "normalized_subject": "mimicry in prey animals",
         "normalized_title": "anti predator adaptation",
-        "payload": "{\"topic_id\":\"e3ebdf9fc6badf2cf72ea9bf\",\"title\":\"Anti-predator adaptation\",\"category\":\"Animals\",\"original_discovery_subject\":\"Anti-predator adaptation\",\"description\":\"Anti-predator adaptations are mechanisms developed through evolution that assist prey organisms in their constant struggle against predators. Throughout the animal kingdom, adaptations have evolved for every stage of this struggle, namely by avoiding detection, warding off attack, fighting back, or escaping when found.\\nThe first line of defence consists in avoiding detection, through mechanisms such as camouflage, masquerade, apostatic selection, living underground, or nocturnality.\\nAlternatively, prey animals may ward off attack, whether by advertising the presence of strong defences in aposematism, by mimicking animals which do possess such defences, by startling the attacker, by signalling to the predator that pursuit is not worthwhile, by distraction, by using defensive structures such as spines, and by living in a group. Members of groups are at reduced risk of predation, despite the increased conspicuousness of a group, through improved vigilance, predator confusion, and the likelihood that the predator will attack some other individual.\",\"primary_subject\":\"Anti-predator adaptation\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Anti-predator_adaptation\",\"discovered_at\":\"2026-12-20T18:54:32.424380+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-20T19:54:42.791751+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
-        "retry_at": "2026-12-20T19:54:42.791751+00:00",
-        "state": "deferred",
+        "payload": "{\"topic_id\":\"e3ebdf9fc6badf2cf72ea9bf\",\"title\":\"Anti-predator adaptation\",\"category\":\"Animals\",\"original_discovery_subject\":\"Anti-predator adaptation\",\"description\":\"Anti-predator adaptations are mechanisms developed through evolution that assist prey organisms in their constant struggle against predators. Throughout the animal kingdom, adaptations have evolved for every stage of this struggle, namely by avoiding detection, warding off attack, fighting back, or escaping when found.\\nThe first line of defence consists in avoiding detection, through mechanisms such as camouflage, masquerade, apostatic selection, living underground, or nocturnality.\\nAlternatively, prey animals may ward off attack, whether by advertising the presence of strong defences in aposematism, by mimicking animals which do possess such defences, by startling the attacker, by signalling to the predator that pursuit is not worthwhile, by distraction, by using defensive structures such as spines, and by living in a group. Members of groups are at reduced risk of predation, despite the increased conspicuousness of a group, through improved vigilance, predator confusion, and the likelihood that the predator will attack some other individual.\",\"primary_subject\":\"Mimicry in prey animals\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Anti-predator_adaptation\",\"discovered_at\":\"2026-12-22T16:35:54.837549+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Highlights a counterintuitive way prey use predator\u2019s own signals to survive.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"Why do some prey animals copy predator signals to escape?\",\"research_query\":\"prey mimic predator signals escape\"}",
+        "retry_at": null,
+        "state": "rejected",
         "topic_id": "e3ebdf9fc6badf2cf72ea9bf"
       },
       {
@@ -4554,11 +4903,11 @@
         "topic_id": "1c6f6840875e87c7ce769432"
       },
       {
-        "normalized_subject": "2023 2024 accenture fellows advance technology at the crossroads of business and society",
+        "normalized_subject": "accenture fellows program",
         "normalized_title": "2023 2024 accenture fellows advance technology at the crossroads of business and society",
-        "payload": "{\"topic_id\":\"12dd1bd714de4e1374f7633b\",\"title\":\"2023-2024 Accenture Fellows advance technology at the crossroads of business and society\",\"category\":\"Technology\",\"description\":\"The MIT and Accenture Convergence Initiative for Industry and Technology announces new graduate fellows.\",\"primary_subject\":\"2023-2024 Accenture Fellows advance technology at the crossroads of business and society\",\"discovery_source\":\"rss\",\"source_url\":\"https://news.mit.edu/2023/accenture-fellows-advance-technology-crossroads-business-society-0919\",\"discovered_at\":\"2026-12-10T17:29:45.242586+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment IDs do not match input batch\",\"retry_at\":\"2026-12-11T17:29:51.644402+00:00\",\"popularity\":0}",
-        "retry_at": "2026-12-11T17:29:51.644402+00:00",
-        "state": "deferred",
+        "payload": "{\"topic_id\":\"12dd1bd714de4e1374f7633b\",\"title\":\"2023-2024 Accenture Fellows advance technology at the crossroads of business and society\",\"category\":\"Technology\",\"original_discovery_subject\":\"2023-2024 Accenture Fellows advance technology at the crossroads of business and society\",\"description\":\"The MIT and Accenture Convergence Initiative for Industry and Technology announces new graduate fellows.\",\"primary_subject\":\"Accenture Fellows program\",\"discovery_source\":\"rss\",\"source_url\":\"https://news.mit.edu/2023/accenture-fellows-advance-technology-crossroads-business-society-0919\",\"discovered_at\":\"2026-12-22T16:35:50.263330+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.4,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Describes a routine corporate initiative, not a surprising payoff.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"How does the Accenture Fellows program influence tech policy?\",\"research_query\":\"Accenture Fellows tech policy influence\"}",
+        "retry_at": null,
+        "state": "rejected",
         "topic_id": "12dd1bd714de4e1374f7633b"
       },
       {
@@ -4890,19 +5239,19 @@
         "topic_id": "4d940e49322617b311dccfee"
       },
       {
-        "normalized_subject": "83 42",
+        "normalized_subject": "83 42 ice floe",
         "normalized_title": "83 42",
-        "payload": "{\"topic_id\":\"84f23b7e9099ddb1774ddcb3\",\"title\":\"83-42\",\"category\":\"Geography\",\"original_discovery_subject\":\"83-42\",\"description\":\"83-42 is a rocky ice floe in the Arctic Ocean. It is also sometimes referred to as Eklipse 0, or Schmitt\u2019s Island, after its discoverer, Dennis Schmitt. It measures 35 by 15 metres (115 by 49 ft) and 4 metres (13 ft) in height, and lies 699.8 kilometres (434.8 mi) from the North Pole. When it was discovered in 2003, lichens were found growing on it, suggesting it was not one of the temporary gravel bars commonly found in that region.\\nThe island was discovered on 6 July 2003 by an American expedition led by Dennis Schmitt and Frank Landsberger. The expedition members gave it the unofficial name 83-42, reflecting its latitude of 83 degrees 42 minutes north.\\nOne definition of a permanent island can be found in the United Nations Convention on the Law of the Sea, which states that \\\"an island is a naturally formed area of land, surrounded by water, which is above water at high tide.\\\" Given its very small size, it is doubtful whether 83-42 has this property. According to its discoverer, 83-42 is composed of rocks and boulders, a relatively resistant material, and is not just a fleeting sand and gravel bank. The height of about four metres (13 feet) above the water surface could indicate that 83-42 is a permanent island given the weak tidal effect in the Arctic Ocean. \\nA bathymetric survey in 2022 determined that all gravel banks north of Kaffeklubben are likely not connected to the seafloor, but rather gravel on top of the sea ice, confirming Kaffeklubben as the northernmost true land in the world.\\nIn most geography books, Kaffeklubben Island is still listed as the northernmost point of land. If 83-42 is granted status as land, it will be the northernmost land area on Earth. Since the classification of a land area as an island is not dependent on the size of the land area, 83\",\"primary_subject\":\"83-42\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/83-42\",\"discovered_at\":\"2026-12-21T13:59:15.618234+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-21T14:59:33.837424+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
-        "retry_at": "2026-12-21T14:59:33.837424+00:00",
-        "state": "deferred",
+        "payload": "{\"topic_id\":\"84f23b7e9099ddb1774ddcb3\",\"title\":\"83-42\",\"category\":\"Geography\",\"original_discovery_subject\":\"83-42\",\"description\":\"83-42 is a rocky ice floe in the Arctic Ocean. It is also sometimes referred to as Eklipse 0, or Schmitt\u2019s Island, after its discoverer, Dennis Schmitt. It measures 35 by 15 metres (115 by 49 ft) and 4 metres (13 ft) in height, and lies 699.8 kilometres (434.8 mi) from the North Pole. When it was discovered in 2003, lichens were found growing on it, suggesting it was not one of the temporary gravel bars commonly found in that region.\\nThe island was discovered on 6 July 2003 by an American expedition led by Dennis Schmitt and Frank Landsberger. The expedition members gave it the unofficial name 83-42, reflecting its latitude of 83 degrees 42 minutes north.\\nOne definition of a permanent island can be found in the United Nations Convention on the Law of the Sea, which states that \\\"an island is a naturally formed area of land, surrounded by water, which is above water at high tide.\\\" Given its very small size, it is doubtful whether 83-42 has this property. According to its discoverer, 83-42 is composed of rocks and boulders, a relatively resistant material, and is not just a fleeting sand and gravel bank. The height of about four metres (13 feet) above the water surface could indicate that 83-42 is a permanent island given the weak tidal effect in the Arctic Ocean. \\nA bathymetric survey in 2022 determined that all gravel banks north of Kaffeklubben are likely not connected to the seafloor, but rather gravel on top of the sea ice, confirming Kaffeklubben as the northernmost true land in the world.\\nIn most geography books, Kaffeklubben Island is still listed as the northernmost point of land. If 83-42 is granted status as land, it will be the northernmost land area on Earth. Since the classification of a land area as an island is not dependent on the size of the land area, 83\",\"primary_subject\":\"83-42 ice floe\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/83-42\",\"discovered_at\":\"2026-12-22T16:35:52.615734+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.3,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"The information is too obscure and lacks a clear surprising payoff for a short video.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"What is the significance of the name 83-42 for an Arctic ice floe?\",\"research_query\":\"83-42 ice floe naming origin\"}",
+        "retry_at": null,
+        "state": "rejected",
         "topic_id": "84f23b7e9099ddb1774ddcb3"
       },
       {
-        "normalized_subject": "extreme points of africa",
+        "normalized_subject": "north cape greenland",
         "normalized_title": "extreme points of africa",
-        "payload": "{\"topic_id\":\"b3486bada5efdf51bfa8c7e7\",\"title\":\"Extreme points of Africa\",\"category\":\"Geography\",\"original_discovery_subject\":\"Extreme points of Africa\",\"description\":\"The extreme points of Africa are the points that are further north, south, east or west than any other location on the continent.\",\"primary_subject\":\"Extreme points of Africa\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Extreme_points_of_Africa\",\"discovered_at\":\"2026-12-21T13:59:15.729241+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":null,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"assessment missing, duplicate or invalid ID after bounded recovery\",\"retry_at\":\"2026-12-21T14:59:33.837694+00:00\",\"popularity\":0,\"narrative_angle\":\"\",\"research_query\":\"\"}",
-        "retry_at": "2026-12-21T14:59:33.837694+00:00",
-        "state": "deferred",
+        "payload": "{\"topic_id\":\"b3486bada5efdf51bfa8c7e7\",\"title\":\"Extreme points of Africa\",\"category\":\"Geography\",\"original_discovery_subject\":\"Extreme points of Africa\",\"description\":\"The extreme points of Africa are the points that are further north, south, east or west than any other location on the continent.\",\"primary_subject\":\"North Cape, Greenland\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Extreme_points_of_Africa\",\"discovered_at\":\"2026-12-22T16:35:53.608275+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Shows a surprising geographic fact that can be demonstrated visually in a short.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"Why is the northernmost point of Africa actually in Greenland?\",\"research_query\":\"North Cape Greenland extreme point\"}",
+        "retry_at": null,
+        "state": "rejected",
         "topic_id": "b3486bada5efdf51bfa8c7e7"
       },
       {
@@ -5051,10 +5400,10 @@
       },
       {
         "normalized_subject": "greenland ice sheet",
-        "normalized_title": "a secret cold war project uncovered a 416 000 year old warning beneath greenland s ice",
-        "payload": "{\"topic_id\":\"e5d5a0f678f040409918536c\",\"title\":\"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\u2019s ice\",\"category\":\"Nature\",\"original_discovery_subject\":\"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\u2019s ice\",\"description\":\"Ancient sediment buried beneath a former secret U.S. military base reveals that Greenland\u2019s ice sheet experienced a dramatic retreat when summers were just 4.7\u00b0C (8.5\u00b0F) warmer than today. The discovery suggests that sustained warming could have profound consequences for the future of Greenland\u2019s ice sheet.\",\"primary_subject\":\"Greenland ice sheet\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\",\"discovered_at\":\"2026-12-21T15:25:41.902935+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"research budget exhausted\",\"retry_at\":\"2026-12-21T15:43:09.972921+00:00\",\"popularity\":0,\"narrative_angle\":\"How can a tiny temperature increase trigger a massive retreat of Greenland\u2019s ice?\",\"research_query\":\"Greenland ice retreat 4.7\u00b0C warming\"}",
-        "retry_at": "2026-12-21T15:43:09.972921+00:00",
-        "state": "deferred",
+        "normalized_title": "how long does a warm spell need to melt greenland s ice",
+        "payload": "{\"topic_id\":\"e5d5a0f678f040409918536c\",\"title\":\"How long does a warm spell need to melt Greenland's ice?\",\"category\":\"Nature\",\"original_discovery_subject\":\"A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland\u2019s ice\",\"description\":\"Ancient sediment buried beneath a former secret U.S. military base reveals that Greenland\u2019s ice sheet experienced a dramatic retreat when summers were just 4.7\u00b0C (8.5\u00b0F) warmer than today. The discovery suggests that sustained warming could have profound consequences for the future of Greenland\u2019s ice sheet.\",\"primary_subject\":\"Greenland ice sheet\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\",\"discovered_at\":\"2026-12-22T16:35:50.503223+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.9,\"research_status\":\"verified\",\"media_status\":\"verified\",\"state\":\"selected\",\"reason\":null,\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"Could the duration of a warm period, rather than its intensity, be the key driver behind Greenland ice sheet shrinkage?\",\"research_query\":\"Greenland ice sheet 416k year warning\"}",
+        "retry_at": null,
+        "state": "selected",
         "topic_id": "e5d5a0f678f040409918536c"
       },
       {
@@ -5152,6 +5501,94 @@
         "retry_at": null,
         "state": "rejected",
         "topic_id": "70fb120fd0e4c23bf603ab61"
+      },
+      {
+        "normalized_subject": "apollo 17 moon rocks",
+        "normalized_title": "moon rocks sealed since 1972 reveal a chemical signature unlike anything on earth",
+        "payload": "{\"topic_id\":\"f299f56524773bae3db294ab\",\"title\":\"Moon rocks sealed since 1972 reveal a chemical signature unlike anything on Earth\",\"category\":\"Science\",\"original_discovery_subject\":\"Moon rocks sealed since 1972 reveal a chemical signature unlike anything on Earth\",\"description\":\"Scientists analyzing Apollo 17 samples discovered a mysterious sulfur signature unlike anything found on Earth. It could reveal evidence of the Moon\u2019s ancient atmosphere or preserve chemical traces of the planetary collision that created it.\",\"primary_subject\":\"Apollo 17 moon rocks\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\",\"discovered_at\":\"2026-12-22T16:35:50.322921+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.9,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims failed risk/evidence verification\",\"retry_at\":\"2026-12-22T17:36:39.209531+00:00\",\"popularity\":0,\"narrative_angle\":\"Why does a sulfur signature in Apollo 17 rocks hint at a vanished lunar atmosphere?\",\"research_query\":\"Moon rocks sulfur signature lunar atmosphere\"}",
+        "retry_at": "2026-12-22T17:36:39.209531+00:00",
+        "state": "deferred",
+        "topic_id": "f299f56524773bae3db294ab"
+      },
+      {
+        "normalized_subject": "large magellanic cloud",
+        "normalized_title": "space out in the large magellanic cloud",
+        "payload": "{\"topic_id\":\"2096cb0958731feea6ab34a8\",\"title\":\"Space Out in the Large Magellanic Cloud\",\"category\":\"Space\",\"original_discovery_subject\":\"Space Out in the Large Magellanic Cloud\",\"description\":\"The Large Magellanic Cloud (LMC) sparkles with stars in this image captured by NASA\u2019s Nancy Grace Roman Space Telescope and released December 2026. The LMC, a satellite galaxy of our Milky Way, is so large and near that it spans a sky area twice as tall and 10 times wider than a full moon covers. [&#8230;]\",\"primary_subject\":\"Large Magellanic Cloud\",\"discovery_source\":\"rss\",\"source_url\":\"https://www.nasa.gov/image-article/space-out-in-the-large-magellanic-cloud/\",\"discovered_at\":\"2026-12-22T16:35:50.200905+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.6,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Showing the LMC\u2019s apparent size compared to the full moon offers a striking visual and a clear, memorable payoff.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"What makes the Large Magellanic Cloud appear twice the height of the full moon?\",\"research_query\":\"Large Magellanic Cloud apparent size comparison\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "2096cb0958731feea6ab34a8"
+      },
+      {
+        "normalized_subject": "biochemistry",
+        "normalized_title": "biochemistry",
+        "payload": "{\"topic_id\":\"c290d05ba69dccb581a36b6d\",\"title\":\"Biochemistry\",\"category\":\"Unusual facts\",\"original_discovery_subject\":\"Biochemistry\",\"description\":\"Biochemistry, or biological chemistry (distinct from chemical biology), is the study of chemical processes within and relating to living organisms.  A sub-discipline of both chemistry and biology, biochemistry may be divided into three fields: structural biology, enzymology, and metabolism. Over the last decades of the 20th century, biochemistry has become successful at explaining living processes through these three disciplines.  Almost all areas of the life sciences are being uncovered and developed through biochemical methodology and research.  \\nBiochemistry focuses on understanding the chemical basis that allows biological molecules to give rise to the processes that occur within living cells and between cells, in turn relating greatly to the understanding of tissues and organs as well as organism structure and function. Biochemistry is closely related to molecular biology, the study of the molecular mechanisms of biological phenomena.\\nMuch of biochemistry deals with the structures, functions, and interactions of biological macromolecules such as proteins, nucleic acids, carbohydrates, and lipids. They provide the structure of cells and perform many of the functions associated with life. The chemistry of the cell also depends upon the reactions of small molecules and ions.  These can be inorganic (for example, water and metal ions) or organic (for example, the amino acids, which are used to synthesize proteins). The mechanisms used by cells to harness energy from their environment via chemical reactions are known as metabolism.\\nThe findings of biochemistry are applied primarily in medicine, nutrition, and agriculture. In medicine, biochemists investigate the causes and cures of diseases. Nutrition studies how to maintain health and wellness and also the effects of n\",\"primary_subject\":\"Biochemistry\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Biochemistry\",\"discovered_at\":\"2026-12-22T16:35:54.717880+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.2,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"The topic is too broad and does not provide a specific, surprising mechanism for a short clip.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"How does biochemistry differ from chemical biology?\",\"research_query\":\"biochemistry vs chemical biology differences\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "c290d05ba69dccb581a36b6d"
+      },
+      {
+        "normalized_subject": "greco roman mystery cults",
+        "normalized_title": "greco roman mysteries",
+        "payload": "{\"topic_id\":\"fc4b09f07e8e546d661f6891\",\"title\":\"Greco-Roman mysteries\",\"category\":\"Mysteries\",\"original_discovery_subject\":\"Greco-Roman mysteries\",\"description\":\"Mystery religions, mystery cults, sacred mysteries or simply mysteries (Greek: \u03bc\u03c5\u03c3\u03c4\u03ae\u03c1\u03b9\u03b1), were religious schools of the Greco-Roman world for which participation was reserved to initiates (mystai). The main characteristic of these religious schools was the secrecy associated with the particulars of the initiation and the ritual practice, which may not be revealed to outsiders. The most famous mysteries of Greco-Roman antiquity were the Eleusinian Mysteries, which predated the Greek Dark Ages. The mystery schools flourished in Late Antiquity; Emperor Julian, of the mid-4th century, is believed by some scholars to have been associated with various mystery cults\u2014most notably the mithraists. Due to the secret nature of the schools, and because the mystery religions of Late Antiquity were persecuted by the Christian Roman Empire from the 4th century, the details of these religious practices are derived from descriptions, imagery and cross-cultural studies.\\nJustin Martyr in the 2nd century explicitly noted and identified them as \\\"demonic imitations\\\" of the true faith; \\\"the devils, in imitation of what was said by Moses, asserted that Proserpine was the daughter of Jupiter, and instigated the people to set up an image of her under the name of Kore\\\" (First Apology). Through the 1st to 4th century, Christianity stood in direct competition for adherents with the mystery schools.\\n\\n\",\"primary_subject\":\"Greco-Roman mystery cults\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Greco-Roman_mysteries\",\"discovered_at\":\"2026-12-22T16:35:53.767703+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.3,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"The subject is too general and lacks a clear, memorable payoff for a short video.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"What rituals were reserved for initiates in Greco-Roman mystery cults?\",\"research_query\":\"Greco-Roman mystery cult initiation rituals\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "fc4b09f07e8e546d661f6891"
+      },
+      {
+        "normalized_subject": "act fast anti choking trainer",
+        "normalized_title": "act fast anti choking trainer",
+        "payload": "{\"topic_id\":\"c5463f5fe2467cf0b57afe3f\",\"title\":\"Act+Fast Anti Choking Trainer\",\"category\":\"Real-life stories\",\"original_discovery_subject\":\"Act+Fast Anti Choking Trainer\",\"description\":\"The Act+Fast Anti Choking Trainer, also known as the \u201cChoking Rescue Training Vest\u201d, is a simulation device manufactured by Act+Fast LLC, a company based in California. It helps practice choking rescue techniques and is mainly used in basic airway management to teach choking rescue protocols, abdominal thrusts (Heimlich maneuver) and the back slap method. The Anti Choking Trainer was exhibited at the 2008 EMS Expo in Las Vegas, Nevada.\",\"primary_subject\":\"Act+Fast Anti Choking Trainer\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Act%2BFast_Anti_Choking_Trainer\",\"discovered_at\":\"2026-12-22T16:35:52.985469+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.2,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"The product description is routine and does not offer a surprising payoff for a short educational clip.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"How does the Act+Fast Anti Choking Trainer mimic a real choking scenario?\",\"research_query\":\"Act+Fast Anti Choking Trainer choking simulation\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "c5463f5fe2467cf0b57afe3f"
+      },
+      {
+        "normalized_subject": "european sailing ships",
+        "normalized_title": "age of discovery",
+        "payload": "{\"topic_id\":\"0801d55502825690ac29f604\",\"title\":\"Age of Discovery\",\"category\":\"Human achievements\",\"original_discovery_subject\":\"Age of Discovery\",\"description\":\"The Age of Discovery (c.\u20091418 \u2013 c.\u20091620), also known as the Age of Exploration, was part of the early modern period and overlapped with the Age of Sail. It was a period from approximately the 15th to the 17th century, during which seafarers from European countries explored, colonized, and conquered regions across the globe. The Age of Discovery was a transformative period when previously isolated parts of the world became connected to form the world-system, and laid the groundwork for globalization. The extensive overseas exploration, particularly the opening of maritime routes to the East Indies and European colonization of the Americas by the Portuguese and Spaniards, later joined by the English, French, and Dutch, spurred international global trade. The interconnected global economy of the 21st century has its origins in the expansion of trade networks during this era. The exploration created European colonial empires and marked an increased adoption of colonialism as a government policy in several European states. As such, it is sometimes synonymous with the first wave of European colonization. This colonization reshaped power dynamics causing geopolitical shifts in Europe and creating new centers of power beyond Europe.\\n\\nPortuguese oceanic exploration began with maritime expeditions to the Macaronesian islands, including the Canary Islands, as well as Madeira and the Azores. It continued with voyages along the coast of West Africa in 1434, and culminated in the establishment of a sea route to India in 1498 by Vasco da Gama, which initiated Portugal's maritime and commercial presence in Kerala and the Indian Ocean. Spain made the transatlantic voyages of Christopher Columbus (1492\u20131504), which marked the beginning of colonization in the Americas, the Magellan expedi\",\"primary_subject\":\"European sailing ships\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Age_of_Discovery\",\"discovered_at\":\"2026-12-22T16:35:54.319822+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims failed risk/evidence verification\",\"retry_at\":\"2026-12-22T17:37:57.478501+00:00\",\"popularity\":0,\"narrative_angle\":\"Why did adding a keel to ships suddenly make the Age of Discovery possible?\",\"research_query\":\"European sailing ships keel design\"}",
+        "retry_at": "2026-12-22T17:37:57.478501+00:00",
+        "state": "deferred",
+        "topic_id": "0801d55502825690ac29f604"
+      },
+      {
+        "normalized_subject": "leonardo s flying machine",
+        "normalized_title": "science and inventions of leonardo da vinci",
+        "payload": "{\"topic_id\":\"5595c5598ac04d70b60bc8b3\",\"title\":\"Science and inventions of Leonardo da Vinci\",\"category\":\"Inventions and discoveries\",\"original_discovery_subject\":\"Science and inventions of Leonardo da Vinci\",\"description\":\"Leonardo da Vinci (1452\u20131519) was an Italian polymath, regarded as the epitome of the \\\"Renaissance Man\\\", displaying skills in numerous diverse areas of study. While most famous for his paintings such as the Mona Lisa and the Last Supper, Leonardo is also renowned in the fields of civil engineering, chemistry, geology, geometry, hydrodynamics, mathematics, mechanical engineering, optics, physics, pyrotechnics, and zoology.\\nWhile the entire extent of his scientific studies has only become recognized in the last 150 years, during his lifetime he was employed for his engineering and skill of invention. Many of his designs, such as the movable dikes to protect Venice from invasion, proved too costly or impractical. Some of his less significant inventions entered the world of manufacturing unheralded. As an engineer, Leonardo conceived ideas vastly ahead of his own time, conceptually inventing the parachute, the helicopter, an armored fighting vehicle, the use of concentrated solar power, the car, a gun, a rudimentary theory of plate tectonics and the double hull. In practice, he greatly advanced the state of knowledge in the fields of anatomy, astronomy, civil engineering, optics, and the study of water (hydrodynamics).\\nOne of Leonardo's drawings, the Vitruvian Man, is a study of the proportions of the human body, linking art and science in a single work that has come to represent the concept of macrocosm and microcosm in Renaissance humanism.\\n\\n\",\"primary_subject\":\"Leonardo's flying machine\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Science_and_inventions_of_Leonardo_da_Vinci\",\"discovered_at\":\"2026-12-22T16:35:53.136391+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.8,\"research_status\":\"insufficient_evidence\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"central claims failed risk/evidence verification\",\"retry_at\":\"2026-12-22T17:37:52.159148+00:00\",\"popularity\":0,\"narrative_angle\":\"How did Leonardo\u2019s ornithopter use wing shape to generate lift?\",\"research_query\":\"Leonardo ornithopter wing shape lift\"}",
+        "retry_at": "2026-12-22T17:37:52.159148+00:00",
+        "state": "deferred",
+        "topic_id": "5595c5598ac04d70b60bc8b3"
+      },
+      {
+        "normalized_subject": "saturn s moon titan",
+        "normalized_title": "moons of saturn",
+        "payload": "{\"topic_id\":\"4a9af35960dc6555f4ad2e34\",\"title\":\"Moons of Saturn\",\"category\":\"Space\",\"original_discovery_subject\":\"Moons of Saturn\",\"description\":\"Saturn has 293 moons with confirmed orbits as of June 2026, the most of any planet in the Solar System and more than the other planets' moons combined, which is 163 moons altogether. Saturn's moons are diverse in size, ranging from tiny moonlets to Titan, which is larger than the planet Mercury and the second largest moon in the Solar System. Three of these moons possess particularly notable features: Titan has a nitrogen-rich atmosphere and a landscape featuring river networks and hydrocarbon lakes; Enceladus emits jets of ice from its south-polar region and is covered in a deep layer of snow; and Iapetus has contrasting black and white hemispheres as well as an extensive ridge of equatorial mountains which are among the tallest in the Solar System.\\nTwenty-five of the confirmed moons are regular satellites; they have prograde orbits not greatly inclined to Saturn's equatorial plane (except Iapetus, which has a prograde but significantly inclined orbit). They include the seven rounded satellites, and four small moons that exist in a trojan orbit with some of the large moons. Four orbit inside of the diffuse G ring or between the major moons Mimas and Enceladus. Two moons are mutually co-orbital, Janus and Epimetheus. The relatively large Hyperion is locked in an orbital resonance with Titan. The remaining regular moons orbit near the edges of or within gaps in the main rings, some of which act as shepherd moons of the dense A Ring and the narrow F Ring. The regular satellites are traditionally named after Titans and Titanesses or other figures associated with the mythological Saturn, and two, S/2009 S 1 and S/2009 S 2, remain unnamed.\\nThe remaining 268 moons, with mean diameters ranging from 2 to 213 km (1 to 132 mi), orbit much farther from Saturn. They are irregular s\",\"primary_subject\":\"Saturn\u2019s moon Titan\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Moons_of_Saturn\",\"discovered_at\":\"2026-12-22T16:35:55.175585+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.5,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Shows a surprising chemical process on Titan\u2019s surface.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"What causes the orange haze over Titan\u2019s atmosphere?\",\"research_query\":\"Titan orange haze chemical process\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "4a9af35960dc6555f4ad2e34"
+      },
+      {
+        "normalized_subject": "hero s aeolipile",
+        "normalized_title": "the bladeless spin how hero s aeolipile turns without moving parts",
+        "payload": "{\"topic_id\":\"64d3937db07ffbdb91aff656\",\"title\":\"The Bladeless Spin: How Hero's Aeolipile Turns Without Moving Parts\",\"category\":\"History\",\"original_discovery_subject\":\"Aeolipile\",\"description\":\"An aeolipile, aeolipyle, or eolipile, also known as a Hero's (or Heron's) engine, is a simple, bladeless radial steam turbine which spins when the central water container is heated. Torque is produced by steam jets exiting the turbine. The Greek-Egyptian mathematician and engineer Hero of Alexandria described the device in the 1st century CE, and many sources give him the credit for its invention, although Vitruvius described it a century earlier.\\nThe aeolipile is considered to be the first recorded steam engine or reaction steam turbine, but it is neither a practical source of power nor a direct predecessor of the type of steam engine invented during the Industrial Revolution.\\nThe name \u2013 derived from the Ancient Greek name \u0391\u1f34\u03bf\u03bb\u03bf\u03c2 and the Latin word pila \u2013 translates literally to 'the ball of Aeolus', Aeolus being the Greek god of the air and wind.\\nBecause it applies steam to perform work, an aeolipile (depicted in profile) is used as the symbol for the U.S. Navy's Boiler Technician rating, as it was for the earlier Watertender, Boilermaker, and Boilerman ratings.\\n\\n\",\"primary_subject\":\"Hero's aeolipile\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Aeolipile\",\"discovered_at\":\"2026-12-22T16:35:54.644782+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"verified\",\"media_status\":\"insufficient_verified_media\",\"state\":\"deferred\",\"reason\":\"insufficient distinct eligible relevant assets\",\"retry_at\":\"2026-12-22T17:42:13.303104+00:00\",\"popularity\":0,\"narrative_angle\":\"What mechanism causes a Hero's aeolipile to rotate when heated?\",\"research_query\":\"aeolipile bladeless steam turbine physics\"}",
+        "retry_at": "2026-12-22T17:42:13.303104+00:00",
+        "state": "deferred",
+        "topic_id": "64d3937db07ffbdb91aff656"
+      },
+      {
+        "normalized_subject": "pseudoscience claims",
+        "normalized_title": "frauds myths and mysteries",
+        "payload": "{\"topic_id\":\"043a489b8377a97a7cba8f9e\",\"title\":\"Frauds, Myths, and Mysteries\",\"category\":\"Mysteries\",\"original_discovery_subject\":\"Frauds, Myths, and Mysteries\",\"description\":\"Frauds, Myths, and Mysteries: Science and Pseudoscience in Archaeology is a book by Kenneth L. Feder on the topic of pseudoarchaeology. Feder is an emeritus professor of anthropology at Central Connecticut State University.\\nFrauds, Myths, and Mysteries takes a skeptical look at the many false claims in the field of archaeology and promotes the use of the scientific method to evaluate such claims. It follows in the tradition of Martin Gardner's Fads and Fallacies in the Name of Science. The author attempts to engage the reader through humor and personal anecdotes. The book is intended for both general consumption and as a textbook for archaeology courses. It was originally published in 1990, and in 2025 the 11th edition was published.\",\"primary_subject\":\"Pseudoscience claims\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Frauds,_Myths,_and_Mysteries\",\"discovered_at\":\"2026-12-22T16:35:54.786491+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.4,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"rejected\",\"reason\":\"Common topic but not surprising payoff for a short.\",\"retry_at\":null,\"popularity\":0,\"narrative_angle\":\"What makes a myth in archaeology?\",\"research_query\":\"Pseudoscience archaeology myths\"}",
+        "retry_at": null,
+        "state": "rejected",
+        "topic_id": "043a489b8377a97a7cba8f9e"
+      },
+      {
+        "normalized_subject": "blackbird alarm call",
+        "normalized_title": "alarm signal animal communication",
+        "payload": "{\"topic_id\":\"dba0fdf9c43944337b4af07c\",\"title\":\"Alarm signal (animal communication)\",\"category\":\"Real-life stories\",\"original_discovery_subject\":\"Alarm signal (animal communication)\",\"description\":\"In animal communication, an alarm signal is an antipredator adaptation in the form of signals emitted by social animals in response to danger. Many primates and birds have elaborate alarm calls for warning conspecifics of approaching predators. For example, the alarm call of the blackbird is a familiar sound in many gardens. Other animals, like fish and insects, may use non-auditory signals, such as chemical messages. Visual signs such as the white tail flashes of many deer have been suggested as alarm signals; they are less likely to be received by conspecifics, so have tended to be treated as a signal to the predator instead.\\nDifferent calls may be used for predators on the ground or from the air. Often, the animals can tell which member of the group is making the call, so that they can disregard those of little reliability.\\nEvidently, alarm signals promote survival by allowing the receivers of the alarm to escape from the source of peril; this can evolve by kin selection, assuming the receivers are related to the signaller. However, alarm calls can increase individual fitness, for example by informing the predator it has been detected.\\nAlarm calls are often high-frequency sounds because these sounds are harder to localize.\",\"primary_subject\":\"Blackbird alarm call\",\"discovery_source\":\"wikipedia\",\"source_url\":\"https://en.wikipedia.org/wiki/Alarm_signal_(animal_communication)\",\"discovered_at\":\"2026-12-22T16:35:54.237398+00:00\",\"classification\":\"evergreen\",\"curiosity_score\":0.7,\"research_status\":\"pending\",\"media_status\":\"pending\",\"state\":\"deferred\",\"reason\":\"research budget exhausted\",\"retry_at\":\"2026-12-22T16:53:40.237472+00:00\",\"popularity\":0,\"narrative_angle\":\"How does a blackbird\u2019s alarm call save its flock?\",\"research_query\":\"Blackbird alarm call mechanism\"}",
+        "retry_at": "2026-12-22T16:53:40.237472+00:00",
+        "state": "deferred",
+        "topic_id": "dba0fdf9c43944337b4af07c"
       }
     ],
     "verified_claims": [
@@ -5574,6 +6011,66 @@
         "claim_id": "f41a8aef75e33a3b989e48d6",
         "payload": "{\"text\":\"No evidence provided regarding the bar of NGC 1365 funneling gas to ignite its central black hole and starburst.\",\"central\":true,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/\",\"excerpt\":\"Each day a different image or photograph of our fascinating universe is featured, along with a brief explanation written by a professional astronomer.\"}],\"contradictory\":[],\"claim_id\":\"f41a8aef75e33a3b989e48d6\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/\":\"2026-12-21\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://science.nasa.gov/image-article/apod-2026-december-21-ngc-1365-the-great-barred-spiral-galaxy/\":1},\"independent_sources\":1}",
         "topic_id": "56ff6b7ccb92af3386fbe5c2"
+      },
+      {
+        "claim_id": "fcc774f9079df91a6a6edad5",
+        "payload": "{\"text\":\"The unusually low levels of sulfur\u201133 in Apollo\u202f17 rocks indicate that the Moon once possessed a thin atmosphere that allowed ultraviolet radiation to alter sulfur isotope ratios.\",\"central\":true,\"risk\":\"extraordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\",\"excerpt\":\"Unusually low levels of sulfur-33 can result from interactions between sulfur and ultraviolet radiation in an atmosphere thin enough to allow the radiation to penetrate.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\",\"excerpt\":\"Although the Moon lacks a substantial atmosphere today, scientists believe it may have possessed a temporary atmosphere early in its existence.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\",\"excerpt\":\"Such an environment could have allowed sunlight to trigger chemical reactions that altered the sulfur isotope ratios.\"}],\"contradictory\":[],\"claim_id\":\"fcc774f9079df91a6a6edad5\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\":\"2026-12-22\"},\"policy_explanation\":\"adaptive policy; risk=extraordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\":2},\"independent_sources\":1}",
+        "topic_id": "f299f56524773bae3db294ab"
+      },
+      {
+        "claim_id": "1221c16d542402c357f8c0cb",
+        "payload": "{\"text\":\"The sulfur signature found in Apollo\u202f17 rocks is unlike any sulfur composition observed on Earth.\",\"central\":false,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\",\"excerpt\":\"Moon rocks sealed since 1972 reveal a chemical signature unlike anything on Earth\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\",\"excerpt\":\"  Scientists analyzing Apollo 17 samples discovered a mysterious sulfur signature unlike anything found on Earth.\"}],\"contradictory\":[],\"claim_id\":\"1221c16d542402c357f8c0cb\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\":\"2026-12-22\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\":2},\"independent_sources\":1}",
+        "topic_id": "f299f56524773bae3db294ab"
+      },
+      {
+        "claim_id": "af7a83ef557eb96e52d77776",
+        "payload": "{\"text\":\"Apollo\u202f17 lunar samples were sealed in 1972 and later studied, allowing modern techniques to uncover new chemical signatures.\",\"central\":false,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\",\"excerpt\":\"When NASA's final Apollo mission returned from the Moon in 1972, several lunar samples were sealed and set aside rather than immediately studied.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\",\"excerpt\":\"The idea was that future generations of scientists, equipped with more sophisticated technology, might uncover secrets that were beyond the reach of researchers at the time.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\",\"excerpt\":\"More than five decades later, that decision has paid off.\"}],\"contradictory\":[],\"claim_id\":\"af7a83ef557eb96e52d77776\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\":\"2026-12-22\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261222065140.htm\":2},\"independent_sources\":1}",
+        "topic_id": "f299f56524773bae3db294ab"
+      },
+      {
+        "claim_id": "598e0509799c0e0da5e30b5f",
+        "payload": "{\"text\":\"When summer temperatures were 4.7\u202f\u00b0C warmer than today, the Greenland ice sheet retreated more than 60\u202fmiles from its current boundary at Camp\u202fCentury.\",\"central\":false,\"risk\":\"recent\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\",\"excerpt\":\"military base reveals that Greenland\u2019s ice sheet experienced a dramatic retreat when summers were just 4.7\u00b0C (8.5\u00b0F) warmer than today.\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\",\"excerpt\":\"Exposing the ground at Camp Century would have required the Greenland Ice Sheet to retreat more than 60 miles from its current boundary in that region.\"}],\"contradictory\":[],\"claim_id\":\"598e0509799c0e0da5e30b5f\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\":\"2026-12-22\"},\"policy_explanation\":\"adaptive policy; risk=recent; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\":2},\"independent_sources\":1}",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "claim_id": "c01e61f67d7506752bc00977",
+        "payload": "{\"text\":\"A 416,000\u2011year\u2011old sediment sample from Camp\u202fCentury shows the area was ice\u2011free when summers were only a few degrees warmer than present.\",\"central\":false,\"risk\":\"quantitative\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\",\"excerpt\":\"military base in Greenland has revealed that the area was once free of ice when summers were only a few degrees warmer than they are today, according to new research led by the University at Buffalo (UB).\"},{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\",\"excerpt\":\"Previous research by Thomas and her colleagues established that the site was free of ice around 416,000 years ago, the last time the sediment was exposed to sunlight.\"}],\"contradictory\":[],\"claim_id\":\"c01e61f67d7506752bc00977\",\"verification_status\":\"Partially supported\",\"confidence\":\"medium\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\":\"2026-12-22\"},\"policy_explanation\":\"adaptive policy; risk=quantitative; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\":2},\"independent_sources\":1}",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "claim_id": "b287aa5f131a2b8b8bb06d72",
+        "payload": "{\"text\":\"The duration of a warm period may be as important as its intensity for Greenland ice sheet shrinkage.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\",\"excerpt\":\"The contrast suggests that the length of a warm period may be as influential as the degree of warming itself.\"}],\"contradictory\":[],\"claim_id\":\"b287aa5f131a2b8b8bb06d72\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\":\"2026-12-22\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://www.sciencedaily.com/releases/2026/12/261219011221.htm\":2},\"independent_sources\":1}",
+        "topic_id": "e5d5a0f678f040409918536c"
+      },
+      {
+        "claim_id": "8a0cf684d5e6628a3eeeb987",
+        "payload": "{\"text\":\"Leonardo's ornithopter used wing shape to generate lift.\",\"central\":true,\"risk\":\"high_risk\",\"supporting\":[],\"contradictory\":[],\"claim_id\":\"8a0cf684d5e6628a3eeeb987\",\"verification_status\":\"Unverified\",\"confidence\":\"low\",\"publication_dates\":{},\"policy_explanation\":\"adaptive policy; risk=high_risk; reliable sources=0; independent origins=0; exact excerpt and entailment required\",\"source_tiers\":{},\"independent_sources\":0}",
+        "topic_id": "5595c5598ac04d70b60bc8b3"
+      },
+      {
+        "claim_id": "f6d32492d88eeffa3dabb925",
+        "payload": "{\"text\":\"There is no evidence that adding a keel to ships made the Age of Discovery possible.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[],\"contradictory\":[],\"claim_id\":\"f6d32492d88eeffa3dabb925\",\"verification_status\":\"Unverified\",\"confidence\":\"low\",\"publication_dates\":{},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=0; independent origins=0; exact excerpt and entailment required\",\"source_tiers\":{},\"independent_sources\":0}",
+        "topic_id": "0801d55502825690ac29f604"
+      },
+      {
+        "claim_id": "ea80e6921bbad5f529748219",
+        "payload": "{\"text\":\"The adoption of the magnetic compass and advances in ship design were important to the Age of Exploration.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[],\"contradictory\":[],\"claim_id\":\"ea80e6921bbad5f529748219\",\"verification_status\":\"Unverified\",\"confidence\":\"low\",\"publication_dates\":{},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=0; independent origins=0; exact excerpt and entailment required\",\"source_tiers\":{},\"independent_sources\":0}",
+        "topic_id": "0801d55502825690ac29f604"
+      },
+      {
+        "claim_id": "ab7ec862a77693792e93e715",
+        "payload": "{\"text\":\"The fusion of northern European and Mediterranean shipbuilding traditions contributed to the development of ships used in the Age of Discovery.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[],\"contradictory\":[],\"claim_id\":\"ab7ec862a77693792e93e715\",\"verification_status\":\"Unverified\",\"confidence\":\"low\",\"publication_dates\":{},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=0; independent origins=0; exact excerpt and entailment required\",\"source_tiers\":{},\"independent_sources\":0}",
+        "topic_id": "0801d55502825690ac29f604"
+      },
+      {
+        "claim_id": "aafece286c46d9b8047b9124",
+        "payload": "{\"text\":\"A Hero's aeolipile spins when the central water container is heated.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Aeolipile\",\"excerpt\":\"An aeolipile, aeolipyle, or eolipile, also known as a Hero's (or Heron's) engine, is a simple, bladeless radial steam turbine which spins when the central water container is heated.\"}],\"contradictory\":[],\"claim_id\":\"aafece286c46d9b8047b9124\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Aeolipile\":\"2004-07-30\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Aeolipile\":2},\"independent_sources\":1}",
+        "topic_id": "64d3937db07ffbdb91aff656"
+      },
+      {
+        "claim_id": "f223c39f8b0eb7f1f9270e1a",
+        "payload": "{\"text\":\"The rotation is driven by torque produced by steam jets exiting the turbine.\",\"central\":true,\"risk\":\"ordinary\",\"supporting\":[{\"url\":\"https://en.wikipedia.org/wiki/Aeolipile\",\"excerpt\":\"Torque is produced by steam jets exiting the turbine.\"}],\"contradictory\":[],\"claim_id\":\"f223c39f8b0eb7f1f9270e1a\",\"verification_status\":\"Supported\",\"confidence\":\"high\",\"publication_dates\":{\"https://en.wikipedia.org/wiki/Aeolipile\":\"2004-07-30\"},\"policy_explanation\":\"adaptive policy; risk=ordinary; reliable sources=1; independent origins=1; exact excerpt and entailment required\",\"source_tiers\":{\"https://en.wikipedia.org/wiki/Aeolipile\":2},\"independent_sources\":1}",
+        "topic_id": "64d3937db07ffbdb91aff656"
       }
     ]
   },
