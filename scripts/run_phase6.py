@@ -32,6 +32,7 @@ CHECKLIST = [
     "Description accuracy",
     "Overall viewing quality",
 ]
+MEDIA_TRANSFORM = "Media reframed for vertical display with captions and background treatment. Source audio excluded."
 TRANSFORM = "Images reframed for vertical display with motion, text and background treatment."
 
 
@@ -127,7 +128,15 @@ def plate(path, subject, layout, target):
     )
 
 
-def metadata(p, credits, budget=85, concise=False, reviewed_hook=False, story_title=False):
+def metadata(
+    p,
+    credits,
+    budget=85,
+    concise=False,
+    reviewed_hook=False,
+    story_title=False,
+    media_credits=False,
+):
     brief = p["brief"]
     subject = brief["topic"]["primary_subject"]
     category = brief["topic"]["category"]
@@ -187,7 +196,7 @@ def metadata(p, credits, budget=85, concise=False, reviewed_hook=False, story_ti
     tags = [word for word in dict.fromkeys([subject, category]) if 2 <= len(word) <= 75]
     hashtags = ["#" + "".join(re.findall(r"\w+", word)) for word in tags]
     credit_lines = [
-        f"{m['title']} — {m['creator'] or m['provider']}. {m['license_name']}. {m['source_page_url']}"
+        f"{(m['title'] or m['provider']) if media_credits else m['title']} — {m['creator'] or m['provider']}. {m['license_name']}. {m['source_page_url']}"
         + (f" · {m['license_url']}" if m["license_url"] else "")
         for m in credits.values()
     ]
@@ -196,7 +205,10 @@ def metadata(p, credits, budget=85, concise=False, reviewed_hook=False, story_ti
         [
             " ".join(s["text"] for s in p["script"]["segments"][:2]) if concise else p["narration"],
             "Source\n" + "\n".join(sources),
-            "Image credits\n" + "\n".join(credit_lines) + "\n" + TRANSFORM,
+            ("Media credits\n" if media_credits else "Image credits\n")
+            + "\n".join(credit_lines)
+            + "\n"
+            + (MEDIA_TRANSFORM if media_credits else TRANSFORM),
             " ".join(hashtags),
         ]
     )
@@ -342,9 +354,10 @@ def validate(out, video, audio, db):
         != metadata(
             p,
             pkg["credits"],
-            concise=pkg.get("copy_version") in (2, 3, 4),
-            reviewed_hook=pkg.get("copy_version") in (3, 4),
-            story_title=pkg.get("copy_version") == 4,
+            concise=pkg.get("copy_version") in (2, 3, 4, 5),
+            reviewed_hook=pkg.get("copy_version") in (3, 4, 5),
+            story_title=pkg.get("copy_version") in (4, 5),
+            media_credits=pkg.get("copy_version") == 5,
         )
         or sha(out / "short.mp4") != v["sha256"]
     ):
@@ -426,7 +439,9 @@ def build(video, audio, media, out, db, source_run, policy):
             with Image.open(out / c["file"]) as im:
                 sheet.paste(im.resize((180, 320), Image.Resampling.LANCZOS), (180 * i, 0))
         sheet.save(out / "thumbnail-preview.jpg", quality=94)
-        meta = metadata(p, credits, concise=True, reviewed_hook=True, story_title=True)
+        meta = metadata(
+            p, credits, concise=True, reviewed_hook=True, story_title=True, media_credits=True
+        )
         review = editorial(p)
         audio_data = json.loads((audio / "audio_production_package.json").read_text())
         warnings = list(review["warnings"])
@@ -452,7 +467,7 @@ def build(video, audio, media, out, db, source_run, policy):
         )
         package = dict(
             schema_version=1,
-            copy_version=4,
+            copy_version=5,
             topic_id=topic,
             release_id=digest([topic, v["sha256"]]),
             duplicate_key=v["sha256"],
@@ -468,7 +483,7 @@ def build(video, audio, media, out, db, source_run, policy):
             ),
             rights_status="passed",
             credits=credits,
-            transformations=TRANSFORM,
+            transformations=MEDIA_TRANSFORM,
             metadata=meta,
             metadata_digest=digest(meta),
             thumbnails=candidates,
