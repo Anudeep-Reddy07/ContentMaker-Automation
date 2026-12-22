@@ -387,13 +387,30 @@ class Pipeline:
                     self.saved["hybrid_expansion"] = True
                 self.saved["enriched"] = package["verified_claims"]
                 self.checkpoint()
+            if os.getenv("GEMINI_TASKS"):
+                # Only optional enrichment may be pruned. Keep all originally mapped claims.
+                original = json.loads(Path(path).read_text())["verified_claims"]
+                seen = {e["excerpt"] for claim in original for e in claim["supporting"]}
+                kept = original.copy()
+                for c in package["verified_claims"][len(original) :]:
+                    if not any(e["excerpt"] in seen for e in c["supporting"]):
+                        kept.append(c)
+                        seen.update(e["excerpt"] for e in c["supporting"])
+                package["verified_claims"] = kept
             content = brief(package)
             write(self.output / "content_brief.json", content)
             payload = compact(content)
             # Draft from the permitted propositions alone. Only the independent reviewer
             # needs raw evidence, which may contain tempting but unapproved facts.
             creative = dict(
-                payload,
+                subject=payload["subject"],
+                visuals=list(
+                    dict.fromkeys(
+                        (x.get("title") or x.get("media_type") or "")[:75]
+                        for x in payload["media"].values()
+                    )
+                ),
+                scope="No invented events, observations or examples. No counts, even spelled out, unless in claims. Preserve may. For 1-2 claims: exactly 2 or 3 segments total. Write a question, its answer and only a supported implication. Each hook must promise only that answer.",
                 story_goal="Answer a specific question the claims actually resolve. Never ask for an exact duration, quantity or cause unless the answer is supplied. Prefer a concrete discovery and its implication over listing facts.",
                 claims={
                     key: dict(text=c["text"], risk=c["risk"], uncertainty=c["uncertainty"])

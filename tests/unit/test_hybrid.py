@@ -81,3 +81,88 @@ def test_hybrid_isolation_cache_and_accounting(monkeypatch):
                 assert "test-google" not in json.dumps(llm.metrics())
 
     asyncio.run(run())
+
+
+def test_local_visual_slots_keep_temporal_bounds_and_variety():
+    from types import SimpleNamespace
+
+    from storytelling.models import Settings
+    from storytelling.pipeline import plan_context
+
+    shot = dict(
+        media_type="video",
+        title="coastal cliffs",
+        frame_evidence=[{}, {}, {}],
+        subject_status="verified",
+        duration=30,
+    )
+    assets = {
+        "M1": dict(shot, clip_window=[4, 0.5]),
+        "M2": shot,
+        "M3": dict(media_type="image"),
+        "M4": dict(media_type="image"),
+    }
+    draft = SimpleNamespace(
+        segments=[
+            SimpleNamespace(segment_id=f"S{i}", text=text)
+            for i, text in enumerate(
+                ["Where are the cliffs?", "Look more closely.", "A coastal view."], 1
+            )
+        ]
+    )
+    plan = plan_context(draft, assets, Settings())
+    assert plan.scenes[0].media_id == "M2"
+    assert plan.scenes[0].motion == "none"
+    assert {s.media_id for s in plan.scenes} == {"M2", "M3", "M4"}
+
+
+def test_outage_fallback_keeps_usage_and_avoids_google_retry(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "secret-google")
+    monkeypatch.setenv("GROQ_API_KEY", "secret-groq")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+    monkeypatch.setenv("GEMINI_TASKS", "SupportedAngle")
+    monkeypatch.setenv("GEMINI_FALLBACK", "1")
+
+    def handle(request):
+        if request.url.host == "generativelanguage.googleapis.com":
+            if request.method == "GET":
+                return httpx.Response(
+                    200,
+                    json={
+                        "models": [
+                            {
+                                "name": "models/gemini-3.1-flash-lite",
+                                "supportedGenerationMethods": ["generateContent"],
+                            }
+                        ]
+                    },
+                )
+            return httpx.Response(503, json={"error": {"message": "sensitive not for logs"}})
+        if request.method == "GET":
+            return httpx.Response(200, json=dict(data=[dict(id=load().model)]))
+        return httpx.Response(
+            200,
+            json=dict(
+                usage=dict(total_tokens=12),
+                choices=[
+                    dict(
+                        message=dict(
+                            content='{"title":"Topic","angle":"What happens?","claim_ids":["C1"]}'
+                        )
+                    )
+                ],
+            ),
+        )
+
+    async def run():
+        with Database(None) as db:
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+                llm = Groq(client, load(), db)
+                for x in range(2):
+                    await llm.ask("draft", dict(x=x), SupportedAngle)
+                m = llm.metrics()
+                assert m["requests"] == 3 and m["tokens"] == 24
+                assert m["by_provider"]["gemini"]["unknown_reserved"] > 0
+                assert "sensitive" not in json.dumps(m)
+
+    asyncio.run(run())
