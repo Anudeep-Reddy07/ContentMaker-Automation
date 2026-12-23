@@ -209,3 +209,17 @@ def test_recovery_identifies_bibliography_only_not_article_text(tmp_path):
             json.dumps([dict(topic_id="id", sources=[dict(url=evidence["url"], text=text)])])
         )
         assert bibliography_only(package, source) is expected
+
+
+def test_aac_rounded_tail_must_be_silent():
+    import numpy as np
+    import pytest
+
+    from scripts.run_phase5 import narration_correlation
+
+    samples = np.arange(512, dtype=np.int16)
+    assert narration_correlation(np.pad(samples, (0, 2)), samples) > 0.999
+    with pytest.raises(ValueError, match="truncated"):
+        narration_correlation(samples, samples[:-2])
+    with pytest.raises(ValueError, match="truncated"):
+        narration_correlation(np.pad(samples, (0, 49)), samples)

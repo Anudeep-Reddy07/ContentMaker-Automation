@@ -219,6 +219,15 @@ def video_handoff(out, source, db):
     return pkg
 
 
+def narration_correlation(original, decoded):
+    """MP4 edit lists can round the 48 kHz tail to milliseconds. Only lose silence."""
+    overlap = min(len(original), len(decoded))
+    tail = original[overlap:]
+    if not overlap or len(tail) > 48 or (len(tail) and np.max(np.abs(tail.astype(float))) > 32):
+        raise ValueError("truncated encoded narration")
+    return float(np.corrcoef(original[:overlap], decoded[:overlap])[0, 1])
+
+
 def qc(mp4, size, count, audio, wav, reference):
     probe = json.loads(
         subprocess.check_output(
@@ -245,7 +254,7 @@ def qc(mp4, size, count, audio, wav, reference):
     )
     original = readwav(wav)
     decoded = np.frombuffer(raw, dtype="<i2")[: len(original)]
-    corr = float(np.corrcoef(original, decoded)[0, 1])
+    corr = narration_correlation(original, decoded)
     if not corr > 0.97:
         raise ValueError("encoded narration differs from master")
     pixels = subprocess.check_output(
