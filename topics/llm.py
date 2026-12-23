@@ -252,7 +252,8 @@ class Groq:
                             **(
                                 {"reasoning_effort": "low"}
                                 if self.settings.model == "openai/gpt-oss-20b"
-                                and schema.__name__ in {"AssessmentBatch", "VisualPlan"}
+                                and schema.__name__
+                                in {"AssessmentBatch", "VisualPlan", "MeaningReview"}
                                 else {}
                             ),
                         },

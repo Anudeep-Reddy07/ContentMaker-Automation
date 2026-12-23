@@ -13,7 +13,7 @@ from core.config import load_config
 from database.connection import Database
 from scripts.run_phase3 import priority
 from scripts.run_phase6 import rights, validate
-from storytelling.content import bibliography_only
+from storytelling.content import bibliography_only, scope_problem
 from storytelling.models import Draft
 from storytelling.pipeline import split_opening
 from topics.evidence import missing_evidence
@@ -91,6 +91,13 @@ def reopen_defective_draft(root, db):
     references = bibliography_only(
         previous["input_package"], root / "research" / "research_results.json"
     )
+    if scope_problem(
+        previous["brief"]["topic"]["primary_subject"],
+        previous["narration"],
+        previous["brief"]["claims"].values(),
+    ):
+        old["scope_revision"] = True
+        references = True
     if references:
         old["replace_references"] = True
         old.pop("enriched", None)

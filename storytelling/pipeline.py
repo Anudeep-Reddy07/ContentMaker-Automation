@@ -12,7 +12,14 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from storytelling.content import brief, compact, enrich, restore_media
+from storytelling.content import (
+    brief,
+    compact,
+    enrich,
+    restore_media,
+    scope_problem,
+    stronger_than_evidence,
+)
 from storytelling.integrity import (
     POLICY,
     MeaningReview,
@@ -425,6 +432,12 @@ class Pipeline:
             ):
                 package["verified_claims"] = self.saved.pop("enriched")
                 self.saved["hybrid_expansion"] = True
+            if any(
+                stronger_than_evidence(c)
+                for c in self.saved.get("revised_evidence", {}).get("verified_claims", [])
+            ):
+                self.saved["replace_references"] = True
+                self.saved.pop("revised_evidence")
             if self.saved.get("replace_references"):
                 from copy import deepcopy
 
@@ -509,6 +522,14 @@ class Pipeline:
                     for key, c in payload["claims"].items()
                 },
             )
+            if self.saved.get("revised_evidence"):
+                creative["scope"] += (
+                    " Use only the explicit facts. No claims of invulnerability, uniqueness or survival unless stated. Do not imply general attributes are specific to the named subject. Preserve uncertainty. Use everyday words."
+                )
+                if self.saved.get("scope_revision"):
+                    creative["scope"] += (
+                        " Ask about the general phenomenon. Keep named examples separate. Make generalizations explicitly general."
+                    )
             previous_draft = self.saved.get("draft")
             draft = await self.call("draft", DRAFT_PROMPT, creative, Draft)
             failures = set()
@@ -528,6 +549,12 @@ class Pipeline:
                     bind_opening(draft, content["claims"])
                     draft = canonical_punctuation(draft)
                     check_draft(draft, content)
+                    for statement in [draft.title, draft.angle, *(s.text for s in draft.segments)]:
+                        if scope_problem(payload["subject"], statement, content["claims"].values()):
+                            raise PackageError(
+                                "Scope error: keep general properties separate from the named example"
+                            )
+
                     if any(
                         repeated_proposition(a, b)
                         for a, b in zip(draft.segments[:-1], draft.segments[1:], strict=True)

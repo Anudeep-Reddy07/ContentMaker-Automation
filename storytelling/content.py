@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import shutil
 
 from PIL import Image
@@ -62,6 +63,41 @@ def compact(content):
     )
 
 
+def scope_problem(subject, text, claims):
+    """Do not transfer a qualified characteristic to a named subject by proximity."""
+    name = subject.casefold()
+    if not re.search(rf"\b{re.escape(name)}s?\b", text.casefold()):
+        return False
+    for claim in claims:
+        for e in claim["supporting"]:
+            passage = e["excerpt"].casefold()
+            if name in passage or not re.search(
+                r"\b(often|sometimes|typically|usually|may|can)\b", passage
+            ):
+                continue
+            terms = re.findall(r"\b[a-z]+[-‑][a-z]+\b", passage)
+            if any(
+                t in text.casefold()
+                and not any(
+                    name in c["excerpt"].casefold() and t in c["excerpt"].casefold()
+                    for item in claims
+                    for c in item["supporting"]
+                )
+                for t in terms
+            ):
+                return True
+    return False
+
+
+def stronger_than_evidence(claim):
+    evidence = " ".join(e["excerpt"] for e in claim["supporting"]).lower()
+    return bool(
+        re.search(r"\bresistan(?:t|ce)\b", evidence)
+        and re.search(r"\b(prevents?|unbreakable|immune)\b", claim["text"].lower())
+        and not re.search(r"\b(prevents?|unbreakable|immune)\b", evidence)
+    )
+
+
 def bibliography_only(package, path):
     """A paper title listed in a bibliography is not the underlying paper."""
     if not path.is_file():
@@ -108,7 +144,7 @@ async def enrich(package, research_path, llm):
     blocks = evidence_blocks(documents)
     draft = materialize(
         await llm.ask(
-            "Answer the missing step in the proposed story: what contrast, mechanism or consequence resolves its question? Extract up to three distinct, concrete pieces of the story: the object or setting, the observation, and the implication. Each must stand on ONE exact excerpt, including names. Prefer background and observable details over speculative findings. Do not combine separate results or restate approved claims. Never extend general findings to a named species. Prefer ordinary mechanisms over unnecessary dates, measurements or records. Classify risk honestly. Use only supplied evidence IDs. No unsupported explanation. Preserve qualifications.",
+            "Respect the exact scope: the surface is not the whole object, resistance does not imply prevention, and a general behavior must not be attributed to a named species. Answer the missing step in the proposed story: what contrast, mechanism or consequence resolves its question? Extract up to three distinct, concrete pieces of the story: the object or setting, the observation, and the implication. Each must stand on ONE exact excerpt, including names. Prefer background and observable details over speculative findings. Do not combine separate results or restate approved claims. Never extend general findings to a named species. Prefer ordinary mechanisms over unnecessary dates, measurements or records. Classify risk honestly. Use only supplied evidence IDs. No unsupported explanation. Preserve qualifications.",
             dict(
                 question=topic.narrative_angle,
                 approved=[c["text"] for c in package["verified_claims"]],
@@ -142,7 +178,9 @@ async def enrich(package, research_path, llm):
     added = [
         c.model_dump()
         for c in claims
-        if c.verification_status == "Supported" and c.claim_id not in existing
+        if c.verification_status == "Supported"
+        and c.claim_id not in existing
+        and not stronger_than_evidence(c.model_dump())
     ]
     if not package["verified_claims"] and added:
         central = [c for c in added if c["central"]] or added[:1]

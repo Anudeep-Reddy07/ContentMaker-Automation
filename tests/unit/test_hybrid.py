@@ -223,3 +223,14 @@ def test_aac_rounded_tail_must_be_silent():
         narration_correlation(samples, samples[:-2])
     with pytest.raises(ValueError, match="truncated"):
         narration_correlation(np.pad(samples, (0, 49)), samples)
+
+
+def test_general_feature_and_partial_resistance():
+    from storytelling.content import scope_problem, stronger_than_evidence
+
+    claims = [dict(supporting=[dict(excerpt="Some plants often use wind-borne seeds.")])]
+    assert scope_problem("birch", "Does a birch use wind-borne seeds?", claims)
+    assert not scope_problem("birch", "Some plants use wind-borne seeds.", claims)
+    material = dict(supporting=[dict(excerpt="The surface is highly resistant to damage.")])
+    assert stronger_than_evidence(dict(material, text="It prevents damage."))
+    assert not stronger_than_evidence(dict(material, text="The surface resists damage."))
