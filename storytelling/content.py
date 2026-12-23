@@ -13,7 +13,7 @@ from media.validator import sniff_mime
 from topics.config import load
 from topics.evidence import EvidenceDraft, evidence_blocks, explicit_causal_support, materialize
 from topics.links import excerpt_window
-from topics.models import EvidenceReview, Source, Topic
+from topics.models import ClaimDraft, EvidenceReview, ResearchDraft, Source, Topic
 from topics.package import PackageError, validate_package
 from topics.research import Retriever, verify
 
@@ -121,6 +121,74 @@ def bibliography_only(package, path):
         c["supporting"] and all(reference(e) for e in c["supporting"])
         for c in package["verified_claims"]
     )
+
+
+async def literal_repair(package, current, path, llm):
+    """Repair an over-interpreted paraphrase from its original article sentences."""
+    records = json.loads(path.read_text())
+    sources = {
+        s["url"]: Source.model_validate(s)
+        for r in records
+        if r["topic_id"] == package["topic"]["topic_id"]
+        for s in r["sources"]
+        if s.get("credible")
+    }
+    claims = []
+    anchors = current + package["verified_claims"]
+    for c in anchors:
+        if c["risk"] != "ordinary" or c.get("contradictory"):
+            continue
+        for e in c["supporting"]:
+            source = sources.get(e["url"])
+            if not source:
+                continue
+            sentences = list(
+                evidence_blocks(
+                    [dict(url=source.url, text=excerpt_window(source.text, None, len(source.text)))]
+                ).values()
+            )
+            for i, item in enumerate(sentences):
+                if item.excerpt != e["excerpt"]:
+                    continue
+                candidates = [item]
+                if i and re.match(
+                    r"(?i)(?:when |if )?(?:these|those|they|it|this)\b", item.excerpt
+                ):
+                    candidates.insert(0, sentences[i - 1])
+                for passage in candidates:
+                    text = re.sub(r"\[\d+\]", "", passage.excerpt).strip()
+                    if (
+                        len(text) <= 300
+                        and not text.startswith(("-", "↑"))
+                        and not any(x.text == text for x in claims)
+                    ):
+                        claims.append(
+                            ClaimDraft(
+                                text=text, central=True, risk="ordinary", supporting=[passage]
+                            )
+                        )
+                break
+    if not claims:
+        raise PackageError("No matching archived sentences")
+    draft = ResearchDraft(claims=claims[:4])
+    pairs = [
+        dict(id=f"{i}:s:0", claim=c.text, excerpt=c.supporting[0].excerpt)
+        for i, c in enumerate(draft.claims)
+    ]
+    review = await llm.ask(
+        "Check direct entailment. Return supported_pairs and contradicted_pairs by exact ID. Reject titles, fragments and unsupported inferences.",
+        dict(pairs=pairs),
+        EvidenceReview,
+    )
+    verified = verify(draft, list(sources.values()), review, "adaptive")
+    accepted = [
+        c.model_dump()
+        for c in verified
+        if c.verification_status == "Supported" and explicit_causal_support(c)
+    ]
+    if not accepted:
+        raise PackageError("No verified article sentences")
+    return dict(verified_claims=accepted, narrative_angle=accepted[0]["text"])
 
 
 async def enrich(package, research_path, llm):

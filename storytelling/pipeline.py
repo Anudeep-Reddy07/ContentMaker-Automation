@@ -16,6 +16,7 @@ from storytelling.content import (
     brief,
     compact,
     enrich,
+    literal_repair,
     restore_media,
     scope_problem,
     stronger_than_evidence,
@@ -456,6 +457,19 @@ class Pipeline:
                 self.saved["replace_references"] = False
                 write(self.output / "replacement_claims.json", result)
                 self.checkpoint()
+            if "revised_evidence" in self.saved and not self.saved.get("literal_repair"):
+                revised = self.saved["revised_evidence"]["verified_claims"]
+                unsupported_modifier = any(
+                    t not in " ".join(e["excerpt"].lower() for e in c["supporting"])
+                    for c in revised
+                    for t in re.findall(r"\b[a-z]{3,}-[a-z]{3,}\b", c["text"].lower())
+                )
+                if unsupported_modifier or (self.saved.get("scope_revision") and len(revised) < 2):
+                    self.saved["revised_evidence"] = await literal_repair(
+                        package, revised, root / "research_results.json", self.llm
+                    )
+                    self.saved["literal_repair"] = True
+                    self.checkpoint()
             if "revised_evidence" in self.saved:
                 package.update(self.saved["revised_evidence"])
                 package["accepted_media"] = [
@@ -492,7 +506,7 @@ class Pipeline:
                     self.saved["hybrid_expansion"] = True
                 self.saved["enriched"] = package["verified_claims"]
                 self.checkpoint()
-            if os.getenv("GEMINI_TASKS"):
+            if os.getenv("GEMINI_TASKS") and "revised_evidence" not in self.saved:
                 # Only optional enrichment may be pruned. Keep all originally mapped claims.
                 original = json.loads(Path(path).read_text())["verified_claims"]
                 seen = {e["excerpt"] for claim in original for e in claim["supporting"]}
@@ -531,7 +545,14 @@ class Pipeline:
                         " Ask about the general phenomenon. Keep named examples separate. Make generalizations explicitly general."
                     )
             previous_draft = self.saved.get("draft")
-            draft = await self.call("draft", DRAFT_PROMPT, creative, Draft)
+            instruction = DRAFT_PROMPT
+            if self.saved.get("literal_repair"):
+                creative = dict(
+                    subject=payload["subject"],
+                    claims={k: c["text"] for k, c in payload["claims"].items()},
+                )
+                instruction = """Write three distinct short hooks H1-H3 (up to seven words), then 3-5 short spoken segments S1-S5. S1 is the selected question alone. Answer using ONLY the claims, one sentence per scene, map all premises to C IDs. Paraphrase naturally. Preserve scope and uncertainty. No extra details, absolutes, numbers, outcomes or repetition. Use a simple factual title. Use the subject only as context. Never imply a general property applies to an individual species. Aim for a vivid payoff."""
+            draft = await self.call("draft", instruction, creative, Draft)
             failures = set()
             for key, value in list(self.saved.items()):
                 if key.startswith("review_") and isinstance(value, dict):
@@ -607,15 +628,26 @@ class Pipeline:
                             for v in visuals.scenes
                         ]
                     )
+                    review_input = dict(
+                        assertions=review_assertions,
+                        claims=payload["claims"],
+                        media_policy=payload["media_policy"],
+                    )
+                    review_prompt = REVIEW_PROMPT
+                    if self.saved.get("literal_repair"):
+                        review_prompt = """Independently audit every ID including C claims against excerpts, questions against implied premises, and narration as a whole. Supported means no unsupported implication. Neutral directions and nonfactual language pass. Reject changed populations, quantities, uncertainty, causal or comparative strength (similar is not identical). Give verdict, short reason, qualifier change and possible fix. Score hook, continuity, retention, naturalness, visual, payoff, originality from 0 to 1."""
+                        review_input = dict(
+                            subject=payload["subject"],
+                            assertions={
+                                x["id"]: [x["text"], x["claim_ids"]] for x in review_assertions
+                            },
+                            evidence={
+                                k: [e["excerpt"] for e in v["evidence"]]
+                                for k, v in payload["claims"].items()
+                            },
+                        )
                     review = await self.call(
-                        f"review_{revision}",
-                        REVIEW_PROMPT,
-                        dict(
-                            assertions=review_assertions,
-                            claims=payload["claims"],
-                            media_policy=payload["media_policy"],
-                        ),
-                        MeaningReview,
+                        f"review_{revision}", review_prompt, review_input, MeaningReview
                     )
                     if select_supported_hook(draft, review):
                         self.metrics["hook_reselections"] = (
