@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from topics.links import article_body
 from topics.llm import Deferred
 from topics.models import Citation, ClaimDraft, Model, ResearchDraft
 
@@ -26,7 +27,7 @@ class EvidenceDraft(Model):
 def evidence_blocks(documents):
     blocks = {}
     for doc in documents:
-        for part in re.split(r"(?<=[.!?])\s+|(?<=\])\s+(?=[A-Z])|\n+", doc["text"]):
+        for part in re.split(r"(?<=[.!?])\s+|(?<=\])\s+(?=[A-Z])|\n+", article_body(doc["text"])):
             if 30 <= len(part) <= 1200:
                 blocks[f"E{len(blocks) + 1}"] = Citation(url=doc["url"], excerpt=part)
     return blocks

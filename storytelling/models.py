@@ -73,7 +73,9 @@ class Visual(Model):
     segment_id: str
     media_id: str
     purpose: str = Field(max_length=200)
-    framing: Literal["contain", "fit_background", "subject_crop", "split_screen", "vertical"]
+    framing: Literal[
+        "contain", "fit_background", "subject_crop", "split_screen", "vertical", "cover"
+    ]
     motion: Literal["none", "push_in", "pull_out", "pan_horizontal", "pan_vertical"]
     transition: Literal["cut", "crossfade"]
     emphasis_words: list[str] = Field(default_factory=list, max_length=4)
@@ -108,8 +110,8 @@ WEIGHTS = dict(
 
 class Motion(Model):
     preset: Literal["none", "push_in", "pull_out", "pan_horizontal", "pan_vertical"]
-    max_scale: float = Field(ge=1, le=1.1)
-    pan_fraction: float = Field(ge=0, le=0.05)
+    max_scale: float = Field(ge=1, le=1.22)
+    pan_fraction: float = Field(ge=0, le=0.18)
     scope: str
 
 
@@ -132,7 +134,7 @@ class Scene(Model):
     media_type: Literal["image", "video"]
     purpose: str
     depiction: Literal["contextual"]
-    framing: Literal["contain", "fit_background"]
+    framing: Literal["contain", "fit_background", "cover"]
     motion: Motion
     transition: Transition
     attribution: str = Field(min_length=1)

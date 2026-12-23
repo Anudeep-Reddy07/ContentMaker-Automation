@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from topics import gemini
 
 
-def response_format(model, schema):
+def response_format(model, schema, *, assertion_ids=()):
     """Use constrained decoding only for closed, fully required object schemas."""
     spec = schema.model_json_schema()
 
@@ -29,6 +29,15 @@ def response_format(model, schema):
                 "type": "object",
                 "properties": {k: {"type": "number"} for k in WEIGHTS},
             }
+            if assertion_ids:
+                # Strict decoding can require every submitted ID exactly once. The
+                # model still supplies the verdict and rationale for each decision.
+                item = props["decisions"]["items"]
+                spec["$defs"]["MeaningDecision"]["properties"].pop("assertion_id")
+                props["decisions"] = {
+                    "type": "object",
+                    "properties": {key: item for key in assertion_ids},
+                }
 
         def close(node):
             if isinstance(node, list):
@@ -134,7 +143,16 @@ class Groq:
 
     async def _ask(self, instruction, payload, schema, google):
         model = self.settings.model
-        fmt = response_format(model, schema)
+        assertion_ids = ()
+        if schema.__name__ == "MeaningReview" and isinstance(payload, dict):
+            rows = payload.get("assertions", [])
+            assertion_ids = tuple(x["id"] for x in rows)
+            if len(assertion_ids) != len(set(assertion_ids)) or any(
+                not re.fullmatch(r"title|angle|(?:H|S|C|VS)[1-9][0-9]*", key)
+                for key in assertion_ids
+            ):
+                raise Deferred("invalid review IDs", "schema")
+        fmt = response_format(model, schema, assertion_ids=assertion_ids)
         if google:
             if not self.gemini_model:
                 try:
@@ -197,8 +215,6 @@ class Groq:
         )
         if schema.__name__ == "PhraseRepairs":
             cap = min(cap, 768)
-        if schema.__name__ == "MeaningReview" and "verbatim source sentences" in instruction:
-            cap = min(cap, 1600)
         feedback = ""
         last = None
         repaired = False
@@ -353,6 +369,20 @@ class Groq:
                     feedback = "\nReturn valid JSON without markdown."
                     raise Deferred("completion is not valid JSON", "json") from exc
                 try:
+                    if (
+                        assertion_ids
+                        and fmt["type"] == "json_schema"
+                        and isinstance(parsed, dict)
+                        and isinstance(parsed.get("decisions"), dict)
+                    ):
+                        mapping = parsed["decisions"]
+                        if set(mapping) != set(assertion_ids) or any(
+                            not isinstance(d, dict) or "assertion_id" in d for d in mapping.values()
+                        ):
+                            raise Deferred("incorrect review coverage", "schema")
+                        parsed["decisions"] = [
+                            dict(assertion_id=k, **mapping[k]) for k in assertion_ids
+                        ]
                     result = schema.model_validate(parsed)
                 except ValidationError as exc:
                     details = [

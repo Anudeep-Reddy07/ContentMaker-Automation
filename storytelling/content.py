@@ -12,7 +12,7 @@ from media.downloader import SafeDownloader
 from media.validator import sniff_mime
 from topics.config import load
 from topics.evidence import EvidenceDraft, evidence_blocks, explicit_causal_support, materialize
-from topics.links import excerpt_window
+from topics.links import article_body, excerpt_window
 from topics.models import ClaimDraft, EvidenceReview, ResearchDraft, Source, Topic
 from topics.package import PackageError, validate_package
 from topics.research import Retriever, verify
@@ -111,16 +111,44 @@ def bibliography_only(package, path):
         if s.get("text")
     }
 
-    def reference(e):
-        lines = [
-            line.strip() for line in texts.get(e["url"], "").splitlines() if e["excerpt"] in line
-        ]
-        return bool(lines) and all(line.startswith(("- ↑", "- ^", "↑ ")) for line in lines)
-
     return any(
-        c["supporting"] and all(reference(e) for e in c["supporting"])
+        e["excerpt"] in texts.get(e["url"], "")
+        and e["excerpt"] not in article_body(texts[e["url"]])
         for c in package["verified_claims"]
+        for e in c["supporting"]
     )
+
+
+def source_context(package, path):
+    """Identify a source's population without inferring that all its readers share a trait."""
+    documents = {}
+    if path.is_file():
+        documents = {
+            s["url"]: article_body(s["text"])
+            for r in json.loads(path.read_text())
+            if r["topic_id"] == package["topic"]["topic_id"]
+            for s in r["sources"]
+            if s.get("text") and s.get("credible")
+        }
+    titles = {s["url"]: s["title"] for s in package["sources"]}
+    context = {}
+    for i, claim in enumerate(package["verified_claims"], 1):
+        sources = []
+        for citation in claim["supporting"]:
+            url = citation["url"]
+            document = documents.get(url, "")
+            if document and citation["excerpt"] not in document:
+                raise PackageError("approved excerpt absent from archived article body")
+            entry = {"url": url, "title": titles[url]}
+            # Keep only the first actual alias, never the remainder of the introduction.
+            alias = re.match(
+                r"^[^,\n]{3,80}, (?:commonly |also )?known as [^,.\n]{3,80}(?=,|\.)", document, re.I
+            )
+            if alias and alias[0].casefold().startswith(titles[url].casefold() + ","):
+                entry["identity_excerpt"] = alias[0]
+            sources.append(entry)
+        context[f"C{i}"] = sources
+    return context
 
 
 async def literal_repair(package, current, path, llm):
@@ -191,10 +219,11 @@ async def literal_repair(package, current, path, llm):
     return dict(verified_claims=accepted, narrative_angle=accepted[0]["text"])
 
 
-async def enrich(package, research_path, llm):
+async def enrich(package, research_path, llm, *, expand=False):
     """One extraction and one independent verification, using existing documents only."""
     if (
-        len({e["excerpt"] for c in package["verified_claims"] for e in c["supporting"]}) >= 3
+        not expand
+        and len({e["excerpt"] for c in package["verified_claims"] for e in c["supporting"]}) >= 3
         and len(package["verified_claims"]) >= 3
     ) or not research_path.exists():
         return package, dict(
@@ -206,13 +235,32 @@ async def enrich(package, research_path, llm):
     if not sources:
         return package, dict(attempted=False, reason="no reliable archived documents")
     topic = Topic.model_validate(package["topic"])
-    documents = [
-        dict(url=s.url, text=excerpt_window(s.text, topic, limit=3500)) for s in sources[:2]
-    ]
+    documents = []
+    for s in sources[:2]:
+        text = excerpt_window(s.text, topic, limit=3500)
+        if expand:
+            # An anaphoric quote such as "the contrast suggests" needs the preceding
+            # observations. Include them as candidates, never as preapproved facts.
+            body = article_body(s.text)
+            offsets = [
+                body.find(e["excerpt"])
+                for c in package["verified_claims"]
+                for e in c["supporting"]
+                if e["url"] == s.url and e["excerpt"] in body
+            ]
+            if offsets:
+                offset = min(offsets)
+                start = max(0, offset - 2800)
+                if start:
+                    start = body.rfind("\n", 0, start) + 1
+                text = body[start : offset + 700][:4000]
+        documents.append(dict(url=s.url, text=text))
     blocks = evidence_blocks(documents)
+    if not blocks:
+        return package, dict(attempted=False, reason="no eligible article passages")
     draft = materialize(
         await llm.ask(
-            "Respect the exact scope: the surface is not the whole object, resistance does not imply prevention, and a general behavior must not be attributed to a named species. Answer the missing step in the proposed story: what contrast, mechanism or consequence resolves its question? Extract up to three distinct, concrete pieces of the story: the object or setting, the observation, and the implication. Each must stand on ONE exact excerpt, including names. Prefer background and observable details over speculative findings. Do not combine separate results or restate approved claims. Never extend general findings to a named species. Prefer ordinary mechanisms over unnecessary dates, measurements or records. Classify risk honestly. Use only supplied evidence IDs. No unsupported explanation. Preserve qualifications.",
+            "Find the missing clues for a short spoken story. Extract up to three independent, concrete observations, especially contrasting outcomes or a surprising discovery that explains the approved finding. Prefer the setting and observations behind a contrast over restating the conclusion. Each new claim must follow from ONE excerpt alone including names. Preserve may, scope, material properties and species. Resistance is not prevention. Do not extend general findings to an example. No bibliographic entries, invented details, unnecessary dates, measurements or records. Classify risk honestly. Use only E-number evidence IDs.",
             dict(
                 question=topic.narrative_angle,
                 approved=[c["text"] for c in package["verified_claims"]],

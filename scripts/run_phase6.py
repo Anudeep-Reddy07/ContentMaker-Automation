@@ -12,14 +12,16 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageStat
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps, ImageStat
 
 from core.config import load_config
 from core.review import POLICY
 from database.connection import Database
 from media.licensing import classify_license
+from scripts.captions import bold_face
 from scripts.run_phase4 import sha, write
 from scripts.run_phase5 import media_path, video_handoff
+from scripts.shots import named_sources, still_focus
 from storytelling.integrity import digest
 
 CHECKLIST = [
@@ -76,6 +78,7 @@ def rights(m):
 
 def typeface(size):
     for name in [
+        bold_face(),
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "DejaVuSans-Bold.ttf",
         "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
@@ -92,40 +95,89 @@ def plate(path, subject, layout, target):
         im = ImageOps.exif_transpose(source).convert("RGB")
     if min(im.size) < 180:
         raise ValueError("image too small for a thumbnail")
-    bg = ["#0a141e", "#11191c", "#121329"][layout]
-    accent = ["#8ef1df", "#ffcf87", "#c8baff"][layout]
-    canvas = Image.new("RGB", (1080, 1920), bg)
+    focus = still_focus(im)
+    width, height = 1080, 1920
+    canvas = ImageOps.fit(im, (width, height), method=Image.Resampling.LANCZOS, centering=focus)
+    canvas = ImageEnhance.Contrast(canvas).enhance(1.07)
+    canvas = ImageEnhance.Color(canvas).enhance(1.1)
+    # The source still is never letterboxed. Fade only behind the headline.
+    thumb = canvas.convert("L").resize((180, 320), Image.Resampling.LANCZOS)
+    detail = ImageStat.Stat(thumb.crop((12, 60, 168, 242))).stddev[0]
+    light = ImageStat.Stat(thumb).mean[0]
+    top = layout == 1 if 0.34 <= focus[1] <= 0.66 else focus[1] > 0.66
+    gradient = Image.new("L", (1, height))
+    gradient.putdata(
+        [
+            round(208 * max(0, 1 - abs(y / height - (0.15 if top else 0.78)) / 0.38) ** 1.5)
+            for y in range(height)
+        ]
+    )
+    canvas = Image.composite(
+        Image.new("RGB", canvas.size, "#050f21"), canvas, gradient.resize(canvas.size)
+    )
     draw = ImageDraw.Draw(canvas)
-    # Keep all source pixels within the photograph, including original labels.
-    fit = ImageOps.contain(im, [(1000, 1120), (940, 1040), (970, 1170)][layout])
-    cy = [760, 1090, 780][layout]
-    canvas.paste(fit, ((1080 - fit.width) // 2, cy - fit.height // 2))
-    lines = []
-    for pt in range(132, 51, -2):
+    tokens = subject.upper().split()
+    for pt in range(162, 55, -2):
         face = typeface(pt)
-        lines = [""]
-        for token in subject.split():
-            phrase = (lines[-1] + " " + token).strip()
-            if lines[-1] and face.getlength(phrase) > 900:
-                lines.append(token)
-            else:
-                lines[-1] = phrase
-        if len(lines) <= 2 and all(face.getlength(s) <= 900 for s in lines):
+        splits = []
+        for k in range(1, len(tokens) + 1):
+            lines = [" ".join(tokens[:k])]
+            if k < len(tokens):
+                lines.append(" ".join(tokens[k:]))
+            widths = [face.getlength(line) for line in lines]
+            if max(widths) <= 912:
+                splits.append((abs(widths[0] - widths[-1]), lines))
+        if splits:
+            lines = min(splits)[1]
             break
     else:
         raise ValueError("thumbnail label does not fit safe area")
-    top = [1410, 235, 1440][layout]
-    draw.rectangle((90, top - 48, 230, top - 39), fill=accent)
+    y = round(height * (0.17 if top else 0.76) - (len(lines) - 1) * pt * 0.51)
+    accent = ("#ffe155", "#b0ffdc", "#ffdf54")[layout]
     for i, line in enumerate(lines):
-        draw.text((85, top + i * pt), line, font=face, fill="white", anchor="lt")
+        x = width // 2 if layout != 2 else 87
+        anchor = "mm" if layout != 2 else "lm"
+        draw.text(
+            (x + 3, y + 9),
+            line,
+            font=face,
+            anchor=anchor,
+            fill="#050c13",
+            stroke_width=5,
+            stroke_fill="#050c13",
+        )
+        draw.text(
+            (x, y),
+            line,
+            font=face,
+            anchor=anchor,
+            fill=accent if i == len(lines) - 1 else "white",
+            stroke_width=4,
+            stroke_fill="#08121a",
+        )
+        y += round(pt * 1.04)
     canvas.save(target, quality=94, subsampling=0)
     return round(
-        min(1, fit.width / 1000) * 0.35
-        + min(1, fit.height / 1000) * 0.25
-        + min(1, ImageStat.Stat(fit.convert("L")).stddev[0] / 55) * 0.25
-        + pt / 132 * 0.15,
+        0.32 * min(1, detail / 62)
+        + 0.20 * (1 - abs(light - 134) / 145)
+        + 0.23 * min(1, im.width / 1080, im.height / 1920)
+        + 0.25 * pt / 162,
         3,
     )
+
+
+def cover_labels(p, meta):
+    subject = p["brief"]["topic"]["primary_subject"]
+    hook = p["script"]["segments"][0]["text"]
+    # Keep entire approved titles / complete standalone questions. Never crop away a qualifier.
+    options = [meta["title"], subject]
+    if hook.endswith("?") and not re.search(
+        r"\b(it|they|those|these|this|that|here|them)\b", hook, re.I
+    ):
+        options.append(hook)
+    return list(dict.fromkeys(t for t in options if 2 <= len(t.split()) <= 6 and len(t) <= 37)) or [
+        subject
+    ]
 
 
 def metadata(
@@ -136,6 +188,7 @@ def metadata(
     reviewed_hook=False,
     story_title=False,
     media_credits=False,
+    soundtrack=None,
 ):
     brief = p["brief"]
     subject = brief["topic"]["primary_subject"]
@@ -208,7 +261,14 @@ def metadata(
             ("Media credits\n" if media_credits else "Image credits\n")
             + "\n".join(credit_lines)
             + "\n"
-            + (MEDIA_TRANSFORM if media_credits else TRANSFORM),
+            + (
+                "Visuals cropped for vertical display, animated and captioned. Source audio excluded."
+                if soundtrack
+                else MEDIA_TRANSFORM
+                if media_credits
+                else TRANSFORM
+            )
+            + ("\n" + soundtrack["credit"] if soundtrack else ""),
             " ".join(hashtags),
         ]
     )
@@ -354,10 +414,11 @@ def validate(out, video, audio, db):
         != metadata(
             p,
             pkg["credits"],
-            concise=pkg.get("copy_version") in (2, 3, 4, 5),
-            reviewed_hook=pkg.get("copy_version") in (3, 4, 5),
-            story_title=pkg.get("copy_version") in (4, 5),
-            media_credits=pkg.get("copy_version") == 5,
+            concise=pkg.get("copy_version") in (2, 3, 4, 5, 6),
+            reviewed_hook=pkg.get("copy_version") in (3, 4, 5, 6),
+            story_title=pkg.get("copy_version") in (4, 5, 6),
+            media_credits=pkg.get("copy_version") in (5, 6),
+            soundtrack=v.get("music"),
         )
         or sha(out / "short.mp4") != v["sha256"]
     ):
@@ -374,7 +435,7 @@ def build(video, audio, media, out, db, source_run, policy):
     topic = v["topic_id"]
     exclude_published(db, topic, v["sha256"])
     try:
-        used = list(dict.fromkeys(s["media_id"] for s in v["scene_plan"]))
+        used = list(dict.fromkeys(s["media_id"] for s in v.get("selections") or v["scene_plan"]))
         subject = p["brief"]["topic"]["primary_subject"]
         credits = {}
         candidates = []
@@ -416,19 +477,55 @@ def build(video, audio, media, out, db, source_run, policy):
                     timeout=30,
                 )
                 images.append((mid, still))
+                times[mid] += m.get("analysis_window_start_s") or 0
         if not images:
             raise ValueError("no eligible thumbnail photograph; review required")
+        meta = metadata(
+            p,
+            credits,
+            concise=True,
+            reviewed_hook=True,
+            story_title=True,
+            media_credits=True,
+            soundtrack=v.get("music"),
+        )
+        labels = cover_labels(p, meta)
+
+        # Evaluate actual source image contrast, detail and subject fit before allocating designs.
+        def rank_image(item):
+            key, filename = item
+            asset = p["brief"]["media"][key]
+            with Image.open(filename) as pic:
+                pic.thumbnail((200, 200))
+                detail = min(1, ImageStat.Stat(pic.convert("L")).stddev[0] / 58.0)
+            return (
+                detail * 0.4 + asset["final_score"] * 0.4 + 0.2 * min(1.0, asset["height"] / 1920)
+            )
+
+        explicit = named_sources(p["brief"]["topic"], p["brief"]["media"])
+        images = [entry for entry in images if entry[0] in explicit] or images
+        images.sort(key=rank_image, reverse=True)
         for layout in range(3):
             mid, path = images[layout % len(images)]
             file = f"thumbnail-{layout + 1}.jpg"
-            score = plate(path, subject, layout, out / file)
+            label = labels[layout % len(labels)]
+            try:
+                score = plate(path, label, layout, out / file)
+            except ValueError as exc:
+                if "safe area" not in str(exc) or subject == label:
+                    raise
+                label = subject
+                score = plate(path, label, layout, out / file)
+            score = 0.8 * score + 0.2 * p["brief"]["media"][mid]["final_score"]
+            if label.endswith("?"):
+                score += 0.035
             candidates.append(
                 dict(
                     file=file,
                     media_id=mid,
-                    label=subject,
+                    label=label,
                     source_seconds=times.get(mid),
-                    layout=["portrait", "heading above photograph", "color field"][layout],
+                    layout=["cover", "upper cover", "left cover"][layout],
                     score=score,
                     sha256=sha(out / file),
                 )
@@ -439,9 +536,12 @@ def build(video, audio, media, out, db, source_run, policy):
             with Image.open(out / c["file"]) as im:
                 sheet.paste(im.resize((180, 320), Image.Resampling.LANCZOS), (180 * i, 0))
         sheet.save(out / "thumbnail-preview.jpg", quality=94)
-        meta = metadata(
-            p, credits, concise=True, reviewed_hook=True, story_title=True, media_credits=True
-        )
+        with Image.open(dict(images)[chosen["media_id"]]) as raw:
+            clean = ImageOps.exif_transpose(raw).convert("RGB")
+            ImageOps.fit(clean, (1080, 1920), centering=still_focus(clean)).save(
+                out / "clean_frame.jpg", quality=95
+            )
+
         review = editorial(p)
         audio_data = json.loads((audio / "audio_production_package.json").read_text())
         warnings = list(review["warnings"])
@@ -449,7 +549,8 @@ def build(video, audio, media, out, db, source_run, policy):
             warnings.append("Review labeled environmental footage for possible misidentification")
         if len(used) < POLICY.preferred_assets:
             warnings.append("Limited distinct visuals")
-        if not any(s["media_type"] == "video" for s in v["scene_plan"]):
+        warnings.extend(v["quality"].get("edit", {}).get("warnings", []))
+        if not any(p["brief"]["media"][mid]["media_type"] == "video" for mid in used):
             warnings.append("Still imagery only")
         if not POLICY.preferred_seconds[0] <= audio_data["duration"] <= POLICY.preferred_seconds[1]:
             warnings.append("Outside preferred duration; review completeness")
@@ -467,7 +568,8 @@ def build(video, audio, media, out, db, source_run, policy):
         )
         package = dict(
             schema_version=1,
-            copy_version=5,
+            copy_version=6,
+            music=v.get("music"),
             topic_id=topic,
             release_id=digest([topic, v["sha256"]]),
             duplicate_key=v["sha256"],
@@ -483,7 +585,7 @@ def build(video, audio, media, out, db, source_run, policy):
             ),
             rights_status="passed",
             credits=credits,
-            transformations=MEDIA_TRANSFORM,
+            transformations=v.get("credit_note", MEDIA_TRANSFORM),
             metadata=meta,
             metadata_digest=digest(meta),
             thumbnails=candidates,

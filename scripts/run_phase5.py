@@ -8,19 +8,23 @@ import os
 import resource
 import subprocess
 import time
-from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageOps
 
 from core.config import load_config
 from database.connection import Database
+from media.licensing import classify_license
+from scripts.av_review import inspect_frames, sample_indexes
+from scripts.captions import ACCENT, bold_face, caption
 from scripts.run_phase4 import handoff, readwav, sha, write
+from scripts.shots import cover, plan
+from scripts.soundtrack import inspect_mix, mix
 from storytelling.integrity import digest
 
 FPS = 30
-VERSION = 1
+VERSION = 2
 
 
 def frame(seconds):
@@ -43,50 +47,35 @@ def intervals(audio):
     return result
 
 
-@lru_cache(maxsize=32)
-def font(size, face):
-    return ImageFont.truetype(face, size)
-
-
-def caption(im, group, active, elapsed, face, color):
-    w, h = im.size
-    size = round(w * 0.061)
-    words = group["tokens"]
-    for pt in range(size, size // 2, -1):
-        normal, big = font(pt, face), font(round(pt * 1.08), face)
-        widths = [math.ceil(big.getlength(word)) + 4 for word in words]
-        gap = round(pt * 0.26)
-        lines = [[]]
-        for i, width in enumerate(widths):
-            if lines[-1] and sum(widths[j] + gap for j in lines[-1]) + width > w * 0.82:
-                lines.append([])
-            lines[-1].append(i)
-        if len(lines) <= group["max_lines"] and max(widths) <= w * 0.82:
-            break
-    else:
-        raise ValueError("caption exceeds safe layout")
-    draw = ImageDraw.Draw(im)
-    for row, line in enumerate(lines):
-        x = (w - sum(widths[j] for j in line) - gap * (len(line) - 1)) / 2
-        y = h * 0.725 + (row - (len(lines) - 1) / 2) * pt * 1.35
-        for j in line:
-            selected = j == active
-            face_now = (
-                big if selected and elapsed < 3 and j in group["emphasis_indices"] else normal
-            )
-            draw.text(
-                (x + widths[j] / 2, y),
-                words[j],
-                anchor="mm",
-                font=face_now,
-                fill=color if selected else "white",
-                stroke_fill="#10131b",
-                stroke_width=max(2, pt // 16),
-            )
-            x += widths[j] + gap
+def transition(previous, current, shot, index):
+    """Blend clean frames within the incoming shot. Never hold or blend captions."""
+    frames = shot["transition_frames"]
+    kind = shot["transition"]
+    if kind not in ("cut", "zoom", "directional", "crossfade") or not 0 <= frames <= 6:
+        raise ValueError("unknown transition or duration")
+    if previous is None or index >= frames or kind == "cut":
+        return current
+    t = (index + 1) / frames
+    t = t * t * (3 - 2 * t)
+    w, h = current.size
+    if kind == "zoom":
+        margin = 0.036 * t
+        previous = previous.resize(
+            current.size,
+            Image.Resampling.BICUBIC,
+            (margin * w, margin * h, w * (1 - margin), h * (1 - margin)),
+        )
+    if kind == "directional":
+        # Feathered reveal without sliding the subject out of frame.
+        ramp = np.clip((t * 1.35 - np.arange(w) / w) * 255 / 0.35, 0, 255).astype(np.uint8)
+        return Image.composite(
+            current, previous, Image.fromarray(ramp.reshape(1, w)).resize(current.size)
+        )
+    return Image.blend(previous, current, t)
 
 
 def visual(image, size, motion, progress, background):
+    """Legacy diagnostic inset. The production compositor calls shots.cover."""
     w, h = size
     t = progress * progress * (3 - 2 * progress)
     preset = motion["preset"]
@@ -152,11 +141,13 @@ def images(path, media_type, count, offset=0):
             "-nostdin",
             "-ss",
             str(offset),
+            "-threads",
+            "2",
             "-i",
             str(path),
             "-an",
             "-vf",
-            "fps=30,scale=1080:1080:force_original_aspect_ratio=decrease",
+            "fps=30,scale='min(2048,iw)':'min(2048,ih)':force_original_aspect_ratio=decrease",
             "-frames:v",
             str(count),
             "-pix_fmt",
@@ -174,8 +165,8 @@ def images(path, media_type, count, offset=0):
                         raise ValueError("source video insufficient or corrupt")
                     width, height = map(int, proc.stdout.readline(32).split())
                     if not (
-                        0 < width <= 1080
-                        and 0 < height <= 1080
+                        0 < width <= 2048
+                        and 0 < height <= 2048
                         and proc.stdout.readline(16).strip() == b"255"
                     ):
                         raise ValueError("invalid decoded dimensions")
@@ -216,7 +207,40 @@ def video_handoff(out, source, db):
         or pkg["sha256"] != sha(out / "short.mp4")
     ):
         raise ValueError("invalid video approval")
+    if pkg.get("schema_version", 1) >= 2:
+        if pkg["music"]["clean_sha256"] != a["audio_sha256"] or pkg["quality"]["edit"][
+            "highlighted_words"
+        ] != len(a["words"]):
+            raise ValueError("invalid soundtrack or subtitle evidence")
+        check_shots(pkg["selections"], a, frame(a["duration"]))
     return pkg
+
+
+def check_shots(shots, audio, count):
+    cursor = 0
+    for shot in shots:
+        asset = audio["media"][shot["media_id"]]
+        if (
+            shot["start_frame"] != cursor
+            or shot["end_frame"] <= cursor
+            or shot["kind"] != asset["media_type"]
+            or shot["layout"] not in ("cover", "diagram")
+            or abs(shot["duration"] - (shot["end_frame"] - cursor) / FPS) > 1e-6
+        ):
+            raise ValueError("invalid shot timing, source or composition")
+        if shot["kind"] == "video":
+            start, span = asset.get("clip_window") or (
+                0,
+                asset.get("analysis_window_seconds") or asset["duration"],
+            )
+            if (
+                shot["local_start"] < start
+                or shot["local_start"] + shot["duration"] > start + span + 1e-6
+            ):
+                raise ValueError("shot outside approved source window")
+        cursor = shot["end_frame"]
+    if cursor != count:
+        raise ValueError("incomplete visual coverage")
 
 
 def narration_correlation(original, decoded):
@@ -268,12 +292,12 @@ def qc(mp4, size, count, audio, wav, reference):
     return dict(
         duration=float(v["duration"]),
         audio_duration=float(s["duration"]),
-        audio_correlation=corr,
+        mix_correlation=corr,
         decoded_frames=count,
     )
 
 
-def render(source, root, out, db, size, face, color, run_id):
+def render(source, root, out, db, size, face, color, run_id, caption_y=0.665):
     p = json.loads((source / "input_production_package.json").read_text())
     a = handoff(source, p, db)
     topic = p["topic_id"]
@@ -282,15 +306,26 @@ def render(source, root, out, db, size, face, color, run_id):
         timeline = intervals(a)
         count = frame(a["duration"])
         refs = []
-        selections = []
-        credits = {}
-        samples = {0, count - 1, count // 2}
-        for scene in a["scenes"]:
-            samples.update([frame(scene["start"]), max(0, frame(scene["end"]) - 1)])
+        paths = {}
+        for key, asset in a["media"].items():
+            license_decision = classify_license(asset["license_name"], asset["license_url"])
+            if not license_decision.allowed or (
+                license_decision.requires_attribution and not asset.get("creator")
+            ):
+                raise ValueError("missing rights for shot source")
+            paths[key] = media_path(root, asset)
+        selections = plan(a, paths, topic=p["brief"]["topic"])
+        check_shots(selections, a, count)
+        write(out / "shots.json", selections)
+        credits = {s["media_id"]: a["media"][s["media_id"]]["attribution_text"] for s in selections}
+        checks = {}
+        samples = set(sample_indexes(selections))
         samples.update(frame(g["words"][0]["start"]) for g in a["subtitles"])
+        samples = {n for n in samples if 0 <= n < count}
         sheet = Image.new("RGB", (180 * 5, 320 * math.ceil(len(samples) / 5)))
         mp4 = out / "short.mp4"
-        wav = source / "narration.wav"
+        clean = source / "narration.wav"
+        wav, music = mix(clean, out, p["brief"]["topic"])
         cmd = [
             "ffmpeg",
             "-v",
@@ -341,66 +376,24 @@ def render(source, root, out, db, size, face, color, run_id):
         last = None
         with subprocess.Popen(cmd, stdin=subprocess.PIPE) as enc:
             try:
-                for s in a["scenes"]:
-                    start, end = frame(s["start"]), frame(s["end"])
-                    m = a["media"][s["media_id"]]
-                    path = media_path(root, m)
-                    credits[s["media_id"]] = m["attribution_text"]
-                    bg = None
+                for s in selections:
+                    start, end = s["start_frame"], s["end_frame"]
+                    path = paths[s["media_id"]]
                     previous = last
-                    duration = (end - start) / FPS
-                    offset = clip_start(m, duration)
-                    selections.append(
-                        dict(
-                            media_id=s["media_id"],
-                            kind=m["media_type"],
-                            duration=duration,
-                            local_start=offset,
-                            source_start=(m.get("analysis_window_start_s") or 0) + offset,
-                        )
-                    )
-                    for i, image in enumerate(images(path, m["media_type"], end - start, offset)):
-                        if bg is None:
-                            backdrop = ImageOps.fit(image, (135, 240)).filter(
-                                ImageFilter.GaussianBlur(12)
-                            )
-                            bg = ImageEnhance.Brightness(backdrop).enhance(0.38).resize(size)
-                        canvas = visual(image, size, s["motion"], i / max(1, end - start - 1), bg)
-                        blend = frame(s["transition"]["duration"])
-                        if (
-                            previous is not None
-                            and s["transition"]["preset"] == "crossfade"
-                            and i < blend
-                        ):
-                            canvas = Image.blend(previous, canvas, (i + 1) / blend)
-                        last = canvas.copy() if i == end - start - 1 else last
+                    for i, image in enumerate(
+                        images(path, s["kind"], end - start, s["local_start"])
+                    ):
+                        canvas = cover(image, size, s, i / max(1, end - start - 1))
+                        canvas = transition(previous, canvas, s, i)
+                        if i == end - start - 1:
+                            last = canvas.copy()
                         n = start + i
                         if n in timeline:
-                            caption(canvas, *timeline[n], face, color)
-                        draw = ImageDraw.Draw(canvas)
-                        if m.get("context_only"):
-                            draw.text(
-                                (size[0] / 2, size[1] * 0.12),
-                                "Illustrative footage",
-                                font=font(round(size[0] * 0.034), face),
-                                anchor="mm",
-                                fill="white",
-                                stroke_width=2,
-                                stroke_fill="black",
+                            group, j, elapsed = timeline[n]
+                            box = caption(
+                                canvas, group, j, elapsed, face, color, y_fraction=caption_y
                             )
-                        credit = s["attribution"]
-                        f = font(round(size[0] * 0.023), face)
-                        while f.getlength(credit) > size[0] * 0.84 and f.size > 9:
-                            f = font(f.size - 1, face)
-                        draw.text(
-                            (size[0] / 2, size[1] * 0.84),
-                            credit,
-                            font=f,
-                            anchor="mm",
-                            fill="#e0e2e7",
-                            stroke_width=1,
-                            stroke_fill="#111111",
-                        )
+                            checks[n] = (group["words"][j]["token_id"], box)
                         refs.append(np.asarray(canvas.resize((90, 160))).astype(np.int16))
                         enc.stdin.write(canvas.tobytes())
             finally:
@@ -408,6 +401,13 @@ def render(source, root, out, db, size, face, color, run_id):
             if enc.wait(timeout=90):
                 raise ValueError("video encoding failed")
         metrics = qc(mp4, size, count, a, wav, refs)
+        metrics["mix"] = inspect_mix(mp4, clean, wav)
+        metrics["edit"] = inspect_frames(mp4, selections, size, checks, color)
+        if metrics["edit"]["highlighted_words"] != len(a["words"]):
+            raise ValueError("word coverage mismatch in output")
+        metrics["edit"]["max_quantization_ms"] = round(
+            max(frame(w[k]) / FPS - w[k] for w in a["words"] for k in ("start", "end")) * 1000, 2
+        )
         # Extract review frames from the encoded file, not the compositor.
         select = "+".join(f"eq(n\\,{n})" for n in sorted(samples))
         raw = subprocess.check_output(
@@ -448,7 +448,9 @@ def render(source, root, out, db, size, face, color, run_id):
             fps=FPS,
             quality=metrics,
             credits=credits,
-            credit_note="Reframed with background extension, motion and captions.",
+            credit_note="Vertically reframed with motion and captions. Source audio excluded.",
+            music=music,
+            caption_y=caption_y,
             scene_plan=a["scenes"],
             subtitles=a["subtitles"],
             font=Path(face).name,
@@ -487,8 +489,9 @@ def main():
     parser.add_argument("media_root", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--preview", action="store_true")
-    parser.add_argument("--font", default="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
-    parser.add_argument("--color", default="#85ede3")
+    parser.add_argument("--font", default=bold_face())
+    parser.add_argument("--color", default=ACCENT)
+    parser.add_argument("--caption-y", type=float, default=0.665)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
@@ -503,6 +506,7 @@ def main():
                 args.font,
                 args.color,
                 os.getenv("GITHUB_RUN_ID", "local"),
+                args.caption_y,
             )
     except Exception as exc:
         (args.out / "failure.txt").write_text(str(exc))

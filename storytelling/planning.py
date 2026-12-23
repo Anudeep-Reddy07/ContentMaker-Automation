@@ -74,8 +74,13 @@ def build(draft, visuals, content, settings):
         duration = estimate(segment.text, settings.words_per_minute)
         duration += settings.safety_seconds / len(draft.segments)
         end = round(clock + duration, 3)
-        # Without reliable subject coordinates, preserve labels and complete aspect ratio.
-        framing = visual.framing if visual.framing in {"contain", "fit_background"} else "contain"
+        # Old approvals retain their original provisional framing and motion.
+        cover = visual.framing == "cover"
+        framing = (
+            visual.framing
+            if cover or visual.framing in {"contain", "fit_background"}
+            else "contain"
+        )
         scene = dict(
             scene_id=f"SC{index + 1}",
             order=index + 1,
@@ -90,12 +95,14 @@ def build(draft, visuals, content, settings):
             purpose=visual.purpose,
             depiction="contextual",
             framing=framing,
-            framing_fallback="contain; preserve all labels; never stretch",
+            framing_fallback="protect subject; preserve essential diagram labels"
+            if cover
+            else "contain; preserve all labels; never stretch",
             motion=dict(
                 preset=visual.motion if asset["media_type"] == "image" else "none",
-                max_scale=1.06,
-                pan_fraction=0.03,
-                scope="contained image canvas",
+                max_scale=1.20 if cover else 1.06,
+                pan_fraction=0.15 if cover else 0.03,
+                scope="full-screen shot plan" if cover else "contained image canvas",
             ),
             transition=dict(
                 preset=visual.transition,

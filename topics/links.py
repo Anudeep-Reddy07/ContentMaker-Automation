@@ -134,10 +134,30 @@ def relevance(topic, title, text=""):
     return round(0.7 * subject_match + 0.3 * query_match, 4)
 
 
+def article_body(text):
+    """Keep verbatim article prose. Reference links remain available for retrieval."""
+    lines = []
+    for line in text.splitlines(keepends=True):
+        raw = line.strip().strip("#").strip()
+        if re.fullmatch(
+            r"(?:[-*]\s*)?(?:(?:journal|selected)\s+)?(?:references?|bibliography|"
+            r"literature cited|works cited|further reading|references and notes)"
+            r"(?:\s*\[edit\])?:?",
+            raw,
+            re.I,
+        ):
+            break
+        if re.match(r"(?:[-*]\s*)?[↑^]", raw) or (
+            re.match(r"(?:[-*]\s*)?(?:\[\d+\]|\d+[.)])\s+", raw)
+            and re.search(r"\b(?:doi:|pmid|isbn)|\((?:19|20)\d\d", raw, re.I)
+        ):
+            continue
+        lines.append(line)
+    return "".join(lines)
+
+
 def excerpt_window(text, topic, limit=6500):
-    # Strip numbered citation entries before ranking. Titles of linked studies
-    # are discovery leads, not passages from those studies.
-    text = re.sub(r"(?m)^\s*[-*]?\s*[↑^]\s+[^\n]*", "", text)
+    text = article_body(text)
     if len(text) <= limit:
         return text
     # Preserve contiguous verbatim paragraphs; select the relevant part, not just the introduction.

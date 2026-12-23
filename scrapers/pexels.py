@@ -81,14 +81,19 @@ class PexelsProvider(BaseProvider):
         mp4s = [f for f in files if (f.get("file_type") == "video/mp4")]
         if not mp4s:
             return None
-        # Prefer a landscape file around 1280px wide to keep downloads bounded.
-        chosen = min(
-            mp4s,
-            key=lambda f: (
-                abs((f.get("width") or 0) - 1280)
-                + (0 if (f.get("width") or 0) >= (f.get("height") or 0) else 5000)
-            ),
-        )
+
+        # Preserve useful crop detail without defaulting to a 4K source.
+        def format_cost(f):
+            w, h = f.get("width") or 0, f.get("height") or 0
+            return (
+                max(w, h) > 2048 or min(w, h) < 480,
+                abs(max(w, h) - 1920),
+                abs(w / max(1, h) - 9 / 16),
+            )
+
+        chosen = min((f for f in mp4s if f.get("link")), key=format_cost, default=None)
+        if not chosen:
+            return None
         url = chosen.get("link")
         if not url:
             return None

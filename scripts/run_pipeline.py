@@ -1,5 +1,6 @@
 """Sequential, isolated CPU stages sharing the same restored SQLite database."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -52,7 +53,15 @@ def story_spend(story):
         if usage["requests"] >= history.get(key, {}).get("requests", 0):
             history[key] = {
                 field: usage[field]
-                for field in ("requests", "tokens", "charged_or_reserved_tokens")
+                for field in (
+                    "requests",
+                    "tokens",
+                    "charged_or_reserved_tokens",
+                    "by_provider",
+                    "attempts",
+                    "cache_hits",
+                )
+                if field in usage
             }
     if history:
         ledger.write_text(json.dumps(history, indent=2))
@@ -161,6 +170,107 @@ def reopen_defective_draft(root, db, interrupted=None):
         )
 
 
+def upgrade_review(root, db, prior):
+    """Start a single separately metered revision of an unpublished legacy review.
+
+    The original Actions archive remains immutable. Never inherit a rendered file, script
+    approval or publication decision into the revision. Reject repeated imports.
+    """
+    if not prior.isdigit() or (root / "av_revision.json").exists():
+        raise ValueError("use resume for an existing revision")
+    research = root / "research"
+    chosen = root / "chosen.txt"
+    old_choice = (
+        chosen if chosen.exists() else root / "before_opening_repair" / "outputs-chosen.txt"
+    )
+    ident = old_choice.read_text().strip()
+    if not ident.isalnum():
+        raise ValueError("invalid topic identifier")
+    pkg = json.loads((research / "topic_packages" / (ident + ".json")).read_text())
+    pkg["accepted_media"] = [a for a in pkg["accepted_media"] if a.get("license_url")]
+    validate_package(pkg)
+    fingerprint = hashlib.sha256(json.dumps(pkg, sort_keys=True).encode()).hexdigest()
+    rows = db.query(
+        "SELECT p.status,p.payload,t.state FROM production_status p JOIN topics t ON t.topic_id=p.topic_id WHERE p.topic_id=?",
+        (ident,),
+    )
+    if len(rows) != 1 or pkg["topic"]["topic_id"] != ident:
+        raise ValueError("unrecognized historical production")
+    row = rows[0]
+    old = json.loads(row["payload"])
+    release = old.get("release", {})
+    recovery = row["status"] == "script_deferred" and old.get("revised_evidence") and not release
+    if (
+        old.get("publications")
+        or "av_history" in old
+        or old.get("fingerprint") != fingerprint
+        or row["state"] == "published"
+        or not (
+            recovery
+            or (
+                row["status"] == "script_ready"
+                and release.get("status") == "review_required"
+                and release.get("run_id") == prior
+            )
+        )
+    ):
+        raise ValueError("stale, already revised, published or ineligible production")
+    if not recovery:
+        validate(root / "release", root / "video" / ident, root / "phase4" / ident, db)
+    story = root / "phase3" / "story"
+    story_spend(story)
+    baseline = dict(
+        source_run=prior,
+        topic_id=ident,
+        history=json.loads((story / "usage_history.json").read_text()),
+        request_limit=9 if recovery else 12,
+        token_limit=24500 if recovery else 35000,
+    )
+    # Keep the previous payload, source run and claim decisions, including deferred history.
+    new = {
+        k: old[k]
+        for k in (
+            "fingerprint",
+            "hybrid_expansion",
+            "enriched",
+            "revised_evidence",
+            "scope_revision",
+            "literal_repair",
+            "revocations",
+        )
+        if k in old
+    }
+    new.update(
+        status="script_deferred",
+        av_history=old,
+        expand_story=not recovery and len(pkg["verified_claims"]) < 4,
+        av_origin=prior,
+    )
+    # Exclude superseded media, scripts, receipts and active ledgers from this run's outputs.
+    archive = root.parent / "data" / "previous-review" / prior
+    archive.mkdir(parents=True, exist_ok=False)
+    for name in (
+        "phase3",
+        "phase4",
+        "video",
+        "release",
+        "publication",
+        "chosen.txt",
+        "before_answer_repair",
+        "before_opening_repair",
+        "pipeline_summary.json",
+    ):
+        src = root / name
+        if src.exists():
+            src.rename(archive / name)
+    (root / "av_revision.json").write_text(json.dumps(baseline, indent=2))
+    with db.cursor() as cur:
+        cur.execute(
+            "UPDATE production_status SET status='script_deferred',payload=? WHERE topic_id=?",
+            (json.dumps(new), ident),
+        )
+
+
 def main():
     os.environ["CONTENTMAKER_REVIEW_DRAFT"] = "1"
     root = Path("outputs")
@@ -182,7 +292,12 @@ def main():
 
     root.mkdir(exist_ok=True)
     story = root / "phase3" / "story"
-    if os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
+    revision_path = root / "av_revision.json"
+    if os.getenv("AV_UPGRADE") == "1":
+        with Database(load_config().database_path) as db:
+            upgrade_review(root, db, os.environ["SOURCE_RUN"])
+    revision = json.loads(revision_path.read_text()) if revision_path.is_file() else None
+    if not revision and os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
         with Database(load_config().database_path) as db:
             reopen_defective_draft(root, db)
     archive = root / "prior_research"
@@ -215,6 +330,7 @@ def main():
     paths = list(research.glob("topic_packages/*.json"))
     if (
         paths
+        and not revision
         and not archive.exists()
         and not list(story.glob("*/production_package.json"))
         and all(
@@ -263,7 +379,7 @@ def main():
             "--run-id",
             "research",
         )
-    if os.getenv("CATEGORY", "all") == "all":
+    if not revision and os.getenv("CATEGORY", "all") == "all":
         with Database(load_config().database_path) as db:
             inventory(db, research)
     if not list(research.glob("topic_packages/*.json")):
@@ -273,13 +389,15 @@ def main():
     story = root / "phase3" / "story"
     candidates = sorted(research.glob("topic_packages/*.json"), key=priority, reverse=True)
     candidates.sort(key=lambda p: not (story / p.stem / "production_package.json").exists())
+    if revision:
+        candidates = [c for c in candidates if c.stem == revision["topic_id"]]
     for candidate in candidates[:3]:
         script = story / candidate.stem / "production_package.json"
         ident = script.parent.name
         audio = root / "phase4" / ident
         video = root / "video" / ident
         try:
-            if script.exists() and os.getenv("HYBRID_RECOVERY") == "1":
+            if not revision and script.exists() and os.getenv("HYBRID_RECOVERY") == "1":
                 with Database(load_config().database_path) as db:
                     reopen_defective_draft(root, db, ident)
             if not script.exists():
@@ -291,6 +409,9 @@ def main():
                 if experiment.exists():
                     remaining = 35000 - previous_cost
                     calls = 12 - previous_calls
+                if revision:
+                    remaining = revision["token_limit"] - previous_cost
+                    calls = revision["request_limit"] - previous_calls
                 if remaining < 1000 or calls < 1:
                     summary[ident] = "Shared research and story budget exhausted"
                     continue
@@ -311,6 +432,10 @@ def main():
                 stage("phase4", "--input", script, "--run-id", ident)
             if not (video / "video_package.json").exists():
                 stage("phase5", audio, script.parent, video)
+            if (release / "publishing_package.json").exists() and json.loads(
+                (release / "publishing_package.json").read_text()
+            )["topic_id"] != ident:
+                release.rename(root / "superseded-release")
             if not (release / "publishing_package.json").exists():
                 stage(
                     "phase6",

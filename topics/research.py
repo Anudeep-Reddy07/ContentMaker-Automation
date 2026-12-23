@@ -16,12 +16,13 @@ from topics.evidence import (
     EvidenceDraft,
     SupportedAngle,
     evidence_blocks,
+    explicit_causal_support,
     explicit_population,
     materialize,
     missing_evidence,
 )
 from topics.http import Wikipedia, failure
-from topics.links import article_url, body_links, excerpt_window, relevance
+from topics.links import article_body, article_url, body_links, excerpt_window, relevance
 from topics.llm import Deferred
 from topics.models import (
     Claim,
@@ -393,7 +394,9 @@ def verify(draft, sources, review, mode="strict"):
         ]:
             for j, citation in enumerate(citations):
                 doc = documents.get(citation.url)
-                if doc is None or evidence_text(citation.excerpt) not in evidence_text(doc.text):
+                if doc is None or evidence_text(citation.excerpt) not in evidence_text(
+                    article_body(doc.text)
+                ):
                     raise Deferred("invalid citation URL or excerpt")
                 if f"{index}:{kind}:{j}" in allowed:
                     output.append(citation)
@@ -405,6 +408,11 @@ def verify(draft, sources, review, mode="strict"):
         if accepted and not explicit_population(item.text, support):
             accepted = False
             explanation = "Population absent from cited evidence"
+        if accepted and not explicit_causal_support(
+            item.model_copy(update={"supporting": support})
+        ):
+            accepted = False
+            explanation = "Causal explanation absent from cited evidence"
         if missing_evidence(item.text):
             accepted = False
             explanation = "No factual evidence in extraction"

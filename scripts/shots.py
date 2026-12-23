@@ -1,0 +1,507 @@
+"""Plan edits in absolute frames, measuring motion before any graphics or reframing."""
+
+import math
+import re
+import subprocess
+from collections import Counter
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+import cv2
+import numpy as np
+from PIL import Image, ImageOps
+
+FPS = 30
+SAMPLE_HZ = 4
+MAX_SCAN = 30
+TARGET_MOVING = 0.80
+
+
+def _frame(seconds):
+    return math.ceil(seconds * FPS - 1e-8)
+
+
+def beats(audio):
+    """Snap cuts to nearby speech or caption boundaries without tying shots to sentences."""
+    total = _frame(audio["duration"])
+    boundaries = {_frame(w["start"]): 4 for w in audio.get("words", [])}
+    boundaries.update({_frame(g["start"]): 0 for g in audio.get("subtitles", [])})
+    boundaries.update({_frame(s["start"]): -2 for s in audio["scenes"]})
+    start = 0
+    while total - start > (92 if not start else 108):
+        desired = start + (54 if not start else 79)
+        low, high = (
+            start + (39 if not start else 48),
+            min(total - 41, start + (64 if not start else 102)),
+        )
+        options = {n: abs(n - desired) + cost for n, cost in boundaries.items() if low <= n <= high}
+        end = min(options, key=options.get) if options else max(low, min(desired, high))
+        yield start, end
+        start = end
+    yield start, total
+
+
+@lru_cache(maxsize=1)
+def _faces():
+    return cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+
+
+def _salient(rgb, gray, faces=True):
+    """Estimate a focal point from faces or center-surround Lab color and detail."""
+    h, w = gray.shape
+    if faces and not _faces().empty():
+        found = _faces().detectMultiScale(gray, 1.12, 7, minSize=(28, 28))
+        if len(found):
+            x, y, bw, bh = max(found, key=lambda f: f[2] * f[3])
+            return (float((x + bw / 2) / w), float((y + bh / 2) / h))
+    lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
+    local = cv2.GaussianBlur(lab, (0, 0), 1.1)
+    contrast = np.linalg.norm(local - cv2.GaussianBlur(local, (0, 0), min(h, w) * 0.09), axis=2)
+    # The edge and corner priors deter watermarks, skylines and border decoration.
+    yy, xx = np.mgrid[0:h, 0:w]
+    x, y = (xx + 0.5) / w, (yy + 0.5) / h
+    # Combine local edges and globally unusual luminance. A small saturated feature
+    # on a muted background (e.g. an eye) deserves extra look room.
+    luma = np.abs(local[:, :, 0] - local[:, :, 0].mean())
+    saturation = np.linalg.norm(local[:, :, 1:] - 128, axis=2)
+    rare = np.maximum(0, saturation - 3 * saturation.mean())
+    attention = (1 + contrast**1.45 + 0.0005 * luma**3 + 0.025 * rare**3) * np.exp(
+        -11 * ((x - 0.5) ** 2 + (y - 0.39) ** 2)
+    )
+    # Localized detail often marks the head rather than the center of a broad body.
+    density = cv2.GaussianBlur(
+        contrast**2 * np.exp(-9 * ((x - 0.5) ** 2 + (y - 0.38) ** 2)), (0, 0), w * 0.07
+    )
+    peak_y, peak_x = np.unravel_index(np.argmax(density), density.shape)
+    center = np.array([np.average(x, weights=attention), np.average(y, weights=attention)])
+    if density.max() > 1:
+        center += 0.54 * np.clip(np.array([peak_x / w, peak_y / h]) - center, -0.19, 0.19)
+    return tuple(map(float, center))
+
+
+def still_focus(image: Image.Image) -> tuple[float, float]:
+    rgb = np.asarray(image.convert("RGB").resize(_size(*image.size), Image.Resampling.LANCZOS))
+    return _salient(rgb, cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY))
+
+
+def _size(w, h):
+    return max(1, round(288 * w / max(w, h))), max(1, round(288 * h / max(w, h)))
+
+
+def _movement(before, after):
+    """Sparse forward/backward flow. Remove consensus camera motion before tracking subjects."""
+    h, w = before.shape
+    delta = float(cv2.absdiff(before, after).mean())
+    points = cv2.goodFeaturesToTrack(before, 160, 0.025, 5)
+    if delta < 0.25 or points is None or len(points) < 4:
+        return 0.0, 0.0, None, delta
+    opts = dict(winSize=(15, 15), maxLevel=2)
+    now, valid, error = cv2.calcOpticalFlowPyrLK(before, after, points, None, **opts)
+    back, ok, _ = cv2.calcOpticalFlowPyrLK(after, before, now, None, **opts)
+    keep = (
+        (valid & ok).ravel().astype(bool)
+        & (error.ravel() < 16)
+        & (np.linalg.norm((back - points).reshape(-1, 2), axis=1) < 0.8)
+    )
+    old, new = points[keep, 0], now[keep, 0]
+    if len(old) < max(4, len(points) * 0.25):
+        return 0.0, 0.0, None, delta
+    affine, inliers = cv2.estimateAffinePartial2D(old, new, ransacReprojThreshold=1.0)
+    camera = 0.0
+    residual = new - old
+    if affine is not None:
+        background = inliers.ravel().astype(bool)
+        if background.sum() >= 8 and np.ptp(old[background] / [w, h], axis=0).min() > 0.38:
+            predicted = old @ affine[:, :2].T + affine[:, 2]
+            camera = float(
+                np.median(np.linalg.norm(predicted[background] - old[background], axis=1))
+            )
+            residual = new - predicted
+    moving = np.linalg.norm(residual, axis=1) > 0.85
+    if moving.sum() < 4:
+        return camera, 0.0, None, delta
+    # Demand spatial support. One noisy vector cannot turn a frozen source into footage.
+    subject = new[moving]
+    nearby = np.linalg.norm(subject[:, None, :] - subject[None, :, :], axis=2) < min(w, h) * 0.19
+    cluster = nearby[np.argmax(nearby.sum(axis=1))]
+    if cluster.sum() < 4:
+        return camera, 0.0, None, delta
+    speed = float(np.median(np.linalg.norm(residual[moving][cluster], axis=1)))
+    return camera, speed, np.median(subject[cluster], axis=0) / [w, h], delta
+
+
+@dataclass
+class _Scan:
+    start: float
+    seconds: float
+    focus: np.ndarray
+    flow: np.ndarray
+    detail: np.ndarray
+
+
+def _scan(path, asset):
+    """Read a bounded sample of the verified local interval. FFmpeg applies rotation."""
+    start, seconds = asset.get("clip_window") or (
+        0.0,
+        asset.get("analysis_window_seconds") or asset["duration"],
+    )
+    if seconds > MAX_SCAN:
+        peak = max(asset["frame_evidence"], key=lambda f: f["subject_score"] + f["quality_score"])
+        start = max(start, min(start + seconds - MAX_SCAN, peak["timestamp_s"] - MAX_SCAN / 2))
+        seconds = MAX_SCAN
+    stream = subprocess.check_output(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-nostdin",
+            "-threads",
+            "2",
+            "-ss",
+            str(start),
+            "-t",
+            str(seconds),
+            "-i",
+            str(path),
+            "-an",
+            "-vf",
+            f"fps={SAMPLE_HZ},scale=288:288:force_original_aspect_ratio=decrease",
+            "-frames:v",
+            str(MAX_SCAN * SAMPLE_HZ),
+            "-c:v",
+            "ppm",
+            "-f",
+            "image2pipe",
+            "-",
+        ],
+        timeout=65,
+    )
+    if not stream.startswith(b"P6\n"):
+        raise ValueError("unreadable verified clip")
+    _, dims, _, _ = stream.split(b"\n", 3)
+    width, height = map(int, dims.split())
+    header = len(dims) + 8
+    samples = np.frombuffer(stream, np.uint8).reshape(-1, header + width * height * 3)
+    prior = None
+    focus, flow, detail = [], [], []
+    for i, sample in enumerate(samples):
+        rgb = sample[header:].reshape(height, width, 3)
+        gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+        sharpness = float(cv2.Laplacian(gray, cv2.CV_32F).var())
+        detail.append(min(1.0, sharpness / 220) * min(1.0, gray.mean() / 55))
+        gray = cv2.GaussianBlur(gray, (5, 5), 0.8)
+        target = np.array(_salient(rgb, gray, faces=i % SAMPLE_HZ == 0))
+        if prior is not None:
+            camera, subject, center, delta = _movement(prior, gray)
+            if center is not None:
+                # In parallax or camera motion, residual flow can belong to foreground
+                # rocks or branches. Bound its influence over the actual visual focus.
+                weight = 0.18 if camera > 0.55 or subject > 5 else 0.50
+                target += weight * np.clip(center - target, -0.16, 0.16)
+            flow.append((camera, subject, delta))
+        focus.append(target)
+        prior = gray
+    return _Scan(
+        start,
+        min(seconds, len(samples) / SAMPLE_HZ),
+        np.array(focus),
+        np.array(flow),
+        np.array(detail),
+    )
+
+
+def _best(scan, duration, used):
+    """Select a shot with sustained movement and reject cuts, freeze tails and looped intervals."""
+    candidates = []
+    length = max(2, round(duration * SAMPLE_HZ))
+    for i in range(len(scan.focus) - length + 1):
+        offset = i / SAMPLE_HZ
+        start = scan.start + offset
+        if offset + duration + 0.075 > scan.seconds or any(
+            a < start + duration and b > start for a, b in used
+        ):
+            continue
+        camera, subject, delta = scan.flow[i : i + length - 1].T
+        if delta.max() > 48 or delta[-1] < 0.25 or np.any((delta[1:] < 0.25) & (delta[:-1] < 0.25)):
+            continue
+        active = (camera > 0.55) | (subject > 0.85)
+        if active.mean() < 0.36 or np.maximum(camera, subject).mean() < 0.9:
+            continue
+        strength = float(np.minimum(1, np.maximum(camera, subject) / 3.0).mean())
+        score = 0.55 * strength + 0.3 * active.mean() + 0.15 * scan.detail[i : i + length].mean()
+        camera_moves = (camera > 0.55).mean() > 0.25
+        # Perspective parallax leaves residuals even in a static landscape. Report
+        # subject motion alongside a moving camera only for dominant local tracks.
+        subject_moves = (subject > 0.85).mean() > 0.25 and (
+            not camera_moves or (subject > np.maximum(3.0, camera * 2)).mean() > 0.5
+        )
+        kind = (
+            "mixed" if camera_moves and subject_moves else "camera" if camera_moves else "subject"
+        )
+        locations = scan.focus[i : i + length]
+        center = np.median(locations, axis=0)
+        score -= min(0.25, float(np.std(locations[:, 0])) * 1.4)
+        # A single smooth trajectory resists frame-to-frame saliency jitter. Leave camera
+        # movement intact when a source already pans, tilts or zooms.
+        step = max(1, length // 3)
+        drift = np.median(locations[-step:], axis=0) - np.median(locations[:step], axis=0)
+        drift = np.clip(drift, -0.14, 0.14) if subject_moves and not camera_moves else np.zeros(2)
+        candidates.append(
+            (
+                float(score),
+                dict(
+                    local_start=start,
+                    motion_type=kind,
+                    moving=True,
+                    focus=center.tolist(),
+                    tracking=drift.tolist(),
+                    effect="track_subject" if np.linalg.norm(drift) > 0.02 else "natural",
+                    sample_hz=SAMPLE_HZ,
+                    camera_px=round(float(camera.mean()), 3),
+                    local_residual_px=round(float(subject.mean()), 3),
+                    active_fraction=round(float(active.mean()), 3),
+                ),
+            )
+        )
+    return max(candidates, key=lambda x: x[0], default=None)
+
+
+def _still(path):
+    with Image.open(path) as source:
+        image = ImageOps.exif_transpose(source)
+        focus = still_focus(image)
+        thumb = np.asarray(image.convert("RGB").resize(_size(*image.size)))
+        lab = cv2.cvtColor(thumb, cv2.COLOR_RGB2LAB)
+        detail = cv2.Laplacian(lab[:, :, 0], cv2.CV_32F).var()
+        contrast = min(1.0, float(lab[:, :, 0].std()) / 55)
+        chroma = min(1.0, float(np.linalg.norm(lab[:, :, 1:].std(axis=(0, 1)))) / 18)
+        return 0.30 * contrast + 0.30 * min(1.0, float(detail) / 600) + 0.40 * chroma, focus
+
+
+def _name(topic):
+    words = re.findall(r"[^\W_]+", topic.get("primary_subject", ""))
+    if topic.get("category", "").casefold() in {"geography", "nature", "history", "space"}:
+        # "Place + landscape" may have several terrain labels in stock metadata.
+        terrain = {
+            "mount",
+            "mountain",
+            "lake",
+            "ocean",
+            "sea",
+            "range",
+            "island",
+            "river",
+            "bay",
+            "park",
+            "national",
+            "falls",
+            "glacier",
+            "ice",
+            "sheet",
+            "volcano",
+        }
+        words = [word for word in words if word not in terrain] or words
+    return words
+
+
+def named_sources(topic: dict, media: dict) -> set[str]:
+    """A relevance preference only. Search queries and same-provider proximity are not proof."""
+    words = _name(topic)
+    if not words:
+        return set()
+    pattern = r"\b" + r"[\W_]+".join(map(re.escape, words)) + r"s?\b"
+    return {
+        key
+        for key, m in media.items()
+        if not m.get("context_only")
+        and any(
+            re.search(pattern, text, re.I)
+            for text in (
+                m.get("title") or "",
+                m.get("description") or "",
+                unquote(urlsplit(m.get("source_page_url") or "").path),
+            )
+        )
+    }
+
+
+def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list[dict]:
+    """Choose only licensed subject context. Claim and scene IDs follow the aligned speech."""
+    if not 0 < _frame(audio["duration"]) < 60 * FPS:
+        raise ValueError("invalid production duration")
+    scans, stills = {}, {}
+    for key, path in paths.items():
+        m = audio["media"][key]
+        if (
+            m["license_status"] != "verified"
+            or m["decision"] != "accepted"
+            or not m["attribution_text"]
+        ):
+            raise ValueError("unapproved shot source")
+        if m["media_type"] == "image":
+            stills[key] = _still(path)
+        elif m.get("subject_status") == "verified" and len(m.get("frame_evidence", [])) >= 3:
+            scans[key] = _scan(path, m)
+    topic = topic or {}
+    named = named_sources(topic, audio["media"])
+    named_place = bool(named) and topic.get("category", "").casefold() in {
+        "nature",
+        "geography",
+        "history",
+        "space",
+    }
+    counts = Counter()
+    used = {key: [] for key in scans}
+    shots = []
+    moving_frames = 0
+    still_count = 0
+    for n, (start, end) in enumerate(beats(audio)):
+        duration = (end - start) / FPS
+        scenes = [
+            s for s in audio["scenes"] if _frame(s["start"]) < end and _frame(s["end"]) > start
+        ]
+        if not scenes:
+            raise ValueError("unaligned visual shot")
+        options = []
+        for key in paths:
+            m = audio["media"][key]
+            preferred = all(s["media_id"] == key for s in scenes)
+            if m.get("context_only") and (not preferred or n == 0):
+                continue
+            if any(s.get("depiction") == "direct" and s["media_id"] != key for s in scenes):
+                continue
+            picture = key in stills
+            if picture:
+                quality, focus = stills[key]
+                layout = (
+                    "diagram"
+                    if re.search(
+                        r"\b(map|diagram|infographic|chart|comparison)\b",
+                        m.get("title") or "",
+                        re.I,
+                    )
+                    else "cover"
+                )
+                info = dict(
+                    local_start=0.0,
+                    motion_type="animated_still",
+                    moving=False,
+                    focus=list(focus),
+                    layout=layout,
+                )
+                weight = 0.25 * quality - 0.5 * (layout == "diagram")
+                if named_place and key not in named and any(c in named for c in stills):
+                    continue
+            elif key in scans:
+                option = _best(scans[key], duration, used[key])
+                if not option:
+                    continue
+                quality, info = option
+                info["layout"] = "cover"
+                weight = 0.44 * quality + (0.30 if moving_frames < end * TARGET_MOVING else -0.18)
+                # Break up A/B/A/B patterns with a high-detail cutaway, even when
+                # both sources have enough moving material for another interval.
+                if (
+                    (n == 2 or (n >= 3 and all(s["moving"] for s in shots[-3:])))
+                    and all(s["moving"] for s in shots[-2:])
+                    and key in {s["media_id"] for s in shots[-2:]}
+                ):
+                    weight -= 0.63
+            else:
+                continue
+            # All candidates have passed semantic and rights gates. Prefer native portrait
+            # detail, the approved contextual association and new views over repeats.
+            width, height = m["width"], m["height"]
+            detail = min(1.0, width / 1080, height / 1920)
+            score = (
+                weight
+                + 0.42 * m["final_score"]
+                + 0.22 * detail
+                + 0.045 * preferred
+                + 0.07 * (key in named)
+                - 0.11 * (picture and counts[key] > 0)
+                - 0.075 * counts[key]
+            )
+            if shots and shots[-1]["media_id"] == key:
+                score -= 1.0
+            options.append((score, key, info))
+        if not options:
+            raise ValueError("insufficient usable, distinct shot windows")
+        _, key, info = max(options, key=lambda option: option[0])
+        media = audio["media"][key]
+        if info["moving"]:
+            moving_frames += end - start
+            used[key].append((info["local_start"], info["local_start"] + duration))
+        else:
+            motions = ("push_in", "track", "pull_out", "diagonal", "reveal", "emphasis")
+            info["effect"] = (
+                motions[still_count % len(motions)] if info["layout"] == "cover" else "hold"
+            )
+            still_count += 1
+        transition = "cut"
+        if n and not info["moving"] and n % 2 == 0:
+            transition = "crossfade"
+        elif n >= 4 and n % 5 == 0:
+            transition = "directional" if info["moving"] else "zoom"
+        shots.append(
+            dict(
+                media_id=key,
+                subject_named=key in named,
+                kind=media["media_type"],
+                duration=duration,
+                start_frame=start,
+                end_frame=end,
+                source_start=(media.get("analysis_window_start_s") or 0) + info["local_start"],
+                scene_ids=[s["scene_id"] for s in scenes],
+                claim_ids=list(dict.fromkeys(cid for s in scenes for cid in s["claim_ids"])),
+                depiction="contextual",
+                transition=transition,
+                transition_frames=0 if transition == "cut" else 5,
+                **info,
+            )
+        )
+        counts[key] += 1
+    return shots
+
+
+def cover(image: Image.Image, size: tuple, shot: dict, progress: float) -> Image.Image:
+    """Proportional floating-point source rectangle; never resample a previous frame."""
+    if shot.get("layout") == "diagram":
+        canvas = Image.new("RGB", size, "#10192d")
+        diagram = ImageOps.contain(image, size, Image.Resampling.LANCZOS)
+        canvas.paste(diagram, ((size[0] - diagram.width) // 2, (size[1] - diagram.height) // 2))
+        return canvas
+    w, h = image.size
+    ratio = min(w / size[0], h / size[1])
+    width, height = size[0] * ratio, size[1] * ratio
+    x, y = shot["focus"]
+    t = max(0.0, min(1.0, progress))
+    t = t * t * (3 - 2 * t)
+    effect = shot["effect"]
+    zoom = 1.0
+    if shot["moving"]:
+        dx, dy = shot["tracking"]
+        x += dx * (t - 0.5)
+        y += dy * (t - 0.5)
+    else:
+        # Protect low-resolution crops. Keep the focal point in the same safe region.
+        amount = max(0.12, min(0.21, min(width / 1080, height / 1920) * 0.25))
+        if effect == "emphasis":
+            t = 1 - (1 - t) ** 2
+        z = 1 - t if effect == "pull_out" else t
+        zoom += amount * z
+        if effect in {"track", "diagonal", "reveal"}:
+            zoom += 0.075 * (1 - z)
+            if effect != "reveal":
+                x += 0.14 * width / w * (t - 0.5)
+            if effect != "track":
+                y -= 0.095 * height / h * (t - 0.5)
+    width /= zoom
+    height /= zoom
+    left = max(0.0, min(w - width, x * w - width * 0.5))
+    top = max(0.0, min(h - height, y * h - height * 0.45))
+    return image.resize(
+        size, Image.Resampling.BICUBIC, (left, top, min(w, left + width), min(h, top + height))
+    )

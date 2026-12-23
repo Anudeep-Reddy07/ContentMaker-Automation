@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import html
 import json
+import math
 import re
 import resource
 import subprocess
@@ -12,6 +13,7 @@ import wave
 from pathlib import Path
 
 import numpy as np
+from scipy.ndimage import maximum_filter1d, uniform_filter1d
 
 from core.config import load_config
 from core.review import POLICY
@@ -41,6 +43,48 @@ def wav(path, samples, rate):
     with wave.open(str(path), "wb") as f:
         f.setparams((1, 2, rate, 0, "NONE", ""))
         f.writeframes(np.asarray(samples, dtype="<i2").tobytes())
+
+
+def meter(path):
+    result = subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-hide_banner",
+            "-nostats",
+            "-i",
+            str(path),
+            "-vn",
+            "-af",
+            "loudnorm=I=-15.3:TP=-1.5:LRA=11:print_format=json",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        check=True,
+        timeout=90,
+        text=True,
+    )
+    data = json.loads(result.stderr[result.stderr.rfind("{") : result.stderr.rfind("}") + 1])
+    lufs, peak = float(data["input_i"]), float(data["input_tp"])
+    if not math.isfinite(lufs) or not math.isfinite(peak):
+        raise ValueError("unmeasurable audio")
+    return dict(lufs=lufs, true_peak_dbtp=peak)
+
+
+def limit_peaks(signal):
+    # Symmetric sample lookahead. Smooth the peak envelope without delaying
+    # the audio. The gain ramp is always inside the maximum's support.
+    peaks = maximum_filter1d(np.abs(signal), size=RATE // 40)
+    gain = uniform_filter1d(0.76 / np.maximum(0.76, peaks), size=RATE // 80)
+    return gain
+
+
+def pcm16(data):
+    if not np.isfinite(data).all() or np.max(np.abs(data)) >= 1:
+        raise ValueError("invalid or clipped mix")
+    return np.rint(data * 32767).astype("<i2")
 
 
 def key(word):
@@ -254,6 +298,125 @@ def handoff(out, p, db):
     return a
 
 
+DEFAULT_VOICE = "af_kore"
+VOICES = {"af_heart", "af_bella", "am_michael", DEFAULT_VOICE}
+
+
+def delivery_plan(segments, speed, pause, subtitles=()):
+    """Keep stage directions outside the spoken text. Each cue ends on punctuation."""
+    plans = []
+    for i, segment in enumerate(segments):
+        accents = {
+            key(g["tokens"][index])
+            for g in subtitles
+            if g["segment_id"] == segment["segment_id"]
+            for index in g["emphasis_indices"]
+        }
+        sentences = re.split(
+            r"(?<=[.!?])(?<!\b[A-Z]\.)(?<!\bDr\.)(?<!\bMr\.)(?<!\bMs\.)\s+(?=[A-Z])",
+            segment["text"],
+        )
+        cues = []
+        for j, text in enumerate(sentences):
+            last = i == len(segments) - 1 and j == len(sentences) - 1
+            if i == j == 0:
+                intent, factor, gap = "curious hook", 1.055, 1.60
+            elif last:
+                intent, factor, gap = "deliberate closing", 0.955, 0
+            elif text.endswith("?"):
+                intent, factor, gap = "anticipation", 0.98, 1.75
+            elif re.match(r"(?:but|yet|instead|so|turns out)\b", text, re.I):
+                intent, factor, gap = "reveal", 0.945, 1.3
+            elif i == 1:
+                intent, factor, gap = "setup", 1.01, 1.05
+            else:
+                intent, factor, gap = "explanation", 0.985, 1.12
+            # Separate contrasts with a short breath only at actual clause boundaries.
+            wording = re.sub(r"(?<![,;:]) (?=(?:but|yet|instead)\b)", ", ", spoken(text))
+            focus = [word for word in text.split() if key(word) in accents]
+            if focus and intent == "explanation":
+                factor *= 0.98
+            cues.append(
+                dict(
+                    text=wording,
+                    emphasis=focus,
+                    intent=intent,
+                    speed=round(max(0.8, min(1.2, speed * factor)), 3),
+                    pause_ms=0 if last else round(min(0.8, pause * gap) * 1000),
+                )
+            )
+        plans.append(dict(segment_id=segment["segment_id"], cues=cues))
+    return plans
+
+
+def speak(tts, voice, cues):
+    """Return de-clicked 24 kHz speech and a separate final pause."""
+    pieces = []
+    for i, cue in enumerate(cues):
+        raw, sr = tts.create(cue["text"], voice=voice, speed=cue["speed"], lang="en-us")
+        raw = np.asarray(raw)
+        if sr != 24000 or raw.ndim != 1 or not np.isfinite(raw).all():
+            raise ValueError("invalid TTS samples")
+        active = np.flatnonzero(np.abs(raw) > 0.001)
+        if not len(active) or active[-1] - active[0] < sr // 10:
+            raise ValueError("missing speech")
+        raw = raw[max(0, active[0] - 480) : active[-1] + 481].copy()
+        raw[:48] *= np.linspace(0, 1, 48)
+        raw[-48:] *= np.linspace(1, 0, 48)
+        raw *= min(1.0, 0.97 / np.max(np.abs(raw)))
+        pieces.append(pcm16(raw))
+        pause = cue["pause_ms"] * 24
+        if i + 1 < len(cues):
+            pieces.append(np.zeros(pause, dtype="<i2"))
+    return np.concatenate(pieces), pause
+
+
+def comparison(tts, out, segments, plans, voice):
+    """Short matched-text alternatives for listening, never fed to alignment or rendering."""
+    root = out / "voice_samples"
+    root.mkdir(exist_ok=True)
+    count = (
+        2
+        if len(segments) > 1 and sum(len(s["canonical"].split()) for s in segments[:2]) <= 22
+        else 1
+    )
+    text = " ".join(s["canonical"] for s in segments[:count])
+    cues = [cue for plan in plans[:count] for cue in plan["cues"]]
+    baseline = [
+        dict(text=spoken(s["canonical"]), speed=1.0, pause_ms=160) for s in segments[:count]
+    ]
+    alternatives = {}
+    for label, selected, instructions in [
+        ("baseline", "af_heart", baseline),
+        ("delivery", voice, cues),
+        ("alternate", "am_michael" if voice != "am_michael" else "af_bella", cues),
+    ]:
+        clip = root / (label + ".wav")
+        if label == "delivery":
+            end = segments[count - 1]["end_sample"] - segments[count - 1]["pause_samples"]
+            samples = readwav(out / "narration.wav")[:end]
+            sample_rate = RATE
+        else:
+            samples, _ = speak(tts, selected, instructions)
+            sample_rate = 24000
+        # Level match listening samples only. Keep the aligned production master unchanged.
+        wav(clip, samples, sample_rate)
+        measured = meter(clip)
+        gain = min(-20 - measured["lufs"], -1.5 - measured["true_peak_dbtp"])
+        wav(clip, pcm16(samples.astype(float) / 32768 * 10 ** (gain / 20)), sample_rate)
+        alternatives[label] = dict(
+            voice=selected,
+            seconds=len(samples) / sample_rate,
+            sha256=sha(clip),
+            speeds=[c["speed"] for c in instructions],
+            file=clip.name,
+        )
+    write(
+        root / "manifest.json",
+        dict(text=text, model="Kokoro v1.0", samples=alternatives, listening="NOT TESTED"),
+    )
+
+
 def run(args, p, db, out):
     from faster_whisper import WhisperModel
     from huggingface_hub import snapshot_download
@@ -261,15 +424,20 @@ def run(args, p, db, out):
     from scipy.signal import resample_poly
 
     check_handoff(p, db)
-    if args.voice not in {"af_heart", "af_bella"} or not 0.8 <= args.speed <= 1.2:
+    if args.voice not in VOICES or not 0.8 <= args.speed <= 1.2:
         raise ValueError("unsupported voice/speed")
     if not 0 <= args.pause <= 0.8 or len(p["script"]["segments"]) > 12:
         raise ValueError("segment limits")
     write(out / "input_production_package.json", p)
     (out / "canonical_narration.txt").write_text(p["narration"])
-    (out / "spoken_narration.txt").write_text(spoken(p["narration"]))
     model = Path("models/audio")
+    plans = delivery_plan(p["script"]["segments"], args.speed, args.pause, p["subtitles"])
+    wording = [" ".join(cue["text"] for cue in plan["cues"]) for plan in plans]
+    (out / "spoken_narration.txt").write_text(" ".join(wording))
+    write(out / "delivery_plan.json", plans)
     model_id = dict(
+        delivery_revision=2,
+        delivery_digest=digest(plans),
         release="model-files-v1.0",
         model=sha(model / "kokoro-v1.0.onnx"),
         voices=sha(model / "voices-v1.0.bin"),
@@ -285,6 +453,8 @@ def run(args, p, db, out):
         cached = json.loads(checkpoint.read_text())
         if (
             cached["identity"] == ident
+            and (out / "narration.wav").is_file()
+            and (out / "audio_segments.json").is_file()
             and cached["sha256"] == sha(out / "narration.wav")
             and cached["segments_digest"] == sha(out / "audio_segments.json")
         ):
@@ -298,25 +468,15 @@ def run(args, p, db, out):
         cursor = 0
         tts = Kokoro(str(model / "kokoro-v1.0.onnx"), str(model / "voices-v1.0.bin"))
         for i, s in enumerate(p["script"]["segments"]):
-            raw, sr = tts.create(
-                spoken(s["text"]), voice=args.voice, speed=args.speed, lang="en-us"
-            )
-            raw = np.asarray(raw)
-            if not np.isfinite(raw).all() or sr != 24000:
-                raise ValueError("invalid TTS samples")
-            active = np.flatnonzero(abs(raw) > 0.001)
-            raw = raw[max(0, active[0] - 480) : active[-1] + 481]
-            raw[:48] *= np.linspace(0, 1, 48)
-            raw[-48:] *= np.linspace(1, 0, 48)
-            pcm = np.rint(np.clip(raw, -1, 1) * 32767).astype("<i2")
-            pause = round(args.pause * sr) if i + 1 < len(p["script"]["segments"]) else 0
+            pcm, pause = speak(tts, args.voice, plans[i]["cues"])
             chunks.extend([pcm, np.zeros(pause, dtype="<i2")])
             n = (len(pcm) + pause) * 2
             segments.append(
                 dict(
                     segment_id=s["segment_id"],
                     canonical=s["text"],
-                    spoken=spoken(s["text"]),
+                    delivery=plans[i]["cues"],
+                    spoken=wording[i],
                     start_sample=cursor,
                     end_sample=cursor + n,
                     speech_samples=len(pcm) * 2,
@@ -325,37 +485,17 @@ def run(args, p, db, out):
                 )
             )
             cursor += n
-        del tts
         if cursor >= 60 * RATE:
             raise ValueError("duration exceeds hard limit")
         wav(out / "source.wav", np.concatenate(chunks), 24000)
 
-        def ff(*params):
-            return subprocess.run(
-                [
-                    "ffmpeg",
-                    "-nostdin",
-                    "-y",
-                    "-hide_banner",
-                    "-i",
-                    str(out / "source.wav"),
-                    *params,
-                ],
-                check=True,
-                capture_output=True,
-                text=True,
-                timeout=90,
-            )
-
-        measured = json.loads(
-            ff("-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-")
-            .stderr.split("{")[-1]
-            .join(["{", ""])
-            .strip()
+        measured = meter(out / "source.wav")
+        gain = -16 - measured["lufs"]
+        signal = resample_poly(np.concatenate(chunks).astype(float) / 32768, 2, 1) * 10 ** (
+            gain / 20
         )
-        gain = min(-16 - float(measured["input_i"]), -1.5 - float(measured["input_tp"]))
-        ff("-af", f"volume={gain}dB", "-ar", str(RATE), "-ac", "1", str(out / "narration.wav"))
-        samples = readwav(out / "narration.wav")
+        samples = pcm16(signal * limit_peaks(signal))
+        wav(out / "narration.wav", samples, RATE)
         peak = int(np.max(abs(samples.astype(float))))
         if len(samples) != cursor or not 100 < peak < 32767:
             raise ValueError("master sample count or peak invalid")
@@ -363,7 +503,11 @@ def run(args, p, db, out):
         write(
             out / "audio_quality_report.json",
             dict(
-                input_lufs=measured["input_i"], applied_gain_db=gain, peak_pcm=peak, samples=cursor
+                input_lufs=measured["lufs"],
+                applied_gain_db=gain,
+                peak_pcm=peak,
+                samples=cursor,
+                master=meter(out / "narration.wav"),
             ),
         )
         write(
@@ -374,11 +518,20 @@ def run(args, p, db, out):
                 segments_digest=sha(out / "audio_segments.json"),
             ),
         )
+    if not restored or not (out / "voice_samples" / "manifest.json").is_file():
+        if restored:
+            tts = Kokoro(str(model / "kokoro-v1.0.onnx"), str(model / "voices-v1.0.bin"))
+        comparison(tts, out, segments, plans, args.voice)
+        del tts
     (out / "execution.log").write_text(
         "Reused verified master\n" if restored else "Synthesized and verified master\n"
     )
     asr = WhisperModel(
-        snapshot_download("Systran/faster-whisper-small.en", revision=ASR_REV),
+        snapshot_download(
+            "Systran/faster-whisper-small.en",
+            revision=ASR_REV,
+            allow_patterns=["config.json", "model.bin", "tokenizer.json", "vocabulary.*"],
+        ),
         device="cpu",
         compute_type="int8",
         cpu_threads=2,
@@ -515,7 +668,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--run-id", required=True)
-    parser.add_argument("--voice", default="af_heart")
+    parser.add_argument("--voice", default=DEFAULT_VOICE)
     parser.add_argument("--speed", type=float, default=1)
     parser.add_argument("--pause", type=float, default=0.16)
     parser.add_argument("--force", action="store_true")

@@ -2,6 +2,7 @@
 
 import html
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -78,11 +79,100 @@ def summarize(root):
         windows=video.get("selections", []),
         fallback=None if clips else "No video selected by approved plan",
     )
+    edit = video.get("schema_version") == 2
+    extra = ""
+    if edit:
+        shots = video["selections"]
+        length = video["quality"]["decoded_frames"]
+        moving = sum(
+            s["end_frame"] - s["start_frame"] for s in shots if s["moving"] and s["kind"] == "video"
+        )
+        footage.update(
+            video_seconds=moving / 30,
+            still_seconds=sum(s["duration"] for s in shots if s["kind"] == "image"),
+            percentage=moving * 100 / length,
+            shot_count=len(shots),
+            longest_still=max((s["duration"] for s in shots if s["kind"] == "image"), default=0),
+            video_assets=len(
+                {s["media_id"] for s in shots if s["moving"] and s["kind"] == "video"}
+            ),
+            still_assets=len({s["media_id"] for s in shots if s["kind"] == "image"}),
+            fallback=None if moving else "No verified moving segment suitable for this edit",
+            fill_pct=100
+            * sum(s["end_frame"] - s["start_frame"] for s in shots if s["layout"] == "cover")
+            / length,
+        )
+        for directory, files in [
+            ("video", ("shots.jpg", "music_manifest.json", "mix.wav", "music.wav", "shots.json")),
+            (
+                "phase4",
+                ("narration.wav", "delivery_plan.json", "timed_subtitles.json", "subtitles.srt"),
+            ),
+        ]:
+            for name in files:
+                if name == "delivery_plan.json" and not (root / directory / ident / name).is_file():
+                    continue
+                shutil.copyfile(root / directory / ident / name, release / name)
+        if (root / "phase4" / ident / "voice_samples").is_dir():
+            shutil.copytree(
+                root / "phase4" / ident / "voice_samples",
+                release / "voice_samples",
+                dirs_exist_ok=True,
+            )
+        write(release / "quality.json", video["quality"])
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-nostdin",
+                "-v",
+                "error",
+                "-y",
+                "-i",
+                str(release / "short.mp4"),
+                "-vf",
+                "scale=360:640",
+                "-c:v",
+                "libx264",
+                "-threads",
+                "2",
+                "-preset",
+                "veryfast",
+                "-crf",
+                "21",
+                "-c:a",
+                "copy",
+                "-movflags",
+                "+faststart",
+                str(release / "motion_preview.mp4"),
+            ],
+            check=True,
+            timeout=120,
+        )
+        extra = (
+            "<h2>Compare delivery</h2><p>Same opening. Playback does not register approval.</p>"
+            + "".join(
+                f'<p>{title}<br><audio controls preload="none" src="{filename}.wav"></audio></p>'
+                for title, filename in [
+                    ("Baseline", "voice_samples/baseline"),
+                    ("Selected", "voice_samples/delivery"),
+                    ("Alternate", "voice_samples/alternate"),
+                    ("Clean narration", "narration"),
+                    ("Instrumental", "music"),
+                    ("Mix", "mix"),
+                ]
+                if (release / (filename + ".wav")).is_file()
+            )
+            + '<h2>Every shot</h2><img src="shots.jpg" alt="First clear, middle and last frames">'
+        )
     write(release / "video_footage_report.json", footage)
     frames = release / "selected_frames"
     frames.mkdir(exist_ok=True)
     points = {0, video["quality"]["decoded_frames"] - 1}
     points.update(int(30 * (s["start"] + s["end"]) / 2) for s in scenes)
+    if edit:
+        from scripts.av_review import sample_indexes
+
+        points.update(sample_indexes(shots))
     select = "+".join(f"eq(n\\,{n})" for n in sorted(points))
     subprocess.run(
         [
@@ -109,6 +199,7 @@ def summarize(root):
         original
         + "<!-- production review --><h2>Narration</h2>"
         + html.escape((release / "narration.txt").read_text())
+        + extra
         + '<img src="contact_sheet.jpg" alt="Decoded frames"><pre>'
         + html.escape(
             json.dumps(

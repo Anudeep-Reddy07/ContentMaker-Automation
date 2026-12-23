@@ -210,7 +210,7 @@ def reserve_footage(ranked, limit):
         a
         for a in ranked
         if a.media_type == MediaType.VIDEO and sum(f.is_duplicate_of is None for f in a.frames) >= 3
-    ][: limit // 2]
+    ][: min(limit - 1, (2 * limit) // 3)]
     ids = {a.candidate_id for a in clips}
     return (
         sorted(
@@ -695,6 +695,17 @@ class Phase1Pipeline:
 
         # Round-robin so no provider dominates the pool purely by volume.
         queues = {result.provider: list(result.candidates) for result in results}
+        if self.options.run_id and "/media/" in self.options.run_id:
+            # Preserve each provider's relevance order outside a small neighbourhood.
+            # A 1920px-tall portrait keeps much more detail than a 720px-tall landscape.
+            for name, queue in queues.items():
+
+                def crop_cost(item):
+                    index, asset = item
+                    detail = min(1, (asset.width or 0) / 1080, (asset.height or 0) / 1920)
+                    return index - 3 * detail
+
+                queues[name] = [a for _, a in sorted(enumerate(queue), key=crop_cost)]
         order = [result.provider for result in results]
         interleaved: list[MediaCandidate] = []
         while any(queues.values()):

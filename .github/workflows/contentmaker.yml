@@ -2,7 +2,7 @@ name: ContentMaker production
 on:
   workflow_dispatch:
     inputs:
-      mode: {type: choice, options: [generate_and_validate, generate_only, existing_package, resume, private_stage, scheduled_publication], default: generate_and_validate}
+      mode: {type: choice, options: [generate_and_validate, generate_only, existing_package, resume, upgrade_review, private_stage, scheduled_publication], default: generate_and_validate}
       category: {type: string, default: all}
       prior_run: {type: string, required: false}
       choices: {type: string, default: '{}'}
@@ -25,10 +25,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen --extra audio
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core espeak-ng
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-lato espeak-ng
       - id: restore
         run: uv run --no-sync python -m scripts.phase2_state restore
-      - if: inputs.mode == 'resume' || inputs.mode == 'existing_package' || inputs.mode == 'private_stage' || inputs.mode == 'scheduled_publication'
+      - if: inputs.mode == 'resume' || inputs.mode == 'upgrade_review' || inputs.mode == 'existing_package' || inputs.mode == 'private_stage' || inputs.mode == 'scheduled_publication'
         env:
           GH_TOKEN: ${{ github.token }}
           PRIOR: ${{ inputs.prior_run }}
@@ -43,7 +43,7 @@ jobs:
         with:
           path: models/audio
           key: audio-kokoro-v1.0-asr-d1d751a5-v1
-      - if: inputs.mode == 'resume' || startsWith(inputs.mode, 'generate')
+      - if: inputs.mode == 'resume' || inputs.mode == 'upgrade_review' || startsWith(inputs.mode, 'generate')
         name: Retrieve pinned CPU model assets
         run: |
           mkdir -p models/audio
@@ -53,13 +53,15 @@ jobs:
           done
           echo '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  kokoro-v1.0.onnx' | sha256sum -c -
           echo 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin' | sha256sum -c -
-      - if: inputs.mode == 'resume' || startsWith(inputs.mode, 'generate')
+      - if: inputs.mode == 'resume' || inputs.mode == 'upgrade_review' || startsWith(inputs.mode, 'generate')
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
           GEMINI_TASKS: ${{ vars.GEMINI_TASKS || 'EvidenceDraft,SupportedAngle,Draft,PhraseRepairs' }}
           GEMINI_FALLBACK: '1'
           LOCAL_SCENES: '1'
+          AV_UPGRADE: ${{ inputs.mode == 'upgrade_review' && '1' || '0' }}
+          SOURCE_RUN: ${{ inputs.prior_run }}
           HYBRID_RECOVERY: ${{ inputs.mode == 'resume' && '1' || '0' }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
@@ -70,7 +72,7 @@ jobs:
         run: |
           uv run --no-sync python -m scripts.setup_models --json --record
           uv run --no-sync python -m scripts.run_pipeline
-      - if: always() && steps.restore.outcome == 'success' && (inputs.mode == 'resume' || startsWith(inputs.mode, 'generate'))
+      - if: always() && steps.restore.outcome == 'success' && (inputs.mode == 'resume' || inputs.mode == 'upgrade_review' || startsWith(inputs.mode, 'generate'))
         run: uv run --no-sync python -m scripts.phase2_state save
       - if: inputs.mode != 'generate_only'
         env:

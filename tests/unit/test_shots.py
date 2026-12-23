@@ -1,0 +1,154 @@
+"""Exercise the production planner with real FFmpeg output and measured source flow."""
+
+import itertools
+import json
+import subprocess
+
+import cv2
+import numpy as np
+import pytest
+from PIL import Image, ImageDraw
+
+from scripts.shots import _movement, beats, cover, named_sources, plan, still_focus
+
+
+def _asset(kind="image", **kwargs):
+    return {
+        "media_type": kind,
+        "width": 640,
+        "height": 360,
+        "decision": "accepted",
+        "license_status": "verified",
+        "attribution_text": "Fixture",
+        "final_score": 0.8,
+        "subject_status": "verified",
+        **kwargs,
+    }
+
+
+def _audio(media, duration=10.07):
+    return dict(
+        duration=duration,
+        media=media,
+        scenes=[dict(scene_id="SC1", start=0, end=duration, media_id="M1", claim_ids=["C1"])],
+        words=[dict(start=i * 0.39) for i in range(25)],
+        subtitles=[dict(start=1.85)],
+    )
+
+
+def _texture():
+    rng = np.random.default_rng(85)
+    return cv2.GaussianBlur(rng.integers(12, 250, size=(162, 288), dtype=np.uint8), (5, 5), 0.8)
+
+
+def test_motion_distinguishes_noise_subject_and_global_pan():
+    base = _texture()
+    noise = np.random.default_rng(17).integers(-2, 3, size=base.shape, dtype=np.int16)
+    camera, subject, *_ = _movement(base, (base + noise).astype(np.uint8))
+    assert camera < 0.25 and subject < 0.25
+    moved = np.roll(base, 3, axis=1)
+    camera, subject, *_ = _movement(base, moved)
+    assert 2.5 < camera < 3.5 and subject < 0.5
+    local = base.copy()
+    local[55:115, 120:180] = moved[55:115, 120:180]
+    camera, subject, center, _ = _movement(base, local)
+    assert camera < 0.5 and subject > 2 and 0.38 < center[0] < 0.65
+
+
+def test_cover_preserves_shape_and_moves_without_edges():
+    image = Image.new("RGB", (640, 360), "#486a82")
+    ImageDraw.Draw(image).ellipse((385, 112, 475, 202), fill="yellow")
+    focus = still_focus(image)
+    assert abs(focus[0] - 430 / 640) < 0.1
+    for effect in ["push_in", "pull_out", "track", "diagonal", "reveal", "emphasis"]:
+        shot = dict(effect=effect, focus=focus, moving=False)
+        crops = [np.asarray(cover(image, (180, 320), shot, t)) for t in (0.0, 0.5, 1.0)]
+        assert np.abs(crops[0].astype(float) - crops[-1]).mean() > 1.0
+        for crop in crops:
+            assert (crop.max(axis=2) > 0).all()
+            rows, cols = np.where(crop[:, :, 0] > 200)
+            assert abs(int(np.ptp(cols)) - int(np.ptp(rows))) <= 2
+
+
+def test_single_sentence_cuts_land_on_beats_and_cover_all_frames(tmp_path):
+    Image.fromarray(_texture()).save(tmp_path / "still.png")
+    audio = _audio({"M1": _asset()}, 20.48)
+    shots = plan(audio, {"M1": tmp_path / "still.png"})
+    assert len(shots) in range(6, 11) and shots[0]["end_frame"] == 56
+    assert max(s["duration"] for s in shots) <= 3.6
+    assert all(not s["moving"] and s["claim_ids"] == ["C1"] for s in shots)
+    assert {s["effect"] for s in shots} >= {"push_in", "pull_out", "track"}
+    assert all(a["end_frame"] == b["start_frame"] for a, b in itertools.pairwise(shots))
+    assert shots[0]["start_frame"] == 0 and shots[-1]["end_frame"] == 615
+    audio["media"]["M1"]["license_status"] = "unknown"
+    with pytest.raises(ValueError, match="unapproved"):
+        plan(audio, {"M1": tmp_path / "still.png"})
+
+
+def test_timed_video_edit_uses_nonoverlapping_motion_and_skips_frozen_clip(tmp_path):
+    paths = {
+        k: tmp_path / v for k, v in {"M1": "still.png", "M2": "pan.mp4", "M3": "hold.mp4"}.items()
+    }
+    src = _texture()
+    Image.fromarray(src).save(paths["M1"])
+    for key, step in [("M2", 1), ("M3", 0)]:
+        data = b"".join(np.roll(src, n * step, axis=1).tobytes() for n in range(144))
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-f",
+                "rawvideo",
+                "-pix_fmt",
+                "gray",
+                "-s",
+                "288x162",
+                "-r",
+                "12",
+                "-i",
+                "-",
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                str(paths[key]),
+            ],
+            input=data,
+            check=True,
+        )
+    clip = _asset(
+        "video", clip_window=[1.0, 10.0], analysis_window_start_s=60.0, frame_evidence=[{}, {}, {}]
+    )
+    audio = _audio({"M1": _asset(), "M2": clip, "M3": clip})
+    shots = plan(audio, paths)
+    assert json.loads(json.dumps(shots)) == shots
+    assert all(s["media_id"] != "M3" for s in shots)
+    motion = [s for s in shots if s["moving"]]
+    assert 2 <= len(motion) < len(shots)
+    assert all(s["motion_type"] == "camera" for s in motion)
+    for s in motion:
+        assert s["source_start"] == 60 + s["local_start"]
+        assert 1 <= s["local_start"] < s["local_start"] + s["duration"] <= 11
+    for a, b in itertools.pairwise(sorted(motion, key=lambda s: s["local_start"])):
+        assert a["local_start"] + a["duration"] <= b["local_start"]
+
+
+def test_verified_name_must_come_from_source_not_search_or_querystring(tmp_path):
+    topic = dict(category="Nature", primary_subject="Victoria Falls")
+    media = {
+        "M1": _asset(title="Aerial view of Victoria Falls"),
+        "M2": _asset(
+            title="Waterfall",
+            search_query="Victoria Falls",
+            source_page_url="https://example.org/cascade?ref=Victoria",
+        ),
+        "M3": _asset(source_page_url="https://example.org/victoria-falls-stock"),
+        "M4": _asset(description="Victoria Falls", context_only="waterfall"),
+    }
+    assert named_sources(topic, media) == {"M1", "M3"}
+    path = tmp_path / "a.png"
+    Image.fromarray(_texture()).save(path)
+    shots = plan(_audio(media), dict.fromkeys(media, path), topic)
+    assert {s["media_id"] for s in shots} == {"M1", "M3"}
+    assert list(beats(_audio(media, 2.1))) == [(0, 63)]

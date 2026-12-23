@@ -19,10 +19,19 @@ from topics.llm import Groq
 def priority(path):
     try:
         package = json.loads(path.read_text())
+        claims = {c["text"].strip().casefold() for c in package["verified_claims"]}
+        clips = [
+            m
+            for m in package["accepted_media"]
+            if m["media_type"] == "video" and not m.get("context_only")
+        ]
+        # Treat counts beyond four claims or two clips as diminishing returns.
+        breadth = min(len(claims), 4) / 4
+        motion = sum(min(1, (m.get("duration") or 0) / 5) for m in clips)
         return (
-            len(package["verified_claims"]),
-            sum(m["media_type"] == "video" for m in package["accepted_media"]),
-            package["scoring"]["total"],
+            0.45 * breadth + 0.3 * min(1, motion / 2) + 0.25 * package["scoring"]["total"],
+            len(claims),
+            len(clips),
         )
     except (ValueError, KeyError, TypeError):
         return (0, 0, 0)
