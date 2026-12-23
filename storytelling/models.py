@@ -49,6 +49,15 @@ class Segment(Model):
     factual: bool
 
 
+class PhraseRepair(Model):
+    segment_id: str
+    text: str = Field(min_length=1, max_length=300)
+
+
+class PhraseRepairs(Model):
+    repairs: list[PhraseRepair] = Field(min_length=1, max_length=6)
+
+
 class Draft(Model):
     title: str = Field(min_length=3, max_length=150)
     angle: str = Field(min_length=5, max_length=250)

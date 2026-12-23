@@ -57,7 +57,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
-          GEMINI_TASKS: ${{ vars.GEMINI_TASKS || 'EvidenceDraft,SupportedAngle,Draft' }}
+          GEMINI_TASKS: ${{ vars.GEMINI_TASKS || 'EvidenceDraft,SupportedAngle,Draft,PhraseRepairs' }}
           GEMINI_FALLBACK: '1'
           LOCAL_SCENES: '1'
           HYBRID_RECOVERY: ${{ inputs.mode == 'resume' && '1' || '0' }}

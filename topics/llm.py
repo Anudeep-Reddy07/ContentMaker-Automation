@@ -195,6 +195,10 @@ class Groq:
             if schema.__name__ == "MeaningReview"
             else self.settings.completion_tokens
         )
+        if schema.__name__ == "PhraseRepairs":
+            cap = min(cap, 768)
+        if schema.__name__ == "MeaningReview" and "verbatim source sentences" in instruction:
+            cap = min(cap, 1600)
         feedback = ""
         last = None
         repaired = False

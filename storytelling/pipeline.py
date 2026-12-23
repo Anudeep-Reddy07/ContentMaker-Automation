@@ -30,7 +30,7 @@ from storytelling.integrity import (
     restore_comparison_scope,
     seal,
 )
-from storytelling.models import Draft, Review, VisualPlan
+from storytelling.models import Draft, PhraseRepairs, Review, VisualPlan
 from storytelling.planning import (
     assertions,
     build,
@@ -64,6 +64,31 @@ def write(path, value):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2))
     temporary.replace(path)
+
+
+def scope_repairs(draft, claims):
+    """Localize unsupported modifiers without asking for another entire draft."""
+    needs = {}
+    for segment in draft.segments:
+        facts = [claims[k]["text"] for k in segment.claim_ids if k in claims]
+        cited = " ".join(facts).casefold()
+        words = segment.text.casefold()
+        if not cited:
+            continue
+        if (
+            ("this behavior" in words and "this behavior" not in cited)
+            or ("surface of" in cited and "surface" not in words)
+            or ("speed" in cited and "acceleration" in words and "acceleration" not in cited)
+            or (
+                re.search(r"\b(tiny|largest|smallest|most|always|never)\b", words)
+                and any(
+                    w not in cited
+                    for w in re.findall(r"\b(tiny|largest|smallest|most|always|never)\b", words)
+                )
+            )
+        ):
+            needs[segment.segment_id] = dict(line=segment.text, facts=facts)
+    return needs
 
 
 def split_opening(draft):
@@ -212,7 +237,7 @@ def plan_context(draft, media, settings):
             dict(
                 segment_id=segment.segment_id,
                 media_id=key,
-                purpose="Use as contextual imagery only. Avoid implying direct evidence.",
+                purpose="Context only.",
                 framing="fit_background",
                 motion="none"
                 if media[key]["media_type"] == "video"
@@ -555,7 +580,11 @@ class Pipeline:
             draft = await self.call("draft", instruction, creative, Draft)
             failures = set()
             for key, value in list(self.saved.items()):
-                if key.startswith("review_") and isinstance(value, dict):
+                if (
+                    key.startswith("review_")
+                    and isinstance(value, dict)
+                    and key not in self.saved.get("bindings", {})
+                ):
                     failures.update(
                         d["assertion_id"]
                         for d in value.get("decisions", [])
@@ -563,9 +592,30 @@ class Pipeline:
                     )
             if failures and previous_draft == draft.model_dump():
                 draft = faithful_revision(draft, content["claims"], failures) or draft
+            if self.saved.get("literal_repair") and self.settings.revisions:
+                bind_opening(draft, content["claims"])
+                needs = scope_repairs(draft, content["claims"])
+                if needs:
+                    repair = await self.call(
+                        "phrasing",
+                        "Replace only these lines with concise natural spoken paraphrases of their cited facts. Preserve exact scope. Avoid inferring species-specific behavior from general claims. No pronouns referring to another fact. S1 must be a question of at most seven words naming the subject. No jargon unless essential. One sentence per ID.",
+                        dict(subject=payload["subject"], lines=needs),
+                        PhraseRepairs,
+                    )
+                    replacements = {s.segment_id: s.text for s in repair.repairs}
+                    if set(replacements) != set(needs) or len(replacements) != len(repair.repairs):
+                        raise PackageError("repair ID mismatch")
+                    for segment in draft.segments:
+                        if segment.segment_id in replacements:
+                            segment.text = replacements[segment.segment_id]
+                    opening = draft.segments[0]
+                    selected = next(h for h in draft.hooks if h.hook_id == draft.selected_hook_id)
+                    selected.text = opening.text
+                    draft.angle = opening.text
+                    self.revisions += 1
             quality = None
             visual_feedback = ""
-            for revision in range(self.settings.revisions + 1):
+            for revision in range(self.revisions, self.settings.revisions + 1):
                 try:
                     bind_opening(draft, content["claims"])
                     draft = canonical_punctuation(draft)
@@ -607,9 +657,7 @@ class Pipeline:
                         )
                     prefer_matching_motion(visuals, draft, content["media"], self.settings)
                     for visual in visuals.scenes:
-                        visual.purpose = (
-                            "Use as contextual imagery only. Avoid implying direct evidence."
-                        )
+                        visual.purpose = "Context only."
                     if visuals.scenes and all(
                         v.motion == "none"
                         and content["media"].get(v.media_id, {}).get("media_type") == "image"
@@ -635,11 +683,16 @@ class Pipeline:
                     )
                     review_prompt = REVIEW_PROMPT
                     if self.saved.get("literal_repair"):
-                        review_prompt = """Independently audit every ID including C claims against excerpts, questions against implied premises, and narration as a whole. Supported means no unsupported implication. Neutral directions and nonfactual language pass. Reject changed populations, quantities, uncertainty, causal or comparative strength (similar is not identical). Give verdict, short reason, qualifier change and possible fix. Score hook, continuity, retention, naturalness, visual, payoff, originality from 0 to 1."""
+                        review_prompt = """Return decisions for ALL IDs incl. C and VS. VS is a nonfactual editing instruction. C = verbatim source sentences minus footnotes. Audit questions for implied premises and narration as a whole. Supported means no unsupported implication. Neutral directions and nonfactual language pass. Reject changed populations, quantities, uncertainty, causal or comparative strength (similar is not identical). Give verdict, short reason, qualifier change and possible fix. Score hook, continuity, retention, naturalness, visual, payoff, originality from 0 to 1."""
                         review_input = dict(
                             subject=payload["subject"],
                             assertions={
-                                x["id"]: [x["text"], x["claim_ids"]] for x in review_assertions
+                                x["id"]: (
+                                    "see evidence"
+                                    if x["id"] in payload["claims"]
+                                    else [x["text"], x["claim_ids"]]
+                                )
+                                for x in review_assertions
                             },
                             evidence={
                                 k: [e["excerpt"] for e in v["evidence"]]
