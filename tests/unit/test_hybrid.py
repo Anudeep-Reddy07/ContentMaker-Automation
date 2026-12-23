@@ -234,3 +234,17 @@ def test_general_feature_and_partial_resistance():
     material = dict(supporting=[dict(excerpt="The surface is highly resistant to damage.")])
     assert stronger_than_evidence(dict(material, text="It prevents damage."))
     assert not stronger_than_evidence(dict(material, text="The surface resists damage."))
+
+
+def test_fixed_direction_is_not_a_general_visual_approval():
+    from storytelling.pipeline import fixed_directions
+
+    direction = dict(id="VS1", text="Context only.", claim_ids=[])
+    assert fixed_directions([direction])[0].reason.startswith("Local check")
+    assert not fixed_directions(
+        [
+            direction | dict(id="S1"),
+            direction | dict(text="Context only. All birds glow."),
+            direction | dict(claim_ids=["C1"]),
+        ]
+    )

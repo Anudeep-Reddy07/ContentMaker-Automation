@@ -23,6 +23,7 @@ from storytelling.content import (
 )
 from storytelling.integrity import (
     POLICY,
+    MeaningDecision,
     MeaningReview,
     check_meaning,
     digest,
@@ -66,6 +67,24 @@ def write(path, value):
     temporary.replace(path)
 
 
+def fixed_directions(rows):
+    """Only the renderer's exact nonfactual constant is locally decidable."""
+    return [
+        MeaningDecision(
+            assertion_id=r["id"],
+            supported=True,
+            verdict="supported",
+            reason="Local check: fixed staging instruction contains no factual assertion.",
+            changed_qualifier=None,
+            corrected_wording=None,
+        )
+        for r in rows
+        if re.fullmatch(r"VS[1-9][0-9]*", r["id"])
+        and r["text"] == "Context only."
+        and not r["claim_ids"]
+    ]
+
+
 def scope_repairs(draft, claims):
     """Localize unsupported modifiers without asking for another entire draft."""
     needs = {}
@@ -76,7 +95,8 @@ def scope_repairs(draft, claims):
         if not cited:
             continue
         if (
-            ("this behavior" in words and "this behavior" not in cited)
+            ("may be utilized" in words)
+            or ("this behavior" in words and "this behavior" not in cited)
             or ("surface of" in cited and "surface" not in words)
             or ("speed" in cited and "acceleration" in words and "acceleration" not in cited)
             or (
@@ -598,7 +618,7 @@ class Pipeline:
                 if needs:
                     repair = await self.call(
                         "phrasing",
-                        "Replace only these lines with concise natural spoken paraphrases of their cited facts. Preserve exact scope. Avoid inferring species-specific behavior from general claims. No pronouns referring to another fact. S1 must be a question of at most seven words naming the subject. No jargon unless essential. One sentence per ID.",
+                        "Replace only these lines with concise natural spoken paraphrases of their cited facts. Preserve exact scope. Avoid inferring species-specific behavior from general claims. No pronouns referring to another fact. Only if S1 is requested, make S1 a question of at most seven words naming the subject. All other lines must be short declarative sentences. Preserve often, familiar, many, and other qualifiers when present. No jargon unless essential. One sentence per ID.",
                         dict(subject=payload["subject"], lines=needs),
                         PhraseRepairs,
                     )
@@ -683,7 +703,7 @@ class Pipeline:
                     )
                     review_prompt = REVIEW_PROMPT
                     if self.saved.get("literal_repair"):
-                        review_prompt = """Return decisions for ALL IDs incl. C and VS. VS is a nonfactual editing instruction. C = verbatim source sentences minus footnotes. Audit questions for implied premises and narration as a whole. Supported means no unsupported implication. Neutral directions and nonfactual language pass. Reject changed populations, quantities, uncertainty, causal or comparative strength (similar is not identical). Give verdict, short reason, qualifier change and possible fix. Score hook, continuity, retention, naturalness, visual, payoff, originality from 0 to 1."""
+                        review_prompt = """Return one decision per assertion ID incl C. C = verbatim source sentences minus footnotes. Audit questions for implied premises and narration as a whole. Supported means no unsupported implication. Neutral directions and nonfactual language pass. Reject changed populations, quantities, uncertainty, causal or comparative strength (similar is not identical). Give verdict, short reason, qualifier change and possible fix. Score hook, continuity, retention, naturalness, visual, payoff, originality from 0 to 1."""
                         review_input = dict(
                             subject=payload["subject"],
                             assertions={
@@ -693,6 +713,7 @@ class Pipeline:
                                     else [x["text"], x["claim_ids"]]
                                 )
                                 for x in review_assertions
+                                if not fixed_directions([x])
                             },
                             evidence={
                                 k: [e["excerpt"] for e in v["evidence"]]
@@ -729,6 +750,11 @@ class Pipeline:
                             ),
                             MeaningReview,
                         )
+                    seen = {d.assertion_id for d in review.decisions}
+                    local = [
+                        d for d in fixed_directions(review_assertions) if d.assertion_id not in seen
+                    ]
+                    review = review.model_copy(update={"decisions": review.decisions + local})
                     missing = missing_reviews(review_assertions, review)
                     if missing and self.saved.get("prior_reviews"):
                         archive = (
