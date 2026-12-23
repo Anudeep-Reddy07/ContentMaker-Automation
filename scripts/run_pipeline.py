@@ -61,12 +61,12 @@ def story_spend(story):
     )
 
 
-def reopen_defective_draft(root, db):
+def reopen_defective_draft(root, db, interrupted=None):
     """Reopen only a matching, unpublished review draft with a proven missing sentence."""
     chosen = root / "chosen.txt"
-    if not chosen.exists():
+    if not interrupted and not chosen.exists():
         return
-    ident = chosen.read_text().strip()
+    ident = interrupted or chosen.read_text().strip()
     if not ident.isalnum():
         return
     rows = db.query(
@@ -83,11 +83,42 @@ def reopen_defective_draft(root, db):
         or not source.exists()
         or json.loads(source.read_text()) != previous
         or old.get("publications")
-        or old.get("release", {}).get("status") != "review_required"
+        or (not interrupted and old.get("release", {}).get("status") != "review_required")
         or not old.get("draft")
     ):
         return
     draft = Draft.model_validate(old["draft"])
+    if interrupted:
+        if (
+            old.get("release")
+            or old.get("video")
+            or old.get("audio", {}).get("status") != "audio_deferred"
+        ):
+            return
+        lines = previous["script"]["segments"]
+        if (
+            old.get("prior_scripts")
+            or not old.get("phrasing")
+            or not any(s["text"].endswith("?") for s in lines[1:])
+        ):
+            return
+        old.setdefault("prior_scripts", []).append(dict(script=previous, audio=old["audio"]))
+        old.pop("production_package")
+        old.pop("audio")
+        old["status"] = "script_deferred"
+        story_spend(story.parent)
+        archive = root / "before_answer_repair" / ident
+        archive.mkdir(parents=True)
+        source.rename(archive / source.name)
+        audio = root / "phase4" / ident
+        if audio.exists():
+            audio.rename(archive / "audio")
+        with db.cursor() as cur:
+            cur.execute(
+                "UPDATE production_status SET status='script_deferred',payload=? WHERE topic_id=?",
+                (json.dumps(old), ident),
+            )
+        return
     references = bibliography_only(
         previous["input_package"], root / "research" / "research_results.json"
     )
@@ -248,6 +279,9 @@ def main():
         audio = root / "phase4" / ident
         video = root / "video" / ident
         try:
+            if script.exists() and os.getenv("HYBRID_RECOVERY") == "1":
+                with Database(load_config().database_path) as db:
+                    reopen_defective_draft(root, db, ident)
             if not script.exists():
                 os.environ["STORY_BILLING_SUFFIX"] = ident
                 metrics = json.loads((research / "performance.json").read_text())["groq"]

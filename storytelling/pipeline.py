@@ -627,7 +627,18 @@ class Pipeline:
                         raise PackageError("repair ID mismatch")
                     for segment in draft.segments:
                         if segment.segment_id in replacements:
-                            segment.text = replacements[segment.segment_id]
+                            replacement = replacements[segment.segment_id]
+                            if (
+                                segment is not draft.segments[0]
+                                and replacement.endswith("?")
+                                and len(segment.claim_ids) == 1
+                            ):
+                                fact = content["claims"][segment.claim_ids[0]]["text"]
+                                if len(fact.split()) <= 20 and not re.search(
+                                    r"^(it|they|this|those)\b", fact, re.I
+                                ):
+                                    replacement = fact
+                            segment.text = replacement
                     opening = draft.segments[0]
                     selected = next(h for h in draft.hooks if h.hook_id == draft.selected_hook_id)
                     selected.text = opening.text
@@ -706,15 +717,7 @@ class Pipeline:
                         review_prompt = """Return one decision per assertion ID incl C. C = verbatim source sentences minus footnotes. Audit questions for implied premises and narration as a whole. Supported means no unsupported implication. Neutral directions and nonfactual language pass. Reject changed populations, quantities, uncertainty, causal or comparative strength (similar is not identical). Give verdict, short reason, qualifier change and possible fix. Score hook, continuity, retention, naturalness, visual, payoff, originality from 0 to 1."""
                         review_input = dict(
                             subject=payload["subject"],
-                            assertions={
-                                x["id"]: (
-                                    "see evidence"
-                                    if x["id"] in payload["claims"]
-                                    else [x["text"], x["claim_ids"]]
-                                )
-                                for x in review_assertions
-                                if not fixed_directions([x])
-                            },
+                            assertions=[x for x in review_assertions if not fixed_directions([x])],
                             evidence={
                                 k: [e["excerpt"] for e in v["evidence"]]
                                 for k, v in payload["claims"].items()
