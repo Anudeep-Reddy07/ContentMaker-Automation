@@ -41,7 +41,7 @@ from storytelling.planning import (
     select_supported_hook,
     validate_production,
 )
-from storytelling.timing import estimate
+from storytelling.timing import estimate, tokens
 from topics.llm import Deferred
 from topics.models import Topic, now
 from topics.package import PackageError, validate_package, web_url
@@ -160,6 +160,8 @@ def faithful_revision(draft, claims, failures):
         if segment.segment_id not in failures or not segment.claim_ids:
             continue
         text = " ".join(claims[key]["text"] for key in segment.claim_ids)
+        if segment is revised.segments[0] and len(tokens(text)) > 8:
+            return None  # Route to targeted rewriting instead of an invalid literal hook.
         if text != segment.text and len(text) <= 500:
             segment.text = text
             if segment is revised.segments[0]:

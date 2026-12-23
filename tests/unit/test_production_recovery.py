@@ -39,6 +39,7 @@ def test_rejected_scope_changes_only_failed_fields():
     assert corrected.segments[1].text == corrected.angle == claim
     assert corrected.segments[0] == draft.segments[0]
     assert draft.angle == "All birds hunt"
+    assert faithful_revision(draft, {"C1": {"text": claim}}, {"S1"}) is None
 
 
 async def test_mixed_pexels_page_reserves_footage(monkeypatch):
