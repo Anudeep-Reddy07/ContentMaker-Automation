@@ -250,17 +250,30 @@ async def enrich(package, research_path, llm, *, expand=False):
             ]
             if offsets:
                 offset = min(offsets)
-                start = max(0, offset - 2800)
+                start = max(0, offset - 3300)
                 if start:
                     start = body.rfind("\n", 0, start) + 1
-                text = body[start : offset + 700][:4000]
+                end = min(len(body), offset + 700)
+                if end < len(body) and body.rfind("\n", offset, end) > offset:
+                    end = body.rfind("\n", offset, end)
+                text = body[start:end][:4100]
         documents.append(dict(url=s.url, text=text))
-    blocks = evidence_blocks(documents)
+    blocks = evidence_blocks(documents, paragraphs=expand)
     if not blocks:
         return package, dict(attempted=False, reason="no eligible article passages")
+    guidance = ""
+    if len(sources) == 1 and not (sources[0].primary_document and sources[0].reliability_tier == 1):
+        guidance = (
+            "Only one secondary source is available. Choose qualitative observations and methods. "
+            "Do not choose estimates, dates, numbers, records, rankings, forecasts, or disputed "
+            "hypotheses. Do not drop a limiting condition to make a claim qualify. "
+            "What did people examine? What did they notice? How did they reason from it? "
+            "Extract concrete clues from the body of the report, not the headlines. "
+        )
     draft = materialize(
         await llm.ask(
-            "Find the missing clues for a short spoken story. Extract up to three independent, concrete observations, especially contrasting outcomes or a surprising discovery that explains the approved finding. Prefer the setting and observations behind a contrast over restating the conclusion. Each new claim must follow from ONE excerpt alone including names. Preserve may, scope, material properties and species. Resistance is not prevention. Do not extend general findings to an example. No bibliographic entries, invented details, unnecessary dates, measurements or records. Classify risk honestly. Use only E-number evidence IDs.",
+            guidance
+            + "Find the missing clues for a short spoken story. Extract up to four independent, concrete observations, especially contrasting outcomes or a surprising discovery that explains the approved finding. Prefer the setting and observations behind a contrast over restating the conclusion. Each new claim must follow from ONE excerpt alone including names. Preserve may, scope, material properties and species. Resistance is not prevention. Do not extend general findings to an example. No bibliographic entries, invented details, unnecessary dates, measurements or records. Classify risk honestly. Use only E-number evidence IDs.",
             dict(
                 question=topic.narrative_angle,
                 approved=[c["text"] for c in package["verified_claims"]],

@@ -41,12 +41,12 @@ def test_delivery_preserves_words_and_uses_sentence_pauses():
 
 def test_score_is_continuous_across_repeat_and_cues_are_bounded():
     theme = select_score(dict(primary_subject="A reef", category="Nature"))
-    assert theme in {"Below the Line", "Silver Orbit"}
-    length = round(32 * 60 / SCORES[theme][0] * RATE / 2) * 2
-    track = instrumental(theme, length + RATE)
-    assert np.allclose(track[200 : RATE - 200], track[length + 200 : -200])
+    assert theme in {"Below the Line", "Light Through Ice"}
+    length = SCORES[theme]["duration"] * RATE - RATE
+    track = instrumental(theme, length + RATE + 100)
+    assert np.allclose(track[RATE : RATE + 100], track[-100:])
     assert abs(track[length - 1] - track[length]) < 0.15
-    assert np.std(track) > 0.05
+    assert np.std(track) > 0.01
     with pytest.raises(ValueError, match="cue"):
         instrumental(theme, RATE, [1.25])
 

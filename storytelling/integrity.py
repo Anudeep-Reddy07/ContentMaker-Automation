@@ -42,6 +42,21 @@ def seal(package):
 def check_meaning(sentence, claims):
     source = " ".join(c["text"] for c in claims).casefold()
     words = sentence.casefold()
+    # A possible equality cannot establish either a ranking or a definite tie.
+    if re.search(
+        r"\b(?:may|might|could) (?:be |matter )?(?:just )?as (?:important|influential|much) as\b",
+        source,
+    ) and (
+        re.search(
+            r"\b(?:outweighs?|beats?|biggest impact|more (?:important|influential) than)\b", words
+        )
+        or (
+            re.search(r"\b(?:just )?as (?:important|influential|much) as\b", words)
+            and not re.search(r"\b(?:may|might|could|possibly|perhaps)\b", words)
+            and not words.endswith("?")
+        )
+    ):
+        raise PackageError("changed qualifier: preserve possible equality without ranking")
     contrasts = [
         (r"similar|analogous", r"same|identical"),
         (r"some|subset", r"all|every"),

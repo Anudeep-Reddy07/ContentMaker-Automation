@@ -287,7 +287,12 @@ def metadata(
         age_restriction=None,
         synthetic_disclosure=None,
         audience_review="required",
-        provenance="Local synthetic narration over licensed documentary imagery.",
+        provenance="Local synthetic narration over licensed documentary imagery."
+        + (
+            " Original AI-generated instrumental background."
+            if (soundtrack or {}).get("schema_version", 1) >= 2
+            else ""
+        ),
         sources=sources,
     )
 

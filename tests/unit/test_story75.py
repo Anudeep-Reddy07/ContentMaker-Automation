@@ -144,3 +144,61 @@ async def test_reviewer_correction_is_local_and_requires_a_fresh_decision(tmp_pa
         assert llm.ask.call_args_list[1].args[1] != llm.ask.call_args_list[3].args[1]
         assert result["narration"].endswith(patch.repairs[0].text)
         assert all(scene["framing"] == "cover" for scene in result["scenes"])
+
+
+def test_contiguous_evidence_prevents_stranding_a_qualifier():
+    first = "At a former U.S. base, the team found ancient sediment."
+    second = "These samples preserved molecules left behind by bacteria."
+    doc = dict(
+        url="https://example.org", text=first + "\n" + second + "\nReferences\nBogus citation."
+    )
+    assert evidence_blocks([doc])["E1"].excerpt == first
+    assert evidence_blocks([doc], paragraphs=True)["E2"].excerpt == first + "\n" + second
+
+
+def test_possible_equality_is_not_a_ranking():
+    from storytelling.integrity import check_meaning
+
+    claims = [dict(text="Duration may be as important as intensity.")]
+    check_meaning("How long it lasts could matter just as much as intensity.", claims)
+    for text in ("Duration matters just as much as intensity.", "Duration beats intensity."):
+        with pytest.raises(PackageError, match="qualifier"):
+            check_meaning(text, claims)
+
+
+async def test_gemini_repairs_are_keyed_to_exact_rejected_ids(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "mock")
+    monkeypatch.setenv("GEMINI_TASKS", "PhraseRepairs")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+
+    def answer(request):
+        if request.method == "GET":
+            return httpx.Response(
+                200,
+                json={
+                    "models": [
+                        dict(
+                            name="models/gemini-3.1-flash-lite",
+                            supportedGenerationMethods=["generateContent"],
+                        )
+                    ]
+                },
+            )
+        schema = json.loads(request.content)["generationConfig"]["responseJsonSchema"]
+        assert schema["required"] == ["S2", "S5"] and not schema["additionalProperties"]
+        assert set(schema["properties"]) == {"S2", "S5"}
+        result = json.dumps({"S5": "It might matter just as much.", "S2": "This took time."})
+        return httpx.Response(
+            200,
+            json=dict(
+                candidates=[dict(finishReason="STOP", content=dict(parts=[dict(text=result)]))],
+                usageMetadata=dict(totalTokenCount=60),
+            ),
+        )
+
+    with Database(None) as db:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
+            llm = Groq(client, load(), db)
+            patch = await llm.ask("Fix", dict(lines={"S2": {}, "S5": {}}), PhraseRepairs)
+            assert [v.segment_id for v in patch.repairs] == ["S2", "S5"]
+            assert patch.repairs[0].text == "This took time."

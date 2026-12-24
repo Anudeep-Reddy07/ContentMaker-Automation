@@ -24,10 +24,28 @@ class EvidenceDraft(Model):
     claims: list[ExtractedClaim] = Field(min_length=1, max_length=5)
 
 
-def evidence_blocks(documents):
+def evidence_blocks(documents, *, paragraphs=False):
     blocks = {}
     for doc in documents:
-        for part in re.split(r"(?<=[.!?])\s+|(?<=\])\s+(?=[A-Z])|\n+", article_body(doc["text"])):
+        body = article_body(doc["text"])
+        # Do not split names such as "U.S. Army" or strand a pronoun in a
+        # separate quotation. Keep the actual passage, including punctuation.
+        split = r"(?<!\b[A-Z]\.)(?<=[.!?])\s+|(?<=\])\s+(?=[A-Z])|\n+"
+        pieces = []
+        for match in re.finditer(r"[^\n]+", body):
+            paragraph = match[0]
+            if not paragraphs or len(paragraph) > 900:
+                pieces.extend(re.split(split, paragraph))
+                continue
+            if re.search(
+                r"(?i)\b(these|those|this challenge|they|them|despite|site)\b", paragraph[:70]
+            ):
+                start = body.rfind("\n", 0, max(0, match.start() - 1)) + 1
+                if match.start() - start >= 30 and match.end() - start <= 700:
+                    paragraph = body[start : match.end()]
+            if re.search(r"[.!?]", paragraph):
+                pieces.append(paragraph)
+        for part in pieces:
             if 30 <= len(part) <= 1200:
                 blocks[f"E{len(blocks) + 1}"] = Citation(url=doc["url"], excerpt=part)
     return blocks

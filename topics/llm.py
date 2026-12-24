@@ -13,10 +13,17 @@ from pydantic import ValidationError
 from topics import gemini
 
 
-def response_format(model, schema, *, assertion_ids=()):
+def response_format(model, schema, *, assertion_ids=(), google=False):
     """Use constrained decoding only for closed, fully required object schemas."""
     spec = schema.model_json_schema()
 
+    if schema.__name__ == "PhraseRepairs" and assertion_ids:
+        spec = {
+            "type": "object",
+            "properties": {key: {"type": "string"} for key in assertion_ids},
+            "required": list(assertion_ids),
+            "additionalProperties": False,
+        }
     if schema.__name__ in {"Draft", "VisualPlan", "MeaningReview"}:
         # Open dictionaries prevent constrained decoding. Keep optional hints
         # local and express the fixed editorial rubric as named numeric fields.
@@ -67,7 +74,7 @@ def response_format(model, schema, *, assertion_ids=()):
             return False
         return all(compatible(v) for v in node.values())
 
-    if model in {"openai/gpt-oss-20b", "openai/gpt-oss-120b"} and compatible(spec):
+    if (google or model in {"openai/gpt-oss-20b", "openai/gpt-oss-120b"}) and compatible(spec):
         return {
             "type": "json_schema",
             "json_schema": {"name": schema.__name__, "schema": spec, "strict": True},
@@ -152,7 +159,14 @@ class Groq:
                 for key in assertion_ids
             ):
                 raise Deferred("invalid review IDs", "schema")
-        fmt = response_format(model, schema, assertion_ids=assertion_ids)
+        repair = schema.__name__ == "PhraseRepairs"
+        if repair:
+            assertion_ids = tuple(payload["lines"])
+            if not assertion_ids or any(
+                not re.fullmatch(r"title|angle|[HS][1-9][0-9]*", k) for k in assertion_ids
+            ):
+                raise Deferred("invalid repair IDs", "schema")
+        fmt = response_format(model, schema, assertion_ids=assertion_ids, google=google)
         if google:
             if not self.gemini_model:
                 try:
@@ -369,8 +383,15 @@ class Groq:
                     feedback = "\nReturn valid JSON without markdown."
                     raise Deferred("completion is not valid JSON", "json") from exc
                 try:
+                    if repair and fmt["type"] == "json_schema":
+                        if not isinstance(parsed, dict) or set(parsed) != set(assertion_ids):
+                            raise Deferred("incorrect repair coverage", "schema")
+                        parsed = {
+                            "repairs": [dict(segment_id=k, text=parsed[k]) for k in assertion_ids]
+                        }
                     if (
-                        assertion_ids
+                        not repair
+                        and assertion_ids
                         and fmt["type"] == "json_schema"
                         and isinstance(parsed, dict)
                         and isinstance(parsed.get("decisions"), dict)

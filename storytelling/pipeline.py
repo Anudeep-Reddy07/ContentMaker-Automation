@@ -51,13 +51,13 @@ from topics.package import PackageError, validate_package, web_url
 from topics.store import Store
 
 DRAFT_PROMPT = """Write a vertical Short as if telling a friend about a discovery. Deliver one surprising contrast or puzzle in everyday spoken English. Start fast. Use vivid, concrete nouns, active verbs and short, varied sentences. Let the viewer guess once if helpful. Reveal a clue at a time, then finish with a clear answer. Avoid formal summaries, hype, 'hidden secrets', statistics not in the claims, stage directions, generic hooks and filler.
-Use ONLY the supplied C claims. Preserve the exact subject, population, degree of certainty, comparisons, numbers and mechanism. Don't transfer a general feature to a named example. An alias identifies the source's subject only. Match visual context without implying a pictured event. Ask why only if a cause is verified. Paraphrase and spell numbers and units aloud.
+Use ONLY the supplied C claims. When available, make the discovery process the story. Let the viewer follow the evidence to the result. Keep 'may' in tentative conclusions. Possible equal importance never means one factor wins. Never compare things unless a claim explicitly compares them. Preserve the exact subject, population, degree of certainty, comparisons, numbers and mechanism. Don't transfer a general feature to a named example. An alias identifies the source's subject only. Match visual context without implying a pictured event. Ask why only if a cause is verified. Paraphrase and spell numbers and units aloud.
 Write a short, specific title (2-5 words) people can read on a phone. Angle is the story's actual supported question or idea. Give three distinct hooks H1,H2,H3 of up to seven words. S1 repeats the selected hook exactly. Each following segment S2,S3,... is one spoken thought, usually 6-15 words. Use C IDs for all facts and implied premises, even in questions. Pure transitions may use factual=false and no IDs. Aim for 55-95 words when there are enough distinct facts. Shorten rather than repeat. End with a concrete payoff, never a new question."""
 VISUAL_PROMPT = """Prefer actual accepted video for motion when duration permits, aiming for 40–70 percent footage for active subjects. Plan exactly one scene per narration segment, preserve its ID, and choose actual M-number assets. Use three distinct assets when available and enough segments, otherwise vary the available ones. Never reuse a clip. Match subject context honestly; no invented visuals or footage. Preserve comparison labels. Use cover with subject tracking except for diagrams whose labels need protection. Vary restrained motion to serve the story. An image-only story must use a slow push-in, pull-out or pan in at least one scene. Assets marked context_only can only illustrate that environment in a supporting scene, never as subject identification. No explanatory text beyond narration. emphasis_words must be words actually spoken; use sparingly. A cut or short crossfade must stay within the timeline. Do not generate code."""
 REVIEW_PROMPT = """Judge each ID independently. Supported means NO unsupported factual implication. For C IDs check the complete claim against its evidence. Source identity can resolve a pronoun but cannot establish an extra fact. For all other IDs use only the approved claim texts. Read S lines in order. Reject unsupported implications across lines, even when each sounds plausible. Reject changes like some to all, birds of prey to birds, similar to identical, association to cause, or a general trait assigned to a species. Preserve uncertainty, measurements and scope.
 Evaluate questions by what they presume, not whether they are declarative. A pure question, label or transition with no unsupported premise is supported. Accept conversational paraphrases. Give each requested ID one verdict, a precise reason (up to ten words), changed qualifier and corrected wording when applicable. Uncertain is not supported. Score hook, continuity, retention, naturalness, visual, payoff and originality on 0-1 for the selected narration. Report stylistic issues separately."""
 HOOK_REVIEW_PROMPT = REVIEW_PROMPT + " Reassess all implications after changing the opening."
-REPAIR_PROMPT = """Fix only the listed line IDs, one replacement per ID. Keep the cited facts and their exact scope. Preserve uncertainty and qualifiers. Keep a general trait separate from any named example. Use simple spoken English. A hook (S1 or H ID) is a question answered by this story, seven words maximum. All other spoken lines are short declarative sentences. For 'title' return 2-5 words and for 'angle' return a concise supported question. Return each ID in segment_id. No added details."""
+REPAIR_PROMPT = """Fix only the listed line IDs, one replacement per ID. Keep the cited facts and their exact scope. Preserve uncertainty and qualifiers. Keep a general trait separate from any named example. Use simple spoken English. A hook (S1 or H ID) is a question answered by this story, seven words maximum. All other spoken lines are short declarative sentences. For 'title' return 2-5 words and for 'angle' return a concise supported question. Use the exact IDs required by the response schema. No added details."""
 
 
 def review_body(rows, payload, identity, selected):
@@ -131,7 +131,7 @@ def local_failures(draft, claims, subject):
             if key.startswith("H") and len(tokens(text)) > 8:
                 raise PackageError("shorten to seven spoken words")
             check_quantities(text, facts)
-            if key.startswith(("H", "S")):
+            if key.startswith(("H", "S", "title", "angle")):
                 check_meaning(text, facts)
             if scope_problem(subject, text, claims.values()):
                 raise PackageError("keep general facts separate from the named example")
@@ -650,8 +650,32 @@ class Pipeline:
                         kept.append(c)
                         seen.update(e["excerpt"] for e in c["supporting"])
                 package["verified_claims"] = kept
+            # A previous single-source expansion could return only uncorroborated
+            # numbers. Retry once with contiguous qualitative passages, charging
+            # the same revision ledger. Preserve the failed draft for diagnosis.
+            if (
+                self.saved.get("av_origin")
+                and self.saved.get("draft")
+                and len(package["verified_claims"]) < 3
+                and "revised_evidence" not in self.saved
+                and not self.saved.get("passage_recovery")
+                and (self.output / "expanded_claims.json").is_file()
+            ):
+                past = json.loads((self.output / "expanded_claims.json").read_text())
+                if past.get("rejected") and not past["added"]:
+                    self.saved["expand_story"] = True
+                    self.saved["passage_recovery"] = True
+                    write(
+                        self.output / "prior_expansion.json",
+                        dict(
+                            expansion=past,
+                            draft=self.saved["draft"],
+                            review=self.saved.get("review_0"),
+                        ),
+                    )
             if self.saved.get("expand_story") and "revised_evidence" not in self.saved:
                 self.saved["expand_story"] = False
+                self.saved["passage_recovery"] = True
                 if (
                     self.settings.enrichment
                     and self.settings.request_budget - self.llm.requests >= 4
