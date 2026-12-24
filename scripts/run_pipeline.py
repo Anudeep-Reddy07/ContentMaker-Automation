@@ -71,11 +71,12 @@ def story_spend(story):
 
 
 # One priority edit and two optional corrections share a validation envelope.
-# Move unused headroom to the primary audit only on an unmetered outage.
+# Fixed total, including failed requests. Reserve a draft, an independent
+# review and a bounded correction for each of the two optional recoveries.
 HISTORICAL_CALLS = 30
 HISTORICAL_TOKENS = 84000
-OPTIONAL_CALLS = 7
-OPTIONAL_TOKENS = 18500
+OPTIONAL_CALLS = 6
+OPTIONAL_TOKENS = 16500
 
 
 def resume_outage(story, revision, path):
@@ -103,7 +104,7 @@ def resume_outage(story, revision, path):
 
 def reserve_final_audit(db, revision, path):
     """Budget a single correction of a withdrawn draft without renewing its token cap."""
-    if revision.get("corrective_audit") or revision["request_limit"] != 12:
+    if revision["request_limit"] != 12:
         return
     rows = db.query(
         "SELECT payload FROM production_status WHERE topic_id=? AND status='script_deferred'",
@@ -119,6 +120,17 @@ def reserve_final_audit(db, revision, path):
         or old.get("release")
         or old.get("publications")
     ):
+        return
+    if audit := revision.get("corrective_audit"):
+        if old.get("repair_scope") and old.get("declined_audit") and not audit.get("withdrawal"):
+            # The rendered review, not a provider error, exposed a changed comparison.
+            # Use only the remaining pool. Repeated resumes never renew this amount.
+            audit.update(
+                withdrawal=old["repair_scope"],
+                max_requests=HISTORICAL_CALLS - 2 * OPTIONAL_CALLS - revision["request_limit"],
+                additional_tokens=HISTORICAL_TOKENS - 2 * OPTIONAL_TOKENS - revision["token_limit"],
+            )
+            path.write_text(json.dumps(revision, indent=2))
         return
     decisions = old.get("review_0", {}).get("decisions", [])
     if not decisions or any(
@@ -522,7 +534,7 @@ def main():
                             os.environ["GEMINI_TASKS"] = "disabled"
                         audit = revision["corrective_audit"]
                         calls = min(
-                            calls + min(audit["max_requests"], 3),
+                            calls + audit["max_requests"],
                             HISTORICAL_CALLS - 2 * OPTIONAL_CALLS - previous_calls,
                         )
                         remaining = min(

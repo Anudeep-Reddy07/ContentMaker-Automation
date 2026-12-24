@@ -293,3 +293,78 @@ def test_review_exposes_verbatim_passages_by_exact_key_without_repeating_source(
     assert body["source_passages"]["C2"]["verbatim"] == [excerpt]
     assert body["source_passages"]["C1"]["source"] == [1]
     assert len(body["assertions"]) == 2
+
+
+def test_tentative_comparison_cannot_become_a_winner_or_proven_cause():
+    from storytelling.integrity import check_meaning, comparison_issue
+
+    facts = [
+        dict(
+            text="The duration of a warm period may be as important as its intensity for ice sheet shrinkage."
+        )
+    ]
+    for line in (
+        "Thus, duration matters more than intensity.",
+        "Does duration drive shrinkage more than intensity?",
+        "Duration wins.",
+        "The ice sheet shrank when warm periods lasted long.",
+    ):
+        assert comparison_issue(line, facts)
+        with pytest.raises(PackageError):
+            check_meaning(line, facts)
+    for line in (
+        "Which matters, duration or intensity?",
+        "How long the heat lasts may matter just as much as how hot it gets.",
+        "Maybe the ice retreated because the heat lasted longer.",
+    ):
+        check_meaning(line, facts)
+    check_meaning("More than a month.", [dict(text="This period lasted more than a month.")])
+
+
+def test_reaudit_cannot_reset_the_aggregate_spend(tmp_path):
+    from scripts.run_pipeline import (
+        HISTORICAL_CALLS,
+        HISTORICAL_TOKENS,
+        OPTIONAL_CALLS,
+        OPTIONAL_TOKENS,
+        reserve_final_audit,
+    )
+
+    class Snapshot:
+        def query(self, *args):
+            return [
+                {
+                    "payload": json.dumps(
+                        dict(
+                            av_origin="1",
+                            scope_evidence=True,
+                            prior_scripts=[{}],
+                            declined_audit=True,
+                            repair_scope={"S3": "invalid ranking"},
+                        )
+                    )
+                }
+            ]
+
+    plan = dict(
+        source_run="1",
+        topic_id="example",
+        request_limit=12,
+        token_limit=35000,
+        corrective_audit={"max_requests": 3},
+    )
+    path = tmp_path / "av_revision.json"
+    for _ in range(2):
+        reserve_final_audit(Snapshot(), plan, path)
+        audit = plan["corrective_audit"]
+        assert (
+            audit["max_requests"] + plan["request_limit"] + 2 * OPTIONAL_CALLS
+            == HISTORICAL_CALLS
+            == 30
+        )
+        assert (
+            audit["additional_tokens"] + plan["token_limit"] + 2 * OPTIONAL_TOKENS
+            == HISTORICAL_TOKENS
+            == 84000
+        )
+        assert json.loads(path.read_text()) == plan

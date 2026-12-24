@@ -56,7 +56,7 @@ Use ONLY the supplied C claims. When available, make the discovery process the s
 Write a short, specific title (2-5 words) people can read on a phone. Angle is the story's actual supported question or idea. Give three distinct hooks H1,H2,H3 of up to seven words. S1 repeats the selected hook exactly. Each following segment S2,S3,... is one spoken thought, usually 6-15 words. Use C IDs for all facts and implied premises, even in questions. Pure transitions may use factual=false and no IDs. Aim for 55-95 words when there are enough distinct facts. Shorten rather than repeat. End with a concrete payoff, never a new question."""
 VISUAL_PROMPT = """Prefer actual accepted video for motion when duration permits, aiming for 40–70 percent footage for active subjects. Plan exactly one scene per narration segment, preserve its ID, and choose actual M-number assets. Use three distinct assets when available and enough segments, otherwise vary the available ones. Never reuse a clip. Match subject context honestly; no invented visuals or footage. Preserve comparison labels. Use cover with subject tracking except for diagrams whose labels need protection. Vary restrained motion to serve the story. An image-only story must use a slow push-in, pull-out or pan in at least one scene. Assets marked context_only can only illustrate that environment in a supporting scene, never as subject identification. No explanatory text beyond narration. emphasis_words must be words actually spoken; use sparingly. A cut or short crossfade must stay within the timeline. Do not generate code."""
 REVIEW_PROMPT = """Fact check each C claim against the verbatim source_passages keyed by its ID. For title, angle, hooks H and spoken lines S, check meaning against their C claims. Check implications across S lines, question premises and the selected hook. Accept faithful paraphrases and harmless transitions.
-Reject changes to period, place, certainty, quantities, group or causality. Similar is not identical. Some is not all. Do not transfer a trait to a named example. Give each ID a verdict and brief concrete reason, changed qualifier and possible fix. Uncertain fails. Score the selected story 0-1. Separate style issues."""
+Reject changes to period, place, certainty, quantities, group or causality. Similar is not identical. Possible parity cannot establish a winner or a definite cause. Some is not all. Do not transfer a trait to a named example. Give each ID a verdict and a short reason naming the supported or changed detail, never just "matches C1". Include changed qualifier and possible fix. Uncertain fails. Score the selected story 0-1. Separate style issues."""
 HOOK_REVIEW_PROMPT = REVIEW_PROMPT + " Reassess all implications after changing the opening."
 REPAIR_PROMPT = """Fix only the listed line IDs, one replacement per ID. Keep the cited facts and their exact scope. Preserve uncertainty and qualifiers. Keep a general trait separate from any named example. Use simple spoken English. A hook (S1 or H ID) is a question answered by this story, seven words maximum. All other spoken lines are short declarative sentences. For 'title' return 2-5 words and for 'angle' return a concise supported question. Use the exact IDs required by the response schema. No added details."""
 
@@ -497,6 +497,23 @@ class Pipeline:
         content = brief(package)
         claims = content["claims"]
         lines = repair_lines(draft, claims, self.saved["repair_scope"])
+        # On a reopened comparison, fix clipped question grammar and any
+        # estimate reported as direct measurement in the same patch request.
+        subject = content["topic"]["primary_subject"]
+        if any("possible equality" in item["issue"] for item in lines.values()):
+            extra_lines = {}
+            for s in draft.segments:
+                if s.segment_id in lines:
+                    continue
+                if re.search(r"\b(?:did|does|is|was) " + re.escape(subject) + r"\b", s.text, re.I):
+                    extra_lines[s.segment_id] = (
+                        "Use the natural article before the subject where needed. Ask about it without implying a cause."
+                    )
+                elif any("estimate" in claims[k]["text"] for k in s.claim_ids):
+                    extra_lines[s.segment_id] = (
+                        "Tell how researchers found this clue. Keep the sample and what it helped estimate distinct. Use conversational wording."
+                    )
+            lines.update(repair_lines(draft, claims, extra_lines))
         mapped = {
             m["claim_id"] for asset in content["media"].values() for m in asset["claim_mapping"]
         }
@@ -522,7 +539,7 @@ class Pipeline:
             + " For any C fields return a narrowed version of the claim supported directly by its passages. Remove every listed modifier or incidental detail. "
             "No names absent from the evidence. For S fields use only the corresponding corrected claims, not the original overstatement. "
             "Tell one connected story. Where two periods are compared, identify both as past, name the location and contrast their outcomes only as supported. "
-            "Do not name a cause as certain. Avoid jargon. Keep the hook short, localized, and open. Include the country or region naturally in the setup. Distinguish the setting of a sample from where scientists studied it. Introduce the clues before the possible explanation. Never state numbers, even as words. Do not rewrite protected lines.",
+            "Do not name a cause as certain. Avoid jargon. Keep the hook short, localized, and open. Include the country or region naturally in the setup. Distinguish the setting of a sample from where scientists studied it. Introduce the clues before the possible explanation. Save the answer for the final line. For a possible tie say may matter just as much, never declare a winner. Never state numbers, even as words. Do not rewrite protected lines.",
             dict(
                 subject=content["topic"]["primary_subject"],
                 lines={**lines, **revise},

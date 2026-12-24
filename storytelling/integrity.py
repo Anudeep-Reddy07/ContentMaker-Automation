@@ -43,6 +43,24 @@ def comparison_issue(text, claims):
     """Detect a changed comparator, degree of certainty or geographical extent."""
     source = " ".join(c["text"] for c in claims).casefold()
     line = text.casefold()
+    parity = (
+        r"\b(?:may|might|could) (?:be |matter )?(?:just )?as (?:important|influential|much) as\b"
+    )
+    tentative = r"\b(?:may|might|could|possibly|perhaps|maybe|suggests?)\b"
+    if re.search(parity, source):
+        ranking = r"\b(?:outweighs?|beats?|wins?|biggest impact|matters? most|(?:more|less)(?: important| influential)? than)\b"
+        equality = r"\b(?:just )?as (?:important|influential|much) as\b"
+        if (re.search(ranking, line) and not re.search(ranking, source)) or (
+            re.search(equality, line) and not re.search(tentative, line) and not line.endswith("?")
+        ):
+            return "changed qualifier: preserve possible equality without ranking either factor"
+        if (
+            not re.search(tentative, line)
+            and not line.endswith("?")
+            and re.search(r"\b(?:when|whenever|because|due to|led to|caused)\b", line)
+            and not re.search(r"\b(?:when|whenever|because|due to|led to|caused)\b", source)
+        ):
+            return "Possible equal importance does not prove a cause. Set up the contrast without declaring an outcome."
     modern = r"\b(?:modern|present[- ]day|current|today(?:'s)?|nowadays)\b"
     comparison = r"\b(?:compare[ds]?|comparable|match(?:ed|es)?|versus|vs|same|similar|unlike|than|as warm as|as hot as)\b"
     if (
@@ -92,21 +110,6 @@ def check_meaning(sentence, claims):
         raise PackageError(problem)
     source = " ".join(c["text"] for c in claims).casefold()
     words = sentence.casefold()
-    # A possible equality cannot establish either a ranking or a definite tie.
-    if re.search(
-        r"\b(?:may|might|could) (?:be |matter )?(?:just )?as (?:important|influential|much) as\b",
-        source,
-    ) and (
-        re.search(
-            r"\b(?:outweighs?|beats?|biggest impact|more (?:important|influential) than)\b", words
-        )
-        or (
-            re.search(r"\b(?:just )?as (?:important|influential|much) as\b", words)
-            and not re.search(r"\b(?:may|might|could|possibly|perhaps)\b", words)
-            and not words.endswith("?")
-        )
-    ):
-        raise PackageError("changed qualifier: preserve possible equality without ranking")
     contrasts = [
         (r"similar|analogous|comparable", r"same|identical"),
         (r"comparable|similar", r"matched exactly|exact match"),
