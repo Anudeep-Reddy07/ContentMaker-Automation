@@ -70,6 +70,38 @@ def story_spend(story):
     )
 
 
+def reserve_final_audit(db, revision, path):
+    """Budget a single correction of a withdrawn draft without renewing its token cap."""
+    if revision.get("corrective_audit") or revision["request_limit"] != 12:
+        return
+    rows = db.query(
+        "SELECT payload FROM production_status WHERE topic_id=? AND status='script_deferred'",
+        (revision["topic_id"],),
+    )
+    if not rows:
+        return
+    old = json.loads(rows[0]["payload"])
+    if (
+        old.get("av_origin") != revision["source_run"]
+        or not old.get("scope_evidence")
+        or not old.get("prior_scripts")
+        or old.get("release")
+        or old.get("publications")
+    ):
+        return
+    decisions = old.get("review_0", {}).get("decisions", [])
+    if not decisions or any(
+        d["supported"] for d in decisions if d["assertion_id"].startswith(("C", "S"))
+    ):
+        return
+    revision["corrective_audit"] = dict(
+        max_requests=3,
+        additional_tokens=0,
+        reason="Withdrawn review cut, independent audit rejected every line and claim. Rebuild from distinct verified evidence.",
+    )
+    path.write_text(json.dumps(revision, indent=2))
+
+
 def reopen_defective_draft(root, db, interrupted=None):
     """Reopen only a matching, unpublished review draft with a proven missing sentence."""
     chosen = root / "chosen.txt"
@@ -338,6 +370,9 @@ def main():
     if os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
         with Database(load_config().database_path) as db:
             reopen_defective_draft(root, db)
+    if revision and os.getenv("HYBRID_RECOVERY") == "1":
+        with Database(load_config().database_path) as db:
+            reserve_final_audit(db, revision, revision_path)
     archive = root / "prior_research"
     # Separate one explicitly requested legacy-to-hybrid recovery experiment.
     # Preserve original usage, then charge all later retries to this same allowance.
@@ -450,6 +485,9 @@ def main():
                 if revision:
                     remaining = revision["token_limit"] - previous_cost
                     calls = revision["request_limit"] - previous_calls
+                    if revision.get("corrective_audit"):
+                        calls += 3
+                        os.environ["CORRECTIVE_AUDIT"] = "1"
                 if remaining < 1000 or calls < 1:
                     summary[ident] = "Shared research and story budget exhausted"
                     continue

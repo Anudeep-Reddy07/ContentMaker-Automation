@@ -270,3 +270,26 @@ def test_scope_regression_withdraws_only_matching_unpublished_cut(tmp_path):
         assert "video" not in now and "release" not in now
         assert now["prior_scripts"][-1]["script"] == prev
         assert not source.exists() and not (root / "chosen.txt").exists()
+
+
+def test_review_exposes_verbatim_passages_by_exact_key_without_repeating_source():
+    from storytelling.pipeline import review_body
+
+    excerpt = "A comparison between earlier summers at an individual site."
+    facts = {
+        k: dict(
+            text="Observation " + k,
+            risk="ordinary",
+            uncertainty=[],
+            evidence=[dict(excerpt=excerpt)],
+        )
+        for k in ("C1", "C2")
+    }
+    rows = [dict(id=k, text=c["text"], claim_ids=[k]) for k, c in facts.items()]
+    body = review_body(
+        rows, dict(claims=facts, subject="site"), {key: ["study"] for key in facts}, "H1"
+    )
+    assert body["sources"] == {1: "study"}
+    assert body["source_passages"]["C2"]["verbatim"] == [excerpt]
+    assert body["source_passages"]["C1"]["source"] == [1]
+    assert len(body["assertions"]) == 2

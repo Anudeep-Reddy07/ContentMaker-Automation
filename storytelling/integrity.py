@@ -108,7 +108,8 @@ def check_meaning(sentence, claims):
     ):
         raise PackageError("changed qualifier: preserve possible equality without ranking")
     contrasts = [
-        (r"similar|analogous", r"same|identical"),
+        (r"similar|analogous|comparable", r"same|identical"),
+        (r"comparable|similar", r"matched exactly|exact match"),
         (r"some|subset", r"all|every"),
         (r"usually|often", r"always|never"),
         (r"approximately|about|roughly", r"exactly|precisely"),

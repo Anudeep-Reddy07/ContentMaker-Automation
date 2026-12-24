@@ -223,7 +223,10 @@ class Groq:
         if not google:
             await self.validate_model()
         cap = (
-            min(self.settings.completion_tokens, 2048)
+            min(
+                self.settings.completion_tokens,
+                min(2048, 460 + 75 * len(assertion_ids)) if assertion_ids else 2048,
+            )
             if schema.__name__ == "MeaningReview"
             else self.settings.completion_tokens
         )

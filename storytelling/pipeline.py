@@ -55,8 +55,8 @@ DRAFT_PROMPT = """Write a vertical Short as if telling a friend about a discover
 Use ONLY the supplied C claims. When available, make the discovery process the story. Let the viewer follow the evidence to the result. Keep 'may' in tentative conclusions. Possible equal importance never means one factor wins. Never compare things unless a claim explicitly compares them. Preserve the exact subject, population, degree of certainty, comparisons, numbers and mechanism. Don't transfer a general feature to a named example. An alias identifies the source's subject only. Match visual context without implying a pictured event. Ask why only if a cause is verified. Paraphrase and spell numbers and units aloud.
 Write a short, specific title (2-5 words) people can read on a phone. Angle is the story's actual supported question or idea. Give three distinct hooks H1,H2,H3 of up to seven words. S1 repeats the selected hook exactly. Each following segment S2,S3,... is one spoken thought, usually 6-15 words. Use C IDs for all facts and implied premises, even in questions. Pure transitions may use factual=false and no IDs. Aim for 55-95 words when there are enough distinct facts. Shorten rather than repeat. End with a concrete payoff, never a new question."""
 VISUAL_PROMPT = """Prefer actual accepted video for motion when duration permits, aiming for 40–70 percent footage for active subjects. Plan exactly one scene per narration segment, preserve its ID, and choose actual M-number assets. Use three distinct assets when available and enough segments, otherwise vary the available ones. Never reuse a clip. Match subject context honestly; no invented visuals or footage. Preserve comparison labels. Use cover with subject tracking except for diagrams whose labels need protection. Vary restrained motion to serve the story. An image-only story must use a slow push-in, pull-out or pan in at least one scene. Assets marked context_only can only illustrate that environment in a supporting scene, never as subject identification. No explanatory text beyond narration. emphasis_words must be words actually spoken; use sparingly. A cut or short crossfade must stay within the timeline. Do not generate code."""
-REVIEW_PROMPT = """Judge each ID independently. Supported means NO unsupported factual implication. For C IDs check the complete claim against its evidence. Source identity can resolve a pronoun but cannot establish an extra fact. For all other IDs use only the approved claim texts. Read S lines in order. Reject unsupported implications across lines, even when each sounds plausible. Reject changes like some to all, birds of prey to birds, similar to identical, association to cause, or a general trait assigned to a species. Preserve uncertainty, measurements and scope.
-Compare exact time periods, locations, modifiers, strength of possibility and comparison targets. Similar in two past periods never means similar to modern conditions. Never give a bare ID match as your reason. Evaluate questions by what they presume, not whether they are declarative. A pure question, label or transition with no unsupported premise is supported. Accept conversational paraphrases. Give each requested ID one verdict, a precise reason (up to ten words), changed qualifier and corrected wording when applicable. Uncertain is not supported. Score hook, continuity, retention, naturalness, visual, payoff and originality on 0-1 for the selected narration. Report stylistic issues separately."""
+REVIEW_PROMPT = """Fact check each C claim against the verbatim source_passages keyed by its ID. For title, angle, hooks H and spoken lines S, check meaning against their C claims. Check implications across S lines, question premises and the selected hook. Accept faithful paraphrases and harmless transitions.
+Reject changes to period, place, certainty, quantities, group or causality. Similar is not identical. Some is not all. Do not transfer a trait to a named example. Give each ID a verdict and brief concrete reason, changed qualifier and possible fix. Uncertain fails. Score the selected story 0-1. Separate style issues."""
 HOOK_REVIEW_PROMPT = REVIEW_PROMPT + " Reassess all implications after changing the opening."
 REPAIR_PROMPT = """Fix only the listed line IDs, one replacement per ID. Keep the cited facts and their exact scope. Preserve uncertainty and qualifiers. Keep a general trait separate from any named example. Use simple spoken English. A hook (S1 or H ID) is a question answered by this story, seven words maximum. All other spoken lines are short declarative sentences. For 'title' return 2-5 words and for 'angle' return a concise supported question. Use the exact IDs required by the response schema. No added details."""
 
@@ -65,22 +65,24 @@ def review_body(rows, payload, identity, selected):
     """Bind all reviewer decisions to exact text, evidence, scope and selection."""
     claims = payload["claims"]
     targets = []
+    source_passages = {}
+    sources = {}
     for row in rows:
         key = row["id"]
         if fixed_directions([row]):
             continue
         if key in claims:
             claim = claims[key]
-            targets.append(
-                dict(
-                    id=key,
-                    text=claim["text"],
-                    risk=claim["risk"],
-                    evidence=[e["excerpt"] for e in claim["evidence"]],
-                    uncertainty=claim["uncertainty"],
-                    source_identity=identity[key],
-                )
+            ids = [
+                sources.setdefault(name, len(sources) + 1) for name in dict.fromkeys(identity[key])
+            ]
+            source_passages[key] = dict(
+                verbatim=list(dict.fromkeys(e["excerpt"] for e in claim["evidence"])),
+                source=ids,
+                risk=claim["risk"],
+                uncertainty=claim["uncertainty"],
             )
+            targets.append(dict(id=key, text=claim["text"]))
         else:
             # Titles and angles can draw on any approved claim. Never present an
             # empty evidence list to the reviewer as a reason to reject either.
@@ -90,6 +92,8 @@ def review_body(rows, payload, identity, selected):
     return dict(
         subject=payload["subject"],
         selected_hook=selected,
+        sources={v: k for k, v in sources.items()},
+        source_passages=source_passages,
         assertions=sorted(targets, key=lambda x: x["id"] not in claims),
     )
 
@@ -579,6 +583,35 @@ class Pipeline:
         self.saved.setdefault("bindings", {}).pop("draft", None)
         self.checkpoint()
 
+    def rebuild_declined_story(self, package):
+        """Every assertion failed. Keep the ledger, mapped claims and distinct supported observations."""
+        if self.saved.get("declined_audit") or not self.saved.get("scope_evidence"):
+            return
+        previous = self.saved["draft"]
+        used = {k for s in previous["segments"] for k in s["claim_ids"]}
+        mapped = {m["claim_id"] for a in package["accepted_media"] for m in a["claim_mapping"]}
+        claims = brief(package)["claims"]
+        keep = [c for c in claims.values() if c["claim_id"] in mapped]
+        anchors = " ".join(e["excerpt"].casefold() for c in keep for e in c["supporting"])
+        # For two paraphrases drawn from one passage, prefer the one explaining
+        # the most new source material beyond the mandatory mapped claims.
+        strongest = {}
+        for key, c in claims.items():
+            if c in keep or key not in used:
+                continue
+            citations = tuple(x["excerpt"] for x in c["supporting"])
+            terms = set(re.findall(r"[a-z]{5,}", c["text"].casefold()))
+            novelty = sum(t in " ".join(citations).casefold() and t not in anchors for t in terms)
+            if citations not in strongest or novelty > strongest[citations][0]:
+                strongest[citations] = (novelty, c)
+        keep.extend(c for _, c in strongest.values())
+        self.saved["declined_audit"] = {
+            k: self.saved.pop(k) for k in ("draft", "review_0", "enriched", "bindings")
+        }
+        package["verified_claims"] = keep
+        self.saved["enriched"] = keep
+        self.checkpoint()
+
     async def run(self, path, force=False):
         try:
             package = json.loads(Path(path).read_text())
@@ -798,6 +831,8 @@ class Pipeline:
             validate_package(package)
             if self.saved.get("repair_scope"):
                 await self.repair_scope(package, archive)
+            if os.getenv("CORRECTIVE_AUDIT") == "1":
+                self.rebuild_declined_story(package)
             context = source_context(package, archive)
             package["source_context"] = context
             identity = {
@@ -832,6 +867,14 @@ class Pipeline:
                     for key, c in payload["claims"].items()
                 },
             )
+            if self.saved.get("declined_audit"):
+                creative["direction"] = (
+                    "Make it about the puzzle that the evidence can actually explain. Name the subject naturally early. "
+                    "Start with a short concrete question. Let the method be a clue. Preserve the observation's exact location. "
+                    "Similar is not identical. Distinguish past periods. Use may for proposed explanations. "
+                    "Give the answer last. No new dates, measurements, records or imagery. Avoid all number words. "
+                    "Every hook has at most seven words. Use short plain sentences."
+                )
             previous_draft = self.saved.get("draft")
             draft = await self.call("draft", DRAFT_PROMPT, creative, Draft)
             failures = set()
