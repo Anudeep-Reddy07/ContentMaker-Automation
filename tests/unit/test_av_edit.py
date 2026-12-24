@@ -74,3 +74,33 @@ def test_music_attribution_and_operating_ledger(tmp_path):
     (directory / "performance.json").write_text(json.dumps(dict(groq=record, billing_run="1")))
     assert story_spend(tmp_path) == (2, 230)
     assert json.loads((tmp_path / "usage_history.json").read_text())["1"] == record
+
+
+def test_unmetered_outage_preserves_prior_charges_and_cannot_repeat_transfer(tmp_path):
+    from scripts.run_pipeline import HISTORICAL_TOKENS, OPTIONAL_TOKENS, resume_outage
+
+    ledger = tmp_path / "usage_history.json"
+    recovery = tmp_path / "av_revision.json"
+    original = {
+        "priority": dict(
+            requests=1,
+            tokens=0,
+            charged_or_reserved_tokens=7990,
+            attempts=[dict(provider="gemini", status=503, reported_tokens=None)],
+        )
+    }
+    ledger.write_text(json.dumps(original))
+    plan = dict(token_limit=35000, corrective_audit=dict(max_requests=3, additional_tokens=0))
+    for _ in range(2):
+        assert resume_outage(tmp_path, plan, recovery)
+        assert (
+            plan["token_limit"]
+            + plan["corrective_audit"]["additional_tokens"]
+            + 2 * OPTIONAL_TOKENS
+            == HISTORICAL_TOKENS
+        )
+        assert json.loads(ledger.read_text()) == original
+        assert json.loads(recovery.read_text()) == plan
+    original["priority"]["attempts"][0]["status"] = 429
+    ledger.write_text(json.dumps(original))
+    assert not resume_outage(tmp_path, plan, recovery)

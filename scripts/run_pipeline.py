@@ -70,6 +70,37 @@ def story_spend(story):
     )
 
 
+# One priority edit and two optional corrections share a validation envelope.
+# Move unused headroom to the primary audit only on an unmetered outage.
+HISTORICAL_CALLS = 30
+HISTORICAL_TOKENS = 84000
+OPTIONAL_CALLS = 7
+OPTIONAL_TOKENS = 18500
+
+
+def resume_outage(story, revision, path):
+    audit = revision.get("corrective_audit")
+    ledger = story / "usage_history.json"
+    if not audit or not ledger.is_file():
+        return False
+    history = json.loads(ledger.read_text())
+    events = [e for item in history.values() for e in item.get("attempts", [])]
+    if not events or not (
+        events[-1].get("provider") == "gemini"
+        and events[-1].get("status") == 503
+        and events[-1].get("reported_tokens") is None
+    ):
+        return False
+    audit["additional_tokens"] = max(
+        0, HISTORICAL_TOKENS - 2 * OPTIONAL_TOKENS - revision["token_limit"]
+    )
+    audit["transfer_reason"] = (
+        "Unmetered Gemini 503, preserved reservation, using configured Groq fallback"
+    )
+    path.write_text(json.dumps(revision, indent=2))
+    return True
+
+
 def reserve_final_audit(db, revision, path):
     """Budget a single correction of a withdrawn draft without renewing its token cap."""
     if revision.get("corrective_audit") or revision["request_limit"] != 12:
@@ -293,8 +324,8 @@ def upgrade_review(root, db, prior):
         source_run=prior,
         topic_id=ident,
         history=json.loads((story / "usage_history.json").read_text()),
-        request_limit=9 if recovery else 12,
-        token_limit=24500 if recovery else 35000,
+        request_limit=OPTIONAL_CALLS if recovery else 12,
+        token_limit=OPTIONAL_TOKENS if recovery else 35000,
     )
     # Keep the previous payload, source run and claim decisions, including deferred history.
     new = {
@@ -486,7 +517,18 @@ def main():
                     remaining = revision["token_limit"] - previous_cost
                     calls = revision["request_limit"] - previous_calls
                     if revision.get("corrective_audit"):
-                        calls += 3
+                        if resume_outage(story, revision, revision_path):
+                            # Continue via the same provider fallback after a fresh runner restore.
+                            os.environ["GEMINI_TASKS"] = "disabled"
+                        audit = revision["corrective_audit"]
+                        calls = min(
+                            calls + min(audit["max_requests"], 3),
+                            HISTORICAL_CALLS - 2 * OPTIONAL_CALLS - previous_calls,
+                        )
+                        remaining = min(
+                            remaining + audit["additional_tokens"],
+                            HISTORICAL_TOKENS - 2 * OPTIONAL_TOKENS - previous_cost,
+                        )
                         os.environ["CORRECTIVE_AUDIT"] = "1"
                 if remaining < 1000 or calls < 1:
                     summary[ident] = "Shared research and story budget exhausted"
