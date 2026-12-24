@@ -55,7 +55,7 @@ class PhraseRepair(Model):
 
 
 class PhraseRepairs(Model):
-    repairs: list[PhraseRepair] = Field(min_length=1, max_length=6)
+    repairs: list[PhraseRepair] = Field(min_length=1, max_length=10)
 
 
 class Draft(Model):

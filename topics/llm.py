@@ -163,7 +163,7 @@ class Groq:
         if repair:
             assertion_ids = tuple(payload["lines"])
             if not assertion_ids or any(
-                not re.fullmatch(r"title|angle|[HS][1-9][0-9]*", k) for k in assertion_ids
+                not re.fullmatch(r"title|angle|[CHS][1-9][0-9]*", k) for k in assertion_ids
             ):
                 raise Deferred("invalid repair IDs", "schema")
         fmt = response_format(model, schema, assertion_ids=assertion_ids, google=google)

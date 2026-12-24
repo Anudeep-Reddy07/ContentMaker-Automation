@@ -170,6 +170,15 @@ def validate_production(package):
     if content != brief(package["input_package"]):
         raise PackageError("content brief differs from validated input evidence/media")
     draft = Draft.model_validate(package["script"])
+    from storytelling.integrity import comparison_issue
+
+    for row in assertions(draft):
+        if row["id"].startswith("H") and row["id"] != draft.selected_hook_id:
+            continue
+        claims = [content["claims"][k] for k in row["claim_ids"] if k in content["claims"]]
+        issue = comparison_issue(row["text"], claims or content["claims"].values())
+        if issue:
+            raise PackageError(issue)
     settings = Settings.model_validate(package["settings"])
     visuals = VisualPlan.model_validate(package["visual_plan"])
     expected, groups, duration = build(draft, visuals, content, settings)

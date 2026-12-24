@@ -46,8 +46,9 @@ from storytelling.planning import (
 )
 from storytelling.timing import estimate, tokens
 from topics.llm import Deferred
-from topics.models import Topic, now
+from topics.models import ClaimDraft, EvidenceReview, ResearchDraft, Source, Topic, now
 from topics.package import PackageError, validate_package, web_url
+from topics.research import verify
 from topics.store import Store
 
 DRAFT_PROMPT = """Write a vertical Short as if telling a friend about a discovery. Deliver one surprising contrast or puzzle in everyday spoken English. Start fast. Use vivid, concrete nouns, active verbs and short, varied sentences. Let the viewer guess once if helpful. Reveal a clue at a time, then finish with a clear answer. Avoid formal summaries, hype, 'hidden secrets', statistics not in the claims, stage directions, generic hooks and filler.
@@ -55,7 +56,7 @@ Use ONLY the supplied C claims. When available, make the discovery process the s
 Write a short, specific title (2-5 words) people can read on a phone. Angle is the story's actual supported question or idea. Give three distinct hooks H1,H2,H3 of up to seven words. S1 repeats the selected hook exactly. Each following segment S2,S3,... is one spoken thought, usually 6-15 words. Use C IDs for all facts and implied premises, even in questions. Pure transitions may use factual=false and no IDs. Aim for 55-95 words when there are enough distinct facts. Shorten rather than repeat. End with a concrete payoff, never a new question."""
 VISUAL_PROMPT = """Prefer actual accepted video for motion when duration permits, aiming for 40–70 percent footage for active subjects. Plan exactly one scene per narration segment, preserve its ID, and choose actual M-number assets. Use three distinct assets when available and enough segments, otherwise vary the available ones. Never reuse a clip. Match subject context honestly; no invented visuals or footage. Preserve comparison labels. Use cover with subject tracking except for diagrams whose labels need protection. Vary restrained motion to serve the story. An image-only story must use a slow push-in, pull-out or pan in at least one scene. Assets marked context_only can only illustrate that environment in a supporting scene, never as subject identification. No explanatory text beyond narration. emphasis_words must be words actually spoken; use sparingly. A cut or short crossfade must stay within the timeline. Do not generate code."""
 REVIEW_PROMPT = """Judge each ID independently. Supported means NO unsupported factual implication. For C IDs check the complete claim against its evidence. Source identity can resolve a pronoun but cannot establish an extra fact. For all other IDs use only the approved claim texts. Read S lines in order. Reject unsupported implications across lines, even when each sounds plausible. Reject changes like some to all, birds of prey to birds, similar to identical, association to cause, or a general trait assigned to a species. Preserve uncertainty, measurements and scope.
-Evaluate questions by what they presume, not whether they are declarative. A pure question, label or transition with no unsupported premise is supported. Accept conversational paraphrases. Give each requested ID one verdict, a precise reason (up to ten words), changed qualifier and corrected wording when applicable. Uncertain is not supported. Score hook, continuity, retention, naturalness, visual, payoff and originality on 0-1 for the selected narration. Report stylistic issues separately."""
+Compare exact time periods, locations, modifiers, strength of possibility and comparison targets. Similar in two past periods never means similar to modern conditions. Never give a bare ID match as your reason. Evaluate questions by what they presume, not whether they are declarative. A pure question, label or transition with no unsupported premise is supported. Accept conversational paraphrases. Give each requested ID one verdict, a precise reason (up to ten words), changed qualifier and corrected wording when applicable. Uncertain is not supported. Score hook, continuity, retention, naturalness, visual, payoff and originality on 0-1 for the selected narration. Report stylistic issues separately."""
 HOOK_REVIEW_PROMPT = REVIEW_PROMPT + " Reassess all implications after changing the opening."
 REPAIR_PROMPT = """Fix only the listed line IDs, one replacement per ID. Keep the cited facts and their exact scope. Preserve uncertainty and qualifiers. Keep a general trait separate from any named example. Use simple spoken English. A hook (S1 or H ID) is a question answered by this story, seven words maximum. All other spoken lines are short declarative sentences. For 'title' return 2-5 words and for 'angle' return a concise supported question. Use the exact IDs required by the response schema. No added details."""
 
@@ -486,6 +487,98 @@ class Pipeline:
         self.checkpoint()
         return response
 
+    async def repair_scope(self, package, archive):
+        """Correct an unpublished cut in place. Recheck any narrowed optional claims first."""
+        draft = Draft.model_validate(self.saved["draft"])
+        content = brief(package)
+        claims = content["claims"]
+        lines = repair_lines(draft, claims, self.saved["repair_scope"])
+        mapped = {
+            m["claim_id"] for asset in content["media"].values() for m in asset["claim_mapping"]
+        }
+        revise = {}
+        for key, c in claims.items():
+            if c["claim_id"] in mapped or c.get("contradictory") or c["risk"] != "ordinary":
+                continue
+            excerpts = [e["excerpt"] for e in c["supporting"]]
+            extra = [
+                w
+                for w in re.findall(
+                    r"\b(?:military|secret|underground|significantly|necessary|permanent|exclusively)\b",
+                    c["text"].casefold(),
+                )
+                if w not in " ".join(excerpts).casefold()
+            ]
+            if extra:
+                revise[key] = dict(line=c["text"], omit=extra, passages=excerpts)
+        ids = {k: s.claim_ids for s in draft.segments if (k := s.segment_id) in lines}
+        patches = await self.call(
+            "scope_patch",
+            REPAIR_PROMPT
+            + " For any C fields return a narrowed version of the claim supported directly by its passages. Remove every listed modifier or incidental detail. "
+            "No names absent from the evidence. For S fields use only the corresponding corrected claims, not the original overstatement. "
+            "Tell one connected story. Where two periods are compared, identify both as past, name the location and contrast their outcomes only as supported. "
+            "Do not name a cause as certain. Avoid jargon. Keep the hook short, localized, and open. Include the country or region naturally in the setup. Distinguish the setting of a sample from where scientists studied it. Introduce the clues before the possible explanation. Never state numbers, even as words. Do not rewrite protected lines.",
+            dict(
+                subject=content["topic"]["primary_subject"],
+                lines={**lines, **revise},
+                citations=ids,
+                story=[s.text for s in draft.segments],
+            ),
+            PhraseRepairs,
+        )
+        changes = {p.segment_id: p.text for p in patches.repairs}
+        if set(changes) != set(lines) | set(revise) or len(changes) != len(patches.repairs):
+            raise PackageError("incomplete scope correction")
+        draft = apply_repairs(
+            draft,
+            lines,
+            patches.model_copy(
+                update={"repairs": [p for p in patches.repairs if p.segment_id in lines]}
+            ),
+        )
+        if revise:
+            documents = [
+                Source.model_validate(s)
+                for r in json.loads(archive.read_text())
+                if r["topic_id"] == self.topic_id
+                for s in r["sources"]
+                if s.get("credible")
+            ]
+            proposal = ResearchDraft(
+                claims=[
+                    ClaimDraft(
+                        text=changes[k],
+                        central=claims[k]["central"],
+                        risk=claims[k]["risk"],
+                        supporting=claims[k]["supporting"],
+                    )
+                    for k in revise
+                ]
+            )
+            pairs = [
+                dict(id=f"{i}:s:{j}", claim=c.text, excerpt=e.excerpt)
+                for i, c in enumerate(proposal.claims)
+                for j, e in enumerate(c.supporting)
+            ]
+            verdict = await self.call(
+                "scope_evidence",
+                "Identify whole claims supported directly by the corresponding passage. Reject added details or changes in scope. Use the exact pair IDs.",
+                dict(pairs=pairs),
+                EvidenceReview,
+            )
+            audited = verify(proposal, documents, verdict, "adaptive")
+            for key, c in zip(revise, audited, strict=True):
+                if c.verification_status != "Supported" or stronger_than_evidence(c.model_dump()):
+                    raise PackageError("scope correction lacks independent evidence: " + key)
+                claims[key] = c.model_dump()
+        package["verified_claims"] = list(claims.values())
+        validate_package(package)
+        self.saved.update(enriched=package["verified_claims"], draft=draft.model_dump())
+        self.saved.pop("repair_scope")
+        self.saved.setdefault("bindings", {}).pop("draft", None)
+        self.checkpoint()
+
     async def run(self, path, force=False):
         try:
             package = json.loads(Path(path).read_text())
@@ -640,7 +733,11 @@ class Pipeline:
                     self.saved["hybrid_expansion"] = True
                 self.saved["enriched"] = package["verified_claims"]
                 self.checkpoint()
-            if os.getenv("GEMINI_TASKS") and "revised_evidence" not in self.saved:
+            if (
+                os.getenv("GEMINI_TASKS")
+                and "revised_evidence" not in self.saved
+                and not (self.saved.get("repair_scope") or self.saved.get("scope_patch"))
+            ):
                 # Only optional enrichment may be pruned. Keep all originally mapped claims.
                 original = json.loads(Path(path).read_text())["verified_claims"]
                 seen = {e["excerpt"] for claim in original for e in claim["supporting"]}
@@ -699,6 +796,8 @@ class Pipeline:
                 self.saved["hybrid_expansion"] = True
                 self.checkpoint()
             validate_package(package)
+            if self.saved.get("repair_scope"):
+                await self.repair_scope(package, archive)
             context = source_context(package, archive)
             package["source_context"] = context
             identity = {

@@ -202,3 +202,71 @@ async def test_gemini_repairs_are_keyed_to_exact_rejected_ids(monkeypatch):
             patch = await llm.ask("Fix", dict(lines={"S2": {}, "S5": {}}), PhraseRepairs)
             assert [v.segment_id for v in patch.repairs] == ["S2", "S5"]
             assert patch.repairs[0].text == "This took time."
+
+
+def test_rejects_changed_comparison_baseline_and_geographic_scope():
+    from storytelling.integrity import comparison_issue
+
+    claims = [
+        dict(
+            text="After the last Ice Age, warmth was comparable to an earlier warm period but ice remained over Camp Century."
+        )
+    ]
+    assert comparison_issue("Summers matched modern conditions.", claims)
+    assert comparison_issue("Greenland's ice didn't disappear.", claims)
+    assert not comparison_issue(
+        "Ice remained at Camp Century during the later warm period.", claims
+    )
+    assert not comparison_issue("How do the earlier summers compare?", claims)
+    possible = [dict(text="The earlier warm period may have lasted longer.")]
+    assert comparison_issue("It probably lasted longer.", possible)
+    assert not comparison_issue("It might have lasted longer.", possible)
+
+
+def test_scope_regression_withdraws_only_matching_unpublished_cut(tmp_path):
+    from scripts.run_pipeline import reopen_defective_draft
+    from storytelling.content import brief
+    from topics.models import Topic
+    from topics.store import Store
+
+    p = package()
+    ident = p["topic"]["topic_id"]
+    root = tmp_path / "outputs"
+    path = root / "phase3" / "story" / ident
+    path.mkdir(parents=True)
+    (root / "chosen.txt").write_text(ident)
+    d = draft()
+    d.segments[1].text = "Regeneration matched modern levels."
+    prev = dict(script=d.model_dump(), brief=brief(p))
+    source = path / "production_package.json"
+    source.write_text(json.dumps(prev))
+    before = dict(
+        draft=d.model_dump(),
+        production_package=prev,
+        audio=dict(status="audio_ready"),
+        video=dict(status="video_ready"),
+        release=dict(status="review_required"),
+        publications={"test": "receipt"},
+    )
+    with Database(None) as db:
+        Store(db).save(Topic.model_validate(p["topic"]))
+        with db.cursor() as c:
+            c.execute(
+                "INSERT INTO production_status(topic_id,status,payload) VALUES (?, 'script_ready', ?)",
+                (ident, json.dumps(before)),
+            )
+        reopen_defective_draft(root, db)
+        assert source.is_file()
+        del before["publications"]
+        with db.cursor() as c:
+            c.execute(
+                "UPDATE production_status SET payload=? WHERE topic_id=?",
+                (json.dumps(before), ident),
+            )
+        reopen_defective_draft(root, db)
+        row = db.query("SELECT status,payload FROM production_status WHERE topic_id=?", (ident,))[0]
+        now = json.loads(row["payload"])
+        assert row["status"] == "script_deferred" and list(now["repair_scope"]) == ["S2"]
+        assert "video" not in now and "release" not in now
+        assert now["prior_scripts"][-1]["script"] == prev
+        assert not source.exists() and not (root / "chosen.txt").exists()

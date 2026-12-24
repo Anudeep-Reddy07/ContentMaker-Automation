@@ -16,7 +16,7 @@ from scripts.run_phase3 import priority
 from scripts.run_phase6 import rights, validate
 from storytelling.content import bibliography_only, scope_problem
 from storytelling.models import Draft
-from storytelling.pipeline import split_opening
+from storytelling.pipeline import local_failures, split_opening
 from topics.evidence import missing_evidence
 from topics.package import validate_package
 
@@ -97,6 +97,44 @@ def reopen_defective_draft(root, db, interrupted=None):
     ):
         return
     draft = Draft.model_validate(old["draft"])
+    if not interrupted:
+        current = Draft.model_validate(previous["script"])
+        brief = previous["brief"]
+        issues = local_failures(current, brief["claims"], brief["topic"]["primary_subject"])
+        if issues:
+            # Revoke a proven defective review before calling any provider. Preserve
+            # its evidence and spend, never its eligibility or dependent media.
+            story_spend(story.parent)
+            old.setdefault("prior_scripts", []).append(
+                dict(
+                    script=previous,
+                    issues=issues,
+                    **{k: old.pop(k) for k in ("audio", "video", "release") if k in old},
+                )
+            )
+            old.pop("production_package")
+            old.update(status="script_deferred", draft=previous["script"], repair_scope=issues)
+            old.get("bindings", {}).pop("draft", None)
+            with db.cursor() as c:
+                c.execute(
+                    "UPDATE production_status SET status='script_deferred',payload=? WHERE topic_id=?",
+                    (json.dumps(old), ident),
+                )
+            # The immutable prior run retains the files. Exclude its outputs
+            # from the new artifact, including any stale word timing or receipt.
+            archive = root.parent / "data" / "review-revoked" / ident
+            archive.mkdir(parents=True, exist_ok=True)
+            for path in (
+                source,
+                chosen,
+                root / "release",
+                root / "phase4" / ident,
+                root / "video" / ident,
+                root / "publication",
+            ):
+                if path.exists():
+                    path.rename(archive / (path.parent.name + "-" + path.name))
+            return
     if interrupted:
         if (
             old.get("release")
@@ -297,7 +335,7 @@ def main():
         with Database(load_config().database_path) as db:
             upgrade_review(root, db, os.environ["SOURCE_RUN"])
     revision = json.loads(revision_path.read_text()) if revision_path.is_file() else None
-    if not revision and os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
+    if os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
         with Database(load_config().database_path) as db:
             reopen_defective_draft(root, db)
     archive = root / "prior_research"

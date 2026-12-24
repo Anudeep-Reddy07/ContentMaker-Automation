@@ -39,7 +39,57 @@ def seal(package):
     return digest([POLICY, {k: v for k, v in package.items() if k != "approval"}])
 
 
+def comparison_issue(text, claims):
+    """Detect a changed comparator, degree of certainty or geographical extent."""
+    source = " ".join(c["text"] for c in claims).casefold()
+    line = text.casefold()
+    modern = r"\b(?:modern|present[- ]day|current|today(?:'s)?|nowadays)\b"
+    comparison = r"\b(?:compare[ds]?|comparable|match(?:ed|es)?|versus|vs|same|similar|unlike|than|as warm as|as hot as)\b"
+    if (
+        re.search(modern, line)
+        and re.search(comparison, line)
+        and not any(
+            re.search(modern, c["text"], re.I) and re.search(comparison, c["text"], re.I)
+            for c in claims
+        )
+    ):
+        return "Wrong comparison period. Compare only the periods within the cited observation, never with present conditions."
+    if (
+        re.search(r"\b(?:may|might|could|possibly)\b", source)
+        and re.search(r"\b(?:likely|probably|definitely|certainly|proved|must have)\b", line)
+        and not re.search(r"\b(?:likely|probably|definitely|certainly|proved|must have)\b", source)
+    ):
+        return "A possibility is not probable or proven. Say may or might. Connect the possible explanation to the preceding observation."
+    if re.search(r"\b(?:buried|secret|abandoned|underground)\b", line) and not re.search(
+        r"\b(?:buried|secret|abandoned|underground)\b", source
+    ):
+        return "Drop unsupported setting details. Focus on the method or observation."
+    # A measurement explicitly limited to a location cannot describe a whole region.
+    for c in claims:
+        place = re.search(
+            r"\b(?:remained|stayed|persisted|continued) (?:at|over|in|near) ([A-Z][\w-]+(?: [A-Z][\w-]+)*)",
+            c["text"],
+        )
+        if (
+            place
+            and re.search(
+                r"\b(?:stay(?:ed)?|remained?|disappear(?:ed)?|vanish(?:ed)?|gone)\b", line
+            )
+            and place[1].casefold() not in line
+            and not re.search(r"\b(?:site|there|location|spot|here|some|part)\b", line)
+        ):
+            return (
+                "Keep the observation local to "
+                + place[1]
+                + " and its period, not the whole region."
+            )
+    return None
+
+
 def check_meaning(sentence, claims):
+    problem = comparison_issue(sentence, claims)
+    if problem:
+        raise PackageError(problem)
     source = " ".join(c["text"] for c in claims).casefold()
     words = sentence.casefold()
     # A possible equality cannot establish either a ranking or a definite tie.
