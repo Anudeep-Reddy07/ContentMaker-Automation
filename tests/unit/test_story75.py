@@ -368,3 +368,48 @@ def test_reaudit_cannot_reset_the_aggregate_spend(tmp_path):
             == 84000
         )
         assert json.loads(path.read_text()) == plan
+
+
+def test_trim_only_repeated_answer_without_moving_claim_references():
+    from storytelling.pipeline import trim_answer
+
+    d = draft()
+    d.segments[0].text = "Why do the edges change?"
+    d.segments[1].text = "Warm duration may matter as much as intensity for ice loss."
+    d.segments.extend(
+        [
+            d.segments[-1].model_copy(
+                update={"segment_id": "S4", "text": "The two layers tell a different story."}
+            ),
+            d.segments[-1].model_copy(
+                update={
+                    "segment_id": "S5",
+                    "text": "Maybe duration matters just as much as intensity.",
+                }
+            ),
+        ]
+    )
+    edit = trim_answer(d)
+    assert [s.segment_id for s in edit.segments] == ["S1", "S3", "S4", "S5"]
+    assert len(d.segments) == 5 and edit.segments[-1] == d.segments[-1]
+    d.segments[1].claim_ids = ["C2"]
+    assert trim_answer(d) == d
+    d.segments[1].claim_ids = ["C1"]
+    d.segments[1].text = "Duration is not the same as intensity."
+    assert trim_answer(d) == d
+    d.segments[1].text = "The difference is about 20 percent."
+    assert trim_answer(d) == d
+
+
+def test_recut_cannot_transfer_a_review_to_changed_claims_or_words():
+    from storytelling.integrity import seal
+    from storytelling.pipeline import recut_review
+
+    d = draft()
+    old = {"brief": {"claims": {"C1": {"text": "First"}}}, "script": d.model_dump()}
+    old["approval"] = {"policy": "meaning-v1", "status": "supported", "digest": seal(old)}
+    with pytest.raises(PackageError, match="stale recut"):
+        recut_review(old, d, {"claims": {"C1": {"text": "Other"}}}, {})
+    d.segments[-1].text = "An invented ending."
+    with pytest.raises(PackageError, match="stale recut"):
+        recut_review(old, d, old["brief"], {})

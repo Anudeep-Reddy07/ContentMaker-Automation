@@ -15,8 +15,9 @@ from database.connection import Database
 from scripts.run_phase3 import priority
 from scripts.run_phase6 import rights, validate
 from storytelling.content import bibliography_only, scope_problem
+from storytelling.integrity import check_handoff
 from storytelling.models import Draft
-from storytelling.pipeline import local_failures, split_opening
+from storytelling.pipeline import local_failures, split_opening, trim_answer
 from topics.evidence import missing_evidence
 from topics.package import validate_package
 
@@ -146,7 +147,7 @@ def reserve_final_audit(db, revision, path):
 
 
 def reopen_defective_draft(root, db, interrupted=None):
-    """Reopen only a matching, unpublished review draft with a proven missing sentence."""
+    """Reopen only a matching, unpublished draft with a demonstrable defect."""
     chosen = root / "chosen.txt"
     if not interrupted and not chosen.exists():
         return
@@ -172,6 +173,37 @@ def reopen_defective_draft(root, db, interrupted=None):
     ):
         return
     draft = Draft.model_validate(old["draft"])
+    if (
+        interrupted
+        and not old.get("release")
+        and old.get("video", {}).get("status") == "video_deferred"
+    ):
+        current = Draft.model_validate(previous["script"])
+        if trim_answer(current) == current:
+            return
+        check_handoff(previous, db)
+        story_spend(story.parent)
+        old.setdefault("prior_scripts", []).append(
+            dict(
+                script=old.pop("production_package"),
+                recut="early answer repeats payoff",
+                video=old.pop("video"),
+                audio=old.pop("audio"),
+            )
+        )
+        old.update(status="script_deferred", draft=current.model_dump())
+        old.get("bindings", {}).pop("draft", None)
+        archive = root.parent / "data" / "before-recut" / ident
+        archive.mkdir(parents=True, exist_ok=True)
+        for path in (source, root / "phase4" / ident, root / "video" / ident):
+            if path.exists():
+                path.rename(archive / (path.parent.name + "-" + path.name))
+        with db.cursor() as c:
+            c.execute(
+                "UPDATE production_status SET status='script_deferred',payload=? WHERE topic_id=?",
+                (json.dumps(old), ident),
+            )
+        return
     if not interrupted:
         current = Draft.model_validate(previous["script"])
         brief = previous["brief"]
@@ -513,7 +545,7 @@ def main():
         audio = root / "phase4" / ident
         video = root / "video" / ident
         try:
-            if not revision and script.exists() and os.getenv("HYBRID_RECOVERY") == "1":
+            if script.exists() and os.getenv("HYBRID_RECOVERY") == "1":
                 with Database(load_config().database_path) as db:
                     reopen_defective_draft(root, db, ident)
             if not script.exists():

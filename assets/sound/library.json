@@ -6,10 +6,10 @@
     "Light Through Ice": {
       "filename": "frost.mp3",
       "mood": "cinematic",
-      "duration": 59,
-      "source_offset": 0,
+      "duration": 50,
+      "source_offset": 9.24,
       "original_sha256": "191b8f94f49f945763bc2e280c12c75e47d13fd657da3eb0ce63d665a3890186",
-      "sha256": "d86215d36c66a3f7d58cd80d9cf8ab266f0bf3181b97e41027fc8ff26468ac51"
+      "sha256": "c7ae37304aee6d78c820f534661b0735190234252f264d239ab8d0fb28a99798"
     },
     "Little Steps": {
       "filename": "steps.mp3",

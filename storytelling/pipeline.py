@@ -453,6 +453,78 @@ def missing_reviews(rows, review):
     return [r for r in rows if r["id"] not in seen]
 
 
+def trim_answer(draft):
+    """Keep a repeated answer for the payoff, then review the new sequence."""
+    if len(draft.segments) < 5 or not draft.segments[0].text.endswith("?"):
+        return draft
+    setup, payoff = draft.segments[1], draft.segments[-1]
+    if not setup.claim_ids or not set(setup.claim_ids) <= set(payoff.claim_ids):
+        return draft
+    if re.search(
+        r"\d|\b(?:no|not|never|instead|unlike|except|only)\b", setup.text + " " + payoff.text, re.I
+    ):
+        return draft
+
+    def terms(s):
+        return {
+            t.removesuffix("s")
+            for t in re.findall(r"[a-z]{4,}", s.text.casefold())
+            if t
+            not in {
+                "that",
+                "this",
+                "they",
+                "their",
+                "with",
+                "just",
+                "much",
+                "maybe",
+                "might",
+                "could",
+                "would",
+            }
+        }
+
+    answer = terms(payoff)
+    if len(answer) < 3 or not answer <= terms(setup):
+        return draft
+    result = draft.model_copy(deep=True)
+    del result.segments[1]
+    return result
+
+
+def recut_review(previous, draft, content, body):
+    """Reuse only untouched claims and unused hooks of the exact approved source."""
+    if (
+        previous.get("approval") != dict(policy=POLICY, status="supported", digest=seal(previous))
+        or previous["brief"]["claims"] != content["claims"]
+        or trim_answer(Draft.model_validate(previous["script"])) != draft
+    ):
+        raise PackageError("stale recut source")
+    validate_production(previous)
+    inactive = {h.hook_id for h in draft.hooks if h.hook_id != draft.selected_hook_id}
+    retained = inactive | set(content["claims"])
+    decisions = [
+        d
+        for d in MeaningReview.model_validate(previous["full_review"]).decisions
+        if d.assertion_id in retained
+    ]
+    payload = dict(
+        subject=body["subject"],
+        approved={
+            key: dict(
+                text=claim["text"],
+                risk=claim["risk"],
+                uncertainty=claim.get("contradictory", []),
+                verbatim=body["source_passages"][key]["verbatim"],
+            )
+            for key, claim in content["claims"].items()
+        },
+        assertions=[row for row in body["assertions"] if row["id"] not in retained],
+    )
+    return payload, decisions
+
+
 class Pipeline:
     def __init__(self, settings, llm, db, core, client, output):
         self.settings, self.llm, self.db, self.core, self.client = settings, llm, db, core, client
@@ -915,6 +987,8 @@ class Pipeline:
                 try:
                     bind_opening(draft, content["claims"])
                     draft = canonical_punctuation(draft)
+                    if revision == 0:
+                        draft = trim_answer(draft)
                     problems = local_failures(draft, content["claims"], payload["subject"])
                     if problems:
                         raise PackageError("invalid lines: " + str(problems))
@@ -960,12 +1034,26 @@ class Pipeline:
                             for v in visuals.scenes
                         ]
                     )
-                    review = await self.call(
-                        f"review_{revision}",
-                        REVIEW_PROMPT,
-                        review_body(review_assertions, payload, identity, draft.selected_hook_id),
-                        MeaningReview,
-                    )
+                    body = review_body(review_assertions, payload, identity, draft.selected_hook_id)
+                    instruction, retained = REVIEW_PROMPT, []
+                    if (
+                        revision == 0
+                        and self.saved.get("prior_scripts")
+                        and self.saved["prior_scripts"][-1].get("recut")
+                    ):
+                        body, retained = recut_review(
+                            self.saved["prior_scripts"][-1]["script"], draft, content, body
+                        )
+                        instruction = (
+                            "Recheck the complete shortened story in sequence. Compare each assertion to its approved claims and evidence. "
+                            "Reject unsupported premises, lost context, changes in period, scope, certainty, comparison or cause. "
+                            "Allow natural paraphrases and purely conversational lines. Give a precise reason, any changed qualifier and possible fix. Score 0-1 for this cut."
+                        )
+                    review = await self.call(f"review_{revision}", instruction, body, MeaningReview)
+                    if retained:
+                        review = review.model_copy(
+                            update={"decisions": review.decisions + retained}
+                        )
                     if select_supported_hook(draft, review):
                         self.metrics["hook_reselections"] = (
                             self.metrics.get("hook_reselections", 0) + 1

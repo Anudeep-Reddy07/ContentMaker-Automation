@@ -103,3 +103,15 @@ def test_aac_mix_contains_both_stems_and_rejects_missing_music(tmp_path):
     (tmp_path / "music.wav").write_bytes(original)
     with pytest.raises(ValueError, match="identity"):
         inspect_mix(encoded, clean, master)
+
+
+def test_music_cues_start_in_a_sustained_phrase():
+    from scripts.soundtrack import recording
+
+    for name, meta in SCORES.items():
+        if meta["mood"] == "transition":
+            continue
+        track = recording(name)
+        # A long, sparse pickup used to drop below codec noise during the hook.
+        assert np.std(track[: RATE * 4]) > 0.4 * np.std(track), name
+        assert np.std(track[RATE * 7 : RATE * 9]) > 0.28 * np.std(track), name
