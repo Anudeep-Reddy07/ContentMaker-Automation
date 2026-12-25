@@ -170,7 +170,20 @@ def cover_labels(p, meta):
     subject = p["brief"]["topic"]["primary_subject"]
     hook = p["script"]["segments"][0]["text"]
     # Keep entire approved titles / complete standalone questions. Never crop away a qualifier.
-    options = [meta["title"], subject]
+    options = [meta["title"]]
+    # A complete reviewed story title can fit even when the opening question
+    # is too long for mobile. Don't fall back to three identical subject labels.
+    title = p["script"].get("title")
+    if (
+        title
+        and any(
+            d["assertion_id"] == "title" and d["supported"]
+            for d in p.get("full_review", {}).get("decisions", [])
+        )
+        and not re.search(r"\bin focus\b|^a closer look at\b", title, re.I)
+    ):
+        options.append(title)
+    options.append(subject)
     if hook.endswith("?") and not re.search(
         r"\b(it|they|those|these|this|that|here|them)\b", hook, re.I
     ):
@@ -574,6 +587,7 @@ def build(video, audio, media, out, db, source_run, policy):
         package = dict(
             schema_version=1,
             copy_version=6,
+            cover_version=2,
             music=v.get("music"),
             topic_id=topic,
             release_id=digest([topic, v["sha256"]]),

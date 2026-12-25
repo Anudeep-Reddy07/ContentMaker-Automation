@@ -96,3 +96,16 @@ def test_reviewed_question_and_abrupt_payoff():
     assert metadata(p, {})["title"] != "How do birds of prey hunt?"
     p["script"]["segments"][-1] = dict(text="Some live near water.", claim_ids=["C2"], factual=True)
     assert editorial(p)["score"] < 80
+
+
+def test_short_cover_uses_reviewed_title_when_question_exceeds_mobile_width():
+    from scripts.run_phase6 import cover_labels
+
+    p = fixture()
+    p["script"]["title"] = "Hunting Together?"
+    p["script"]["segments"][0]["text"] = "Why might some of these birds of prey hunt together?"
+    meta = {"title": p["script"]["segments"][0]["text"]}
+    p["full_review"] = {"decisions": [{"assertion_id": "title", "supported": False}]}
+    assert cover_labels(p, meta) == ["Birds of prey"]
+    p["full_review"]["decisions"][0]["supported"] = True
+    assert cover_labels(p, meta) == ["Hunting Together?", "Birds of prey"]

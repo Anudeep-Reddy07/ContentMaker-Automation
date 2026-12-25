@@ -13,7 +13,7 @@ from pathlib import Path
 from core.config import load_config
 from database.connection import Database
 from scripts.run_phase3 import priority
-from scripts.run_phase6 import rights, validate
+from scripts.run_phase6 import cover_labels, rights, validate
 from storytelling.content import bibliography_only, scope_problem
 from storytelling.integrity import check_handoff
 from storytelling.models import Draft
@@ -416,6 +416,41 @@ def upgrade_review(root, db, prior):
         )
 
 
+def refresh_cover(root, db):
+    """Resume only the cover stage of an unreviewed edit with duplicate headlines."""
+    path = root / "release" / "publishing_package.json"
+    if not path.is_file():
+        return
+    pkg = json.loads(path.read_text())
+    if (
+        pkg.get("cover_version")
+        or pkg.get("copy_version") != 6
+        or pkg.get("status") != "review_required"
+        or pkg.get("human_review", {}).get("status") != "NOT TESTED"
+        or len({c["label"] for c in pkg["thumbnails"]}) != 1
+    ):
+        return
+    topic = pkg["topic_id"]
+    if not topic.isalnum() or (root / "chosen.txt").read_text().strip() != topic:
+        return
+    audio = root / "phase4" / topic
+    validate(path.parent, root / "video" / topic, audio, db)
+    old = json.loads(
+        db.query("SELECT payload FROM production_status WHERE topic_id=?", (topic,))[0]["payload"]
+    )
+    script = json.loads((audio / "input_production_package.json").read_text())
+    if old.get("publications") or len(cover_labels(script, pkg["metadata"])) < 2:
+        return
+    old.setdefault("prior_releases", []).append(old["release"])
+    with db.cursor() as cur:
+        cur.execute(
+            "UPDATE production_status SET payload=? WHERE topic_id=?", (json.dumps(old), topic)
+        )
+    archive = root.parent / "data" / "before-cover" / topic
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.rename(archive)
+
+
 def main():
     os.environ["CONTENTMAKER_REVIEW_DRAFT"] = "1"
     root = Path("outputs")
@@ -445,6 +480,7 @@ def main():
     if os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
         with Database(load_config().database_path) as db:
             reopen_defective_draft(root, db)
+            refresh_cover(root, db)
     if revision and os.getenv("HYBRID_RECOVERY") == "1":
         with Database(load_config().database_path) as db:
             reserve_final_audit(db, revision, revision_path)
