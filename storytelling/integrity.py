@@ -43,6 +43,41 @@ def comparison_issue(text, claims):
     """Detect a changed comparator, degree of certainty or geographical extent."""
     source = " ".join(c["text"] for c in claims).casefold()
     line = text.casefold()
+    # Changing a physical capability's object or its degree changes the claim.
+    # Do not infer maximum resistance or universal performance from an example.
+    extremes = r"\b(?:toughest|strongest|hardest|thickest|fastest|weakest|most (?:resistant|powerful|durable))\b"
+    if any(term not in source for term in re.findall(extremes, line)):
+        return "Unsupported superlative. Preserve the exact material, qualification and stated capability."
+    if (
+        re.search(r"\b(?:harder|difficult|challenging)\b", source)
+        and re.search(r"\b(?:impossible|cannot|can['’]t|never)\b", line)
+        and not re.search(r"\b(?:impossible|cannot|can['’]t|never)\b", source)
+    ):
+        return "Difficulty does not establish impossibility, guaranteed failure or safety."
+    if (
+        re.search(r"\b(?:many|some)\b", source)
+        and re.search(r"\b(?:almost|nearly) (?:all|every)\b", line)
+        and not re.search(r"\b(?:almost|nearly) (?:all|every)\b", source)
+    ):
+        return "Keep the original quantifier. A subset does not imply near-universality."
+    for part in re.finditer(
+        r"\b(?:surface|coating|tip|lining) of (?:the |its |an? )?([\w-]+) (?:is |was )?(?:made|composed|consists)",
+        source,
+    ):
+        head = re.escape(part[1].split("-")[-1])
+        if re.search(rf"\b{head} (?:is |was )?(?:made|composed|consists)", line) and not re.search(
+            r"\b(?:surface|coating|tip|lining|layer|outer)\b", line
+        ):
+            return "The composition applies only to the named part, not the entire object. Preserve that distinction and its layered structure if supported."
+    owners = r"(prey|victim|opponent|host)"
+    traits = re.findall(rf"\b{owners}['’]s (\w+)", source)
+    traits.extend(
+        (target, trait)
+        for trait, target in re.findall(rf"\b(\w+) of (?:their|its|the) {owners}\b", source)
+    )
+    for target, trait in traits:
+        if re.search(rf"\buses?\b.{{0,50}}\b{trait}\b.{{0,20}}\b{target}\b", line):
+            return "Check who owns the trait. Do not assign a target's attribute to its attacker."
     parity = (
         r"\b(?:may|might|could) (?:be |matter )?(?:just )?as (?:important|influential|much) as\b"
     )

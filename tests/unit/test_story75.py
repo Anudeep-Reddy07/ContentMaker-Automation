@@ -413,3 +413,40 @@ def test_recut_cannot_transfer_a_review_to_changed_claims_or_words():
     d.segments[-1].text = "An invented ending."
     with pytest.raises(PackageError, match="stale recut"):
         recut_review(old, d, old["brief"], {})
+
+
+def test_material_capability_and_scope_survive_paraphrase():
+    from storytelling.integrity import check_meaning
+
+    facts = [
+        {
+            "text": "The surface of its hammer-claw is made up of a dense mineral. The animal can break ordinary glass tanks."
+        },
+        {"text": "The strike weakens the armor of their prey."},
+    ]
+    check_meaning("The claw has a dense mineral surface.", facts)
+    check_meaning("It can break an ordinary glass aquarium.", facts)
+    for line in (
+        "Its claw is made of dense mineral.",
+        "It can smash even the toughest aquarium walls.",
+        "It uses dense armor to attack prey.",
+    ):
+        with pytest.raises(PackageError):
+            check_meaning(line, facts)
+    check_meaning(
+        "The strongest species on record.", [{"text": "This is the strongest species on record."}]
+    )
+
+
+def test_recognition_difficulty_does_not_guarantee_safety_or_prevalence():
+    from storytelling.integrity import check_meaning
+
+    facts = [{"text": "The calls are harder to localize and familiar in many gardens."}]
+    check_meaning("Many gardeners hear calls that are hard to locate.", facts)
+    for line in (
+        "A predator cannot find the source.",
+        "They are nearly impossible to locate.",
+        "You hear the call in almost every garden.",
+    ):
+        with pytest.raises(PackageError):
+            check_meaning(line, facts)
