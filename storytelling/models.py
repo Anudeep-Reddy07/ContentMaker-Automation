@@ -10,6 +10,8 @@ class Model(BaseModel):
 
 
 class Settings(Model):
+    # Legacy handoffs recompute the original grouping when this flag is absent.
+    balance_captions: bool = False
     max_seconds: float = Field(default=55, gt=5, le=60)
     words_per_minute: int = Field(default=155, ge=145, le=170)
     safety_seconds: float = Field(default=2, ge=1, le=5)

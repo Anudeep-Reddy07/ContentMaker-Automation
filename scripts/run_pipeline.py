@@ -477,7 +477,9 @@ def main():
         with Database(load_config().database_path) as db:
             upgrade_review(root, db, os.environ["SOURCE_RUN"])
     revision = json.loads(revision_path.read_text()) if revision_path.is_file() else None
+    resumed_topic = None
     if os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
+        resumed_topic = (root / "chosen.txt").read_text().strip()
         with Database(load_config().database_path) as db:
             reopen_defective_draft(root, db)
             refresh_cover(root, db)
@@ -572,7 +574,14 @@ def main():
         raise SystemExit("NO_SELECTION: see research/rejected_topics.json")
     story = root / "phase3" / "story"
     candidates = sorted(research.glob("topic_packages/*.json"), key=priority, reverse=True)
-    candidates.sort(key=lambda p: not (story / p.stem / "production_package.json").exists())
+    # Recover the selected story first, even if we just withdrew its script.
+    # A different, previously deferred candidate might still have a script file.
+    candidates.sort(
+        key=lambda p: (
+            p.stem != resumed_topic,
+            not (story / p.stem / "production_package.json").exists(),
+        )
+    )
     if revision:
         candidates = [c for c in candidates if c.stem == revision["topic_id"]]
     for candidate in candidates[:3]:

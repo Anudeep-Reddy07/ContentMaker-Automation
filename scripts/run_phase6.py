@@ -509,6 +509,12 @@ def build(video, audio, media, out, db, source_run, policy):
         )
         labels = cover_labels(p, meta)
 
+        # Retain a distinctive action even when its caption names only a
+        # broader class of subject. The shot has already cleared visual review.
+        illustrated = {
+            shot["media_id"] for shot in v.get("selections", []) if shot.get("matched_detail")
+        }
+
         # Evaluate actual source image contrast, detail and subject fit before allocating designs.
         def rank_image(item):
             key, filename = item
@@ -517,11 +523,12 @@ def build(video, audio, media, out, db, source_run, policy):
                 pic.thumbnail((200, 200))
                 detail = min(1, ImageStat.Stat(pic.convert("L")).stddev[0] / 58.0)
             return (
-                detail * 0.4 + asset["final_score"] * 0.4 + 0.2 * min(1.0, asset["height"] / 1920)
+                key in illustrated,
+                detail * 0.4 + asset["final_score"] * 0.4 + 0.2 * min(1.0, asset["height"] / 1920),
             )
 
         explicit = named_sources(p["brief"]["topic"], p["brief"]["media"])
-        images = [entry for entry in images if entry[0] in explicit] or images
+        images = [entry for entry in images if entry[0] in explicit | illustrated] or images
         images.sort(key=rank_image, reverse=True)
         for layout in range(3):
             mid, path = images[layout % len(images)]
@@ -535,6 +542,8 @@ def build(video, audio, media, out, db, source_run, policy):
                 label = subject
                 score = plate(path, label, layout, out / file)
             score = 0.8 * score + 0.2 * p["brief"]["media"][mid]["final_score"]
+            if illustrated:
+                score = 0.84 * score + 0.16 * (mid in illustrated)
             if label.endswith("?"):
                 score += 0.035
             candidates.append(

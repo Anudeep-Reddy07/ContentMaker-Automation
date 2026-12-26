@@ -43,6 +43,25 @@ def comparison_issue(text, claims):
     """Detect a changed comparator, degree of certainty or geographical extent."""
     source = " ".join(c["text"] for c in claims).casefold()
     line = text.casefold()
+    # A general observation does not rule out a second explanation for
+    # an individual instance in contextual footage.
+    exclusion = re.search(
+        r"^(?:that|this|these|those|it)\b.{0,48}?\b(?:is|was|are|were)(?: not|n['’]t) "
+        r"(?:from|due to|caused by|because of)\s+(?:an? |the )?(\w+)",
+        line,
+    )
+    if (
+        exclusion
+        and not line.endswith("?")
+        and not re.search(
+            rf"\b(?:not|never|unrelated to|without)\b.{{0,40}}\b{re.escape(exclusion[1])}\b",
+            source,
+        )
+    ):
+        return (
+            "Contextual footage cannot exclude another cause for a particular event. "
+            "Ask what this behavior can signal in general. Do not diagnose the pictured example."
+        )
     # Changing a physical capability's object or its degree changes the claim.
     # Do not infer maximum resistance or universal performance from an example.
     extremes = r"\b(?:toughest|strongest|hardest|thickest|fastest|weakest|most (?:resistant|powerful|durable))\b"

@@ -152,3 +152,38 @@ def test_verified_name_must_come_from_source_not_search_or_querystring(tmp_path)
     shots = plan(_audio(media), dict.fromkeys(media, path), topic)
     assert {s["media_id"] for s in shots} == {"M1", "M3"}
     assert list(beats(_audio(media, 2.1))) == [(0, 63)]
+
+
+def test_spoken_details_can_select_a_verified_action_over_generic_portraits(tmp_path):
+    photo = tmp_path / "photo.jpg"
+    Image.fromarray(_texture()).save(photo)
+    items = {
+        "M1": _asset(title="seal in a pool"),
+        "M2": _asset(title="a seal on a beach"),
+        "M3": _asset(title="An animal spreading its front flippers"),
+        "M4": _asset(title="a pup", search_query="front flippers", final_score=1.0),
+    }
+    a = _audio(items)
+    words = ["watch", "how", "those", "front", "flippers", "move", "the", "body"]
+    for w, text in zip(a["words"], words, strict=False):
+        w["display"] = text
+    topic = dict(category="Animals", primary_subject="seal")
+    shots = plan(a, dict.fromkeys(items, photo), topic)
+    assert shots[0]["media_id"] == "M3"
+    assert shots[0]["matched_detail"] == ["flippers", "front"]
+    assert shots[0]["depiction"] == "contextual"
+    assert all(s["media_id"] != "M4" for s in shots)
+    items["M3"]["context_only"] = "environment"
+    assert plan(a, dict.fromkeys(items, photo), topic)[0]["media_id"] in ("M1", "M2")
+
+
+def test_strong_motion_tie_preserves_windows_for_later_shots():
+    from scripts.shots import _best, _Scan
+
+    # A slightly stronger instant near the middle can strand two short unusable tails.
+    flow = np.array([[1.5, 0, 4.0]] * 21)
+    flow[10][0] = 1.9
+    scan = _Scan(0, 5.5, np.full((22, 2), 0.5), flow, np.ones(22))
+    first = _best(scan, 2.5, [])[1]["local_start"]
+    second = _best(scan, 2.5, [(first, first + 2.5)])
+    assert second and abs(second[1]["local_start"] - first) >= 2.5

@@ -450,3 +450,30 @@ def test_recognition_difficulty_does_not_guarantee_safety_or_prevalence():
     ):
         with pytest.raises(PackageError):
             check_meaning(line, facts)
+
+
+def test_contextual_footage_cannot_exclude_another_cause():
+    from storytelling.integrity import comparison_issue
+
+    ordinary = [dict(text="Large males can display their teeth by yawning.")]
+    assert comparison_issue("That yawn is not from sleep.", ordinary)
+    assert comparison_issue("This reaction wasn't caused by pain.", ordinary)
+    assert not comparison_issue("Can a yawn be a warning?", ordinary)
+    assert not comparison_issue("A yawn can show teeth.", ordinary)
+    assert not comparison_issue(
+        "This reaction was not from pain.", [dict(text="The reaction was not from pain.")]
+    )
+
+
+def test_subtitle_balance_is_opt_in_for_legacy_seals():
+    from storytelling.timing import captions
+
+    seg = draft().segments[0]
+    seg.text = "Watch the horizon for green flashes."
+    assert [len(g["tokens"]) for g in captions(seg, set())] == [5, 1]
+    for length in (6, 11, 16):
+        seg.text = " ".join([f"token{chr(97 + i)}" for i in range(length)])
+        groups = captions(seg, {"tokenf"}, balance=True)
+        assert all(2 <= len(g["tokens"]) <= 5 for g in groups)
+        assert " ".join(g["text"] for g in groups) == seg.text
+        assert [g["tokens"][i] for g in groups for i in g["emphasis_indices"]] == ["tokenf"]

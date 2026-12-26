@@ -231,6 +231,13 @@ def _best(scan, duration, used):
             continue
         strength = float(np.minimum(1, np.maximum(camera, subject) / 3.0).mean())
         score = 0.55 * strength + 0.3 * active.mean() + 0.15 * scan.detail[i : i + length].mean()
+        # If two windows are similarly active, leave room for a later cut. A
+        # choice in the middle can strand usable action in two short tails.
+        left = max([scan.start] + [b for _, b in used if b <= start])
+        right = min([scan.start + scan.seconds] + [a for a, _ in used if a >= start + duration])
+        score -= 0.08 * sum(
+            span / 2.4 for span in (start - left, right - start - duration) if 0 < span < 2.4
+        )
         camera_moves = (camera > 0.55).mean() > 0.25
         # Perspective parallax leaves residuals even in a static landscape. Report
         # subject motion alongside a moving camera only for dominant local tracks.
@@ -302,7 +309,7 @@ def _name(topic):
             "sheet",
             "volcano",
         }
-        words = [word for word in words if word not in terrain] or words
+        words = [word for word in words if word.casefold() not in terrain] or words
     return words
 
 
@@ -327,6 +334,43 @@ def named_sources(topic: dict, media: dict) -> set[str]:
     }
 
 
+def visual_terms(text):
+    """Concrete overlaps in approved media metadata, never the search query."""
+    return set(re.findall(r"[a-z]{4,}", text.casefold())) - {
+        "about",
+        "after",
+        "also",
+        "another",
+        "before",
+        "from",
+        "have",
+        "here",
+        "into",
+        "more",
+        "over",
+        "photo",
+        "shows",
+        "some",
+        "that",
+        "their",
+        "them",
+        "then",
+        "these",
+        "they",
+        "this",
+        "those",
+        "through",
+        "video",
+        "what",
+        "when",
+        "where",
+        "which",
+        "while",
+        "with",
+        "your",
+    }
+
+
 def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list[dict]:
     """Choose only licensed subject context. Claim and scene IDs follow the aligned speech."""
     if not 0 < _frame(audio["duration"]) < 60 * FPS:
@@ -346,6 +390,20 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
             scans[key] = _scan(path, m)
     topic = topic or {}
     named = named_sources(topic, audio["media"])
+    words = audio.get("words", [])
+    subject = visual_terms(topic.get("primary_subject", ""))
+    narration = visual_terms(" ".join(w.get("display", "") for w in words))
+    details = {
+        k: (visual_terms((m.get("title") or "") + " " + (m.get("description") or "")) - subject)
+        & narration
+        for k, m in audio["media"].items()
+    }
+    # With several explicitly identified animals available, use those for
+    # portraits. An unnamed but verified image can still illustrate a specific
+    # detail of the story. These matches confer no evidence or rights status.
+    portraits = (
+        topic.get("category", "").casefold() == "animals" and len(named & stills.keys()) >= 2
+    )
     named_place = bool(named) and topic.get("category", "").casefold() in {
         "nature",
         "geography",
@@ -364,6 +422,9 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         ]
         if not scenes:
             raise ValueError("unaligned visual shot")
+        spoken = visual_terms(
+            " ".join(w.get("display", "") for w in words if start <= _frame(w["start"]) < end)
+        )
         options = []
         for key in paths:
             m = audio["media"][key]
@@ -393,6 +454,13 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                 )
                 weight = 0.25 * quality - 0.5 * (layout == "diagram")
                 if named_place and key not in named and any(c in named for c in stills):
+                    continue
+                if (
+                    portraits
+                    and key not in named
+                    and len(details[key]) < 2
+                    and not any(s.get("depiction") == "direct" for s in scenes)
+                ):
                     continue
             elif key in scans:
                 option = _best(scans[key], duration, used[key])
@@ -426,6 +494,11 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
             )
             if shots and shots[-1]["media_id"] == key:
                 score -= 1.0
+            matched = details[key] & spoken
+            if len(matched) >= 2:
+                # A distinctive visible detail on this exact beat beats a generic portrait.
+                score += 0.8
+                info["matched_detail"] = sorted(matched)
             options.append((score, key, info))
         if not options:
             raise ValueError("insufficient usable, distinct shot windows")

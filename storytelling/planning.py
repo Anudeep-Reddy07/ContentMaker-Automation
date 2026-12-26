@@ -116,7 +116,13 @@ def build(draft, visuals, content, settings):
             ),
         )
         scenes.append(scene)
-        groups.extend(captions(segment, {w.casefold() for w in visual.emphasis_words}))
+        groups.extend(
+            captions(
+                segment,
+                {w.casefold() for w in visual.emphasis_words},
+                balance=settings.balance_captions,
+            )
+        )
         clock = end
     if len({s["media_id"] for s in scenes}) < min(3, len(content["media"]), len(scenes)):
         raise PackageError("insufficient visual variety")

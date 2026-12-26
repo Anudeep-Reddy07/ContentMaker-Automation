@@ -40,6 +40,7 @@ def priority(path):
 async def run(args):
     core = load_config()
     settings = Settings(
+        balance_captions=True,
         max_seconds=args.target_duration,
         enrichment=args.enrichment,
         revisions=args.revisions,

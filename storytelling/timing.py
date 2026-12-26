@@ -17,14 +17,35 @@ def estimate(text, wpm=155):
     return round(len(words) * 60 / wpm + pauses + syllable_allowance, 3)
 
 
-def captions(segment, emphasis):
+def captions(segment, emphasis, *, balance=False):
     words = tokens(segment.text)
     groups = []
     start = 0
     while start < len(words):
         end = min(start + 5, len(words))
+        if balance and len(words) - end == 1:
+            # Avoid flashing an isolated final word. Prefer two complete
+            # phrases, keeping articles and prepositions with their objects.
+            end = start + 3
+            if words[end - 1].casefold() in {
+                "a",
+                "an",
+                "the",
+                "of",
+                "from",
+                "in",
+                "to",
+                "is",
+                "are",
+            }:
+                end -= 1
         # Avoid splitting adjacent capitalized words (names) where possible.
-        if end < len(words) and words[end - 1][0].isupper() and words[end][0].isupper():
+        if (
+            end - start > 2
+            and end < len(words)
+            and words[end - 1][0].isupper()
+            and words[end][0].isupper()
+        ):
             end -= 1
         for i in range(start + 2, end):
             if words[i - 1].endswith((",", ".", "?", "!", ";")):
