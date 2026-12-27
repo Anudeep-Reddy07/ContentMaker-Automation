@@ -215,3 +215,34 @@ def test_edit_preserves_a_visual_detail_split_by_word_boundary(tmp_path):
     assert shots[1]["start_frame"] == 46
     assert shots[1]["media_id"] == "M3"
     assert shots[1]["matched_detail"] == ["mouth", "wide"]
+
+
+def test_device_focus_tracks_print_detail_and_avoids_competing_app(tmp_path):
+    from scripts.run_phase6 import cover_crop
+
+    # A defocused background with a crisp off-centre device on either side.
+    im = Image.new("RGB", (900, 600), "#bbac9e")
+    data = np.random.default_rng(17).integers(15, 230, (520, 230), dtype=np.uint8)
+    im.paste(Image.fromarray(data).convert("RGB"), (70, 40))
+    paths = {key: tmp_path / f"{key}.png" for key in ("M1", "M2")}
+    im.save(paths["M1"])
+    right = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    right.save(paths["M2"])
+    media = dict(
+        M1=_asset(title="A smartphone displaying ChatApp"),
+        M2=_asset(title="A smartphone displaying an app store"),
+    )
+    for image, side in [(im, 0.205), (right, 0.795)]:
+        still, f = cover_crop(image, media["M1"])
+        assert abs(f[0] - side) < 0.04 and still.size == (1080, 1920)
+        assert np.std(np.asarray(still)[300:900, 400:650]) > 30
+    audio = _audio(media, duration=4.6)
+    audio["words"][2]["display"] = "ChatApp,"
+    shots = plan(audio, paths)
+    assert {s["media_id"] for s in shots} == {"M1"}
+    assert all(s["display_focus"] for s in shots)
+    for s in shots:
+        image = np.asarray(cover(im, (180, 320), s, 0.5))
+        assert image[100:130].mean() > image[200:225].mean() + 35
+    audio["words"][2]["display"] = "Any"
+    assert len({s["media_id"] for s in plan(audio, paths)}) == 2

@@ -401,7 +401,7 @@ def render(source, root, out, db, size, face, color, run_id, caption_y=0.665):
                     for i, image in enumerate(
                         images(path, s["kind"], end - start, s["local_start"])
                     ):
-                        canvas = cover(image, size, s, i / max(1, end - start - 1))
+                        canvas = cover(image, size, s, i / max(1, end - start - 1), caption_y)
                         canvas = transition(previous, canvas, s, i)
                         if i == end - start - 1:
                             last = canvas.copy()

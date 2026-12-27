@@ -21,7 +21,7 @@ from media.licensing import classify_license
 from scripts.captions import bold_face
 from scripts.run_phase4 import sha, write
 from scripts.run_phase5 import media_path, video_handoff
-from scripts.shots import named_sources, still_focus
+from scripts.shots import named_sources, screen_photo, still_focus
 from storytelling.integrity import digest
 
 CHECKLIST = [
@@ -90,14 +90,31 @@ def typeface(size):
     raise ValueError("no suitable installed bold font")
 
 
-def plate(path, subject, layout, target):
+def cover_crop(image, asset=None):
+    focus = still_focus(image, asset)
+    size = (1080, 1920)
+    if screen_photo(asset or {}):
+        # ImageOps.fit centering is a fraction of the excess width. The
+        # tracker instead gives the position within the entire photograph.
+        scale = min(image.width / size[0], image.height / size[1])
+        center = tuple(
+            min(1, max(0, (at * side - trim * scale / 2) / (side - trim * scale)))
+            if side - trim * scale > 1
+            else 0.5
+            for side, trim, at in zip(image.size, size, focus, strict=True)
+        )
+    else:
+        center = focus
+    return ImageOps.fit(image, size, method=Image.Resampling.LANCZOS, centering=center), focus
+
+
+def plate(path, subject, layout, target, asset=None):
     with Image.open(path) as source:
         im = ImageOps.exif_transpose(source).convert("RGB")
     if min(im.size) < 180:
         raise ValueError("image too small for a thumbnail")
-    focus = still_focus(im)
     width, height = 1080, 1920
-    canvas = ImageOps.fit(im, (width, height), method=Image.Resampling.LANCZOS, centering=focus)
+    canvas, focus = cover_crop(im, asset)
     canvas = ImageEnhance.Contrast(canvas).enhance(1.07)
     canvas = ImageEnhance.Color(canvas).enhance(1.1)
     # The source still is never letterboxed. Fade only behind the headline.
@@ -121,18 +138,20 @@ def plate(path, subject, layout, target):
         face = typeface(pt)
         splits = []
         for k in range(1, len(tokens) + 1):
-            lines = [" ".join(tokens[:k])]
-            if k < len(tokens):
-                lines.append(" ".join(tokens[k:]))
-            widths = [face.getlength(line) for line in lines]
-            if max(widths) <= 912:
-                splits.append((abs(widths[0] - widths[-1]), lines))
+            ends = (
+                range(k + 1, len(tokens) + 1) if layout == 2 and len(tokens) >= 5 else [len(tokens)]
+            )
+            for j in ends:
+                lines = [" ".join(part) for part in (tokens[:k], tokens[k:j], tokens[j:]) if part]
+                widths = [face.getlength(line) for line in lines]
+                if max(widths) <= 912:
+                    splits.append((max(widths) - min(widths), lines))
         if splits:
             lines = min(splits)[1]
             break
     else:
         raise ValueError("thumbnail label does not fit safe area")
-    y = round(height * (0.17 if top else 0.76) - (len(lines) - 1) * pt * 0.51)
+    y = round(height * (0.19 if top else 0.75) - (len(lines) - 1) * pt * 0.51)
     accent = ("#ffe155", "#b0ffdc", "#ffdf54")[layout]
     for i, line in enumerate(lines):
         x = width // 2 if layout != 2 else 87
@@ -535,17 +554,21 @@ def build(video, audio, media, out, db, source_run, policy):
             file = f"thumbnail-{layout + 1}.jpg"
             label = labels[layout % len(labels)]
             try:
-                score = plate(path, label, layout, out / file)
+                score = plate(path, label, layout, out / file, p["brief"]["media"][mid])
             except ValueError as exc:
                 if "safe area" not in str(exc) or subject == label:
                     raise
                 label = subject
-                score = plate(path, label, layout, out / file)
+                score = plate(path, label, layout, out / file, p["brief"]["media"][mid])
             score = 0.8 * score + 0.2 * p["brief"]["media"][mid]["final_score"]
             if illustrated:
                 score = 0.84 * score + 0.16 * (mid in illustrated)
             if label.endswith("?"):
                 score += 0.035
+            if label == subject and len(labels) > 1:
+                # The plain topic label is a fallback when the approved hook
+                # cannot be typeset legibly at phone size.
+                score *= 0.9
             candidates.append(
                 dict(
                     file=file,
@@ -565,7 +588,7 @@ def build(video, audio, media, out, db, source_run, policy):
         sheet.save(out / "thumbnail-preview.jpg", quality=94)
         with Image.open(dict(images)[chosen["media_id"]]) as raw:
             clean = ImageOps.exif_transpose(raw).convert("RGB")
-            ImageOps.fit(clean, (1080, 1920), centering=still_focus(clean)).save(
+            cover_crop(clean, p["brief"]["media"][chosen["media_id"]])[0].save(
                 out / "clean_frame.jpg", quality=95
             )
 

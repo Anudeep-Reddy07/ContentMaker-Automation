@@ -471,38 +471,58 @@ def upgrade_review(root, db, prior):
 
 
 def refresh_cover(root, db):
-    """Resume only the cover stage of an unreviewed edit with duplicate headlines."""
+    """Rebuild only the affected visuals of an unreviewed cut, retaining its audio."""
+    from scripts.shots import screen_photo, screen_products
+
     path = root / "release" / "publishing_package.json"
     if not path.is_file():
         return
     pkg = json.loads(path.read_text())
     if (
-        pkg.get("cover_version")
-        or pkg.get("copy_version") != 6
+        pkg.get("copy_version") != 6
         or pkg.get("status") != "review_required"
         or pkg.get("human_review", {}).get("status") != "NOT TESTED"
-        or len({c["label"] for c in pkg["thumbnails"]}) != 1
     ):
         return
+    duplicate = not pkg.get("cover_version") and len({c["label"] for c in pkg["thumbnails"]}) == 1
     topic = pkg["topic_id"]
     if not topic.isalnum() or (root / "chosen.txt").read_text().strip() != topic:
         return
     audio = root / "phase4" / topic
-    validate(path.parent, root / "video" / topic, audio, db)
+    video = root / "video" / topic
+    script = json.loads((audio / "input_production_package.json").read_text())
+    media = script["brief"]["media"]
+    products = screen_products(media, script["narration"])
+    if not duplicate and not products:
+        return
+    validate(path.parent, video, audio, db)
     old = json.loads(
         db.query("SELECT payload FROM production_status WHERE topic_id=?", (topic,))[0]["payload"]
     )
-    script = json.loads((audio / "input_production_package.json").read_text())
-    if old.get("publications") or len(cover_labels(script, pkg["metadata"])) < 2:
+    if old.get("publications"):
         return
-    old.setdefault("prior_releases", []).append(old["release"])
+    selections = json.loads((video / "video_package.json").read_text()).get("selections", [])
+    reframe = products and any(
+        s.get("depiction") != "direct"
+        and screen_photo(media[s["media_id"]])
+        and not s.get("display_focus")
+        for s in selections
+    )
+    if not reframe and (not duplicate or len(cover_labels(script, pkg["metadata"])) < 2):
+        return
+    old.setdefault("prior_releases", []).append(old.pop("release"))
+    archive = root.parent / "data" / "before-cover" / topic
+    archive.mkdir(parents=True)
+    path.parent.rename(archive / "release")
+    if (root / "publication").exists():
+        (root / "publication").rename(archive / "publication")
+    if reframe:
+        old.setdefault("prior_videos", []).append(old.pop("video"))
+        video.rename(archive / "video")
     with db.cursor() as cur:
         cur.execute(
             "UPDATE production_status SET payload=? WHERE topic_id=?", (json.dumps(old), topic)
         )
-    archive = root.parent / "data" / "before-cover" / topic
-    archive.parent.mkdir(parents=True, exist_ok=True)
-    path.parent.rename(archive)
 
 
 def main():

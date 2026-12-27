@@ -83,7 +83,44 @@ def _salient(rgb, gray, faces=True):
     return tuple(map(float, center))
 
 
-def still_focus(image: Image.Image) -> tuple[float, float]:
+def screen_photo(asset):
+    return asset.get("media_type") == "image" and bool(
+        re.search(
+            r"\b(?:smartphone|mobile phone|phone screen|tablet screen|mobile display)\b",
+            asset.get("title") or "",
+            re.I,
+        )
+    )
+
+
+def screen_products(media, words):
+    """Match named products in speech to actual screen captions, not search queries."""
+    names = {
+        t.casefold()
+        for t in re.findall(r"\b[A-Za-z0-9]+\b", words)
+        if len(t) >= 4 and re.search("[a-z][A-Z]", t)
+    }
+    return {
+        key: names & visual_terms(asset["title"])
+        for key, asset in media.items()
+        if screen_photo(asset) and names & visual_terms(asset["title"])
+    }
+
+
+def still_focus(image: Image.Image, asset=None) -> tuple[float, float]:
+    if screen_photo(asset or {}) and image.width > image.height:
+        # A blurred book or bright hand may dominate coarse colour saliency.
+        # Locate the portrait window that retains the greatest concentration
+        # of in-focus detail, protecting the upper portion of the display.
+        gray = image.convert("L")
+        gray.thumbnail((960, 960), Image.Resampling.LANCZOS)
+        w, h = gray.size
+        edges = cv2.Laplacian(np.asarray(gray), cv2.CV_32F)
+        detail = np.minimum(edges[round(h * 0.09) : round(h * 0.8)] ** 2, 900).mean(axis=0)
+        energy = np.convolve(detail, np.ones(max(1, round(h * 9 / 16 / 1.16))), mode="same")
+        if energy.max() > 1.45 * energy.mean():
+            focus = np.average(np.arange(w), weights=(energy / energy.max()) ** 5) / w
+            return float(focus), 0.36
     rgb = np.asarray(image.convert("RGB").resize(_size(*image.size), Image.Resampling.LANCZOS))
     return _salient(rgb, cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY))
 
@@ -292,10 +329,10 @@ def _best(scan, duration, used):
     return max(candidates, key=lambda x: x[0], default=None)
 
 
-def _still(path):
+def _still(path, asset=None):
     with Image.open(path) as source:
         image = ImageOps.exif_transpose(source)
-        focus = still_focus(image)
+        focus = still_focus(image, asset)
         thumb = np.asarray(image.convert("RGB").resize(_size(*image.size)))
         lab = cv2.cvtColor(thumb, cv2.COLOR_RGB2LAB)
         detail = cv2.Laplacian(lab[:, :, 0], cv2.CV_32F).var()
@@ -402,12 +439,13 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         ):
             raise ValueError("unapproved shot source")
         if m["media_type"] == "image":
-            stills[key] = _still(path)
+            stills[key] = _still(path, m)
         elif m.get("subject_status") == "verified" and len(m.get("frame_evidence", [])) >= 3:
             scans[key] = _scan(path, m)
     topic = topic or {}
     named = named_sources(topic, audio["media"])
     words = audio.get("words", [])
+    products = screen_products(audio["media"], " ".join(w.get("display", "") for w in words))
     subject = visual_terms(topic.get("primary_subject", ""))
     narration = visual_terms(" ".join(w.get("display", "") for w in words))
     details = {
@@ -462,6 +500,14 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
             if any(s.get("depiction") == "direct" and s["media_id"] != key for s in scenes):
                 continue
             picture = key in stills
+            if (
+                products
+                and screen_photo(m)
+                and key not in products
+                and not any(s.get("depiction") == "direct" for s in scenes)
+            ):
+                # A generic app listing can advertise a different product.
+                continue
             if picture:
                 quality, focus = stills[key]
                 layout = (
@@ -522,6 +568,14 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
             )
             if shots and shots[-1]["media_id"] == key:
                 score -= 1.0
+            if key in products:
+                # Reserve a distinctive product shot for the hook and the
+                # exact mention. Let eligible action footage carry other beats.
+                info["display_focus"] = True
+                if spoken & products[key]:
+                    score += 1.25
+                elif n:
+                    score -= 1.4
             matched = details[key] & spoken
             if len(matched) >= 2:
                 # A distinctive visible detail on this exact beat beats a generic portrait.
@@ -534,6 +588,26 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         media = audio["media"][key]
         if info["moving"]:
             moving_frames += end - start
+            # Avoid a jump in the middle of a single action if a continuous
+            # moving take covers both beats without using a previous interval.
+            if (
+                shots
+                and shots[-1]["media_id"] == key
+                and shots[-1]["scene_ids"] == [s["scene_id"] for s in scenes]
+            ):
+                prev = shots[-1]
+                span = (end - prev["start_frame"]) / FPS
+                if span <= 4.5 and (continuous := _best(scans[key], span, used[key][:-1])):
+                    _, take = continuous
+                    prev.update(
+                        take,
+                        end_frame=end,
+                        duration=span,
+                        source_start=(media.get("analysis_window_start_s") or 0)
+                        + take["local_start"],
+                    )
+                    used[key][-1] = (take["local_start"], take["local_start"] + span)
+                    continue
             used[key].append((info["local_start"], info["local_start"] + duration))
         else:
             motions = ("push_in", "track", "pull_out", "diagonal", "reveal", "emphasis")
@@ -567,7 +641,17 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
     return shots
 
 
-def cover(image: Image.Image, size: tuple, shot: dict, progress: float) -> Image.Image:
+@lru_cache(maxsize=4)
+def _screen_shade(size, y):
+    """Subdue competing small type on a screen without darkening the headline."""
+    row = np.arange(size[1]) / size[1]
+    mask = 164 * np.exp(-0.5 * ((row - y) / 0.102) ** 2)
+    return Image.fromarray(mask.astype(np.uint8)[:, None]).resize(size)
+
+
+def cover(
+    image: Image.Image, size: tuple, shot: dict, progress: float, caption_y=0.665
+) -> Image.Image:
     """Proportional floating-point source rectangle; never resample a previous frame."""
     if shot.get("layout") == "diagram":
         canvas = Image.new("RGB", size, "#10192d")
@@ -589,6 +673,8 @@ def cover(image: Image.Image, size: tuple, shot: dict, progress: float) -> Image
     else:
         # Protect low-resolution crops. Keep the focal point in the same safe region.
         amount = max(0.12, min(0.21, min(width / 1080, height / 1920) * 0.25))
+        if shot.get("display_focus"):
+            amount = min(amount, 0.14)
         if effect == "emphasis":
             t = 1 - (1 - t) ** 2
         z = 1 - t if effect == "pull_out" else t
@@ -596,13 +682,16 @@ def cover(image: Image.Image, size: tuple, shot: dict, progress: float) -> Image
         if effect in {"track", "diagonal", "reveal"}:
             zoom += 0.075 * (1 - z)
             if effect != "reveal":
-                x += 0.14 * width / w * (t - 0.5)
+                x += (0.045 if shot.get("display_focus") else 0.14) * width / w * (t - 0.5)
             if effect != "track":
                 y -= 0.095 * height / h * (t - 0.5)
     width /= zoom
     height /= zoom
     left = max(0.0, min(w - width, x * w - width * 0.5))
     top = max(0.0, min(h - height, y * h - height * 0.45))
-    return image.resize(
+    result = image.resize(
         size, Image.Resampling.BICUBIC, (left, top, min(w, left + width), min(h, top + height))
     )
+    if shot.get("display_focus"):
+        result.paste((6, 10, 18), (0, 0, *size), _screen_shade(tuple(size), caption_y))
+    return result
