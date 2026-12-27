@@ -109,3 +109,35 @@ def test_short_cover_uses_reviewed_title_when_question_exceeds_mobile_width():
     assert cover_labels(p, meta) == ["Birds of prey"]
     p["full_review"]["decisions"][0]["supported"] = True
     assert cover_labels(p, meta) == ["Hunting Together?", "Birds of prey"]
+
+
+def test_review_page_is_offline_mobile_safe_and_does_not_change_the_package(tmp_path):
+    import json
+
+    from scripts.production_report import write_review
+
+    data = dict(
+        thumbnail="thumbnail-2.jpg",
+        metadata=dict(
+            title="<script>bad()</script>", description="https://example.org/" + ("a" * 160)
+        ),
+        technical={},
+        factual_audit={},
+        editorial={"score": 75},
+        human_review={"status": "NOT TESTED"},
+        status="review_required",
+    )
+    path = tmp_path / "publishing_package.json"
+    path.write_text(json.dumps(data))
+    before = path.read_bytes()
+    write_review(tmp_path)
+    (tmp_path / "narration.txt").write_text("<em>listen</em>")
+    write_review(tmp_path, {}, [dict(start=0, text="<script>")])
+    page = (tmp_path / "report.html").read_text()
+    assert "width=device-width" in page and "overflow-wrap:anywhere" in page
+    assert page.count("review_required") == 1 and "NOT TESTED" in page
+    assert "<script>" not in page and "&lt;em&gt;listen" in page
+    assert path.read_bytes() == before
+    path.write_text(json.dumps(data | {"thumbnail": "../other.jpg"}))
+    with pytest.raises(ValueError, match="cover filename"):
+        write_review(tmp_path)

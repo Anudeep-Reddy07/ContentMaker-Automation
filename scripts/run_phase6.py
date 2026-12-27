@@ -1,7 +1,6 @@
 """Build an offline review bundle from sealed production artifacts."""
 
 import argparse
-import html
 import json
 import os
 import re
@@ -19,6 +18,7 @@ from core.review import POLICY
 from database.connection import Database
 from media.licensing import classify_license
 from scripts.captions import bold_face
+from scripts.production_report import write_review
 from scripts.run_phase4 import sha, write
 from scripts.run_phase5 import media_path, video_handoff
 from scripts.shots import named_sources, screen_photo, still_focus
@@ -651,29 +651,7 @@ def build(video, audio, media, out, db, source_run, policy):
         write(out / "publishing_package.json", package)
         write(out / "youtube_metadata.json", meta)
         (out / "description.txt").write_text(meta["description"])
-        esc = html.escape
-        (out / "report.html").write_text(
-            "<meta charset=utf-8><title>Publishing review</title><style>body{max-width:950px;margin:auto;padding:2rem;font:16px system-ui;color:#eaf1f4;background:#111a22}video,img{max-width:100%}pre{white-space:pre-wrap}</style><h1>"
-            + esc(meta["title"])
-            + '</h1><video controls width="290" src="short.mp4"></video> <img width="290" src="'
-            + chosen["file"]
-            + '" alt="Selected cover"><p>'
-            + state
-            + '</p><img src="thumbnail-preview.jpg" alt="Three cover designs"><pre>'
-            + esc(meta["description"])
-            + "</pre><h2>Review findings</h2><pre>"
-            + esc(
-                json.dumps(
-                    {
-                        k: package[k]
-                        for k in ["technical", "factual_audit", "editorial", "human_review"]
-                    },
-                    indent=2,
-                    ensure_ascii=False,
-                )
-            )
-            + "</pre>"
-        )
+        write_review(out)
         record(
             db,
             topic,

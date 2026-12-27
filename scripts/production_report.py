@@ -2,11 +2,95 @@
 
 import html
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
 
 from scripts.run_phase4 import write
+
+
+def write_review(release, footage=None, subtitles=()):
+    """Rebuild only the review page from the existing package, also on a resumed run."""
+    pkg = json.loads((release / "publishing_package.json").read_text())
+    cover = pkg["thumbnail"]
+    if not re.fullmatch(r"thumbnail-[1-9][0-9]*\.jpg", cover):
+        raise ValueError("invalid local cover filename")
+
+    def esc(value):
+        return html.escape(str(value))
+
+    def details(title, data):
+        text = esc(json.dumps(data, indent=2, ensure_ascii=False))
+        return f"<details><summary>{title}</summary><pre>{text}</pre></details>"
+
+    meta = pkg["metadata"]
+    findings = {k: pkg[k] for k in ("technical", "factual_audit", "editorial", "human_review")}
+    warnings = pkg["editorial"].get("validation", {}).get("warnings", [])
+    page = [
+        """<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Publishing review</title><style>
+*{box-sizing:border-box}
+body{max-width:960px;margin:auto;padding:clamp(14px,4vw,40px);font:16px/1.5 system-ui;
+color:#eef2f4;background:#101417;overflow-wrap:anywhere}
+h1,h2{line-height:1.1;letter-spacing:-.03em}h1{font-size:clamp(28px,5vw,48px)}
+small,a{color:#ffda58}summary{font-weight:bold;cursor:pointer;padding:.75rem 0}
+details{border-top:1px solid #43515b}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+video,img,audio{max-width:100%;display:block;border-radius:.5rem}
+video{max-height:80vh;aspect-ratio:9/16}
+.pair,.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.pair{max-width:720px}.pair>*{width:100%}.pair img{width:100%}
+@media(max-width:600px){.pair,.tracks{grid-template-columns:1fr}.pair video{width:auto;margin:auto}}
+</style><body>""",
+        f"<small>{esc(pkg['status'])} · Human review {esc(pkg['human_review']['status'])}</small>",
+        f"<h1>{esc(meta['title'])}</h1>",
+        '<div class="pair"><video controls playsinline preload="metadata" src="short.mp4"></video>'
+        f'<a href="{cover}"><img src="{cover}" alt="Selected cover"></a></div>',
+        '<p><a href="short.mp4">MP4</a> · <a href="publishing_package.json">Package</a></p>',
+        f"<h2>Editorial review · {esc(pkg['editorial']['score'])}/100</h2>",
+        "".join(f"<p>{esc(w)}</p>" for w in warnings),
+        "<p>Playback records no approval.</p>",
+    ]
+    if footage is not None:
+        page += [
+            "<h2>Narration</h2>",
+            esc((release / "narration.txt").read_text()),
+            '<h2>Delivery and soundtrack</h2><div class="tracks">',
+        ]
+        for title, filename in (
+            ("Baseline", "voice_samples/baseline"),
+            ("Selected", "voice_samples/delivery"),
+            ("Alternate", "voice_samples/alternate"),
+            ("Clean narration", "narration"),
+            ("Instrumental", "music"),
+            ("Mix", "mix"),
+        ):
+            if (release / (filename + ".wav")).is_file():
+                page.append(
+                    f'<label>{title}<audio controls preload="none" src="{filename}.wav"></audio></label>'
+                )
+        page.append("</div>")
+        if (release / "shots.jpg").is_file():
+            page.append(
+                '<h2>Every shot</h2><img src="shots.jpg" loading="lazy" alt="Opening, middle and end">'
+            )
+        page.append(
+            '<h2>Decoded frames</h2><img src="contact_sheet.jpg" loading="lazy" alt="Contact sheet">'
+        )
+        page.append(
+            details(
+                "Footage and caption timings",
+                [footage, [(g["start"], g["text"]) for g in subtitles]],
+            )
+        )
+    page += [
+        '<h2>Cover candidates</h2><img src="thumbnail-preview.jpg" alt="Cover candidates">',
+        "<h2>Description and credits</h2><pre>" + esc(meta["description"]) + "</pre>",
+        details("Validation, factual evidence and review checklist", findings),
+        "</body></html>",
+    ]
+    (release / "report.html").write_text("\n".join(page))
 
 
 def summarize(root):
@@ -83,7 +167,6 @@ def summarize(root):
         fallback=None if clips else "No video selected by approved plan",
     )
     edit = video.get("schema_version") == 2
-    extra = ""
     if edit:
         shots = video["selections"]
         length = video["quality"]["decoded_frames"]
@@ -151,22 +234,6 @@ def summarize(root):
             check=True,
             timeout=120,
         )
-        extra = (
-            "<h2>Compare delivery</h2><p>Same opening. Playback does not register approval.</p>"
-            + "".join(
-                f'<p>{title}<br><audio controls preload="none" src="{filename}.wav"></audio></p>'
-                for title, filename in [
-                    ("Baseline", "voice_samples/baseline"),
-                    ("Selected", "voice_samples/delivery"),
-                    ("Alternate", "voice_samples/alternate"),
-                    ("Clean narration", "narration"),
-                    ("Instrumental", "music"),
-                    ("Mix", "mix"),
-                ]
-                if (release / (filename + ".wav")).is_file()
-            )
-            + '<h2>Every shot</h2><img src="shots.jpg" alt="First clear, middle and last frames">'
-        )
     write(release / "video_footage_report.json", footage)
     frames = release / "selected_frames"
     frames.mkdir(exist_ok=True)
@@ -196,23 +263,7 @@ def summarize(root):
         check=True,
         timeout=90,
     )
-    report = release / "report.html"
-    original = report.read_text().split("<!-- production review -->")[0]
-    report.write_text(
-        original
-        + "<!-- production review --><h2>Narration</h2>"
-        + html.escape((release / "narration.txt").read_text())
-        + extra
-        + '<img src="contact_sheet.jpg" alt="Decoded frames"><pre>'
-        + html.escape(
-            json.dumps(
-                [footage, video["quality"], [(g["start"], g["text"]) for g in audio["subtitles"]]],
-                indent=2,
-                ensure_ascii=False,
-            )
-        )
-        + "</pre>"
-    )
+    write_review(release, footage, audio["subtitles"])
 
 
 if __name__ == "__main__":
