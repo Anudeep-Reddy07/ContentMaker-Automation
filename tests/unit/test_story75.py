@@ -613,3 +613,82 @@ def test_recovery_preserves_only_intact_supported_findings(tmp_path):
     assert not retained_findings(revision, [claim], source)
     claim["supporting"][0]["excerpt"] = "A title absent from the archived body."
     assert not retained_findings(revision, [], source)
+
+
+async def test_reviewer_omission_needs_evidence_and_new_script_audit(tmp_path):
+    from storytelling.content import suggested_omissions
+    from topics.models import EvidenceReview, Topic
+    from topics.store import Store
+
+    p = package()
+    source = tmp_path / "research_results.json"
+    topic = p["topic"]["topic_id"]
+    source.write_text(json.dumps([dict(topic_id=topic, sources=p["sources"])]))
+    original = p["verified_claims"][0]
+    correction = original["text"]
+    verdict = dict(
+        assertion_id="C1",
+        supported=False,
+        reason="No evidence for rapidly",
+        corrected_wording=correction,
+    )
+    original["text"] = correction.replace("can ", "can rapidly ")
+    assert suggested_omissions({"C1": original}, [verdict]) == {"C1": correction}
+    qualified = dict(original, text=original["text"].replace("rapidly", "possibly"))
+    assert not suggested_omissions({"C1": qualified}, [dict(verdict, reason="Delete possibly")])
+    assert not suggested_omissions(
+        {"C1": original}, [dict(verdict, corrected_wording="All animals can regenerate limbs.")]
+    )
+    with Database(None) as db:
+        Store(db).save(Topic.model_validate(p["topic"]))
+        model = AsyncMock()
+        worker = Pipeline(Settings(), model, db, None, None, tmp_path)
+        worker.topic_id = topic
+        worker.saved = dict(
+            revised_evidence=dict(verified_claims=[original]),
+            draft=draft().model_dump(),
+            review_0=dict(decisions=[verdict]),
+            bindings={"draft": "prior"},
+        )
+        model.ask.return_value = EvidenceReview(supported_pairs=[], contradicted_pairs=[])
+        with pytest.raises(PackageError, match="independent evidence"):
+            await worker.reconsider_claims(source)
+        assert "before_omission" not in worker.saved
+        assert worker.saved["review_0"]["decisions"] == [verdict]
+        # A failed answer stays failed on an unchanged replay.
+        with pytest.raises(PackageError):
+            await worker.reconsider_claims(source)
+        model.ask.assert_awaited_once()
+        worker.saved.pop("scope_evidence")
+        model.ask.return_value = EvidenceReview(
+            supported_pairs=["0:s:0", "0:s:1"], contradicted_pairs=[]
+        )
+        # The base fixture has two tier-three sources. Even positive model
+        # decisions cannot substitute for an eligible source under adaptive review.
+        with pytest.raises(PackageError, match="independent evidence"):
+            await worker.reconsider_claims(source)
+        p["sources"][0]["reliability_tier"] = 1
+        source.write_text(json.dumps([dict(topic_id=topic, sources=p["sources"])]))
+        await worker.reconsider_claims(source)
+        assert model.ask.await_count == 2
+        assert worker.saved["enriched"][0]["text"] == correction
+        assert worker.saved["before_omission"]["claims"] == [original]
+        assert "review_0" not in worker.saved and "draft" not in worker.saved["bindings"]
+
+
+def test_activity_cutaway_rebinds_only_to_explicit_digital_communication():
+    from topics.media import activity_bindings, activity_query
+
+    d = draft()
+    d.segments[1].claim_ids = ["C1"]
+    d.segments[2].claim_ids = ["C2"]
+    claims = dict(
+        C1=dict(claim_id="a", text="People were chatting with an AI."),
+        C2=dict(claim_id="b", text="The chatbot responded."),
+    )
+    cue = activity_query(claims, d.segments)
+    links = activity_bindings(claims, d.segments, cue)
+    assert [link["activity_claims"] for link in links] == [["C1"], ["C2"]]
+    assert all(not link["claim_mapping"][0]["verified_fact_depiction"] for link in links)
+    claims["C1"]["text"] = "They were chatting in person."
+    assert activity_bindings(claims, d.segments, cue) == links[1:]

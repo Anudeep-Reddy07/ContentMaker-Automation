@@ -42,6 +42,41 @@ def activity_query(claims, segments):
     return None
 
 
+def activity_bindings(claims, segments, cue):
+    """Distribute illustrative cutaways over distinct, explicitly mentioned activities."""
+    _, term, keys = cue
+    groups = [(term, keys)]
+    if term in {"chatbot", "chatbots"}:
+        # Only in an explicit digital conversation. Talking in person doesn't
+        # justify showing a keyboard, nor is it footage of the actual study.
+        used = {key for line in segments[1:] for key in line.claim_ids}
+        chat = [
+            k
+            for k, c in claims.items()
+            if k in used
+            and k not in keys
+            and re.search(r"\bchatting\b", c["text"], re.I)
+            and re.search(r"\b(?:chatgpt|AI|online|text)\b", c["text"], re.I)
+        ]
+        if chat:
+            groups.insert(0, ("chatting", chat))
+    return [
+        dict(
+            context_only=word,
+            activity_claims=ids,
+            claim_mapping=[
+                dict(
+                    claim_id=claims[k]["claim_id"],
+                    relation="setting_only",
+                    verified_fact_depiction=False,
+                )
+                for k in ids
+            ],
+        )
+        for word, ids in groups
+    ]
+
+
 def asset_record(asset, root):
     data = asset.model_dump(mode="json", exclude={"thumbnail_b64", "raw", "frames"})
     if data["media_type"] == "video":
@@ -57,9 +92,8 @@ def asset_record(asset, root):
     return data
 
 
-async def activity_clips(config, repository, output, claims, cue):
+async def activity_clips(config, repository, output, query):
     """One bounded Phase 1 video-only pass when the subject pool contains only similar photos."""
-    query, term, keys = cue
     config = deepcopy(config)
     limits = config.settings.limits
     limits.max_video_candidates = min(6, limits.max_video_candidates)
@@ -93,18 +127,6 @@ async def activity_clips(config, repository, output, claims, cue):
         item = asset_record(asset, output)
         if item.get("subject_status") != "verified" or len(item.get("frame_evidence", [])) < 3:
             continue
-        item.update(
-            context_only=term,
-            activity_claims=keys,
-            claim_mapping=[
-                dict(
-                    claim_id=claims[key]["claim_id"],
-                    relation="setting_only",
-                    verified_fact_depiction=False,
-                )
-                for key in keys
-            ],
-        )
         result.append(item)
     return result[:2]
 

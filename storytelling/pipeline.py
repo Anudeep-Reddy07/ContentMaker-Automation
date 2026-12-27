@@ -27,6 +27,7 @@ from storytelling.content import (
     scope_problem,
     source_context,
     stronger_than_evidence,
+    suggested_omissions,
 )
 from storytelling.grounding import check_quantities
 from storytelling.integrity import (
@@ -602,6 +603,100 @@ class Pipeline:
         self.checkpoint()
         return response
 
+    async def audit_claim_edits(self, archive, claims, changes):
+        """A suggested correction is untrusted until its exact passages are rechecked."""
+        documents = [
+            Source.model_validate(s)
+            for r in json.loads(archive.read_text())
+            if r["topic_id"] == self.topic_id
+            for s in r["sources"]
+            if s.get("credible")
+        ]
+        proposal = ResearchDraft(
+            claims=[
+                ClaimDraft(
+                    text=changes[k],
+                    central=claims[k]["central"],
+                    risk=claims[k]["risk"],
+                    supporting=claims[k]["supporting"],
+                )
+                for k in changes
+            ]
+        )
+        pairs = [
+            dict(id=f"{i}:s:{j}", claim=c.text, excerpt=e.excerpt)
+            for i, c in enumerate(proposal.claims)
+            for j, e in enumerate(c.supporting)
+        ]
+        verdict = await self.call(
+            "scope_evidence",
+            "Identify whole claims supported directly by the corresponding passage. Reject added details or changes in scope. Use the exact pair IDs.",
+            dict(pairs=pairs),
+            EvidenceReview,
+        )
+        audited = verify(proposal, documents, verdict, "adaptive")
+        for key, c in zip(changes, audited, strict=True):
+            if c.verification_status != "Supported" or stronger_than_evidence(c.model_dump()):
+                raise PackageError("scope correction lacks independent evidence: " + key)
+            claims[key] = c.model_dump()
+
+    async def reconsider_claims(self, archive):
+        """On recovery, recheck a reviewer's narrow correction once, with a fresh story audit."""
+        from topics.media import activity_query
+
+        saved = self.saved
+        reviews = sorted(k for k in saved if re.fullmatch(r"review_\d+", k))
+        if not reviews or "before_omission" in saved or not saved.get("draft"):
+            return
+        original = saved["revised_evidence"]["verified_claims"]
+        claims = {f"C{i}": claim for i, claim in enumerate(original, 1)}
+        changes = suggested_omissions(claims, saved[reviews[-1]]["decisions"])
+        if not changes:
+            return
+        draft = Draft.model_validate(saved["draft"])
+        cue = activity_query(claims, draft.segments)
+        prior_key = digest([cue, claims])
+        await self.audit_claim_edits(archive, claims, changes)
+        # Retain the complete failed decisions. Never reuse any of them as
+        # approval for new claims, even when every spoken line stayed the same.
+        rejected = {
+            d["assertion_id"]
+            for key in reviews
+            for d in saved[key]["decisions"]
+            if not d["supported"]
+        }
+        draft.segments = [
+            line
+            for line in draft.segments
+            if line.factual
+            or line.segment_id not in rejected
+            or line in (draft.segments[0], draft.segments[-1])
+        ]
+        # Keep the scope of an earlier setup if its citations are identical.
+        if saved.get("prior_scripts"):
+            old = saved["prior_scripts"][-1]["script"]
+            setup = Draft.model_validate(old["script"]).segments[1]
+            if (
+                re.match(r"In (?:a study|an experiment)\b", setup.text, re.I)
+                and setup.segment_id == draft.segments[1].segment_id
+                and setup.claim_ids == draft.segments[1].claim_ids
+                and all(claims[k] == old["brief"]["claims"][k] for k in setup.claim_ids)
+            ):
+                draft.segments[1] = setup
+        opening = draft.segments[0].text
+        if opening.endswith("?") and len(opening) <= 38 and draft.title.endswith("?"):
+            draft.title = opening
+        search = saved.get("activity_pass", {})
+        if cue and search.get("key") == prior_key and cue == activity_query(claims, draft.segments):
+            search["key"] = digest([cue, claims])
+        saved["before_omission"] = dict(
+            claims=original, draft=saved["draft"], reviews={key: saved.pop(key) for key in reviews}
+        )
+        saved["enriched"] = saved["revised_evidence"]["verified_claims"] = list(claims.values())
+        saved["draft"] = draft.model_dump()
+        saved.setdefault("bindings", {}).pop("draft", None)
+        self.checkpoint()
+
     async def repair_scope(self, package, archive):
         """Correct an unpublished cut in place. Recheck any narrowed optional claims first."""
         draft = Draft.model_validate(self.saved["draft"])
@@ -719,40 +814,7 @@ class Pipeline:
             ),
         )
         if revise:
-            documents = [
-                Source.model_validate(s)
-                for r in json.loads(archive.read_text())
-                if r["topic_id"] == self.topic_id
-                for s in r["sources"]
-                if s.get("credible")
-            ]
-            proposal = ResearchDraft(
-                claims=[
-                    ClaimDraft(
-                        text=changes[k],
-                        central=claims[k]["central"],
-                        risk=claims[k]["risk"],
-                        supporting=claims[k]["supporting"],
-                    )
-                    for k in revise
-                ]
-            )
-            pairs = [
-                dict(id=f"{i}:s:{j}", claim=c.text, excerpt=e.excerpt)
-                for i, c in enumerate(proposal.claims)
-                for j, e in enumerate(c.supporting)
-            ]
-            verdict = await self.call(
-                "scope_evidence",
-                "Identify whole claims supported directly by the corresponding passage. Reject added details or changes in scope. Use the exact pair IDs.",
-                dict(pairs=pairs),
-                EvidenceReview,
-            )
-            audited = verify(proposal, documents, verdict, "adaptive")
-            for key, c in zip(revise, audited, strict=True):
-                if c.verification_status != "Supported" or stronger_than_evidence(c.model_dump()):
-                    raise PackageError("scope correction lacks independent evidence: " + key)
-                claims[key] = c.model_dump()
+            await self.audit_claim_edits(archive, claims, {key: changes[key] for key in revise})
         package["verified_claims"] = list(claims.values())
         validate_package(package)
         self.saved.update(enriched=package["verified_claims"], draft=draft.model_dump())
@@ -798,7 +860,7 @@ class Pipeline:
             or any(m["media_type"] == "video" for m in content["media"].values())
         ):
             return content
-        from topics.media import activity_clips, activity_query
+        from topics.media import activity_bindings, activity_clips, activity_query
 
         cue = activity_query(content["claims"], draft.segments)
         if not cue:
@@ -809,9 +871,7 @@ class Pipeline:
             self.saved["activity_pass"] = dict(key=fingerprint, clips=[])
             self.checkpoint()
             try:
-                clips = await activity_clips(
-                    self.core, Repository(self.db), self.output, content["claims"], cue
-                )
+                clips = await activity_clips(self.core, Repository(self.db), self.output, cue[0])
                 self.saved["activity_pass"]["clips"] = clips
             except (PipelineError, OSError, ValueError) as exc:
                 self.saved["activity_pass"]["warning"] = type(exc).__name__
@@ -819,7 +879,9 @@ class Pipeline:
         result = self.saved["activity_pass"]
         if result["key"] != fingerprint:
             return content
-        for clip in result["clips"]:
+        links = activity_bindings(content["claims"], draft.segments, cue)
+        for i, raw in enumerate(result["clips"]):
+            clip = dict(raw, **links[i % len(links)])
             path = (self.output / clip["artifact_path"]).resolve()
             if (
                 not path.is_relative_to(self.output.resolve())
@@ -971,6 +1033,7 @@ class Pipeline:
                     revised.extend(
                         retained_findings(self.saved["prior_scripts"][-1], revised, archive)
                     )
+                await self.reconsider_claims(archive)
                 package.update(self.saved["revised_evidence"])
                 package["accepted_media"] = [
                     m for m in package["accepted_media"] if not m.get("context_only")

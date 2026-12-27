@@ -109,6 +109,46 @@ def stronger_than_evidence(claim):
     )
 
 
+def suggested_omissions(claims, decisions):
+    """Only propose a single unsupported modifier deletion. Never grant support here."""
+    edits = {}
+    for decision in decisions:
+        key = decision["assertion_id"]
+        if key not in claims or decision["supported"]:
+            continue
+        claim = claims[key]
+        correction = decision.get("corrected_wording")
+        if not correction or claim["risk"] != "ordinary" or claim.get("contradictory"):
+            return {}
+        words = claim["text"].split()
+        evidence = " ".join(e["excerpt"] for e in claim["supporting"]).lower()
+        for i, word in enumerate(words):
+            if (
+                word
+                in {
+                    "incorrectly",
+                    "wrongly",
+                    "mistakenly",
+                    "surprisingly",
+                    "dramatically",
+                    "rapidly",
+                    "significantly",
+                    "remarkably",
+                    "deliberately",
+                    "clearly",
+                    "strongly",
+                }
+                and word not in evidence
+                and word in decision["reason"].lower()
+                and words[:i] + words[i + 1 :] == correction.split()
+            ):
+                edits[key] = correction
+                break
+        else:
+            return {}
+    return edits
+
+
 def retained_findings(revision, revised, archive):
     """Changing an overstatement must not delete an independent supported outcome."""
     if not revision.get("replace_claims") or not archive.is_file():
