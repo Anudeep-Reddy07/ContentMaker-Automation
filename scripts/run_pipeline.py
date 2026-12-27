@@ -22,7 +22,7 @@ from storytelling.content import (
 )
 from storytelling.integrity import check_handoff
 from storytelling.models import Draft
-from storytelling.pipeline import local_failures, split_opening, trim_answer
+from storytelling.pipeline import local_failures, merge_repeated_action, split_opening, trim_answer
 from topics.evidence import missing_evidence
 from topics.package import validate_package
 
@@ -151,6 +151,88 @@ def reserve_final_audit(db, revision, path):
     path.write_text(json.dumps(revision, indent=2))
 
 
+def stage_recut(root, db, ident, old, current, reason):
+    """Archive the exact reviewed source before rebuilding all dependent stages."""
+    check_handoff(old["production_package"], db)
+    story = root / "phase3" / "story"
+    story_spend(story)
+    old.setdefault("prior_scripts", []).append(
+        dict(
+            script=old.pop("production_package"),
+            recut=reason,
+            **{key: old.pop(key) for key in ("video", "audio", "release") if key in old},
+        )
+    )
+    old.update(status="script_deferred", draft=current.model_dump())
+    old.get("bindings", {}).pop("draft", None)
+    archive = root.parent / "data" / "before-recut" / ident
+    archive.mkdir(parents=True, exist_ok=True)
+    paths = [
+        story / ident / "production_package.json",
+        root / "phase4" / ident,
+        root / "video" / ident,
+    ]
+    if "release" in old["prior_scripts"][-1]:
+        paths.extend([root / "release", root / "publication", root / "chosen.txt"])
+    for path in paths:
+        if path.exists():
+            path.rename(archive / (path.parent.name + "-" + path.name))
+    with db.cursor() as c:
+        c.execute(
+            "UPDATE production_status SET status='script_deferred',payload=? WHERE topic_id=?",
+            (json.dumps(old), ident),
+        )
+
+
+def preserve_unedited_review(db, ident, original, metrics):
+    """A provider outage while polishing cannot approve an edit or destroy the prior cut."""
+    if metrics.get("failed_stage") != "review_0" or metrics.get("failure_category") not in (
+        [
+            "timeout",
+            "transport",
+            "rate_limit",
+            "http",
+            "budget",
+            "json",
+            "missing_data",
+            "truncation",
+            "schema",
+            "model_http",
+            "model_response",
+        ]
+    ):
+        return
+    row = db.query(
+        "SELECT payload FROM production_status WHERE topic_id=? AND status='script_deferred'",
+        (ident,),
+    )
+    if not row:
+        return
+    failed = json.loads(row[0]["payload"])
+    prior = json.loads(original)
+    history = failed.get("prior_scripts", [])
+    if (
+        failed.get("publications")
+        or prior.get("release", {}).get("status") != "review_required"
+        or not history
+        or not history[-1].get("recut")
+        or history[-1].get("script") != prior["production_package"]
+        or failed.get("review_0") != prior.get("review_0")
+    ):
+        return
+    prior["unavailable_edit"] = dict(
+        run=metrics["billing_run"],
+        failure=metrics["failure_category"],
+        requests=metrics["groq"]["requests"],
+        charged_or_reserved_tokens=metrics["groq"]["charged_or_reserved_tokens"],
+    )
+    with db.cursor() as c:
+        c.execute(
+            "UPDATE production_status SET status='script_ready',payload=? WHERE topic_id=? AND payload=?",
+            (json.dumps(prior), ident, row[0]["payload"]),
+        )
+
+
 def reopen_defective_draft(root, db, interrupted=None):
     """Reopen only a matching, unpublished draft with a demonstrable defect."""
     chosen = root / "chosen.txt"
@@ -186,28 +268,7 @@ def reopen_defective_draft(root, db, interrupted=None):
         current = Draft.model_validate(previous["script"])
         if trim_answer(current) == current:
             return
-        check_handoff(previous, db)
-        story_spend(story.parent)
-        old.setdefault("prior_scripts", []).append(
-            dict(
-                script=old.pop("production_package"),
-                recut="early answer repeats payoff",
-                video=old.pop("video"),
-                audio=old.pop("audio"),
-            )
-        )
-        old.update(status="script_deferred", draft=current.model_dump())
-        old.get("bindings", {}).pop("draft", None)
-        archive = root.parent / "data" / "before-recut" / ident
-        archive.mkdir(parents=True, exist_ok=True)
-        for path in (source, root / "phase4" / ident, root / "video" / ident):
-            if path.exists():
-                path.rename(archive / (path.parent.name + "-" + path.name))
-        with db.cursor() as c:
-            c.execute(
-                "UPDATE production_status SET status='script_deferred',payload=? WHERE topic_id=?",
-                (json.dumps(old), ident),
-            )
+        stage_recut(root, db, ident, old, current, "early answer repeats payoff")
         return
     # An interrupted audio run can carry a script that was approved with
     # older checks. Check that exact draft before resuming its master.
@@ -337,6 +398,27 @@ def reopen_defective_draft(root, db, interrupted=None):
     ):
         old["scope_revision"] = True
         references = True
+    if (
+        not references
+        and merge_repeated_action(current) != current
+        and not (old.get("av_origin") or old.get("unavailable_edit"))
+        and not any(v.get("recut") for v in old.get("prior_scripts", []))
+        and not (root / "hybrid_baseline.json").exists()
+        and not (root / "prior_research").exists()
+    ):
+        # For an optional editorial change use at most one remaining review.
+        # A release with human decisions or a receipt must never be reopened here.
+        pkg = validate(root / "release", root / "video" / ident, root / "phase4" / ident, db)
+        usage = json.loads((root / "research" / "performance.json").read_text())["groq"]
+        calls, cost = story_spend(story.parent)
+        if (
+            pkg.get("human_review", {}).get("status") == "NOT TESTED"
+            and calls + usage["requests"] < 37
+            and cost + usage["charged_or_reserved_tokens"] < 75000 - 1000
+        ):
+            stage_recut(root, db, ident, old, current, "consecutive repetition of the same action")
+            return rows[0]["payload"]
+        return
     if references:
         old["replace_references"] = True
         old.pop("enriched", None)
@@ -551,11 +633,12 @@ def main():
         with Database(load_config().database_path) as db:
             upgrade_review(root, db, os.environ["SOURCE_RUN"])
     revision = json.loads(revision_path.read_text()) if revision_path.is_file() else None
+    optional_source = None
     resumed_topic = None
     if os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
         resumed_topic = (root / "chosen.txt").read_text().strip()
         with Database(load_config().database_path) as db:
-            reopen_defective_draft(root, db)
+            optional_source = reopen_defective_draft(root, db)
             refresh_cover(root, db)
     if revision and os.getenv("HYBRID_RECOVERY") == "1":
         with Database(load_config().database_path) as db:
@@ -658,6 +741,8 @@ def main():
     )
     if revision:
         candidates = [c for c in candidates if c.stem == revision["topic_id"]]
+    if optional_source:
+        candidates = [c for c in candidates if c.stem == resumed_topic]
     for candidate in candidates[:3]:
         script = story / candidate.stem / "production_package.json"
         ident = script.parent.name
@@ -707,7 +792,8 @@ def main():
                     "--token-budget",
                     min(remaining, 35000),
                     "--request-budget",
-                    min(calls, 15),
+                    1 if optional_source else min(calls, 15),
+                    *(("--revisions", 0) if optional_source else ()),
                 )
             if not (audio / "audio_production_package.json").exists():
                 stage("phase4", "--input", script, "--run-id", ident)
@@ -734,6 +820,10 @@ def main():
             (root / "chosen.txt").write_text(ident)
             return
         except (subprocess.CalledProcessError, ValueError) as exc:
+            if optional_source and not script.exists() and "phase3" in summary:
+                stats = json.loads((script.parent / "performance.json").read_text())
+                with Database(load_config().database_path) as db:
+                    preserve_unedited_review(db, ident, optional_source, stats)
             summary[ident] = str(exc)
     (root / "pipeline_summary.json").write_text(json.dumps(summary, indent=2))
     raise SystemExit("NO_PRODUCTION_PACKAGE")

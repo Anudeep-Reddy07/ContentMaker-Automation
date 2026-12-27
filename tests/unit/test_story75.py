@@ -712,3 +712,80 @@ def test_repair_cannot_broaden_a_qualified_plural_in_the_next_sentence():
     assert "Adult females" in local_failures(story, claims, "animal")["S3"]
     story.segments[2].text = "They use that signal to reach their group."
     assert "S3" not in local_failures(story, claims, "animal")
+
+
+def test_purpose_edit_keeps_scope_and_does_not_join_different_claims():
+    from storytelling.pipeline import trim_answer
+
+    d = draft()
+    d.segments.insert(2, d.segments[1].model_copy(update={"segment_id": "S4"}))
+    a, b = d.segments[1:3]
+    a.text = "Some males may turn, lifting their wings."
+    b.text = "They lift wings to signal danger."
+    edit = trim_answer(d)
+    assert [s.text for s in edit.segments] == [
+        d.segments[0].text,
+        "Some males may turn, lifting their wings to signal danger.",
+        d.segments[-1].text,
+    ]
+    assert edit.segments[1].claim_ids == ["C1"] and len(d.segments) == 4
+    for key, value in (
+        ("claim_ids", ["C2"]),
+        ("factual", False),
+        ("text", "They lift feet to signal danger."),
+    ):
+        changed = d.model_copy(deep=True)
+        setattr(changed.segments[2], key, value)
+        assert trim_answer(changed) == changed
+    a.text = "They never turn, lifting their wings."
+    assert trim_answer(d) == d
+
+
+def test_optional_edit_outage_keeps_only_original_seal_and_never_reverses_a_refusal():
+    from scripts.run_pipeline import preserve_unedited_review
+    from topics.models import Topic
+    from topics.store import Store
+
+    p = package()
+    ident = p["topic"]["topic_id"]
+    script = {"approval": {"digest": "old"}}
+    original = dict(
+        production_package=script, release={"status": "review_required"}, review_0={"result": "old"}
+    )
+    failed = dict(
+        prior_scripts=[dict(recut="shorter", script=script)], review_0=original["review_0"]
+    )
+    metrics = dict(
+        failed_stage="review_0",
+        failure_category="timeout",
+        billing_run="new",
+        groq={"requests": 1, "charged_or_reserved_tokens": 4500},
+    )
+    with Database(None) as db:
+        Store(db).save(Topic.model_validate(p["topic"]))
+        for extra in ({"publications": {"abc": 1}}, {"review_0": {"result": "rejected"}}, {}):
+            with db.cursor() as c:
+                c.execute(
+                    "INSERT OR REPLACE INTO production_status(topic_id,status,payload) VALUES (?, 'script_deferred', ?)",
+                    (ident, json.dumps(failed | extra)),
+                )
+            preserve_unedited_review(
+                db, ident, json.dumps(original), metrics | {"failure_category": "PackageError"}
+            )
+            assert (
+                db.query("SELECT status FROM production_status WHERE topic_id=?", (ident,))[0][
+                    "status"
+                ]
+                == "script_deferred"
+            )
+            preserve_unedited_review(db, ident, json.dumps(original), metrics)
+            status, record = db.query(
+                "SELECT status,payload FROM production_status WHERE topic_id=?", (ident,)
+            )[0]
+            if extra:
+                assert status == "script_deferred"
+            else:
+                assert status == "script_ready"
+                saved = json.loads(record)
+                assert saved.pop("unavailable_edit")["charged_or_reserved_tokens"] == 4500
+                assert saved == original

@@ -552,8 +552,37 @@ def missing_reviews(rows, review):
     return [r for r in rows if r["id"] not in seen]
 
 
+def merge_repeated_action(draft):
+    """Join an exact repeated action to its purpose without generating any new words."""
+    # Leave both the approved hook and the closing beat intact.
+    for i in range(1, len(draft.segments) - 2):
+        first, second = draft.segments[i : i + 2]
+        if not (
+            first.factual
+            and second.factual
+            and first.claim_ids
+            and first.claim_ids == second.claim_ids
+        ):
+            continue
+        action = re.search(r", ([a-z]{3,})ing (?:their )?([a-z]+)\.$", first.text)
+        if not action or re.search(r"\b(?:never|no|not|without|unlike|except)\b", first.text, re.I):
+            continue
+        overlap = rf"They {action[1]} (?:their )?{action[2]} (to [a-z][^.!?]*\.)"
+        purpose = re.fullmatch(overlap, second.text)
+        if not purpose:
+            continue
+        joined = first.text[:-1] + " " + purpose[1]
+        if len(tokens(joined)) <= 18:
+            edited = draft.model_copy(deep=True)
+            edited.segments[i].text = joined
+            del edited.segments[i + 1]
+            return edited
+    return draft
+
+
 def trim_answer(draft):
     """Keep a repeated answer for the payoff, then review the new sequence."""
+    draft = merge_repeated_action(draft)
     if len(draft.segments) < 5 or not draft.segments[0].text.endswith("?"):
         return draft
     setup, payoff = draft.segments[1], draft.segments[-1]
@@ -1285,8 +1314,7 @@ class Pipeline:
                 try:
                     bind_opening(draft, content["claims"])
                     draft = canonical_punctuation(draft)
-                    if revision == 0:
-                        draft = trim_answer(draft)
+                    draft = trim_answer(draft) if revision == 0 else merge_repeated_action(draft)
                     problems = local_failures(draft, content["claims"], payload["subject"])
                     if problems:
                         raise PackageError("invalid lines: " + str(problems))
