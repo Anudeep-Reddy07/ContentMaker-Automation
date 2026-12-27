@@ -28,12 +28,18 @@ def beats(audio):
     total = _frame(audio["duration"])
     # Prefer a whole phrase when a caption boundary is within half a second
     # of the ideal beat. A cut inside a phrase can separate an action from its object.
-    boundaries = {_frame(w["start"]): FPS // 2 for w in audio.get("words", [])}
+    # At forty seconds and up, snapping every two-second caption to a cut
+    # exhausts the available takes early. Keep the opening brisk, then allow
+    # a word boundary when the next phrase is too early for the beat.
+    long_story = audio["duration"] >= 40
+    boundaries = {
+        _frame(w["start"]): (10 if long_story else FPS // 2) for w in audio.get("words", [])
+    }
     boundaries.update({_frame(g["start"]): 0 for g in audio.get("subtitles", [])})
     boundaries.update({_frame(s["start"]): -2 for s in audio["scenes"]})
     start = 0
     while total - start > (92 if not start else 108):
-        desired = start + (54 if not start else 79)
+        desired = start + (54 if not start else (84 if long_story else 79))
         low, high = (
             start + (39 if not start else 48),
             min(total - 41, start + (64 if not start else 102)),

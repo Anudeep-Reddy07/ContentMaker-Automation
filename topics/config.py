@@ -14,9 +14,11 @@ class Category(Model):
     wikipedia: list[str]
     evergreen: list[str] = Field(default_factory=list)
     feeds: list[str] = Field(default_factory=list)
+    searches: list[str] = Field(default_factory=list)
 
 
 class Settings(Model):
+    story_mode: bool = False
     categories: dict[str, Category]
     publishers: dict[str, str]
     acceptance_policy: Literal["adaptive", "strict"] = "adaptive"

@@ -17,6 +17,24 @@ def estimate(text, wpm=155):
     return round(len(words) * 60 / wpm + pauses + syllable_allowance, 3)
 
 
+def speech_seconds(text):
+    """Planning proxy for af_kore at normal speed, including clause breaths.
+
+    The previous three delivered masters ran at 2.4–2.9 words/second. Long
+    technical words and short conversational ones need different allowances.
+    Final acceptance always uses synthesized samples and encoded frames.
+    """
+    count = len(tokens(text))
+    letters = len(re.findall(r"[a-z]", text, re.I))
+    return round(
+        0.12 * count
+        + 0.05 * letters
+        + 0.18 * len(re.findall(r"[.!?]", text))
+        + 0.10 * text.count(","),
+        3,
+    )
+
+
 def captions(segment, emphasis, *, balance=False):
     words = tokens(segment.text)
     groups = []

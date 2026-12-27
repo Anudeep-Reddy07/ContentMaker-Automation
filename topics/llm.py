@@ -102,6 +102,27 @@ class Groq:
         self.usage = []
         self.cache_events = []
         self.attempts = []
+        self.candidate = None
+
+    def restore_usage(self, metrics):
+        """Resume the same bounded research ledger after trying an earlier candidate."""
+        if self.requests or self.attempts:
+            raise ValueError("cannot overwrite active usage")
+        self.requests = metrics["requests"]
+        self.tokens = metrics["tokens"]
+        self.reserved_tokens = metrics["charged_or_reserved_tokens"]
+        self.attempts = list(metrics["attempts"])
+        self.usage = list(metrics["usage"])
+        self.cache_events = list(metrics["cached_operations"])
+        self.cache_hits = metrics["cache_hits"]
+        self.model_checks = metrics["model_checks"]
+        if (
+            self.requests != len(self.attempts)
+            or self.tokens != sum(e["reported_tokens"] or 0 for e in self.attempts)
+            or self.reserved_tokens
+            != self.tokens + sum(e["reserved_tokens"] for e in self.attempts)
+        ):
+            raise ValueError("inconsistent research cost ledger")
 
     @property
     def headers(self):
@@ -133,7 +154,7 @@ class Groq:
         google = (
             not self.gemini_disabled
             and bool(os.getenv("GEMINI_API_KEY"))
-            and schema.__name__ in routes
+            and ("Draft" if schema.__name__ == "BeatEdits" else schema.__name__) in routes
             and schema.__name__ not in {"MeaningReview", "EvidenceReview"}
         )
         try:
@@ -225,7 +246,7 @@ class Groq:
         cap = (
             min(
                 self.settings.completion_tokens,
-                min(2048, 460 + 75 * len(assertion_ids)) if assertion_ids else 2048,
+                min(3000, 510 + 90 * len(assertion_ids)) if assertion_ids else 2048,
             )
             if schema.__name__ == "MeaningReview"
             else self.settings.completion_tokens
@@ -253,6 +274,8 @@ class Groq:
             self.reserved_tokens += reservation
             event = dict(
                 request=self.requests,
+                topic_id=self.candidate or os.getenv("STORY_BILLING_SUFFIX"),
+                workflow=os.getenv("GITHUB_RUN_ID", "local"),
                 provider="gemini" if google else "groq",
                 model=model,
                 attempt=attempt + 1,
@@ -290,7 +313,15 @@ class Groq:
                                 {"reasoning_effort": "low"}
                                 if self.settings.model == "openai/gpt-oss-20b"
                                 and schema.__name__
-                                in {"AssessmentBatch", "VisualPlan", "MeaningReview"}
+                                in {
+                                    "AssessmentBatch",
+                                    "VisualPlan",
+                                    "MeaningReview",
+                                    "EvidenceReview",
+                                    "EvidenceDraft",
+                                    "Draft",
+                                    "BeatEdits",
+                                }
                                 else {}
                             ),
                         },

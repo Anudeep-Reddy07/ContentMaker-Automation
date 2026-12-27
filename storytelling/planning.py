@@ -4,7 +4,7 @@ import re
 
 from storytelling.grounding import check_quantities
 from storytelling.models import WEIGHTS, Draft, ProductionPackage, Review, Settings, VisualPlan
-from storytelling.timing import captions, estimate, tokens
+from storytelling.timing import captions, estimate, speech_seconds, tokens
 from topics.package import PackageError, validate_package
 
 
@@ -71,8 +71,11 @@ def build(draft, visuals, content, settings):
         if visual.media_id not in content["media"]:
             raise PackageError("invalid media reference")
         asset = content["media"][visual.media_id]
-        duration = estimate(segment.text, settings.words_per_minute)
-        duration += settings.safety_seconds / len(draft.segments)
+        if settings.story_timing:
+            duration = speech_seconds(segment.text)
+        else:
+            duration = estimate(segment.text, settings.words_per_minute)
+            duration += settings.safety_seconds / len(draft.segments)
         end = round(clock + duration, 3)
         # Old approvals retain their original provisional framing and motion.
         cover = visual.framing == "cover"

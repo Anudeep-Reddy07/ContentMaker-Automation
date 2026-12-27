@@ -16,7 +16,7 @@ import numpy as np
 from scipy.ndimage import maximum_filter1d, uniform_filter1d
 
 from core.config import load_config
-from core.review import POLICY
+from core.review import POLICY, require_duration
 from database.connection import Database
 from storytelling.integrity import check_handoff, digest
 
@@ -284,6 +284,10 @@ def state(db, topic, record):
 def validate_audio(out, p, db, a):
     check_handoff(p, db)
     samples = readwav(out / "narration.wav")
+    if p.get("story_profile"):
+        require_duration(len(samples) / RATE)
+        if a["duration"] != len(samples) / RATE:
+            raise ValueError("master duration mismatch")
     if (
         a["source_digest"] != digest(p)
         or sha(out / "narration.wav") != a["audio_sha256"]
@@ -462,6 +466,30 @@ def comparison(tts, out, segments, plans, voice):
     )
 
 
+def reusable_speech(out, model_id):
+    """Reuse only a matching segment waveform from a measured duration edit."""
+    path = out / "prior_audio.json"
+    pcm = out / "prior_audio.wav"
+    if not path.is_file() or not pcm.is_file():
+        return {}
+    info = json.loads(path.read_text())
+    if info["synthesis"] != {k: v for k, v in model_id.items() if k != "delivery_digest"} or info[
+        "sha256"
+    ] != sha(pcm):
+        return {}
+    with wave.open(str(pcm)) as f:
+        if (f.getframerate(), f.getnchannels(), f.getsampwidth()) != (24000, 1, 2):
+            return {}
+        samples = np.frombuffer(f.readframes(f.getnframes()), dtype="<i2")
+    reuse = {}
+    for s in info["segments"]:
+        start = s["start_sample"] // 2
+        piece = samples[start : start + s["speech_samples"] // 2]
+        if hashlib.sha256(piece.tobytes()).hexdigest() == s["source_pcm_sha256"]:
+            reuse[digest(s["delivery"])] = piece
+    return reuse
+
+
 def run(args, p, db, out):
     from faster_whisper import WhisperModel
     from huggingface_hub import snapshot_download
@@ -511,9 +539,16 @@ def run(args, p, db, out):
         segments = []
         chunks = []
         cursor = 0
+        reuse = reusable_speech(out, model_id)
         tts = Kokoro(str(model / "kokoro-v1.0.onnx"), str(model / "voices-v1.0.bin"))
         for i, s in enumerate(p["script"]["segments"]):
-            pcm, pause = speak(tts, args.voice, plans[i]["cues"])
+            cues = plans[i]["cues"]
+            pcm = reuse.get(digest(cues))
+            reused = pcm is not None
+            if reused:
+                pause = cues[-1]["pause_ms"] * 24
+            else:
+                pcm, pause = speak(tts, args.voice, cues)
             chunks.extend([pcm, np.zeros(pause, dtype="<i2")])
             n = (len(pcm) + pause) * 2
             segments.append(
@@ -527,12 +562,25 @@ def run(args, p, db, out):
                     speech_samples=len(pcm) * 2,
                     pause_samples=pause * 2,
                     source_pcm_sha256=hashlib.sha256(pcm.tobytes()).hexdigest(),
+                    reused=reused,
                 )
             )
             cursor += n
-        if cursor >= 60 * RATE:
-            raise ValueError("duration exceeds hard limit")
         wav(out / "source.wav", np.concatenate(chunks), 24000)
+        try:
+            require_duration(cursor / RATE)
+        except ValueError:
+            write(
+                out / "duration_issue.json",
+                dict(
+                    source_digest=digest(p),
+                    seconds=cursor / RATE,
+                    sha256=sha(out / "source.wav"),
+                    segments=segments,
+                    synthesis={k: v for k, v in model_id.items() if k != "delivery_digest"},
+                ),
+            )
+            raise
 
         measured = meter(out / "source.wav")
         gain = -16 - measured["lufs"]
@@ -563,6 +611,7 @@ def run(args, p, db, out):
                 segments_digest=sha(out / "audio_segments.json"),
             ),
         )
+    require_duration(cursor / RATE)
     if not restored or not (out / "voice_samples" / "manifest.json").is_file():
         if restored:
             tts = Kokoro(str(model / "kokoro-v1.0.onnx"), str(model / "voices-v1.0.bin"))

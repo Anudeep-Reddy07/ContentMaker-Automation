@@ -1,0 +1,249 @@
+"""The unified production policy, including recovery from out-of-window speech."""
+
+import hashlib
+import itertools
+import json
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import numpy as np
+import pytest
+
+from core.review import require_duration
+from database.connection import Database
+from scripts.run_phase4 import reconcile, reusable_speech, sha, wav
+from scripts.run_phase5 import intervals
+from scripts.run_phase7 import authorize
+from scripts.shots import beats
+from scripts.youtube_api import PublicationError
+from storytelling.development import BeatEdits, apply_duration_edit, compact_review, duration_edit
+from storytelling.integrity import digest
+from storytelling.models import Segment
+from storytelling.timing import speech_seconds
+from tests.unit.test_phase7 import CHOICES, ENV, PKG
+from tests.unit.test_storytelling import draft
+from tests.unit.test_topics import source, topic
+from topics.config import load
+from topics.evidence import EvidenceDraft, ExtractedClaim
+from topics.llm import Groq
+from topics.models import EvidenceReview, Research
+from topics.package import PackageError
+from topics.research import Researcher, story_passages
+from topics.store import Store
+from topics.story import material, narrative_signal, story_brief
+
+
+def test_pcm_and_frame_duration_policy():
+    for s in (40, 55.2, 1799 / 30):
+        require_duration(s)
+    for s in (39.99998, 59.97, 60, 61, float("nan")):
+        with pytest.raises(ValueError, match="duration"):
+            require_duration(s)
+    with pytest.raises(PublicationError, match="duration"):
+        authorize(
+            dict(PKG, technical=dict(duration=22.5, audio_duration=22.48)),
+            dict(CHOICES, channel="UC"),
+            "owner",
+            "",
+            ENV,
+        )
+
+
+def test_story_shape_and_context():
+    t = topic()
+    assert story_brief(t)["format"] == "behavior"
+    basic = narrative_signal(t)
+    t.description = "After an expedition returned, researchers discovered why the birds survived."
+    assert narrative_signal(t) > basic
+    assert story_brief(t)["format"] == "discovery"
+    t.category = "History"
+    assert story_brief(t)["format"] == "chronology"
+    assert story_brief(t)["target_seconds"] >= 50
+    t.category = "Mysteries"
+    assert story_brief(t)["format"] == "mystery"
+
+
+def test_weak_proposition_repeated_six_times_needs_more_material():
+    line = SimpleNamespace(
+        verification_status="Supported",
+        text="Rivers carry sediment downstream from mountains to the sea.",
+    )
+    assert not material([line] * 6)["sufficient"]
+    assert material([line] * 6)["usable_words"] == material([line])["usable_words"]
+
+
+async def test_targeted_expansion_keeps_verified_setup_and_ignores_invented_reference():
+    first = "The crew landed near the harbor after a storm broke the ship's rudder."
+    next_steps = [
+        "As the storm eased, the captain sent boats ashore to look for a safe anchorage.",
+        "The survey found a sheltered cove beyond a narrow channel hidden behind the cliffs.",
+        "With the tide rising, sailors secured a rope and towed the damaged vessel through the channel.",
+        "Carpenters used timber from the forest to build a replacement rudder on the beach.",
+        "The crew sailed home and recorded the entrance to the cove on its charts.",
+    ]
+    src = source(
+        text="\n".join(
+            [
+                first,
+                *next_steps,
+                "References",
+                "The captain claimed treasure that was never recorded.",
+            ]
+        ),
+        reliability_tier=1,
+    )
+    t = topic("Storm expedition")
+    t.category = "History"
+    available = story_passages([src], t)
+    assert all("treasure" not in c.excerpt for c in available.values())
+    llm = AsyncMock()
+    extracts = []
+
+    async def run(instruction, payload, schema):
+        if schema is EvidenceReview:
+            return EvidenceReview(supported_pairs=list(payload["pairs"]), contradicted_pairs=[])
+        assert "order" in payload["development"]
+        extracts.append(payload)
+        facts = [first] if len(extracts) == 1 else next_steps
+        claims = [
+            ExtractedClaim(
+                text=txt,
+                central=True,
+                risk="ordinary",
+                supporting=[next(k for k, v in payload["evidence"].items() if txt in v)],
+            )
+            for txt in facts
+        ]
+        claims.append(
+            ExtractedClaim(
+                text="A story with no citation.", central=True, risk="ordinary", supporting=["E999"]
+            )
+        )
+        return EvidenceDraft(
+            narrative_angle="How did they return?", final_title="The return", claims=claims
+        )
+
+    llm.ask.side_effect = run
+    with Database(None) as db:
+        worker = Researcher(SimpleNamespace(), llm, load(), Store(db))
+        worker.store.save(t)
+        r = await worker.story_research(
+            t, Research(topic_id=t.topic_id, sources=[src], claims=[], accepted=False), [], set()
+        )
+        assert r.accepted and [c.text for c in r.claims] == [first, *next_steps]
+        assert len(extracts) == 2 and extracts[1]["confirmed"] == [first]
+        assert llm.ask.await_count == 4
+
+
+def test_duration_edit_is_local_and_protected():
+    before = draft()
+    claims = {
+        "C1": {"text": "A salamander can regenerate bone."},
+        "C2": {"text": "The replacement limb includes new muscle."},
+    }
+    req = duration_edit(before, claims, 50, 35)
+    assert req["unused"] == ["C2"] and req["change_total_words_by"] > 0
+    more = Segment(
+        segment_id="S2",
+        text="The replacement limb includes both bone and muscle as the new limb grows.",
+        claim_ids=["C1", "C2"],
+        factual=True,
+    )
+    edits = BeatEdits(segments=[more])
+    after = apply_duration_edit(before, edits, req)
+    assert after.segments == [before.segments[0], more, before.segments[-1]]
+    assert after.segments[1] != before.segments[1]
+    smaller = duration_edit(after, claims, 50, 62)
+    assert smaller["change_total_words_by"] < 0
+    assert apply_duration_edit(after, BeatEdits(segments=[before.segments[1]]), smaller) == before
+    for invalid in [dict(segment_id="S1"), dict(segment_id="S3"), dict(claim_ids=["C777"])]:
+        with pytest.raises(PackageError):
+            apply_duration_edit(before, BeatEdits(segments=[more.model_copy(update=invalid)]), req)
+    assert speech_seconds("Rapid precipitation accumulates.") > speech_seconds("Ice can melt.")
+
+
+def test_compact_review_does_not_conflate_claims_sharing_a_passage():
+    body = dict(
+        subject="Voyage",
+        selected_hook="H1",
+        sources={1: "Journal"},
+        source_passages={
+            k: dict(source=[1], risk="ordinary", uncertainty=[], verbatim=["Shared exact passage."])
+            for k in ["C1", "C2"]
+        },
+        assertions=[
+            dict(id="C1", text="Landing."),
+            dict(id="C2", text="Return."),
+            dict(id="S1", text="When?", claim_ids=["C2"]),
+        ],
+    )
+    compressed = compact_review(body)
+    assert compressed["quotes"] == {"E1": "Shared exact passage."}
+    assert compressed["facts"]["C2"]["text"] == "Return."
+    assert compressed["assertions"][-1]["claim_ids"] == ["C2"]
+
+
+def test_unchanged_tts_only_reused_with_matching_voice_cues_and_pcm(tmp_path):
+    samples = np.arange(1000, dtype="<i2")
+    path = tmp_path / "prior_audio.wav"
+    wav(path, samples, 24000)
+    settings = {"voice": "af_kore", "speed": 1}
+    cue = [dict(text="Say this.", speed=1, pause_ms=160)]
+    meta = dict(
+        sha256=sha(path),
+        synthesis=settings,
+        segments=[
+            dict(
+                start_sample=0,
+                speech_samples=2000,
+                delivery=cue,
+                source_pcm_sha256=hashlib.sha256(samples.tobytes()).hexdigest(),
+            )
+        ],
+    )
+    (tmp_path / "prior_audio.json").write_text(json.dumps(meta))
+    used = reusable_speech(tmp_path, dict(settings, delivery_digest="different-script"))
+    assert np.array_equal(used[digest(cue)], samples)
+    assert digest([dict(cue[0], speed=1.1)]) not in used
+    assert not reusable_speech(tmp_path, dict(settings, voice="another"))
+    wav(path, -samples, 24000)
+    assert not reusable_speech(tmp_path, settings)
+
+
+def test_long_timeline_caption_boundaries_and_shots():
+    labels = [f"w{i}" for i in range(130)]
+    words = [
+        dict(display=label, start=i * 0.4, end=i * 0.4 + 0.35, segment_id="S1")
+        for i, label in enumerate(labels)
+    ]
+    groups = [
+        dict(segment_id="S1", start_token=i, end_token=i + 5, tokens=labels[i : i + 5])
+        for i in range(0, 130, 5)
+    ]
+    p = dict(subtitles=groups, scenes=[dict(segment_ids=["S1"])])
+    subtitles, scenes = reconcile(
+        p, [dict(segment_id="S1", start_sample=0, end_sample=52 * 48000)], words
+    )
+    a = dict(duration=52, subtitles=subtitles, words=words, scenes=scenes)
+    shots = list(beats(a))
+    assert shots[0][0] == 0 and shots[-1][1] == 52 * 30 and 14 <= len(shots) <= 22
+    assert all(x[1] == y[0] for x, y in itertools.pairwise(shots))
+    assert len(intervals(a)) == 130 * 11
+
+
+def test_restoration_reserves_unknown_attempts_and_prevents_reset():
+    client = Groq(None, load(), None)
+    client.requests = 2
+    client.attempts = [
+        dict(provider="gemini", reported_tokens=901, reserved_tokens=0),
+        dict(provider="groq", reported_tokens=None, reserved_tokens=1234),
+    ]
+    client.tokens = 901
+    client.reserved_tokens = 2135
+    fresh = Groq(None, load(), None)
+    fresh.restore_usage(client.metrics())
+    assert fresh.metrics() == client.metrics()
+    with pytest.raises(ValueError, match="overwrite"):
+        fresh.restore_usage(client.metrics())
+    with pytest.raises(ValueError, match="inconsistent"):
+        Groq(None, load(), None).restore_usage(dict(client.metrics(), requests=1))

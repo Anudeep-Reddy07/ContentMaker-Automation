@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import os
 
 import httpx
 
@@ -23,6 +24,7 @@ from vision.model_manager import ClipModelManager
 
 async def run(args):
     core, settings = load_config(), load()
+    settings.story_mode = os.getenv("CONTENTMAKER_STORY") == "1"
     for name in [
         "candidates",
         "selected",

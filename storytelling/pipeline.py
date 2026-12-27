@@ -29,6 +29,15 @@ from storytelling.content import (
     stronger_than_evidence,
     suggested_omissions,
 )
+from storytelling.development import (
+    CHECK,
+    EDIT,
+    WRITE,
+    BeatEdits,
+    apply_duration_edit,
+    compact_review,
+    duration_edit,
+)
 from storytelling.grounding import check_quantities
 from storytelling.integrity import (
     POLICY,
@@ -1290,7 +1299,14 @@ class Pipeline:
                     "magnitudes, technical labels, or guesses about the viewer. Only use steps supported by claims."
                 )
             previous_draft = self.saved.get("draft")
-            draft = await self.call("draft", DRAFT_PROMPT, creative, Draft)
+            profile = package.get("story_profile")
+            if profile:
+                creative.update(
+                    story=profile,
+                    words=min(135, round(profile["target_seconds"] * 2.65)),
+                    starting_question=content["proposed_angle"],
+                )
+            draft = await self.call("draft", WRITE if profile else DRAFT_PROMPT, creative, Draft)
             content = await self.cutaways(package, draft, content)
             write(self.output / "content_brief.json", content)
             failures = set()
@@ -1309,12 +1325,32 @@ class Pipeline:
                 draft = faithful_revision(draft, content["claims"], failures) or draft
             quality = None
             visual_feedback = ""
+            retime = self.saved.get("measured_duration")
+            timing_edited = False
+            previous_review = None
             for revision in range(self.revisions, self.settings.revisions + 1):
                 problems = {}
                 try:
                     bind_opening(draft, content["claims"])
                     draft = canonical_punctuation(draft)
                     draft = trim_answer(draft) if revision == 0 else merge_repeated_action(draft)
+                    if profile and not timing_edited:
+                        edit = duration_edit(
+                            draft, content["claims"], profile["target_seconds"], retime
+                        )
+                        if edit:
+                            changes = await self.call(
+                                "measured_edit" if retime else "planning_edit",
+                                EDIT,
+                                edit,
+                                BeatEdits,
+                            )
+                            draft = canonical_punctuation(apply_duration_edit(draft, changes, edit))
+                            timing_edited = True
+                            self.metrics["timing_edit"] = {
+                                k: edit[k]
+                                for k in ("seconds", "measured", "current_words", "target_words")
+                            }
                     problems = local_failures(draft, content["claims"], payload["subject"])
                     if problems:
                         raise PackageError("invalid lines: " + str(problems))
@@ -1362,10 +1398,27 @@ class Pipeline:
                     )
                     body = review_body(review_assertions, payload, identity, draft.selected_hook_id)
                     instruction, retained = REVIEW_PROMPT, []
+                    if profile:
+                        body = compact_review(body)
+                        instruction = CHECK
+                        # Claims are fixed for this draft. Reassess the entire spoken
+                        # sequence after edits, never approve a changed assertion by ID.
+                        if previous_review:
+                            retained = [
+                                d
+                                for d in previous_review.decisions
+                                if d.assertion_id in content["claims"] and d.supported
+                            ]
+                            skip = {d.assertion_id for d in retained}
+                            body["assertions"] = [
+                                r for r in body["assertions"] if r["id"] not in skip
+                            ]
+                            instruction += " The facts have already passed independent audit. Return decisions only for IDs in assertions."
                     if (
                         revision == 0
                         and self.saved.get("prior_scripts")
                         and self.saved["prior_scripts"][-1].get("recut")
+                        and not profile
                     ):
                         body, retained = recut_review(
                             self.saved["prior_scripts"][-1]["script"], draft, content, body
@@ -1380,6 +1433,7 @@ class Pipeline:
                         review = review.model_copy(
                             update={"decisions": review.decisions + retained}
                         )
+                    previous_review = review
                     if select_supported_hook(draft, review):
                         self.metrics["hook_reselections"] = (
                             self.metrics.get("hook_reselections", 0) + 1
@@ -1526,6 +1580,10 @@ class Pipeline:
                     ):
                         visual_feedback = str(exc)
                         continue
+                    if profile:
+                        # The complete draft must never be regenerated just to change
+                        # a failed line or an inappropriate length.
+                        raise
                     draft = await self.call(
                         f"correction_{revision}",
                         DRAFT_PROMPT
@@ -1570,13 +1628,29 @@ class Pipeline:
                 full_review=review.model_dump(),
                 output_format=dict(width=1080, height=1920),
             )
+            if profile:
+                production["story_profile"] = profile
             production["approval"] = dict(
                 policy=POLICY, status="supported", digest=seal(production)
             )
             validate_production(production)
             for name, value in dict(
                 narrative_plan=dict(
-                    title=draft.title, angle=draft.angle, structure=draft.structure
+                    title=draft.title,
+                    angle=draft.angle,
+                    structure=draft.structure,
+                    profile=profile,
+                    estimated_seconds=duration,
+                    spoken_words=len(narration.split()),
+                    beats=[
+                        dict(
+                            segment=s.segment_id,
+                            claim_ids=s.claim_ids,
+                            spoken=s.text,
+                            visual=v.media_id,
+                        )
+                        for s, v in zip(draft.segments, visuals.scenes, strict=True)
+                    ],
                 ),
                 hook_candidates=[h.model_dump() for h in draft.hooks],
                 script=draft.model_dump(),
@@ -1622,7 +1696,7 @@ class Pipeline:
                 total_seconds=time.perf_counter() - self.started,
                 peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
                 / (1024**2 if sys.platform == "darwin" else 1024),
-                billing_run=f"{os.getenv('GITHUB_RUN_ID', 'local')}-{os.getenv('GITHUB_RUN_ATTEMPT', '1')}-{os.getenv('STORY_BILLING_SUFFIX', '')}",
+                billing_run=f"{os.getenv('GITHUB_RUN_ID', 'local')}-{os.getenv('GITHUB_RUN_ATTEMPT', '1')}-{os.getenv('STORY_BILLING_SUFFIX', '')}{os.getenv('STORY_EDIT_SUFFIX', '')}",
                 groq=self.llm.metrics(),
                 revisions=self.revisions,
             )

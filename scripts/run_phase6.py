@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps, ImageStat
 
 from core.config import load_config
-from core.review import POLICY
+from core.review import POLICY, require_duration
 from database.connection import Database
 from media.licensing import classify_license
 from scripts.captions import bold_face
@@ -286,9 +286,16 @@ def metadata(
         for m in credits.values()
     ]
     # Use contiguous approved narration for context and preserve all qualifiers.
+    summary = (
+        " ".join(s["text"] for s in p["script"]["segments"][:2]) if concise else p["narration"]
+    )
+    if p.get("story_profile") and any(
+        d["assertion_id"] == "angle" and d["supported"] for d in p["full_review"]["decisions"]
+    ):
+        summary = p["script"]["angle"]
     description = "\n\n".join(
         [
-            " ".join(s["text"] for s in p["script"]["segments"][:2]) if concise else p["narration"],
+            summary,
             "Source\n" + "\n".join(sources),
             ("Media credits\n" if media_credits else "Image credits\n")
             + "\n".join(credit_lines)
@@ -463,11 +470,20 @@ def validate(out, video, audio, db):
     for item in pkg["thumbnails"]:
         if sha(out / item["file"]) != item["sha256"]:
             raise ValueError("altered thumbnail")
+    if p.get("story_profile"):
+        require_duration(v["quality"]["duration"])
+        if (
+            len(pkg["thumbnails"]) != 3
+            or pkg["thumbnail"] != max(pkg["thumbnails"], key=lambda c: c["score"])["file"]
+        ):
+            raise ValueError("incorrect ranked cover selection")
     return pkg
 
 
 def build(video, audio, media, out, db, source_run, policy):
     v = video_handoff(video, audio, db)
+    require_duration(v["quality"]["duration"])
+    require_duration(v["quality"]["audio_duration"])
     p = json.loads((audio / "input_production_package.json").read_text())
     topic = v["topic_id"]
     exclude_published(db, topic, v["sha256"])
@@ -577,6 +593,12 @@ def build(video, audio, media, out, db, source_run, policy):
                     source_seconds=times.get(mid),
                     layout=["cover", "upper cover", "left cover"][layout],
                     score=score,
+                    selection_factors=dict(
+                        source_relevance=p["brief"]["media"][mid]["final_score"],
+                        illustrated=mid in illustrated,
+                        question=label.endswith("?"),
+                        plain_label=label == subject,
+                    ),
                     sha256=sha(out / file),
                 )
             )

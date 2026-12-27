@@ -1,6 +1,7 @@
 """Thin Phase 1 adapter: preserve its scoring, licensing and provenance gates."""
 
 import asyncio
+import os
 import re
 from copy import deepcopy
 from pathlib import Path
@@ -190,7 +191,7 @@ class Media:
                 category=topic.category,
                 subject=topic.primary_subject,
                 context=context,
-                max_results=6,
+                max_results=10 if os.getenv("CONTENTMAKER_STORY") == "1" else 6,
                 run_id=f"{self.run_id}/media/{topic.topic_id}",
             ),
             repository=self.repository,

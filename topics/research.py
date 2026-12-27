@@ -33,6 +33,41 @@ from topics.models import (
     normalize,
 )
 from topics.policy import decide
+from topics.story import material, story_brief
+
+
+def story_passages(sources, topic, used=()):
+    """Sample the beginning, investigation and outcome without splicing distant excerpts."""
+    docs = [dict(url=s.url, text=s.text) for s in sources if s.credible]
+    blocks = evidence_blocks(docs, paragraphs=True)
+    ranked = []
+    for key, citation in blocks.items():
+        passage = citation.excerpt
+        if passage in used or any(passage in old for old in used):
+            continue
+        if re.search(
+            r"(?i)\b(?:ISBN|ISSN|PMID|doi:|retrieved on|how to cite)\b|https?://", passage
+        ):
+            continue
+        score = relevance(topic, "", passage) + 0.25 * bool(
+            re.search(
+                r"\b(?:because|after|before|however|then|led to|found|observed|discovered|instead|result|showed|returned|when|during)\b",
+                passage,
+                re.I,
+            )
+        )
+        ranked.append((score, key, citation))
+    # In a long article the conclusion often never repeats the subject's name.
+    # Preserve representation from each third, still in reading order.
+    take, size = set(), 0
+    thirds = [ranked[i * len(ranked) // 3 : (i + 1) * len(ranked) // 3] for i in range(3)]
+    ordered = [max(part, key=lambda v: v[0]) for part in thirds if part]
+    for _, key, cite in ordered + sorted(ranked, key=lambda v: -v[0]):
+        if size + len(cite.excerpt) > 5700 or any(cite.excerpt in blocks[k].excerpt for k in take):
+            continue
+        take.add(key)
+        size += len(cite.excerpt)
+    return {f"E{i}": b for i, b in enumerate((c for k, c in blocks.items() if k in take), 1)}
 
 
 class Retriever:
@@ -466,6 +501,137 @@ class Researcher:
             self.store.research(self.partial)
             return self.partial
 
+    async def story_research(self, topic, result, pending, visited):
+        """One connected synthesis and, only if thin, one targeted follow-up."""
+        from storytelling.content import stronger_than_evidence
+
+        plan = story_brief(topic)
+        used = set()
+        for step in range(2):
+            supported = [c for c in result.claims if c.verification_status == "Supported"]
+            blocks = story_passages(result.sources, topic, used)
+            if step and sum(len(b.excerpt) for b in blocks.values()) < 1250:
+                links = [u for u in pending if u not in visited and self.retriever.publisher(u)]
+                for url in sorted(links, key=lambda u: -relevance(topic, u))[:2]:
+                    try:
+                        extra = await self.retriever.retrieve(url)
+                        extra.relevance = relevance(topic, extra.title, extra.text)
+                        if (
+                            extra.credible
+                            and extra.relevance >= 0.55
+                            and not any(s.url == extra.url for s in result.sources)
+                        ):
+                            result.sources.append(extra)
+                            self.store.research(result)
+                            blocks = story_passages(result.sources, topic, used)
+                            break
+                    except Exception as exc:
+                        result.errors.append(f"expansion: {url}: {exc}")
+            if not blocks:
+                break
+            authority = {
+                s.url
+                for s in result.sources
+                if s.credible and s.primary_document and s.reliability_tier == 1
+            }
+            direction = (
+                "Build an evidence brief for a 50 second spoken story. Find 7-9 distinct, connected facts with concrete details (about 140 words total) if supported. "
+                "Focus on a single story and its outcome. Include the circumstances, observable steps, obstacles, turning point, and what followed. Respect event order. "
+                "Prefer direct observations over hypotheses. Use each E ID only for a fact that its passage establishes on its own. Never transfer a general property to a named person, place or species. "
+                "Keep uncertainty, actual agent and experimental limits. Classify risk honestly. Mark central steps. No prior knowledge. Return a specific angle actually answered and a short accurate title. "
+                "Avoid records, superlatives, controversial claims and recent forecasts. "
+                + (
+                    "Prefer qualitative details. Only use exact quantities and dates from marked primary documents."
+                    if authority
+                    else "No primary documents here. Select qualitative steps and relative sequence instead of dates, statistics, rankings or numerical claims. Never strip a necessary qualifier."
+                )
+            )
+            if step:
+                direction += " This is one expansion. Extract only missing setup, steps, explanation or consequences from unused passages that connect to the confirmed facts."
+            extracted = await self.llm.ask(
+                direction,
+                dict(
+                    subject=topic.primary_subject,
+                    question=topic.narrative_angle,
+                    development=plan["development"],
+                    confirmed=[c.text for c in supported],
+                    primary=[k for k, b in blocks.items() if b.url in authority],
+                    evidence={k: b.excerpt for k, b in blocks.items()},
+                ),
+                EvidenceDraft,
+            )
+            # An invented reference disqualifies its entire claim, never its valid peers.
+            extracted.claims = [
+                c
+                for c in extracted.claims
+                if c.supporting
+                and set(c.supporting + c.contradictory) <= blocks.keys()
+                and not missing_evidence(c.text)
+                and len(c.text.strip()) >= 10
+            ]
+            if not extracted.claims:
+                result.errors.append("no usable evidence references")
+                used.update(b.excerpt for b in blocks.values())
+                continue
+            draft = materialize(extracted, blocks)
+            documents = {s.url: s for s in result.sources}
+            pairs = {}
+            refs = {}
+            for i, claim in enumerate(draft.claims):
+                for kind, citations in (("s", claim.supporting), ("c", claim.contradictory)):
+                    for j, citation in enumerate(citations):
+                        key = next(k for k, b in blocks.items() if b == citation)
+                        refs[key] = dict(
+                            document=documents[citation.url].title, passage=citation.excerpt
+                        )
+                        pairs[f"{i}:{kind}:{j}"] = [claim.text, key]
+                        used.add(citation.excerpt)
+            review = await self.llm.ask(
+                "Independently check each [claim, passage ID] pair. In supported_pairs list exact pair keys (like 0:s:0) only where the cited passage entails the whole claim. Preserve chronology, subjects, comparisons, uncertainty and causality. A shared subject is not proof. Return only actual contradictions in contradicted_pairs. Omit uncertain pairs.",
+                dict(sources=refs, pairs=pairs),
+                EvidenceReview,
+            )
+            verified = verify(draft, result.sources, review, self.settings.acceptance_policy)
+            prior = {c.claim_id for c in result.claims}
+            for i, claim in enumerate(verified):
+                if claim.claim_id in prior:
+                    continue
+                if (
+                    any(k.startswith(f"{i}:") for k in review.contradicted_pairs)
+                    or draft.claims[i].contradictory
+                    or stronger_than_evidence(claim.model_dump())
+                ):
+                    claim.verification_status = "Unverified"
+                    claim.confidence = "low"
+                    claim.policy_explanation = "unresolved conflict or qualifier"
+                result.claims.append(claim)
+                prior.add(claim.claim_id)
+            depth = material(result.claims)
+            result.retrieval_log.append(
+                dict(kind="story_expansion" if step else "story_brief", **depth)
+            )
+            self.store.research(result)
+            if depth["sufficient"]:
+                # Use the verified sequence only. Unapproved propositions, even if
+                # initially proposed as central, cannot supply the title or payoff.
+                approved = [c for c in result.claims if c.verification_status == "Supported"]
+                if not any(c.central for c in approved):
+                    approved[0].central = True
+                for c in result.claims:
+                    if c.verification_status != "Supported":
+                        c.central = False
+                topic.narrative_angle = extracted.narrative_angle or topic.narrative_angle
+                if 3 <= len(extracted.final_title) <= 100:
+                    topic.title = extracted.final_title
+                result.accepted = True
+                break
+        if not result.accepted:
+            result.failure_reason = (
+                "insufficient connected evidence for a forty-second story after bounded research"
+            )
+        self.store.research(result)
+        return result
+
     async def _run(self, topic):
         sources, errors, attempts = [], [], []
         self.retriever.events = []
@@ -531,6 +697,8 @@ class Researcher:
         if not any(s.credible for s in sources):
             result.failure_reason = "no relevant reliable retrieved evidence"
             return result
+        if self.settings.story_mode:
+            return await self.story_research(topic, result, pending, visited)
         documents = [
             dict(
                 url=s.url,

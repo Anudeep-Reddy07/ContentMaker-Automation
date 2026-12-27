@@ -1,6 +1,7 @@
 """Keyless, bounded Wikipedia, pageview and RSS discovery."""
 
 import asyncio
+import re
 from datetime import UTC, datetime, timedelta
 from urllib.parse import quote
 
@@ -49,6 +50,49 @@ class Discovery:
             popularity=popularity,
         )
 
+    async def leads(self, name, searches, limit):
+        """Sample several event/action searches instead of the first alphabetical articles."""
+        items = []
+        for query in searches[: max(1, (limit + 2) // 3)]:
+            try:
+                data = await self.wiki(
+                    action="query",
+                    generator="search",
+                    gsrsearch=query,
+                    gsrlimit=6,
+                    prop="extracts|info",
+                    exintro=1,
+                    explaintext=1,
+                    exlimit="max",
+                    inprop="url",
+                )
+                articles = sorted(
+                    data.get("query", {}).get("pages", []), key=lambda p: p.get("index", 99)
+                )
+                for page in articles:
+                    title = page["title"]
+                    if (
+                        title.startswith(("List of", "Timeline of", "Category:"))
+                        or re.search(r"\((film|TV series|novel|disambiguation)\)", title)
+                        or len(page.get("extract", "")) < 150
+                        or not page.get("fullurl")
+                    ):
+                        continue
+                    items.append(
+                        Topic(
+                            topic_id=identity(title),
+                            title=title,
+                            category=name,
+                            description=page["extract"][:1800],
+                            primary_subject=title,
+                            discovery_source="wikipedia",
+                            source_url=page["fullurl"],
+                        )
+                    )
+            except Exception as exc:
+                self.errors.append(f"{name} action search: {failure(exc, WIKI)}")
+        return items
+
     async def category(self, name, cfg, limit):
         topics = []
         feed_topics = []
@@ -72,7 +116,21 @@ class Discovery:
                         )
             except Exception as exc:
                 self.errors.append(f"{name} RSS: {failure(exc, feed)}")
+        if self.settings.story_mode:
+            actions = await self.leads(name, cfg.searches, limit)
+            # Interleave sources before truncation and remove previously covered stories.
+            from itertools import zip_longest
+
+            pool = [t for pair in zip_longest(feed_topics, actions) for t in pair if t]
+            topics = [
+                t
+                for t in {t.topic_id: t for t in pool}.values()
+                if not getattr(self, "covered", None) or not self.covered(t)
+            ]
+            feed_topics = []
         for title in cfg.evergreen[: max(1, limit // 2)]:
+            if len(topics) >= limit:
+                break
             try:
                 item = await self.article(title, name)
                 if item:

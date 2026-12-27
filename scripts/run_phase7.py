@@ -97,6 +97,14 @@ def request(pkg, d):
 
 
 def authorize(pkg, d, actor, ref, env):
+    if "technical" in pkg:
+        from core.review import require_duration
+
+        try:
+            require_duration(pkg["technical"].get("duration", 0))
+            require_duration(pkg["technical"].get("audio_duration", 0))
+        except ValueError as exc:
+            raise PublicationError("production_duration_required") from exc
     if (
         not d["channel"]
         or any(type(d[k]) is not bool for k in ("kids", "synthetic", "thumbnail"))

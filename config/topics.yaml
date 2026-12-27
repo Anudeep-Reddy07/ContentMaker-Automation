@@ -1,25 +1,31 @@
 model: openai/gpt-oss-20b
 categories:
   Animals:
+    searches: ["animal tool use foraging", "animal migration navigation", "wildlife cooperative hunting", "animal courtship display", "bird nest building"]
     evergreen: [Axolotl, Mantis shrimp, Octopus]
     wikipedia: [Animal adaptations, Unusual mammals, Animal intelligence]
     feeds: [https://www.sciencedaily.com/rss/plants_animals/animals.xml]
   Science:
+    searches: ["scientific discovery experiment observation"]
     wikipedia: [Scientific discoveries, Physical phenomena]
     feeds: [https://www.sciencedaily.com/rss/top/science.xml]
   Space:
+    searches: ["space probe landing mission", "astronomical discovery observation"]
     evergreen: [Enceladus, Olympus Mons, Venus]
     wikipedia: [Astronomical phenomena, Moons of Saturn]
     feeds: [https://www.nasa.gov/feed/]
   Technology:
+    searches: ["prototype invention development"]
     wikipedia: [Emerging technologies]
     feeds: [https://news.mit.edu/rss/topic/technology]
   History:
+    searches: ["expedition rescue survival", "eruption evacuation aftermath", "shipwreck salvage discovery", "archaeological excavation discovery", "engineering construction opened", "exploration journey return", "aviation flight landing rescue"]
     wikipedia: [Archaeological discoveries, Ancient inventions]
     feeds: [https://www.smithsonianmag.com/rss/history/]
   Geography:
     wikipedia: [Extreme points of Earth, Landforms]
   Nature:
+    searches: ["migration breeding wildlife", "natural phenomenon formation", "wildlife recovery conservation"]
     evergreen: [Bioluminescence, Giant sequoia, Tardigrade]
     wikipedia: [Natural phenomena, Bioluminescent organisms]
     feeds: [https://www.sciencedaily.com/rss/earth_climate.xml]
@@ -28,8 +34,10 @@ categories:
   Mysteries:
     wikipedia: [Archaeological mysteries]
   Real-life stories:
+    searches: ["rescue survival expedition"]
     wikipedia: [Survival skills, Castaways]
   Human achievements:
+    searches: ["expedition reached returned"]
     wikipedia: [Exploration, Space exploration]
   Inventions and discoveries:
     wikipedia: [Inventions, Scientific discoveries]

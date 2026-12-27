@@ -20,7 +20,7 @@ from storytelling.content import (
     scope_problem,
     stronger_than_evidence,
 )
-from storytelling.integrity import check_handoff
+from storytelling.integrity import check_handoff, digest
 from storytelling.models import Draft
 from storytelling.pipeline import local_failures, merge_repeated_action, split_opening, trim_answer
 from topics.evidence import missing_evidence
@@ -607,23 +607,91 @@ def refresh_cover(root, db):
         )
 
 
+def prepare_duration_edit(root, db, ident):
+    """Withdraw an out-of-window master once, retaining its exact reviewed script and PCM."""
+    audio = root / "phase4" / ident
+    problem = audio / "duration_issue.json"
+    if not problem.is_file():
+        return False
+    data = json.loads(problem.read_text())
+    row = db.query(
+        "SELECT payload FROM production_status WHERE topic_id=? AND status='script_ready'", (ident,)
+    )
+    if not row:
+        return False
+    old = json.loads(row[0]["payload"])
+    p = old["production_package"]
+    if (
+        not p.get("story_profile")
+        or data["source_digest"] != digest(p)
+        or old.get("measured_duration")
+        or old.get("publications")
+        or old.get("release")
+        or old.get("video")
+        or old.get("audio", {}).get("status") != "audio_deferred"
+    ):
+        return False
+    from core.review import require_duration
+
+    try:
+        require_duration(data["seconds"])
+    except ValueError:
+        old["measured_duration"] = data["seconds"]
+        stage_recut(
+            root,
+            db,
+            ident,
+            old,
+            Draft.model_validate(p["script"]),
+            "measured duration outside production window",
+        )
+        previous = root.parent / "data" / "before-recut" / ident / ("phase4-" + ident)
+        audio.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(previous / "duration_issue.json", audio / "prior_audio.json")
+        shutil.copyfile(previous / "source.wav", audio / "prior_audio.wav")
+        return True
+    return False
+
+
 def main():
     os.environ["CONTENTMAKER_REVIEW_DRAFT"] = "1"
     root = Path("outputs")
     research = root / "research"
     release = root / "release"
     summary = {}
+    queue = research / "queue.json"
+    long_form = queue.exists() or (
+        not (research / "performance.json").exists()
+        and not list(research.glob("topic_packages/*.json"))
+    )
+    if long_form:
+        os.environ["CONTENTMAKER_STORY"] = "1"
+    ledger = root / "stage_history.json"
+    history = json.loads(ledger.read_text()) if ledger.is_file() else []
 
     def stage(name, *args):
         start = time.monotonic()
+        passed = False
         try:
             subprocess.run(
                 [sys.executable, "-m", "scripts.run_" + name, *map(str, args)], check=True
             )
+            passed = True
         finally:
             if name == "phase3":
                 story_spend(root / "phase3" / "story")
-            summary[name] = summary.get(name, 0) + time.monotonic() - start
+            elapsed = time.monotonic() - start
+            history.append(
+                dict(
+                    stage=name,
+                    seconds=elapsed,
+                    success=passed,
+                    workflow=os.getenv("GITHUB_RUN_ID"),
+                    topic=os.getenv("STORY_BILLING_SUFFIX") if name != "phase2" else None,
+                )
+            )
+            ledger.write_text(json.dumps(history, indent=2))
+            summary[name] = summary.get(name, 0) + elapsed
             (root / "pipeline_summary.json").write_text(json.dumps(summary, indent=2))
 
     root.mkdir(exist_ok=True)
@@ -635,7 +703,7 @@ def main():
     revision = json.loads(revision_path.read_text()) if revision_path.is_file() else None
     optional_source = None
     resumed_topic = None
-    if os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
+    if not long_form and os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
         resumed_topic = (root / "chosen.txt").read_text().strip()
         with Database(load_config().database_path) as db:
             optional_source = reopen_defective_draft(root, db)
@@ -688,11 +756,8 @@ def main():
     prior_groq = prior.get("groq", {})
     spent = prior_groq.get("charged_or_reserved_tokens", 0)
     attempts = prior_groq.get("requests", 0)
-    # Preserve completed NO_SELECTION ledgers. Resume can still use fresh inventory.
-    if (
-        not list(research.glob("topic_packages/*.json"))
-        and not (research / "performance.json").exists()
-    ):
+
+    def next_research():
         previous_calls, cost = story_spend(story)
         request_limit = min(25 - attempts, 37 - attempts - previous_calls)
         token_limit = min(50000 - spent, 75000 - spent - cost)
@@ -710,7 +775,7 @@ def main():
             "--candidates",
             16,
             "--selected",
-            2,
+            1 if long_form else 2,
             "--research-budget",
             6 - prior.get("research_attempted", 0),
             "--media-budget",
@@ -722,7 +787,13 @@ def main():
             "--run-id",
             "research",
         )
-    if not revision and os.getenv("CATEGORY", "all") == "all":
+
+    if not list(research.glob("topic_packages/*.json")) and (
+        not (research / "performance.json").exists()
+        or (queue.exists() and json.loads(queue.read_text()))
+    ):
+        next_research()
+    if not long_form and not revision and os.getenv("CATEGORY", "all") == "all":
         with Database(load_config().database_path) as db:
             inventory(db, research)
     if not list(research.glob("topic_packages/*.json")):
@@ -743,17 +814,41 @@ def main():
         candidates = [c for c in candidates if c.stem == revision["topic_id"]]
     if optional_source:
         candidates = [c for c in candidates if c.stem == resumed_topic]
-    for candidate in candidates[:3]:
+
+    def options():
+        seen = set()
+        for candidate in candidates[:3]:
+            seen.add(candidate.stem)
+            yield candidate
+        while long_form and len(seen) < 3 and queue.is_file() and json.loads(queue.read_text()):
+            stats = json.loads((research / "performance.json").read_text())
+            calls, charge = story_spend(story)
+            if (
+                stats["full_media_runs"] >= 3
+                or stats["research_attempted"] >= 6
+                or calls + stats["groq"]["requests"] > 37 - 5
+                or charge + stats["groq"]["charged_or_reserved_tokens"] > 75000 - 25000
+            ):
+                break
+            next_research()
+            new = [c for c in research.glob("topic_packages/*.json") if c.stem not in seen]
+            if not new:
+                break
+            seen.add(new[0].stem)
+            yield new[0]
+
+    for candidate in options():
         script = story / candidate.stem / "production_package.json"
         ident = script.parent.name
         audio = root / "phase4" / ident
         video = root / "video" / ident
         try:
-            if script.exists() and os.getenv("HYBRID_RECOVERY") == "1":
+            os.environ["STORY_BILLING_SUFFIX"] = ident
+            os.environ.pop("STORY_EDIT_SUFFIX", None)
+            if not long_form and script.exists() and os.getenv("HYBRID_RECOVERY") == "1":
                 with Database(load_config().database_path) as db:
                     reopen_defective_draft(root, db, ident)
             if not script.exists():
-                os.environ["STORY_BILLING_SUFFIX"] = ident
                 metrics = json.loads((research / "performance.json").read_text())["groq"]
                 previous_calls, previous_cost = story_spend(story)
                 remaining = 75000 - spent - metrics["charged_or_reserved_tokens"] - previous_cost
@@ -796,7 +891,35 @@ def main():
                     *(("--revisions", 0) if optional_source else ()),
                 )
             if not (audio / "audio_production_package.json").exists():
-                stage("phase4", "--input", script, "--run-id", ident)
+                try:
+                    stage("phase4", "--input", script, "--run-id", ident)
+                except subprocess.CalledProcessError:
+                    if not long_form or not (audio / "duration_issue.json").exists():
+                        raise
+                    stats = json.loads((research / "performance.json").read_text())["groq"]
+                    previous_calls, previous_cost = story_spend(story)
+                    calls = 37 - stats["requests"] - previous_calls
+                    remaining = 75000 - stats["charged_or_reserved_tokens"] - previous_cost
+                    if calls < 2 or remaining < 18000:
+                        raise
+                    with Database(load_config().database_path) as db:
+                        if not prepare_duration_edit(root, db, ident):
+                            raise
+                    os.environ["STORY_EDIT_SUFFIX"] = "-duration"
+                    stage(
+                        "phase3",
+                        "--input",
+                        research,
+                        "--run-id",
+                        "story",
+                        "--topic-id",
+                        ident,
+                        "--request-budget",
+                        min(calls, 6),
+                        "--token-budget",
+                        min(remaining, 35000),
+                    )
+                    stage("phase4", "--input", script, "--run-id", ident)
             if not (video / "video_package.json").exists():
                 stage("phase5", audio, script.parent, video)
             if (release / "publishing_package.json").exists() and json.loads(

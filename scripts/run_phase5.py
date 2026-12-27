@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from core.config import load_config
+from core.review import require_duration
 from database.connection import Database
 from media.licensing import classify_license
 from scripts.av_review import inspect_frames, sample_indexes
@@ -220,6 +221,9 @@ def video_handoff(out, source, db):
     ):
         raise ValueError("invalid video approval")
     if pkg.get("schema_version", 1) >= 2:
+        if p.get("story_profile"):
+            require_duration(pkg["quality"]["duration"])
+            require_duration(pkg["quality"]["audio_duration"])
         if pkg["music"]["clean_sha256"] != a["audio_sha256"] or pkg["quality"]["edit"][
             "highlighted_words"
         ] != len(a["words"]):
@@ -321,6 +325,7 @@ def render(source, root, out, db, size, face, color, run_id, caption_y=0.665):
     topic = p["topic_id"]
     status(db, topic, {"status": "video_rendering"})
     try:
+        require_duration(a["duration"])
         timeline = intervals(a)
         count = frame(a["duration"])
         refs = []
@@ -419,6 +424,8 @@ def render(source, root, out, db, size, face, color, run_id, caption_y=0.665):
             if enc.wait(timeout=90):
                 raise ValueError("video encoding failed")
         metrics = qc(mp4, size, count, a, wav, refs)
+        require_duration(metrics["duration"])
+        require_duration(metrics["audio_duration"])
         metrics["mix"] = inspect_mix(mp4, clean, wav)
         metrics["edit"] = inspect_frames(mp4, selections, size, checks, color)
         if metrics["edit"]["highlighted_words"] != len(a["words"]):

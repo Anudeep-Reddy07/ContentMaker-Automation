@@ -117,7 +117,7 @@ class ClaimDraft(Model):
 class ResearchDraft(Model):
     narrative_angle: str = ""
     final_title: str = ""
-    claims: list[ClaimDraft] = Field(min_length=1, max_length=6)
+    claims: list[ClaimDraft] = Field(min_length=1, max_length=10)
 
 
 class Claim(ClaimDraft):

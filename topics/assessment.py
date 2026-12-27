@@ -15,12 +15,12 @@ class AssessmentBatch(Model):
 
 
 INSTRUCTION = """Act as an educational YouTube Shorts editor. Use the supplied short IDs exactly.
-Choose one specific curiosity-driven question or surprising mechanism explainable in 25–45 seconds. Prefer a familiar subject with a visible action and an unexpected explanation. Include the missing comparison or mechanism in research_query.
+Choose a story that can sustain 50 seconds. Prefer a familiar, easily filmed subject with a puzzle, a series of specific actions or observations, a turn and a surprising outcome. For History choose an actual event, discovery or journey with a traceable sequence. Use the concrete subject's common search name, never add an unverified species or attribute. Include the missing step or consequence in research_query.
 For a broad subject, propose a narrow angle grounded in the supplied background, not invented facts.
 The primary_subject must be a concrete visually recognizable entity (e.g. axolotl, not regeneration).
 Reject routine appointments, fellowships, meetings, product/institutional announcements, generic overviews,
 low-interest daily news, health advice, dangerous instructions and unverified sensational claims.
-Reject if you cannot describe a clear surprising payoff in one sentence or it needs multiple stories.
+Reject narrow definitions, isolated facts and anecdotes that run out after one answer. short_form scores development, explanatory depth, a satisfying payoff and visual variety.
 Scores are editorial judgments, not probabilities: .8+ curiosity requires an unusual, memorable payoff;
 .5 is ordinary educational background; below .5 is routine news. Be selective.
 Use exactly the top-level key "items" with an array of objects. Return items with topic_id, primary_subject, curiosity (0..1), novelty (0..1), short_form (0..1),

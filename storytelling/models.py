@@ -10,6 +10,7 @@ class Model(BaseModel):
 
 
 class Settings(Model):
+    story_timing: bool = False
     # Legacy handoffs recompute the original grouping when this flag is absent.
     balance_captions: bool = False
     max_seconds: float = Field(default=55, gt=5, le=60)

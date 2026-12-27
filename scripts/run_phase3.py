@@ -68,7 +68,12 @@ async def run(args):
             for path in packages[: args.max_packages]:
                 output = Path("outputs/phase3") / args.run_id / path.stem
                 try:
-                    await Pipeline(settings, llm, db, core, client, output).run(
+                    active = settings
+                    if json.loads(path.read_text()).get("story_profile"):
+                        active = settings.model_copy(
+                            update=dict(story_timing=True, max_seconds=59.96, enrichment=False)
+                        )
+                    await Pipeline(active, llm, db, core, client, output).run(
                         path, force=args.force
                     )
                     successful += 1
