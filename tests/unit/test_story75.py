@@ -500,6 +500,15 @@ def test_spoken_repetition_does_not_hide_behind_additional_citations():
     assert "S2" in local_failures(d, claims, "animal")
     d.segments[1].text = "Large males can show their teeth by yawning."
     assert "S2" not in local_failures(d, claims, "animal")
+    d.title = "Animal Yawning Displays"
+    assert "S2" not in local_failures(d, claims, "animal")
+    d.segments[1].text = "Large males flash canine teeth and eyelids."
+    missing = local_failures(d, claims, "animal")
+    assert "yawning" in missing["S2"] and "flash canine teeth" in missing["S2"]
+    assert "S3" not in missing
+    # This check requires a supported alternative detail, not just word overlap.
+    d.title = "Animal Communication"
+    assert "S2" not in local_failures(d, claims, "animal")
 
 
 def test_perceived_identity_is_not_deception_or_measured_effect_size():

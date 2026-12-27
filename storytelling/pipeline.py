@@ -166,10 +166,45 @@ def local_failures(draft, claims, subject):
             problems[key] = str(exc)
     # A targeted rewrite can accidentally duplicate the next, protected
     # sentence, even if that sentence cites one additional claim.
+    spoken = " ".join(s.text for s in draft.segments).casefold()
+    missing_actions = [
+        word
+        for word in re.findall(r"\b[a-z]{4,}ing\b", draft.title.casefold())
+        if word[:-3] not in spoken
+    ]
     for first, second in zip(draft.segments[1:-1], draft.segments[2:], strict=True):
         if not first.claim_ids or not set(first.claim_ids) <= set(second.claim_ids):
             continue
         left, right = (re.findall(r"[a-z]{4,}", s.text.casefold()) for s in (first, second))
+        # If the cover promises an action but the voice repeats the same
+        # phrase twice, spend the earlier beat on the missing action.
+        for action in missing_actions:
+            if not any(
+                action in claims.get(k, {}).get("text", "").casefold() for k in first.claim_ids
+            ):
+                continue
+            a, b = [
+                [w for w in line if w not in {"those", "these", "their", "this", "that", "they"}]
+                for line in (left, right)
+            ]
+            other = set(zip(b, b[1:], b[2:], strict=False))
+            phrase = next(
+                (" ".join(t) for t in zip(a, a[1:], a[2:], strict=False) if t in other), None
+            )
+            if phrase:
+                problems.setdefault(
+                    first.segment_id,
+                    (
+                        f"Show how the action happens. Mention {action} explicitly, keep the exact subgroup "
+                        f"and use can. Do not repeat '{phrase}' or the purpose from the following line. "
+                        "Use one short sentence that sets up that line."
+                    ),
+                )
+                problems.setdefault(
+                    "title",
+                    f"Write a short curiosity question about {action} and what it can mean. "
+                    "Keep the answer a surprise. Do not assume an individual's intent.",
+                )
         if (
             len((set(left) & set(right)) - {"that", "their", "they", "with", "this", "from"}) >= 4
             and set(itertools.pairwise(left)) & set(itertools.pairwise(right))
