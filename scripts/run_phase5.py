@@ -191,6 +191,18 @@ def status(db, topic, record):
         )
 
 
+def previous_score(db, topic):
+    rows = db.query(
+        """SELECT json_extract(payload, '$.video.soundtrack') AS score
+           FROM production_status
+           WHERE topic_id != ? AND status='script_ready'
+             AND json_extract(payload, '$.video.status') = 'video_ready'
+           ORDER BY CAST(json_extract(payload, '$.video.run_id') AS INTEGER) DESC LIMIT 1""",
+        (topic,),
+    )
+    return rows[0]["score"] if rows else None
+
+
 def video_handoff(out, source, db):
     p = json.loads((source / "input_production_package.json").read_text())
     a = handoff(source, p, db)
@@ -331,7 +343,7 @@ def render(source, root, out, db, size, face, color, run_id, caption_y=0.665):
         sheet = Image.new("RGB", (180 * 5, 320 * math.ceil(len(samples) / 5)))
         mp4 = out / "short.mp4"
         clean = source / "narration.wav"
-        wav, music = mix(clean, out, p["brief"]["topic"])
+        wav, music = mix(clean, out, p["brief"]["topic"], previous=previous_score(db, topic))
         cmd = [
             "ffmpeg",
             "-v",
@@ -479,6 +491,7 @@ def render(source, root, out, db, size, face, color, run_id, caption_y=0.665):
                 seal=digest(pkg),
                 run_id=run_id,
                 sha256=pkg["sha256"],
+                soundtrack=music["title"],
                 duration=metrics["duration"],
                 audio_digest=digest(a),
             ),

@@ -701,3 +701,14 @@ def test_activity_cutaway_rebinds_only_to_explicit_digital_communication():
     assert all(not link["claim_mapping"][0]["verified_fact_depiction"] for link in links)
     claims["C1"]["text"] = "They were chatting in person."
     assert activity_bindings(claims, d.segments, cue) == links[1:]
+
+
+def test_repair_cannot_broaden_a_qualified_plural_in_the_next_sentence():
+    story = draft()
+    story.segments[1].text = "Adult females can signal with their wings."
+    story.segments[2].text = "Females signal to their group."
+    source = "Adult females can spread their wings to signal to their group."
+    claims = {"C1": dict(text=source, supporting=[dict(excerpt=source)])}
+    assert "Adult females" in local_failures(story, claims, "animal")["S3"]
+    story.segments[2].text = "They use that signal to reach their group."
+    assert "S3" not in local_failures(story, claims, "animal")

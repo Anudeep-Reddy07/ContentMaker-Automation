@@ -115,3 +115,37 @@ def test_music_cues_start_in_a_sustained_phrase():
         # A long, sparse pickup used to drop below codec noise during the hook.
         assert np.std(track[: RATE * 4]) > 0.4 * np.std(track), name
         assert np.std(track[RATE * 7 : RATE * 9]) > 0.28 * np.std(track), name
+
+
+def test_score_rotation_uses_last_other_ready_edit_only():
+    from database.connection import Database
+    from scripts.run_phase5 import previous_score
+    from tests.unit.test_storytelling import package
+    from topics.models import Topic
+    from topics.store import Store
+
+    animal = dict(primary_subject="monkey", category="Animals")
+    assert select_score(animal) == "Little Steps"
+    with Database(None) as db:
+        topic = Topic.model_validate(package()["topic"])
+        Store(db).save(topic)
+        assert previous_score(db, "other") is None
+
+        def write_status(status):
+            with db.cursor() as cur:
+                cur.execute(
+                    "INSERT OR REPLACE INTO production_status VALUES (?,?,?)",
+                    (
+                        topic.topic_id,
+                        "script_ready",
+                        json.dumps(
+                            dict(video=dict(status=status, run_id="10", soundtrack="Little Steps"))
+                        ),
+                    ),
+                )
+
+        write_status("video_ready")
+        assert previous_score(db, topic.topic_id) is None
+        assert select_score(animal, previous_score(db, "other")) != "Little Steps"
+        write_status("video_deferred")
+        assert previous_score(db, "other") is None

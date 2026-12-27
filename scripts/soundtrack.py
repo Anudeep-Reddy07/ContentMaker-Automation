@@ -30,13 +30,14 @@ PALETTES = (
 EDITION = 2
 
 
-def select_score(topic):
+def select_score(topic, previous=None):
+    """Lead with the closest mood. Rotate away from the last ready cut when possible."""
     context = f"{topic.get('primary_subject', '')} {topic.get('category', '')}".lower()
-    pool = next(
-        (p for pattern, p in PALETTES if re.search(pattern, context)), ("Relay", "Little Steps")
-    )
-    seed = int(digest([context, topic.get("topic_id", "")])[:8], 16)
-    return pool[seed % len(pool)]
+    pool = next((p for pattern, p in PALETTES if re.search(pattern, context)), None)
+    if pool is None:
+        seed = int(digest([context, topic.get("topic_id", "")])[:8], 16)
+        pool = ("Relay", "Little Steps")[:: 1 if seed % 2 else -1]
+    return next((score for score in pool if score != previous), pool[0])
 
 
 def recording(title):
@@ -122,13 +123,13 @@ def _envelope(clean):
     )[: len(clean)]
 
 
-def mix(wav_path: Path, out: Path, topic: dict, *, accent_seconds=()):
+def mix(wav_path: Path, out: Path, topic: dict, *, accent_seconds=(), previous=None):
     """Keep the approved aligned master immutable. Write a mix and isolated post-fader stem."""
     clean = readwav(wav_path).astype(float) / 32768
     if not RATE // 2 <= len(clean) < 60 * RATE:
         raise ValueError("invalid mix length")
     out.mkdir(parents=True, exist_ok=True)
-    title = select_score(topic)
+    title = select_score(topic, previous)
     music = instrumental(title, len(clean), accent_seconds)
     gain, active = _envelope(clean)
     music *= gain
@@ -154,6 +155,7 @@ def mix(wav_path: Path, out: Path, topic: dict, *, accent_seconds=()):
     data = dict(
         schema_version=EDITION,
         title=title,
+        previous_score=previous,
         credit=f"Music — {title}, created for ContentMaker with OpenAI Sound.",
         source=MANIFEST["source"],
         source_sha256=SCORES[title]["sha256"],

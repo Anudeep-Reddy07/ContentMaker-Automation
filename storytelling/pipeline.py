@@ -61,7 +61,7 @@ DRAFT_PROMPT = """Write a vertical Short as if telling a friend about a discover
 Use ONLY the supplied C claims. When available, make the discovery process the story. Let the viewer follow the evidence to the result. Keep 'may' in tentative conclusions. Possible equal importance never means one factor wins. Never compare things unless a claim explicitly compares them. Preserve the exact subject, population, degree of certainty, comparisons, numbers and mechanism. Don't transfer a general feature to a named example. An alias identifies the source's subject only. Never diagnose a pictured example or rule out other causes. Ask why only if a cause is verified. Describe the action in plain language instead of naming an abstract behavior. Paraphrase and spell numbers and units aloud.
 Write a short, specific title (2-5 words) people can read on a phone. Angle is the story's actual supported question or idea. Give three distinct hooks H1,H2,H3 of up to seven words. S1 repeats the selected hook exactly. Each following segment S2,S3,... is one spoken thought, usually 6-15 words. Use C IDs for all facts and implied premises, even in questions. Pure transitions may use factual=false and no IDs. Aim for 55-95 words when there are enough distinct facts. Shorten rather than repeat. End with a concrete payoff, never a new question."""
 VISUAL_PROMPT = """Prefer actual accepted video for motion when duration permits, aiming for 40–70 percent footage for active subjects. Plan exactly one scene per narration segment, preserve its ID, and choose actual M-number assets. Use three distinct assets when available and enough segments, otherwise vary the available ones. Never reuse a clip. Match subject context honestly; no invented visuals or footage. Preserve comparison labels. Use cover with subject tracking except for diagrams whose labels need protection. Vary restrained motion to serve the story. An image-only story must use a slow push-in, pull-out or pan in at least one scene. Assets marked context_only can only illustrate that environment in a supporting scene, never as subject identification. No explanatory text beyond narration. emphasis_words must be words actually spoken; use sparingly. A cut or short crossfade must stay within the timeline. Do not generate code."""
-REVIEW_PROMPT = """Fact check each C claim against the verbatim source_passages keyed by its ID. For title, angle, hooks H and spoken lines S, check meaning against their C claims. Check implications across S lines, question premises and the selected hook. Accept faithful paraphrases and harmless transitions.
+REVIEW_PROMPT = """Fact check each C claim against the verbatim source_passages keyed by its ID. For title, angle, hooks H and spoken lines S, check meaning against their C claims. Title and angle have the entire evidence pool to draw from, not a requirement to mention every fact. Check implications across S lines, question premises and the selected hook. Preserve subgroup limits across sentences. Accept faithful paraphrases and harmless transitions.
 Reject changes to period, place, certainty, quantities, group or causality. Similar is not identical. Possible parity cannot establish a winner or a definite cause. Some is not all. Do not transfer a trait to a named example. Give each ID a verdict and a short reason naming the supported or changed detail, never just "matches C1". Include changed qualifier and possible fix. Uncertain fails. Score the selected story 0-1. Separate style issues."""
 HOOK_REVIEW_PROMPT = REVIEW_PROMPT + " Reassess all implications after changing the opening."
 REPAIR_PROMPT = """Fix only the listed line IDs, one replacement per ID. Keep the cited facts and their exact scope. Preserve uncertainty and qualifiers. Keep a general trait separate from any named example. Use simple spoken English. A hook (S1 or H ID) is a question answered by this story, seven words maximum. All other spoken lines are short declarative sentences. For 'title' return 2-5 words and for 'angle' return a concise supported question. Use the exact IDs required by the response schema. No added details."""
@@ -175,6 +175,30 @@ def local_failures(draft, claims, subject):
     for first, second in zip(draft.segments[1:-1], draft.segments[2:], strict=True):
         if not first.claim_ids or not set(first.claim_ids) <= set(second.claim_ids):
             continue
+        # A repair can change a pronoun into an unqualified plural, silently
+        # transferring the preceding subgroup's behaviour to a whole class.
+        group = re.match(
+            r"(?:the )?((?:large|small|young|adult|older|younger|dominant) (males|females|adults|individuals))\b",
+            first.text,
+            re.I,
+        )
+        if (
+            group
+            and re.match(rf"{group[2]}\b", second.text, re.I)
+            and any(
+                group[1].lower() in e["excerpt"].lower()
+                for k in first.claim_ids
+                for e in claims.get(k, {}).get("supporting", [])
+            )
+        ):
+            problems.setdefault(
+                second.segment_id,
+                (
+                    f"Preserve the subgroup '{group[1]}'. Start with They to refer back to that group. "
+                    "Explain only the purpose or effect of the preceding action in everyday words. "
+                    "Do not repeat the physical description or broaden who does it."
+                ),
+            )
         left, right = (re.findall(r"[a-z]{4,}", s.text.casefold()) for s in (first, second))
         # If the cover promises an action but the voice repeats the same
         # phrase twice, spend the earlier beat on the missing action.
@@ -737,7 +761,22 @@ class Pipeline:
         draft = Draft.model_validate(self.saved["draft"])
         content = brief(package)
         claims = content["claims"]
-        lines = repair_lines(draft, claims, self.saved["repair_scope"])
+        issues = self.saved["repair_scope"].copy()
+        for left, right in itertools.pairwise(draft.segments):
+            if issues.get(right.segment_id, "").startswith("Preserve the subgroup"):
+                # The same action supplies both the visual clue and its purpose.
+                # Give the writer only that evidence and recheck both statements.
+                right.claim_ids = left.claim_ids.copy()
+                issues[left.segment_id] = (
+                    "Keep this specific subgroup, 'can' and the visible action. "
+                    "Make the sentence conversational. Show how it looks. Leave the purpose for the next beat."
+                )
+                issues["title"] = (
+                    f"Turn this moment into a 2-5 word question for a phone screen: {left.text} "
+                    "Name the action. No implied frequency or certainty. End with a question mark."
+                )
+                draft.angle = draft.segments[0].text
+        lines = repair_lines(draft, claims, issues)
         # On a reopened comparison, fix clipped question grammar and any
         # estimate reported as direct measurement in the same patch request.
         subject = content["topic"]["primary_subject"]
