@@ -450,7 +450,14 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         for key in paths:
             m = audio["media"][key]
             preferred = all(s["media_id"] == key for s in scenes)
-            if m.get("context_only") and (not preferred or n == 0):
+            if m.get("activity_claims"):
+                # Activity B-roll is illustration only. Keep it off the hook
+                # and only on narration supported by the mapped claims.
+                if n == 0 or not all(
+                    set(s["claim_ids"]) & set(m["activity_claims"]) for s in scenes
+                ):
+                    continue
+            elif m.get("context_only") and (not preferred or n == 0):
                 continue
             if any(s.get("depiction") == "direct" and s["media_id"] != key for s in scenes):
                 continue

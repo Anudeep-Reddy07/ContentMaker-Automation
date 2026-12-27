@@ -98,6 +98,12 @@ def validate_package(package):
             mappings = raw.get("claim_mapping", [])
             if not mappings or any(m.get("claim_id") not in claim_ids for m in mappings):
                 errors.append("invalid claim-to-media mapping")
+            if "activity_claims" in raw:
+                linked = {m.get("claim_id") for m in mappings}
+                if not asset.context_only or raw["activity_claims"] != [
+                    f"C{i}" for i, c in enumerate(claims, 1) if c.claim_id in linked
+                ]:
+                    errors.append("unbound activity footage")
             if asset.context_only:
                 setting_ids = {
                     c.claim_id

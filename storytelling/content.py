@@ -91,6 +91,17 @@ def scope_problem(subject, text, claims):
 
 def stronger_than_evidence(claim):
     evidence = " ".join(e["excerpt"] for e in claim["supporting"]).lower()
+    statement = claim["text"].lower()
+    if "significantly" in statement and "significan" not in evidence:
+        return True
+    # An observed difference in one experiment is distinct from the
+    # researchers' proposed explanation or a general limit on performance.
+    if (
+        re.search(r"\b(?:could|may|might) be (?:limited|constrained|reduced|explained)\b", evidence)
+        and re.search(r"\b(?:limited|constrained|reduced|explained)\b", statement)
+        and not re.search(r"\b(?:could|may|might|possibly|potentially|suggests?)\b", statement)
+    ):
+        return True
     return bool(
         re.search(r"\bresistan(?:t|ce)\b", evidence)
         and re.search(r"\b(prevents?|unbreakable|immune)\b", claim["text"].lower())
@@ -270,6 +281,20 @@ async def enrich(package, research_path, llm, *, expand=False):
             "What did people examine? What did they notice? How did they reason from it? "
             "Extract concrete clues from the body of the report, not the headlines. "
         )
+    if any("participants" in d["text"].casefold() for d in documents):
+        guidance += (
+            "For an experiment tell the story through the design. Extract distinct qualitative steps: "
+            "the task, what participants were told or believed, what was held constant and which "
+            "condition produced the reported outcome. Include a direct observation for each, "
+            "not a repeated finding, significance claim, proposed explanation or universal rule. "
+            "Omit model version numbers and incidental names. Distinguish what people thought "
+            "from what actually happened. Use plain English. "
+        )
+        blocks = {
+            k: v for k, v in blocks.items() if v.excerpt.rstrip().endswith((".", "!", '"', "”"))
+        }
+        if not blocks:
+            return package, dict(attempted=False, reason="no complete reported observations")
     draft = materialize(
         await llm.ask(
             guidance

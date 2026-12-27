@@ -493,3 +493,98 @@ def test_spoken_repetition_does_not_hide_behind_additional_citations():
     assert "S2" in local_failures(d, claims, "animal")
     d.segments[1].text = "Large males can show their teeth by yawning."
     assert "S2" not in local_failures(d, claims, "animal")
+
+
+def test_perceived_identity_is_not_deception_or_measured_effect_size():
+    from storytelling.content import stronger_than_evidence
+    from storytelling.integrity import comparison_issue
+
+    facts = [
+        dict(text="Participants rated the speaker highest when they believed it was an expert.")
+    ]
+    for line in (
+        "Your speaker might be lying to you.",
+        "The ratings skyrocketed.",
+        "You change your mind.",
+    ):
+        assert comparison_issue(line, facts)
+    assert not comparison_issue("Who would you believe?", facts)
+    assert not comparison_issue(
+        "Participants gave the best ratings to the perceived expert.", facts
+    )
+    passage = [dict(excerpt="The effect could be limited by the experiment.")]
+    assert stronger_than_evidence(
+        dict(text="The effect is limited by the experiment.", supporting=passage)
+    )
+    assert not stronger_than_evidence(
+        dict(text="The effect might be limited by the experiment.", supporting=passage)
+    )
+    assert stronger_than_evidence(
+        dict(text="Ratings changed significantly.", supporting=[dict(excerpt="Ratings changed.")])
+    )
+
+
+def test_incomplete_audio_does_not_carry_forward_an_overstated_claim(tmp_path):
+    from scripts.run_pipeline import reopen_defective_draft
+    from storytelling.content import brief
+    from topics.models import Topic
+    from topics.store import Store
+
+    p = package()
+    ident = p["topic"]["topic_id"]
+    root = tmp_path / "outputs"
+    story = root / "phase3" / "story" / ident
+    story.mkdir(parents=True)
+    original = draft().model_dump()
+    content = brief(p)
+    content["claims"]["C1"].update(
+        text="Participants changed significantly.",
+        supporting=[dict(excerpt="Participants changed.")],
+    )
+    prev = dict(script=original, brief=content)
+    (story / "production_package.json").write_text(json.dumps(prev))
+    old = dict(production_package=prev, draft=original, audio=dict(status="audio_deferred"))
+    with Database(None) as db:
+        Store(db).save(Topic.model_validate(p["topic"]))
+        with db.cursor() as c:
+            c.execute(
+                "INSERT INTO production_status(topic_id,status,payload) VALUES (?, 'script_ready', ?)",
+                (ident, json.dumps(old)),
+            )
+        reopen_defective_draft(root, db, ident)
+        row = db.query("SELECT status,payload FROM production_status WHERE topic_id=?", (ident,))[0]
+        d = json.loads(row["payload"])
+        assert row["status"] == "script_deferred" and d["replace_references"]
+        assert not set(d) & {"production_package", "draft", "audio"}
+        assert d["prior_scripts"][-1]["replace_claims"] == ["C1"]
+
+
+def test_illustration_attached_only_to_evidenced_activity():
+    from storytelling.pipeline import plan_context
+    from topics.media import activity_query
+    from topics.package import validate_package
+
+    d = draft()
+    d.segments[0].claim_ids = ["C1"]
+    d.segments[1].claim_ids = ["C2"]
+    d.segments[2].claim_ids = ["C3"]
+    claims = {"C1": {"text": "A telescope exists."}, "C2": {"text": "A chatbot was used."}}
+    assert activity_query({"C1": claims["C1"]}, d.segments) is None
+    query, term, ids = activity_query(claims, d.segments)
+    assert "typing" in query and ids == ["C2"]
+    m = {
+        "M1": dict(media_type="image", final_score=0.9),
+        "M2": dict(
+            media_type="video",
+            context_only=term,
+            activity_claims=ids,
+            subject_status="verified",
+            duration=12,
+            frame_evidence=[1, 2, 3],
+        ),
+    }
+    assert [s.media_id for s in plan_context(d, m, Settings()).scenes] == ["M1", "M2", "M1"]
+    p = package()
+    p["accepted_media"][0]["activity_claims"] = ["C9"]
+    with pytest.raises(PackageError, match="unbound activity"):
+        validate_package(p)

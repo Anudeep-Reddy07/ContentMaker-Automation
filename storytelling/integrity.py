@@ -43,6 +43,25 @@ def comparison_issue(text, claims):
     """Detect a changed comparator, degree of certainty or geographical extent."""
     source = " ".join(c["text"] for c in claims).casefold()
     line = text.casefold()
+    # Participants' perceptions don't imply intentional deception by the
+    # subject. A comparative result also doesn't quantify an effect size.
+    deception = r"\b(?:liar|lied|lying|lies|deceiv\w*|tricked|fooled)\b"
+    magnitude = r"\b(?:skyrocket\w*|plummet\w*|soar(?:ed|s)?|doubled|halved)\b"
+    if (
+        re.search(r"\b(?:perce\w+|belie\w+|thought|assum\w+)\b", source)
+        and re.search(deception, line)
+        and not re.search(deception, source)
+    ):
+        return "Perception does not establish deception. Ask about the difference in what people believed."
+    if re.search(magnitude, line) and not re.search(magnitude, source):
+        return "A ranking does not establish the size of the difference. State the observed condition and result."
+    if (
+        re.search(r"\b(?:participants|respondents|subjects)\b", source)
+        and re.search(r"\byou (?:will|always|change|believe|think|are)\b", line)
+        and not line.endswith("?")
+        and not re.search(r"\b(?:if|imagine|suppose|pretend)\b", line)
+    ):
+        return "Keep the observation about participants in this study. Do not predict what the viewer believes."
     # A general observation does not rule out a second explanation for
     # an individual instance in contextual footage.
     exclusion = re.search(
@@ -64,6 +83,13 @@ def comparison_issue(text, claims):
         )
     # Changing a physical capability's object or its degree changes the claim.
     # Do not infer maximum resistance or universal performance from an example.
+    if (
+        re.search(r"\b(?:break|cut|pierce|shatter|crack) ordinary\b", source)
+        and re.search(r"\b(?:break|cut|pierce|shatter|crack)s?\b", line)
+        and not line.endswith("?")
+        and not re.search(r"\b(?:ordinary|normal|typical|standard|regular)\b", line)
+    ):
+        return "Keep the ordinary material limit and the physical actor. A structural property is not itself the striking tool."
     extremes = r"\b(?:toughest|strongest|hardest|thickest|fastest|weakest|most (?:resistant|powerful|durable))\b"
     if any(term not in source for term in re.findall(extremes, line)):
         return "Unsupported superlative. Preserve the exact material, qualification and stated capability."

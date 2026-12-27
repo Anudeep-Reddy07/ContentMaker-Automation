@@ -229,6 +229,12 @@ def check_shots(shots, audio, count):
         ):
             raise ValueError("invalid shot timing, source or composition")
         if shot["kind"] == "video":
+            if asset.get("activity_claims") and (
+                not cursor
+                or shot["depiction"] != "contextual"
+                or not set(shot["claim_ids"]).intersection(asset["activity_claims"])
+            ):
+                raise ValueError("activity footage outside its approved context")
             start, span = asset.get("clip_window") or (
                 0,
                 asset.get("analysis_window_seconds") or asset["duration"],

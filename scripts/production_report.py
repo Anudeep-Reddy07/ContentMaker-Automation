@@ -12,7 +12,10 @@ from scripts.run_phase4 import write
 def summarize(root):
     root = Path(root)
     rows = []
-    for path in root.glob("research/media/*/provider_stats.json"):
+    for path in (
+        *root.glob("research/media/*/provider_stats.json"),
+        *root.glob("phase3/story/*/media/activity/provider_stats.json"),
+    ):
         assets = []
         for file in path.parent.glob("*_media.json"):
             assets.extend(json.loads(file.read_text()))

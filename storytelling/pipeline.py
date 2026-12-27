@@ -13,6 +13,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from core.exceptions import PipelineError
+from database.repository import Repository
 from media.licensing import classify_license
 from storytelling.content import (
     bibliography_only,
@@ -329,7 +331,11 @@ def plan_context(draft, media, settings):
         options = []
         for key, item in media.items():
             video = item.get("media_type") == "video"
-            if item.get("context_only") and item["context_only"] not in words:
+            activity = item.get("activity_claims")
+            if activity:
+                if not i or not set(activity).intersection(segment.claim_ids):
+                    continue
+            elif item.get("context_only") and item["context_only"] not in words:
                 continue
             if video:
                 length = (
@@ -357,7 +363,7 @@ def plan_context(draft, media, settings):
             options.append(
                 (
                     key not in used,
-                    video and (i % 2 == 0 or bool(common)),
+                    video and (i % 2 == 0 or bool(common) or bool(activity)),
                     -length if video else 0,
                     len(common),
                     item.get("final_score", 0),
@@ -746,6 +752,55 @@ class Pipeline:
         self.saved["enriched"] = keep
         self.checkpoint()
 
+    async def cutaways(self, package, draft, content):
+        """Fill an all-still pair once. A failed optional search preserves the original assets."""
+        if (
+            os.getenv("LOCAL_SCENES") != "1"
+            or len(content["media"]) != 2
+            or len(draft.segments) < 3
+            or any(m["media_type"] == "video" for m in content["media"].values())
+        ):
+            return content
+        from topics.media import activity_clips, activity_query
+
+        cue = activity_query(content["claims"], draft.segments)
+        if not cue:
+            return content
+        fingerprint = digest([cue, content["claims"]])
+        if "activity_pass" not in self.saved:
+            self.stage = "activity_search"
+            self.saved["activity_pass"] = dict(key=fingerprint, clips=[])
+            self.checkpoint()
+            try:
+                clips = await activity_clips(
+                    self.core, Repository(self.db), self.output, content["claims"], cue
+                )
+                self.saved["activity_pass"]["clips"] = clips
+            except (PipelineError, OSError, ValueError) as exc:
+                self.saved["activity_pass"]["warning"] = type(exc).__name__
+            self.checkpoint()
+        result = self.saved["activity_pass"]
+        if result["key"] != fingerprint:
+            return content
+        for clip in result["clips"]:
+            path = (self.output / clip["artifact_path"]).resolve()
+            if (
+                not path.is_relative_to(self.output.resolve())
+                or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != clip["content_sha256"]
+            ):
+                continue
+            proposal = dict(package, accepted_media=package["accepted_media"] + [clip])
+            try:
+                validate_package(proposal)
+            except PackageError:
+                continue
+            package.update(proposal)
+        self.metrics["activity_search"] = dict(
+            query=cue[0], added=len(package["accepted_media"]) - 2, warning=result.get("warning")
+        )
+        return brief(package)
+
     async def run(self, path, force=False):
         try:
             package = json.loads(Path(path).read_text())
@@ -822,7 +877,10 @@ class Pipeline:
             )
             self.stage = "enrichment"
             archive = root / "research_results.json"
-            if "revised_evidence" not in self.saved and bibliography_only(package, archive):
+            if "revised_evidence" not in self.saved and (
+                bibliography_only(package, archive)
+                or any(stronger_than_evidence(c) for c in package["verified_claims"])
+            ):
                 self.saved["replace_references"] = True
                 self.saved.pop("enriched", None)
             if (
@@ -1015,8 +1073,19 @@ class Pipeline:
                     "Give the answer last. No new dates, measurements, records or imagery. Avoid all number words. "
                     "Every hook has at most seven words. Use short plain sentences."
                 )
+            if any(
+                re.search(r"\bparticipants\b", c["text"], re.I) for c in content["claims"].values()
+            ):
+                creative["direction"] = (
+                    "Tell the experiment as a puzzle. Name the subject and make clear this was a study. "
+                    "Let viewers predict once. Show what the participants thought, contrast with what really happened, "
+                    "then land the observed result. Keep the result about this study. No invented motive, deception, "
+                    "magnitudes, technical labels, or guesses about the viewer. Only use steps supported by claims."
+                )
             previous_draft = self.saved.get("draft")
             draft = await self.call("draft", DRAFT_PROMPT, creative, Draft)
+            content = await self.cutaways(package, draft, content)
+            write(self.output / "content_brief.json", content)
             failures = set()
             for key, value in list(self.saved.items()):
                 if (

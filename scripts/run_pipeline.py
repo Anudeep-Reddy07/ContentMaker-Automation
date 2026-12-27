@@ -14,7 +14,7 @@ from core.config import load_config
 from database.connection import Database
 from scripts.run_phase3 import priority
 from scripts.run_phase6 import cover_labels, rights, validate
-from storytelling.content import bibliography_only, scope_problem
+from storytelling.content import bibliography_only, scope_problem, stronger_than_evidence
 from storytelling.integrity import check_handoff
 from storytelling.models import Draft
 from storytelling.pipeline import local_failures, split_opening, trim_answer
@@ -204,11 +204,22 @@ def reopen_defective_draft(root, db, interrupted=None):
                 (json.dumps(old), ident),
             )
         return
-    if not interrupted:
+    # An interrupted audio run can carry a script that was approved with
+    # older checks. Check that exact draft before resuming its master.
+    if not interrupted or (
+        not old.get("release")
+        and not old.get("video")
+        and old.get("audio", {}).get("status") == "audio_deferred"
+    ):
         current = Draft.model_validate(previous["script"])
         brief = previous["brief"]
         issues = local_failures(current, brief["claims"], brief["topic"]["primary_subject"])
-        if issues:
+        overstatements = [
+            k
+            for k, c in brief["claims"].items()
+            if c.get("supporting") and stronger_than_evidence(c)
+        ]
+        if issues or overstatements:
             # Revoke a proven defective review before calling any provider. Preserve
             # its evidence and spend, never its eligibility or dependent media.
             story_spend(story.parent)
@@ -216,11 +227,20 @@ def reopen_defective_draft(root, db, interrupted=None):
                 dict(
                     script=previous,
                     issues=issues,
+                    replace_claims=overstatements,
                     **{k: old.pop(k) for k in ("audio", "video", "release") if k in old},
                 )
             )
             old.pop("production_package")
-            old.update(status="script_deferred", draft=previous["script"], repair_scope=issues)
+            old["status"] = "script_deferred"
+            if overstatements:
+                # A faulty underlying claim cannot be repaired by paraphrasing
+                # the narration. Reuse the archived article, not the conclusion.
+                old.update(replace_references=True)
+                for key in ("enriched", "draft", "revised_evidence", "repair_scope"):
+                    old.pop(key, None)
+            else:
+                old.update(draft=previous["script"], repair_scope=issues)
             old.get("bindings", {}).pop("draft", None)
             with db.cursor() as c:
                 c.execute(
@@ -231,14 +251,10 @@ def reopen_defective_draft(root, db, interrupted=None):
             # from the new artifact, including any stale word timing or receipt.
             archive = root.parent / "data" / "review-revoked" / ident
             archive.mkdir(parents=True, exist_ok=True)
-            for path in (
-                source,
-                chosen,
-                root / "release",
-                root / "phase4" / ident,
-                root / "video" / ident,
-                root / "publication",
-            ):
+            paths = [source, root / "phase4" / ident, root / "video" / ident]
+            if not interrupted:
+                paths.extend([chosen, root / "release", root / "publication"])
+            for path in paths:
                 if path.exists():
                     path.rename(archive / (path.parent.name + "-" + path.name))
             return
