@@ -23,6 +23,7 @@ from storytelling.content import (
     enrich,
     literal_repair,
     restore_media,
+    retained_findings,
     scope_problem,
     source_context,
     stronger_than_evidence,
@@ -86,7 +87,13 @@ def review_body(rows, payload, identity, selected):
                 risk=claim["risk"],
                 uncertainty=claim["uncertainty"],
             )
-            targets.append(dict(id=key, text=claim["text"]))
+            # A literal source sentence needs only one copy in the request.
+            # Keep the actual passage, its attribution and an independent
+            # verdict for that ID even when no paraphrase was made.
+            if source_passages[key]["verbatim"] == [claim["text"]]:
+                targets.append(dict(id=key, claim_is_verbatim_excerpt=True))
+            else:
+                targets.append(dict(id=key, text=claim["text"]))
         else:
             # Titles and angles can draw on any approved claim. Never present an
             # empty evidence list to the reviewer as a reason to reject either.
@@ -604,6 +611,32 @@ class Pipeline:
         # On a reopened comparison, fix clipped question grammar and any
         # estimate reported as direct measurement in the same patch request.
         subject = content["topic"]["primary_subject"]
+        if any("ordinary material" in item["issue"] for item in lines.values()):
+            # Keep the object's identity clear from the setup through the
+            # payoff, particularly when the intervening line says "the move".
+            draft.angle = draft.segments[0].text
+            identities = source_context(package, archive)
+            clarify = {}
+            for s in draft.segments[1:]:
+                if s.segment_id in lines:
+                    continue
+                if re.match(r"^(the|this) (move|action|motion|process)\b", s.text, re.I):
+                    clarify[s.segment_id] = (
+                        "Name the actual action. Say what it produces in simple spoken English."
+                    )
+                elif re.search(r"\b(?:surface|coating|lining) of\b", s.text, re.I):
+                    names = {
+                        item["identity_excerpt"]
+                        for k in s.claim_ids
+                        for item in identities.get(k, [])
+                        if item.get("identity_excerpt")
+                    }
+                    clarify[s.segment_id] = (
+                        "Name the specific subject here. Describe its surface layers plainly. "
+                        "Leave out technical names for substances. Subject identification: "
+                        + (next(iter(names)) if len(names) == 1 else subject)
+                    )
+            lines.update(repair_lines(draft, claims, clarify))
         if any("Contextual footage" in item["issue"] for item in lines.values()):
             # Fix the framing in the same request. Keep the named subgroup
             # and describe its actions without inferring an individual's motive.
@@ -657,12 +690,16 @@ class Pipeline:
             if extra:
                 revise[key] = dict(line=c["text"], omit=extra, passages=excerpts)
         ids = {k: s.claim_ids for s in draft.segments if (k := s.segment_id) in lines}
+        instructions = REPAIR_PROMPT
+        if revise:
+            instructions += (
+                " For any C fields return a narrowed version of the claim supported directly by its passages. Remove every listed modifier or incidental detail. "
+                "No names absent from the evidence. For S fields use only the corresponding corrected claims, not the original overstatement. "
+            )
         patches = await self.call(
             "scope_patch",
-            REPAIR_PROMPT
-            + " For any C fields return a narrowed version of the claim supported directly by its passages. Remove every listed modifier or incidental detail. "
-            "No names absent from the evidence. For S fields use only the corresponding corrected claims, not the original overstatement. "
-            "Tell one connected story. Describe only what the evidence permits. Keep the hook short, concrete and open. Introduce the clues before the possible explanation. Preserve specific locations and periods wherever relevant. For a possible tie never declare a winner. Never add numbers, even as words. Do not rewrite protected lines.",
+            instructions
+            + " Tell one connected story. Introduce clues before the explanation. Use no new numbers. Do not rewrite protected lines.",
             dict(
                 subject=content["topic"]["primary_subject"],
                 lines={**lines, **revise},
@@ -929,6 +966,11 @@ class Pipeline:
                     self.saved["literal_repair"] = True
                     self.checkpoint()
             if "revised_evidence" in self.saved:
+                if self.saved.get("prior_scripts"):
+                    revised = self.saved["revised_evidence"]["verified_claims"]
+                    revised.extend(
+                        retained_findings(self.saved["prior_scripts"][-1], revised, archive)
+                    )
                 package.update(self.saved["revised_evidence"])
                 package["accepted_media"] = [
                     m for m in package["accepted_media"] if not m.get("context_only")
@@ -1038,7 +1080,6 @@ class Pipeline:
                 for k, sources in context.items()
             }
             content = brief(package)
-            write(self.output / "content_brief.json", content)
             payload = compact(content)
             # Draft from the permitted propositions alone. Only the independent reviewer
             # needs raw evidence, which may contain tempting but unapproved facts.

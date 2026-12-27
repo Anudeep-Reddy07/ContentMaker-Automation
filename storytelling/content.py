@@ -109,6 +109,39 @@ def stronger_than_evidence(claim):
     )
 
 
+def retained_findings(revision, revised, archive):
+    """Changing an overstatement must not delete an independent supported outcome."""
+    if not revision.get("replace_claims") or not archive.is_file():
+        return []
+    previous = revision["script"]
+    documents = {
+        s["url"]: article_body(s["text"])
+        for record in json.loads(archive.read_text())
+        if record["topic_id"] == previous["topic_id"]
+        for s in record["sources"]
+        if s.get("credible")
+    }
+    seen = {e["excerpt"] for c in revised for e in c["supporting"]}
+    result = []
+    for key, claim in previous["brief"]["claims"].items():
+        if (
+            key in revision["replace_claims"]
+            or not claim["central"]
+            or claim["verification_status"] != "Supported"
+            or claim["risk"] != "ordinary"
+            or claim.get("contradictory")
+            or stronger_than_evidence(claim)
+        ):
+            continue
+        if claim["supporting"] and all(
+            e["excerpt"] not in seen and e["excerpt"] in documents.get(e["url"], "")
+            for e in claim["supporting"]
+        ):
+            result.append(claim)
+            seen.update(e["excerpt"] for e in claim["supporting"])
+    return result
+
+
 def bibliography_only(package, path):
     """A paper title listed in a bibliography is not the underlying paper."""
     if not path.is_file():

@@ -14,7 +14,12 @@ from core.config import load_config
 from database.connection import Database
 from scripts.run_phase3 import priority
 from scripts.run_phase6 import cover_labels, rights, validate
-from storytelling.content import bibliography_only, scope_problem, stronger_than_evidence
+from storytelling.content import (
+    bibliography_only,
+    retained_findings,
+    scope_problem,
+    stronger_than_evidence,
+)
 from storytelling.integrity import check_handoff
 from storytelling.models import Draft
 from storytelling.pipeline import local_failures, split_opening, trim_answer
@@ -219,6 +224,39 @@ def reopen_defective_draft(root, db, interrupted=None):
             for k, c in brief["claims"].items()
             if c.get("supporting") and stronger_than_evidence(c)
         ]
+        if (
+            interrupted
+            and old.get("revised_evidence")
+            and old.get("prior_scripts")
+            and not overstatements
+        ):
+            claims = old["revised_evidence"]["verified_claims"]
+            results = retained_findings(
+                old["prior_scripts"][-1], claims, root / "research" / "research_results.json"
+            )
+            if results:
+                claims.extend(results)
+                outcome_ids = [f"C{len(claims) - i}" for i in range(len(results))]
+                end = current.segments[-1]
+                end.claim_ids.extend(outcome_ids)
+                issues[end.segment_id] = (
+                    "Deliver the actual observed outcome in this study, including who and when. Finish on the concrete difference, not a general summary. No invented mechanism or size."
+                )
+                failed, _, reason = old.get("audio", {}).get("reason", "").partition(":")
+                for line in current.segments[1:-1]:
+                    if line.segment_id == failed and "transcribed as" in reason:
+                        line.claim_ids.extend(outcome_ids)
+                        issues[failed] = (
+                            "This line failed speech verification. Invite the listener to predict the outcome in a short imperative sentence without revealing it. Rephrase completely."
+                        )
+                    elif line.text.lower().startswith("every single "):
+                        issues[line.segment_id] = (
+                            "Make this a brief reveal. State what was identical in every case without repetition or jargon."
+                        )
+                    elif line is current.segments[1] and "study" in line.text.lower():
+                        issues[line.segment_id] = (
+                            "Set up the study without giving away the reveal. Explain the task in simple language."
+                        )
         if issues or overstatements:
             # Revoke a proven defective review before calling any provider. Preserve
             # its evidence and spend, never its eligibility or dependent media.
@@ -240,7 +278,7 @@ def reopen_defective_draft(root, db, interrupted=None):
                 for key in ("enriched", "draft", "revised_evidence", "repair_scope"):
                     old.pop(key, None)
             else:
-                old.update(draft=previous["script"], repair_scope=issues)
+                old.update(draft=current.model_dump(), repair_scope=issues)
             old.get("bindings", {}).pop("draft", None)
             with db.cursor() as c:
                 c.execute(

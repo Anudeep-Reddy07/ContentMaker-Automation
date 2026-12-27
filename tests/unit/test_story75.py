@@ -293,6 +293,12 @@ def test_review_exposes_verbatim_passages_by_exact_key_without_repeating_source(
     assert body["source_passages"]["C2"]["verbatim"] == [excerpt]
     assert body["source_passages"]["C1"]["source"] == [1]
     assert len(body["assertions"]) == 2
+    facts["C2"]["text"] = excerpt
+    literal = review_body(
+        rows, dict(claims=facts, subject="site"), {key: ["study"] for key in facts}, "H1"
+    )
+    assert literal["assertions"][1] == {"id": "C2", "claim_is_verbatim_excerpt": True}
+    assert literal["source_passages"]["C2"]["verbatim"] == [excerpt]
 
 
 def test_tentative_comparison_cannot_become_a_winner_or_proven_cause():
@@ -429,6 +435,7 @@ def test_material_capability_and_scope_survive_paraphrase():
     for line in (
         "Its claw is made of dense mineral.",
         "It can smash even the toughest aquarium walls.",
+        "This coating can break glass tanks.",
         "It uses dense armor to attack prey.",
     ):
         with pytest.raises(PackageError):
@@ -588,3 +595,21 @@ def test_illustration_attached_only_to_evidenced_activity():
     p["accepted_media"][0]["activity_claims"] = ["C9"]
     with pytest.raises(PackageError, match="unbound activity"):
         validate_package(p)
+
+
+def test_recovery_preserves_only_intact_supported_findings(tmp_path):
+    from storytelling.content import retained_findings
+
+    p = package()
+    claim = p["verified_claims"][0]
+    source = tmp_path / "research_results.json"
+    topic = p["topic"]["topic_id"]
+    source.write_text(json.dumps([dict(topic_id=topic, sources=p["sources"])]))
+    revision = dict(
+        replace_claims=["C1"],
+        script={"topic_id": topic, "brief": {"claims": {"C1": claim, "C2": claim}}},
+    )
+    assert retained_findings(revision, [], source) == [claim]
+    assert not retained_findings(revision, [claim], source)
+    claim["supporting"][0]["excerpt"] = "A title absent from the archived body."
+    assert not retained_findings(revision, [], source)
