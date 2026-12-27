@@ -187,3 +187,31 @@ def test_strong_motion_tie_preserves_windows_for_later_shots():
     first = _best(scan, 2.5, [])[1]["local_start"]
     second = _best(scan, 2.5, [(first, first + 2.5)])
     assert second and abs(second[1]["local_start"] - first) >= 2.5
+
+
+def test_fast_sweeps_in_narrow_crops_use_a_calmer_neighbor():
+    from scripts.shots import _best, _Scan
+
+    flow = np.array([[14.0, 0, 10.0]] * 8 + [[2.0, 0, 6.0]] * 8)
+    scan = _Scan(0, 4.0, np.full((17, 2), 0.5), flow, np.ones(17))
+    assert _best(scan, 2, [])[1]["local_start"] == 0
+    scan.crop_width = 80
+    assert _best(scan, 2, [])[1]["local_start"] >= 1.75
+    assert _best(scan, 2, [(2, 4)]) is None
+
+
+def test_edit_preserves_a_visual_detail_split_by_word_boundary(tmp_path):
+    path = tmp_path / "photo.png"
+    Image.fromarray(_texture()).save(path)
+    items = {
+        "M1": _asset(title="seal portrait"),
+        "M2": _asset(title="A seal by the sea"),
+        "M3": _asset(title="Animal opening its mouth wide"),
+    }
+    a = _audio(items)
+    a["subtitles"] = [dict(start=1.51, end=2.17, tokens=["mouth", "wide"])]
+    a["words"] = [dict(start=t, display=s) for t, s in [(1.51, "mouth"), (1.79, "wide")]]
+    shots = plan(a, dict.fromkeys(items, path), dict(category="Animals", primary_subject="seal"))
+    assert shots[1]["start_frame"] == 46
+    assert shots[1]["media_id"] == "M3"
+    assert shots[1]["matched_detail"] == ["mouth", "wide"]

@@ -95,6 +95,51 @@ def spoken(text):
     return re.sub(r"\bE\b", "ee", text).replace("’", "'")
 
 
+def realign_after_pause(acoustic, recognized, asr):
+    """Remeasure a collapsed ASR interval after an audible clause break.
+
+    Only a matching second decode can supply timestamps. Never divide up a
+    gap by word count or move another boundary to make room for a token.
+    """
+    collapsed = [i for i, (_, a, b, _) in enumerate(recognized) if a == b]
+    if len(collapsed) != 1 or not collapsed[0]:
+        return recognized
+    i = collapsed[0]
+    rate, hop = 16000, 160
+    begin = round(recognized[i - 1][2] * rate)
+    end = round(recognized[i][2] * rate)
+    if not 0 <= begin < end <= len(acoustic) or not rate * 0.18 <= end - begin <= rate * 2:
+        return recognized
+    blocks = acoustic[begin : begin + (end - begin) // hop * hop].reshape(-1, hop)
+    energy = np.sqrt(np.mean(blocks**2, axis=1))
+    # Six quiet 10 ms windows and sustained speech before the collapsed end.
+    for j in range(6, len(blocks) - 7):
+        if energy[j - 6 : j].max() < 0.006 and np.count_nonzero(energy[j : j + 8] > 0.012) >= 5:
+            break
+    else:
+        return recognized
+    cut = begin + (j - 1) * hop
+    hypotheses, _ = asr.transcribe(
+        acoustic[cut:],
+        language="en",
+        word_timestamps=True,
+        condition_on_previous_text=False,
+        beam_size=5,
+    )
+    tail = [
+        (w.word.strip(), w.start + cut / rate, w.end + cut / rate, w.probability)
+        for hyp in hypotheses
+        for w in hyp.words
+    ]
+    if (
+        [key(t[0]) for t in tail] != [key(t[0]) for t in recognized[i:]]
+        or min(t[3] for t in tail) < 0.6
+        or abs(tail[0][2] - end / rate) > 0.25
+    ):
+        return recognized
+    return recognized[:i] + tail
+
+
 def align(displays, recognized, offset, limit, segment):
     # A recognizer can tokenize a possessive differently. Merge only when the
     # concatenated observed spelling exactly matches one canonical token.
@@ -565,6 +610,11 @@ def run(args, p, db, out):
                 for hyp in hypotheses
                 for w in hyp.words
             ]
+            original = recognized
+            if attempt == 0:
+                recognized = realign_after_pause(acoustic, original, asr)
+                if recognized is not original:
+                    write(out / f"recognition-{s['segment_id']}-before-realignment.json", original)
             try:
                 matched = align(
                     s["canonical"].split(),
@@ -580,6 +630,8 @@ def run(args, p, db, out):
                     raise
         for word in matched:
             word["vocabulary_prompt_used"] = bool(attempt)
+            if recognized is not original:
+                word["method"] += " with acoustic pause re-alignment"
         words.extend(matched)
     groups, scenes = reconcile(p, segments, words)
     a = dict(

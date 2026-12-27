@@ -26,7 +26,9 @@ def _frame(seconds):
 def beats(audio):
     """Snap cuts to nearby speech or caption boundaries without tying shots to sentences."""
     total = _frame(audio["duration"])
-    boundaries = {_frame(w["start"]): 4 for w in audio.get("words", [])}
+    # Prefer a whole phrase when a caption boundary is within half a second
+    # of the ideal beat. A cut inside a phrase can separate an action from its object.
+    boundaries = {_frame(w["start"]): FPS // 2 for w in audio.get("words", [])}
     boundaries.update({_frame(g["start"]): 0 for g in audio.get("subtitles", [])})
     boundaries.update({_frame(s["start"]): -2 for s in audio["scenes"]})
     start = 0
@@ -139,6 +141,7 @@ class _Scan:
     focus: np.ndarray
     flow: np.ndarray
     detail: np.ndarray
+    crop_width: float | None = None
 
 
 def _scan(path, asset):
@@ -209,6 +212,7 @@ def _scan(path, asset):
         np.array(focus),
         np.array(flow),
         np.array(detail),
+        height * 9 / 16 if height * 9 / 16 < width / 2 else None,
     )
 
 
@@ -227,10 +231,23 @@ def _best(scan, duration, used):
         if delta.max() > 48 or delta[-1] < 0.25 or np.any((delta[1:] < 0.25) & (delta[:-1] < 0.25)):
             continue
         active = (camera > 0.55) | (subject > 0.85)
-        if active.mean() < 0.36 or np.maximum(camera, subject).mean() < 0.9:
+        # In a narrow portrait crop a fast lateral sweep can lose the
+        # subject between tracking samples. Prefer a neighboring passage
+        # when the motion repeatedly crosses the available look room.
+        velocity = np.maximum(camera, subject)
+        if scan.crop_width:
+            sweeps = velocity > 0.15 * scan.crop_width
+            # Large changes without a stable global transform may be
+            # camera shake misclassified as independent subject movement.
+            unstable = (camera == 0) & (delta > 0.1 * 255)
+            if sweeps.sum() >= 2 or unstable.mean() > 0.5:
+                continue
+        if active.mean() < 0.36 or velocity.mean() < 0.9:
             continue
-        strength = float(np.minimum(1, np.maximum(camera, subject) / 3.0).mean())
+        strength = float(np.minimum(1, velocity / 3.0).mean())
         score = 0.55 * strength + 0.3 * active.mean() + 0.15 * scan.detail[i : i + length].mean()
+        if scan.crop_width:
+            score -= 0.12 * min(1.0, max(0.0, velocity.max() / scan.crop_width - 0.1) * 10)
         # If two windows are similarly active, leave room for a later cut. A
         # choice in the middle can strand usable action in two short tails.
         left = max([scan.start] + [b for _, b in used if b <= start])
@@ -425,6 +442,10 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         spoken = visual_terms(
             " ".join(w.get("display", "") for w in words if start <= _frame(w["start"]) < end)
         )
+        for group in audio.get("subtitles", []):
+            midpoint = (group["start"] + group.get("end", group["start"])) / 2
+            if start <= _frame(midpoint) < end:
+                spoken.update(visual_terms(" ".join(group.get("tokens", []))))
         options = []
         for key in paths:
             m = audio["media"][key]

@@ -477,3 +477,19 @@ def test_subtitle_balance_is_opt_in_for_legacy_seals():
         assert all(2 <= len(g["tokens"]) <= 5 for g in groups)
         assert " ".join(g["text"] for g in groups) == seg.text
         assert [g["tokens"][i] for g in groups for i in g["emphasis_indices"]] == ["tokenf"]
+
+
+def test_spoken_repetition_does_not_hide_behind_additional_citations():
+    d = draft()
+    d.segments[1].text = "Large males flash their teeth to confront predators."
+    d.segments[2].text = "They flash those canine teeth to confront and deter predators."
+    d.segments[2].claim_ids = ["C1", "C2"]
+    claims = {
+        "C1": {"text": "Large males can show teeth by yawning to confront predators."},
+        "C2": {"text": "Males have long canine teeth."},
+    }
+    for claim in claims.values():
+        claim["supporting"] = [{"excerpt": claim["text"]}]
+    assert "S2" in local_failures(d, claims, "animal")
+    d.segments[1].text = "Large males can show their teeth by yawning."
+    assert "S2" not in local_failures(d, claims, "animal")

@@ -2,6 +2,7 @@
 
 import hashlib
 import html
+import itertools
 import json
 import os
 import re
@@ -12,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from media.licensing import classify_license
 from storytelling.content import (
     bibliography_only,
     brief,
@@ -152,6 +154,30 @@ def local_failures(draft, claims, subject):
                 raise PackageError("speed is not acceleration")
         except ValueError as exc:
             problems[key] = str(exc)
+    # A targeted rewrite can accidentally duplicate the next, protected
+    # sentence, even if that sentence cites one additional claim.
+    for first, second in zip(draft.segments[1:-1], draft.segments[2:], strict=True):
+        if not first.claim_ids or not set(first.claim_ids) <= set(second.claim_ids):
+            continue
+        left, right = (re.findall(r"[a-z]{4,}", s.text.casefold()) for s in (first, second))
+        if (
+            len((set(left) & set(right)) - {"that", "their", "they", "with", "this", "from"}) >= 4
+            and set(itertools.pairwise(left)) & set(itertools.pairwise(right))
+            and not re.search(
+                r"\b(no|not|never|unlike|but|only|except)\b|\d",
+                first.text + " " + second.text,
+                re.I,
+            )
+        ):
+            problems.setdefault(
+                first.segment_id,
+                "This gives away the next line twice. Name the specific subgroup and show HOW the action happens, using an unused visible detail from the claim. Save the purpose and consequence for the next line.",
+            )
+            if draft.title.casefold().startswith("why "):
+                problems.setdefault(
+                    "title",
+                    "Use a short concrete title about the visible signal. Avoid implying one explanation for all cases.",
+                )
     return problems
 
 
@@ -724,9 +750,15 @@ class Pipeline:
         try:
             package = json.loads(Path(path).read_text())
             write(self.output / "input_package.json", package)
-            missing_license = [
-                a for a in package.get("accepted_media", []) if not web_url(a.get("license_url"))
-            ]
+            missing_license = []
+            for asset in package.get("accepted_media", []):
+                license = classify_license(asset.get("license_name"), asset.get("license_url"))
+                if (
+                    not license.allowed
+                    or not web_url(asset.get("license_url"))
+                    or (license.requires_attribution and not (asset.get("creator") or "").strip())
+                ):
+                    missing_license.append(asset)
             if missing_license:
                 self.metrics["excluded_media_missing_license_reference"] = [
                     a.get("candidate_id") for a in missing_license

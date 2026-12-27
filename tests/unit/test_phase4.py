@@ -50,3 +50,32 @@ def test_corrupt_or_wrong_rate_master_rejected(tmp_path):
         f.writeframes(bytes(100))
     with pytest.raises(ValueError, match="format"):
         readwav(path)
+
+
+def test_collapsed_word_requires_matching_measured_redecode_at_real_pause():
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import numpy as np
+
+    from scripts.run_phase4 import realign_after_pause
+
+    labels = [("Look,", 0, 0.2, 0.9), ("carefully", 0.85, 0.85, 0.9), ("now.", 0.85, 1.2, 0.9)]
+    audio = np.full(19200, 0.1, dtype=np.float32)
+    asr = Mock()
+    assert realign_after_pause(audio, labels, asr) is labels
+    asr.transcribe.assert_not_called()
+    audio[3200:6400] = 0
+    decode = [
+        SimpleNamespace(word="Carefully", start=0.04, end=0.5, probability=0.87),
+        SimpleNamespace(word="now", start=0.5, end=0.78, probability=0.93),
+    ]
+    asr.transcribe.return_value = ([SimpleNamespace(words=decode)], None)
+    repaired = realign_after_pause(audio, labels, asr)
+    assert repaired[0] == labels[0]
+    assert repaired[1][1] == pytest.approx(0.4) and repaired[1][2] == pytest.approx(0.86)
+    assert len(align(["Look", "carefully", "now"], repaired, 0, 2 * RATE, "S1")) == 3
+    decode[0].word = "carelessly"
+    assert realign_after_pause(audio, labels, asr) is labels
+    with pytest.raises(ValueError, match="invalid acoustic"):
+        align(["Look", "carefully", "now"], labels, 0, 2 * RATE, "S1")
