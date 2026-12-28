@@ -93,8 +93,54 @@ video{max-height:80vh;aspect-ratio:9/16}
     (release / "report.html").write_text("\n".join(page))
 
 
+def usage_report(root):
+    """Aggregate cumulative ledgers once. Candidate and workflow views overlap."""
+    research = root / "research" / "performance.json"
+    story = root / "phase3" / "story" / "usage_history.json"
+    ledgers = [json.loads(research.read_text())["groq"]]
+    if story.exists():
+        ledgers.extend(json.loads(story.read_text()).values())
+    events = [e for ledger in ledgers for e in ledger["attempts"]]
+    chosen = (root / "chosen.txt").read_text().strip() if (root / "chosen.txt").exists() else None
+    first = next((e["workflow"] for e in events if e.get("workflow")), None)
+
+    def totals(group):
+        return dict(
+            requests=len(group),
+            reported_tokens=sum(e.get("reported_tokens") or 0 for e in group),
+            unknown_reserved=sum(e.get("reserved_tokens", 0) for e in group),
+            rate_limits=sum(e.get("status") == 429 for e in group),
+        )
+
+    def breakdown(field):
+        return {
+            value: totals([e for e in events if (e.get(field) or "shared") == value])
+            for value in dict.fromkeys(e.get(field) or "shared" for e in events)
+        }
+
+    return dict(
+        topic_id=chosen,
+        total=totals(events),
+        by_provider=breakdown("provider"),
+        by_topic=breakdown("topic_id"),
+        by_workflow=breakdown("workflow"),
+        by_purpose=breakdown("schema"),
+        other_candidates=totals(
+            [e for e in events if e.get("topic_id") and e["topic_id"] != chosen]
+        ),
+        subsequent_runs=totals([e for e in events if e.get("workflow") != first]),
+        cache_hits=sum(ledger.get("cache_hits", 0) for ledger in ledgers),
+        note="Subtotals overlap. Only total is additive across independent productions. An unmetered reservation is not reported usage.",
+    )
+
+
 def summarize(root):
     root = Path(root)
+    if (root / "research" / "queue.json").is_file():
+        usage = usage_report(root)
+        write(root / "production_costs.json", usage)
+        if (root / "release" / "publishing_package.json").is_file():
+            write(root / "release" / "production_costs.json", usage)
     rows = []
     for path in (
         *root.glob("research/media/*/provider_stats.json"),

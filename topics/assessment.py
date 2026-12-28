@@ -17,7 +17,7 @@ class AssessmentBatch(Model):
 INSTRUCTION = """Act as an educational YouTube Shorts editor. Use the supplied short IDs exactly.
 Choose a story that can sustain 50 seconds. Prefer a familiar, easily filmed subject with a puzzle, a series of specific actions or observations, a turn and a surprising outcome. For History choose an actual event, discovery or journey with a traceable sequence. Use the concrete subject's common search name, never add an unverified species or attribute. Include the missing step or consequence in research_query.
 For a broad subject, propose a narrow angle grounded in the supplied background, not invented facts.
-The primary_subject must be a concrete visually recognizable entity (e.g. axolotl, not regeneration).
+The primary_subject is the SHORT search name of the pictured entity, drawn directly from the source. For animals use the common name alone without behavior, props or habitat. For history name the actual ship, place, person or event. Put actions in research_query only. Do not invent a twist, species or incident absent from the input.
 Reject routine appointments, fellowships, meetings, product/institutional announcements, generic overviews,
 low-interest daily news, health advice, dangerous instructions and unverified sensational claims.
 Reject narrow definitions, isolated facts and anecdotes that run out after one answer. short_form scores development, explanatory depth, a satisfying payoff and visual variety.

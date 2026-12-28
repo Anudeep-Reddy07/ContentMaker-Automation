@@ -72,6 +72,40 @@ def test_weak_proposition_repeated_six_times_needs_more_material():
     assert material([line] * 6)["usable_words"] == material([line])["usable_words"]
 
 
+def test_split_anecdote_cannot_manufacture_research_depth_or_certainty():
+    from storytelling.content import stronger_than_evidence
+    from storytelling.integrity import check_meaning
+
+    shared = SimpleNamespace(excerpt="An otter may use a rock to open a shell.")
+    facts = [
+        SimpleNamespace(
+            verification_status="Supported",
+            supporting=[shared],
+            text=" ".join(f"term{i}{j}" for j in range(15)),
+        )
+        for i in range(7)
+    ]
+    depth = material(facts)
+    assert depth["source_words"] == len(shared.excerpt.split()) and not depth["sufficient"]
+    claims = [{"text": "Some individuals switch tools to reach the kernel."}]
+    for line in ("They often switch tools.", "They switch at the exact right moment."):
+        with pytest.raises(PackageError):
+            check_meaning(line, claims)
+    check_meaning("They often switch.", [{"text": "They frequently switch."}])
+    assert stronger_than_evidence(
+        dict(
+            text="The limbs provide stability.",
+            supporting=[{"excerpt": "The limbs could contribute to stability."}],
+        )
+    )
+    assert not stronger_than_evidence(
+        dict(
+            text="The limbs may provide stability.",
+            supporting=[{"excerpt": "The limbs could contribute to stability."}],
+        )
+    )
+
+
 async def test_targeted_expansion_keeps_verified_setup_and_ignores_invented_reference():
     first = "The crew landed near the harbor after a storm broke the ship's rudder."
     next_steps = [
@@ -247,3 +281,117 @@ def test_restoration_reserves_unknown_attempts_and_prevents_reset():
         fresh.restore_usage(client.metrics())
     with pytest.raises(ValueError, match="inconsistent"):
         Groq(None, load(), None).restore_usage(dict(client.metrics(), requests=1))
+
+
+async def test_ranked_queue_only_does_next_retrieval_on_demand(tmp_path, monkeypatch):
+    from tests.unit.test_storytelling import package
+    from tests.unit.test_topics import assessment
+    from topics.models import Claim
+    from topics.pipeline import Pipeline
+
+    cfg = load().model_copy(update=dict(story_mode=True))
+    candidates = [topic("Fox"), topic("Bear"), topic("Wolf")]
+    mapping = {
+        t.topic_id: assessment().model_copy(
+            update={"primary_subject": t.title, "topic_id": t.topic_id}
+        )
+        for t in candidates
+    }
+    mocked = AsyncMock(return_value=(mapping, {}))
+    monkeypatch.setattr("topics.pipeline.assess", mocked)
+    discovery = SimpleNamespace(run=AsyncMock(return_value=candidates), errors=[])
+    record = package()
+
+    async def investigate(item):
+        return Research(
+            topic_id=item.topic_id,
+            sources=[source()],
+            claims=[Claim.model_validate(record["verified_claims"][0])],
+            accepted=True,
+        )
+
+    research = SimpleNamespace(run=AsyncMock(side_effect=investigate))
+    assets = [
+        dict(
+            m,
+            attribution_text="Creator",
+            title="Animal",
+            source_page_url="https://example.org/photo",
+            creator="Creator",
+        )
+        for m in record["accepted_media"]
+    ]
+    media = SimpleNamespace(
+        preflight=AsyncMock(return_value=dict(eligible_estimate=5, candidates=[])),
+        retrieve=AsyncMock(return_value=assets),
+    )
+    with Database(None) as db:
+
+        def worker():
+            return Pipeline(
+                cfg,
+                Store(db),
+                discovery,
+                Groq(None, cfg, db),
+                research,
+                media,
+                tmp_path,
+                "research",
+            )
+
+        first = worker()
+        folder = await first.run(["Animals"])
+        assert len(first.selected) == 1 and len(first.queue) == 2
+        assert research.run.await_count == media.retrieve.await_count == 1
+        second = worker()
+        await second.run(["Animals"])
+        assert discovery.run.await_count == mocked.await_count == 1
+        assert research.run.await_count == media.retrieve.await_count == 2
+        assert len(second.queue) == 1
+        docs = [json.loads(p.read_text()) for p in (folder / "topic_packages").glob("*.json")]
+        assert len({d["topic"]["topic_id"] for d in docs}) == 2 and all(
+            d["story_profile"]["minimum_seconds"] == 40 for d in docs
+        )
+
+
+def test_cost_report_never_double_counts_a_cumulative_recovery(tmp_path):
+    from scripts.production_report import usage_report
+
+    early = dict(
+        provider="gemini", workflow="old", topic_id="bad", reported_tokens=380, reserved_tokens=0
+    )
+    outage = dict(
+        provider="groq", workflow="new", topic_id="good", reported_tokens=None, reserved_tokens=4500
+    )
+    (tmp_path / "chosen.txt").write_text("good")
+    (tmp_path / "research").mkdir()
+    (tmp_path / "research/performance.json").write_text(
+        json.dumps(dict(groq=dict(attempts=[early])))
+    )
+    (tmp_path / "phase3/story").mkdir(parents=True)
+    (tmp_path / "phase3/story/usage_history.json").write_text(
+        json.dumps({"new": dict(attempts=[outage])})
+    )
+    result = usage_report(tmp_path)
+    assert result["total"] == dict(
+        requests=2, reported_tokens=380, unknown_reserved=4500, rate_limits=0
+    )
+    assert result["other_candidates"]["reported_tokens"] == 380
+    assert result["subsequent_runs"]["unknown_reserved"] == 4500
+
+
+def test_fallback_after_exhausting_first_assessment_batch(tmp_path):
+    from scripts.run_pipeline import more_leads
+    from topics.pipeline import pending_leads
+
+    items = [{"topic_id": str(i)} for i in range(8)]
+    assessed = {str(i): {} for i in range(6)}
+    rejected = items[6:7]
+    for name, obj in dict(
+        queue=[], discovered_topics=items, assessments=assessed, rejected_topics=rejected
+    ).items():
+        (tmp_path / f"{name}.json").write_text(json.dumps(obj))
+    assert more_leads(tmp_path)
+    assert pending_leads(items, assessed, rejected) == [items[-1]]
+    (tmp_path / "rejected_topics.json").write_text(json.dumps(items[6:]))
+    assert not more_leads(tmp_path)

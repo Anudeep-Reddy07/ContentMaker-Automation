@@ -1,0 +1,28 @@
+# Complete short stories
+
+## Run a production
+
+On the main branch use [ContentMaker production](../.github/workflows/contentmaker.yml). Leave the mode at `generate_and_validate`. Choose `Animals`, `Nature`, `History` or `all` in the category field. This is a search constraint. No subject or script is required. The workflow authenticates the channel and simulates a private request. `generate_only` omits the channel check. A review archive grants no upload permission. The [publishing controls](phase7.md) still apply.
+
+Unzip the production artifact and open `release/report.html` locally. Watch `release/short.mp4`, compare the three scored covers and check the evidence, pacing and captions. `publishing_package.json` identifies the winning cover and includes complete credits. YouTube thumbnail application requires a separate live test.
+
+## How the length is earned
+
+Discovery samples news feeds, topical searches and category articles. A lightweight editorial assessment and licensed media leads rank promising subjects. Only the leading candidate proceeds to full evidence extraction and media selection. The queue keeps alternatives available. History follows the sequence of an event or discovery. Other categories can follow a behavior, comparison, investigation or mystery.
+
+Research uses distinct passages from across the article. Reference lists are excluded. The extractor maps connected observations to verbatim evidence. The independent verifier and adaptive risk policy still apply. A thin brief gets one focused expansion. Repeated word sets contribute little to the measure of usable detail. Remaining gaps defer that subject.
+
+The draft combines the hook choices, title, teaser, structure, spoken beats and supporting claim IDs. The scene planner, voice delivery, tags, credits and caption groups use these records locally. A semantic review covers factual meaning, including implied causes, chronology and the final payoff. Revised lines return through the approval gate.
+
+The planning target is usually 45–55 seconds. Word and letter counts, punctuation and prior voice timing inform the estimate. The real tests use the 48 kHz narration sample count and encoded stream durations. At 30 fps a rounded 1,800th frame would reach the excluded upper bound. An out-of-range master can trigger one measured correction to the middle of the story, preserving its hook and ending. Identical synthesis settings, cue text, pace, pause, voice and PCM checksums allow reuse. All word positions are measured against the final master. Earlier short review files retain historical evidence but cannot qualify as new productions.
+
+## Recovery and cost
+
+For an interrupted run choose `resume` and enter the latest run ID in `prior_run`. The workflow restores the matching archive and persistent production records. The state branch contains compact evidence and decisions. It does not hold the MP4s. Keep the full archive before its retention period expires.
+
+- `research/queue.json` contains the remaining ranked leads. `research/research_results.json` records the passages, decisions and any expansion.
+- `phase3/story/usage_history.json` and `research/performance.json` retain the cumulative model attempts. `production_costs.json` summarizes provider, topic, operation and workflow totals. Candidate and workflow views overlap. Unknown reservations stay separate from reported use.
+- `stage_history.json` includes unsuccessful stages and continues across resumes. Actions job time also includes installation, model retrieval, state synchronization and artifact transfer.
+- `release/quality.json` and `video_footage_report.json` describe decoded frames and moving windows. Inspect the frames and listen separately. Machine checks cannot approve narration quality or entertainment value.
+
+The implementation retains the existing combined ceiling of 37 provider attempts and 75,000 charged or reserved tokens for a fresh production and its recoveries. Earlier phases keep their smaller sub-budgets. These are safety limits, independent of upstream free-tier quotas. No paid fallback or automatic public schedule is enabled.

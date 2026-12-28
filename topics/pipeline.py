@@ -16,6 +16,12 @@ from topics.models import Assessment, Topic, normalize, now
 from topics.story import narrative_signal, story_brief
 
 
+def pending_leads(discovered, assessments, rejected):
+    """Discovery can be larger than a single assessment batch."""
+    used = set(assessments) | {t["topic_id"] for t in rejected}
+    return [t for t in discovered if t["topic_id"] not in used]
+
+
 def media_signals(subject, assets):
     """Rank metadata leads only. CLIP and licensing remain mandatory downstream."""
 
@@ -332,6 +338,19 @@ class Pipeline:
             )
             if long and (self.path / "queue.json").exists():
                 assessed = self.restore_queue()
+                fresh = []
+                if (
+                    not assessed
+                    and self.research_attempts < self.settings.research_budget
+                    and self.full_runs < self.settings.media_budget
+                ):
+                    self.llm.candidate = None
+                    for record in pending_leads(self.discovered, self.assessments, self.rejected):
+                        current = self.store.db.query(
+                            "SELECT state FROM topics WHERE topic_id=?", (record["topic_id"],)
+                        )
+                        if current and current[0]["state"] in {"discovered", "deferred"}:
+                            fresh.append(Topic.model_validate(record))
             else:
                 self.store.recover_interrupted()
                 topics = (
@@ -356,9 +375,10 @@ class Pipeline:
                         )
                 self.discovered = [t.model_dump(mode="json") for t in topics]
                 self.checkpoint()
+                assessed = []
+            if fresh:
                 if self.settings.story_mode:
                     fresh.sort(key=narrative_signal, reverse=True)
-                assessed = []
                 for start in range(0, len(fresh), 6):
                     if os.getenv("CONTENTMAKER_REVIEW_DRAFT") and len(assessed) >= (
                         3 if self.settings.story_mode else self.settings.research_budget

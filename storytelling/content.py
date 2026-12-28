@@ -94,6 +94,17 @@ def stronger_than_evidence(claim):
     statement = claim["text"].lower()
     if "significantly" in statement and "significan" not in evidence:
         return True
+    if (
+        re.search(
+            r"\b(?:could|may|might) (?:contribute|help|support|assist|be helpful)\b", evidence
+        )
+        and re.search(
+            r"\b(?:provides?|causes?|ensures?|necessary|allows?|enables?|provided by)\b", statement
+        )
+        and not re.search(r"\b(?:could|may|might|potentially|possibly)\b", statement)
+        and not any(statement in e["excerpt"].lower() for e in claim["supporting"])
+    ):
+        return True
     # An observed difference in one experiment is distinct from the
     # researchers' proposed explanation or a general limit on performance.
     if (

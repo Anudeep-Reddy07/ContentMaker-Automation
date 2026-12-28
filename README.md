@@ -1,16 +1,18 @@
-# ContentMaker Automation — media, research and storytelling
+# ContentMaker Automation
 
-Media discovery, web scraping, media validation and **local AI visual scoring** for a
-future short-form video pipeline.
+Start a manual **ContentMaker production** run with `generate_and_validate` for
+an automatically researched, narrated and edited vertical Short. It runs on an Ubuntu
+CPU runner and checks the authenticated destination with a simulated private request.
+The review archive contains the MP4, music and narration stems, thumbnail choices,
+captions, sources and credits. New productions must run at least 40 seconds and
+finish before 60 seconds.
 
-> **Scope:** Phase 1 retrieves licensed media; Phase 2 discovers and verifies topics;
-> Phase 3 creates grounded scripts, scene plans and subtitle animation intent.
-> Audio synthesis, subtitle alignment, rendering and publishing are **not** implemented.
->
-> [Phase 2 validation](docs/phase2-final-validation.md) ·
-> [Phase 3 usage and deferred work](docs/phase3.md).
-> Research/storytelling use the existing free-tier `GROQ_API_KEY`; the media engine
-> described below runs without mandatory API keys.
+[Story production and recovery](docs/phase76.md) ·
+[Audiovisual editing](docs/phase75.md) ·
+[Publishing safeguards](docs/phase7.md) ·
+[Research validation](docs/phase2-final-validation.md)
+
+## Standalone media engine
 
 The pipeline takes a topic, generates deterministic subject-focused search queries,
 searches several media providers concurrently, downloads bounded previews, verifies

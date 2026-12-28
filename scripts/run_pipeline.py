@@ -25,6 +25,74 @@ from storytelling.models import Draft
 from storytelling.pipeline import local_failures, merge_repeated_action, split_opening, trim_answer
 from topics.evidence import missing_evidence
 from topics.package import validate_package
+from topics.pipeline import pending_leads
+
+
+def more_leads(research):
+    if not (research / "queue.json").is_file():
+        return False
+
+    def read(name):
+        return json.loads((research / (name + ".json")).read_text())
+
+    return bool(
+        read("queue")
+        or pending_leads(read("discovered_topics"), read("assessments"), read("rejected_topics"))
+    )
+
+
+def check_deferred_audio(db, script):
+    """Do not revive a previously unrenderable script that fails a current factual check."""
+    ident = script.parent.name
+    rows = db.query("SELECT payload FROM production_status WHERE topic_id=?", (ident,))
+    if not rows:
+        return
+    record = json.loads(rows[0]["payload"])
+    if record.get("withdrawn_lines"):
+        return record["withdrawn_lines"]
+    if (
+        not script.is_file()
+        or record.get("video")
+        or record.get("release")
+        or record.get("publications")
+        or record.get("audio", {}).get("status") != "audio_deferred"
+    ):
+        return
+    package = json.loads(script.read_text())
+    check_handoff(package, db)
+    brief = package["brief"]
+    issues = local_failures(
+        Draft.model_validate(package["script"]), brief["claims"], brief["topic"]["primary_subject"]
+    )
+    material = {
+        k: v
+        for k, v in issues.items()
+        if k.startswith("S")
+        and v.startswith(
+            (
+                "unsupported frequency",
+                "unsupported precision",
+                "changed qualifier",
+                "broadened subject",
+            )
+        )
+    }
+    if material:
+        record.setdefault("prior_scripts", []).append(
+            dict(
+                script=record.pop("production_package"),
+                audio=record.pop("audio"),
+                recut="unverified factual qualifiers",
+            )
+        )
+        record.update(status="script_deferred", withdrawn_lines=material)
+        with db.cursor() as cur:
+            cur.execute(
+                "UPDATE production_status SET status='script_deferred', payload=? WHERE topic_id=? AND payload=?",
+                (json.dumps(record), ident, rows[0]["payload"]),
+            )
+        script.rename(script.with_name("withdrawn_script.json"))
+        return material
 
 
 def inventory(db, research):
@@ -789,8 +857,7 @@ def main():
         )
 
     if not list(research.glob("topic_packages/*.json")) and (
-        not (research / "performance.json").exists()
-        or (queue.exists() and json.loads(queue.read_text()))
+        not (research / "performance.json").exists() or more_leads(research)
     ):
         next_research()
     if not long_form and not revision and os.getenv("CATEGORY", "all") == "all":
@@ -820,7 +887,7 @@ def main():
         for candidate in candidates[:3]:
             seen.add(candidate.stem)
             yield candidate
-        while long_form and len(seen) < 3 and queue.is_file() and json.loads(queue.read_text()):
+        while long_form and len(seen) < 3 and more_leads(research):
             stats = json.loads((research / "performance.json").read_text())
             calls, charge = story_spend(story)
             if (
@@ -845,6 +912,11 @@ def main():
         try:
             os.environ["STORY_BILLING_SUFFIX"] = ident
             os.environ.pop("STORY_EDIT_SUFFIX", None)
+            if long_form and os.getenv("HYBRID_RECOVERY") == "1":
+                with Database(load_config().database_path) as db:
+                    if issues := check_deferred_audio(db, script):
+                        summary[ident] = issues
+                        continue
             if not long_form and script.exists() and os.getenv("HYBRID_RECOVERY") == "1":
                 with Database(load_config().database_path) as db:
                     reopen_defective_draft(root, db, ident)

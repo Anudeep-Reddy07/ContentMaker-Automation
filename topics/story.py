@@ -55,14 +55,25 @@ def narrative_signal(topic):
 
 
 def material(claims):
-    """Measure distinct usable detail rather than requiring a fixed claim count."""
+    """Measure distinct usable detail and guard against inflation by paraphrase."""
     facts = [c for c in claims if c.verification_status == "Supported"]
     seen = set()
+    passages = set()
     words = 0
     for claim in facts:
+        passages.update(" ".join(c.excerpt.split()) for c in getattr(claim, "supporting", []))
         new = terms(claim.text) - seen
         words += min(len(claim.text.split()), len(new) * 3)
         seen.update(new)
+    # A single anecdote split into many polished claims is still one anecdote.
+    # Count contained quotations once. Allow ordinary expansion into spoken prose.
+    source_words = sum(
+        len(s.split()) for s in passages if not any(s != other and s in other for other in passages)
+    )
+    inflated = passages and words > 1.25 * source_words
     return dict(
-        usable_words=words, distinct_terms=len(seen), sufficient=words >= 65 and len(seen) >= 29
+        usable_words=words,
+        distinct_terms=len(seen),
+        source_words=source_words,
+        sufficient=words >= 65 and len(seen) >= 29 and not inflated,
     )

@@ -190,6 +190,17 @@ def check_meaning(sentence, claims):
         raise PackageError(problem)
     source = " ".join(c["text"] for c in claims).casefold()
     words = sentence.casefold()
+    if re.search(
+        r"\b(?:usually|typically|frequently|often|routinely|regularly)\b", words
+    ) and not re.search(
+        r"\b(?:usual\w*|typical\w*|frequent\w*|often|routine\w*|regular\w*|common\w*|generally|normally|primarily|repeatedly|most|tend\w*)\b",
+        source,
+    ):
+        raise PackageError("unsupported frequency: " + sentence)
+    if re.search(
+        r"\b(?:exact|precise|perfect)(?:ly)? (?:the |right )?(?:moment|time|timing)\b", words
+    ) and not re.search(r"\b(?:exact\w*|precise\w*|perfect\w*|timing)\b", source):
+        raise PackageError("unsupported precision: " + sentence)
     contrasts = [
         (r"similar|analogous|comparable", r"same|identical"),
         (r"comparable|similar", r"matched exactly|exact match"),
