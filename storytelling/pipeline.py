@@ -37,6 +37,7 @@ from storytelling.development import (
     apply_duration_edit,
     compact_review,
     duration_edit,
+    qualification_edits,
 )
 from storytelling.grounding import check_quantities
 from storytelling.integrity import (
@@ -898,6 +899,18 @@ class Pipeline:
                 revise[key] = dict(line=c["text"], omit=extra, passages=excerpts)
         ids = {k: s.claim_ids for s in draft.segments if (k := s.segment_id) in lines}
         instructions = REPAIR_PROMPT
+        if "source_qualifiers" in self.saved:
+            for key, problem in self.saved["source_qualifiers"].items():
+                c = claims[key]
+                revise[key] = dict(
+                    line=c["text"], issue=problem, passages=[e["excerpt"] for e in c["supporting"]]
+                )
+            instructions += (
+                " Correct C entries first, using their exact passages. For S entries use only those corrected facts and the unflagged facts supplied. "
+                "Keep the same overall spoken length. Prefer an intriguing short question for the hook. "
+                "Make each line conversational and specific. Translate jargon into plain words. For a proposed mechanism keep 'may' or 'likely' explicit. "
+                "Preserve qualifiers naturally without padding. Keep the final concrete consequence connected to the story."
+            )
         if revise:
             instructions += (
                 " For any C fields return a narrowed version of the claim supported directly by its passages. Remove every listed modifier or incidental detail. "
@@ -927,12 +940,24 @@ class Pipeline:
         )
         if revise:
             await self.audit_claim_edits(archive, claims, {key: changes[key] for key in revise})
+            self.saved["corrected_links"] = {
+                previous["claim_id"]: claims[f"C{i}"]["claim_id"]
+                for i, previous in enumerate(package["verified_claims"], 1)
+            }
+            self.relink(package)
         package["verified_claims"] = list(claims.values())
         validate_package(package)
         self.saved.update(enriched=package["verified_claims"], draft=draft.model_dump())
         self.saved.pop("repair_scope")
         self.saved.setdefault("bindings", {}).pop("draft", None)
         self.checkpoint()
+
+    def relink(self, package):
+        """Only the claim identity changes. Preserve the original depiction and rights."""
+        replacements = self.saved.get("corrected_links", {})
+        for asset in package["accepted_media"]:
+            for link in asset["claim_mapping"]:
+                link["claim_id"] = replacements.get(link["claim_id"], link["claim_id"])
 
     def rebuild_declined_story(self, package):
         """Every assertion failed. Keep the ledger, mapped claims and distinct supported observations."""
@@ -967,14 +992,16 @@ class Pipeline:
         """Fill an all-still pair once. A failed optional search preserves the original assets."""
         if (
             os.getenv("LOCAL_SCENES") != "1"
-            or len(content["media"]) != 2
+            or (len(content["media"]) != 2 and not package.get("story_profile"))
             or len(draft.segments) < 3
             or any(m["media_type"] == "video" for m in content["media"].values())
         ):
             return content
         from topics.media import activity_bindings, activity_clips, activity_query
 
-        cue = activity_query(content["claims"], draft.segments)
+        cue = activity_query(
+            content["claims"], draft.segments, locations=bool(package.get("story_profile"))
+        )
         if not cue:
             return content
         fingerprint = digest([cue, content["claims"]])
@@ -1008,7 +1035,9 @@ class Pipeline:
                 continue
             package.update(proposal)
         self.metrics["activity_search"] = dict(
-            query=cue[0], added=len(package["accepted_media"]) - 2, warning=result.get("warning")
+            query=cue[0],
+            added=len(package["accepted_media"]) - len(content["media"]),
+            warning=result.get("warning"),
         )
         return brief(package)
 
@@ -1164,6 +1193,7 @@ class Pipeline:
                 write(self.output / "input_package.json", package)
             elif "enriched" in self.saved:
                 package["verified_claims"] = self.saved["enriched"]
+                self.relink(package)
             elif self.settings.enrichment and not self.saved.get("expand_story"):
                 before = self.llm.requests
                 try:
@@ -1352,6 +1382,8 @@ class Pipeline:
                                 for k in ("seconds", "measured", "current_words", "target_words")
                             }
                     problems = local_failures(draft, content["claims"], payload["subject"])
+                    if profile:
+                        problems.update(qualification_edits(draft, content["claims"]))
                     if problems:
                         raise PackageError("invalid lines: " + str(problems))
                     check_draft(draft, content)

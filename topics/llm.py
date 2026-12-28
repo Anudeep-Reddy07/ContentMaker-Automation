@@ -252,7 +252,7 @@ class Groq:
             else self.settings.completion_tokens
         )
         if schema.__name__ == "PhraseRepairs":
-            cap = min(cap, 768)
+            cap = min(cap, max(768, 72 * len(assertion_ids)))
         feedback = ""
         last = None
         repaired = False

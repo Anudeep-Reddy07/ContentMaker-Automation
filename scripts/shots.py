@@ -431,6 +431,41 @@ def visual_terms(text):
     }
 
 
+def living_portraits(keys, media, paths):
+    """When there is a choice, avoid a carcass illustrating a living animal.
+
+    Compare two prompt pairs on the existing pinned model. No new downloads
+    or changes to acceptance, attribution or subject verification.
+    """
+    from core.config import load_config
+    from core.exceptions import ModelError
+    from vision.embeddings import EmbeddingEngine
+    from vision.model_manager import ClipModelManager
+
+    config = load_config()
+    if not (config.model_dir / "onnx/vision_model.onnx").is_file():
+        return set(keys)
+    engine = EmbeddingEngine(
+        config.settings, ClipModelManager(config.settings, model_dir=config.model_dir)
+    )
+    try:
+        scores = (
+            engine.encode_images([(paths[k], media[k]["content_sha256"]) for k in keys])
+            @ engine.encode_texts(
+                [
+                    "a photograph of a dead animal carcass",
+                    "a photograph of a living animal in motion",
+                    "a close view of a decaying corpse",
+                    "a close view of a living animal",
+                ]
+            ).T
+        )
+    except (ModelError, OSError):
+        return set(keys)
+    live = {k for k, (a, b, c, d) in zip(keys, scores, strict=True) if a <= b or c <= d}
+    return live if len(live) >= 3 else set(keys)
+
+
 def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list[dict]:
     """Choose only licensed subject context. Claim and scene IDs follow the aligned speech."""
     if not 0 < _frame(audio["duration"]) < 60 * FPS:
@@ -465,6 +500,15 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
     portraits = (
         topic.get("category", "").casefold() == "animals" and len(named & stills.keys()) >= 2
     )
+    extended = audio["duration"] >= 40
+    usable = set(stills)
+    if (
+        extended
+        and portraits
+        and len(stills) > 3
+        and all(audio["media"][k].get("content_sha256") for k in stills)
+    ):
+        usable = living_portraits(list(stills), audio["media"], paths)
     named_place = bool(named) and topic.get("category", "").casefold() in {
         "nature",
         "geography",
@@ -507,6 +551,12 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                 continue
             picture = key in stills
             if (
+                picture
+                and key not in usable
+                and not any(s.get("depiction") == "direct" for s in scenes)
+            ):
+                continue
+            if (
                 products
                 and screen_photo(m)
                 and key not in products
@@ -539,6 +589,12 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                     portraits
                     and key not in named
                     and len(details[key]) < 2
+                    and not (
+                        extended
+                        and n
+                        and m.get("subject_status") == "verified"
+                        and not m.get("context_only")
+                    )
                     and not any(s.get("depiction") == "direct" for s in scenes)
                 ):
                     continue
@@ -574,6 +630,12 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
             )
             if shots and shots[-1]["media_id"] == key:
                 score -= 1.0
+            if extended and picture:
+                # Prefer fresh views between already seen photos. Do not
+                # weaken subject or named-event guards to satisfy a quota.
+                if counts[key] and key in {s["media_id"] for s in shots[-5:]}:
+                    score -= 0.28
+                score += 0.045 * (not counts[key])
             if key in products:
                 # Reserve a distinctive product shot for the hook and the
                 # exact mention. Let eligible action footage carry other beats.

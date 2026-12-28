@@ -20,6 +20,7 @@ from storytelling.content import (
     scope_problem,
     stronger_than_evidence,
 )
+from storytelling.development import pending_edits
 from storytelling.integrity import check_handoff, digest
 from storytelling.models import Draft
 from storytelling.pipeline import local_failures, merge_repeated_action, split_opening, trim_answer
@@ -328,6 +329,36 @@ def reopen_defective_draft(root, db, interrupted=None):
     ):
         return
     draft = Draft.model_validate(old["draft"])
+    if previous.get("story_profile") and not interrupted:
+        current = Draft.model_validate(previous["script"])
+        issues, facts = pending_edits(current, previous["brief"]["claims"])
+        if not issues or old.get("source_qualifiers") is not None:
+            return
+        pkg = validate(root / "release", root / "video" / ident, root / "phase4" / ident, db)
+        if pkg.get("human_review", {}).get("status") != "NOT TESTED":
+            return
+        audio = root / "phase4" / ident
+        timing = json.loads((audio / "audio_production_package.json").read_text())
+        old.update(repair_scope=issues, source_qualifiers=facts)
+        stage_recut(root, db, ident, old, current, "lost scope or certainty in review draft")
+        previous_pcm = (
+            root.parent / "data" / "before-recut" / ident / ("phase4-" + ident) / "source.wav"
+        )
+        if previous_pcm.is_file():
+            audio.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(previous_pcm, audio / "prior_audio.wav")
+            (audio / "prior_audio.json").write_text(
+                json.dumps(
+                    dict(
+                        sha256=hashlib.sha256(previous_pcm.read_bytes()).hexdigest(),
+                        segments=timing["segments"],
+                        synthesis={
+                            k: v for k, v in timing["voice"].items() if k != "delivery_digest"
+                        },
+                    )
+                )
+            )
+        return
     if (
         interrupted
         and not old.get("release")
@@ -771,11 +802,12 @@ def main():
     revision = json.loads(revision_path.read_text()) if revision_path.is_file() else None
     optional_source = None
     resumed_topic = None
-    if not long_form and os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
+    if os.getenv("HYBRID_RECOVERY") == "1" and (root / "chosen.txt").exists():
         resumed_topic = (root / "chosen.txt").read_text().strip()
         with Database(load_config().database_path) as db:
             optional_source = reopen_defective_draft(root, db)
-            refresh_cover(root, db)
+            if not long_form:
+                refresh_cover(root, db)
     if revision and os.getenv("HYBRID_RECOVERY") == "1":
         with Database(load_config().database_path) as db:
             reserve_final_audit(db, revision, revision_path)

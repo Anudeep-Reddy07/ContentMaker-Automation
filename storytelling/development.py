@@ -1,10 +1,157 @@
 """Long-form Short writing instructions and small, claim-bound edits."""
 
+import re
+
 from pydantic import Field
 
 from storytelling.models import Draft, Model, Segment
 from storytelling.timing import speech_seconds
 from topics.package import PackageError
+
+TENTATIVE = re.compile(
+    r"\b(?:may|might|could|possibly|perhaps|likely|apparently|probably|thought to|is thought|believ\w*|suggest\w*|suspect\w*|theor\w*|hypothes\w*|seems?|appear(?:s|ed)? to)\b",
+    re.I,
+)
+OCCURRENCE = re.compile(
+    r"\b(?:often|typically|usually|frequently|sometimes|most|many|some|can|may|could|generally|commonly|tend to)\b",
+    re.I,
+)
+
+
+def lost_scope(statement, passages):
+    """Check the matching proposition, not every qualifier in a multi-sentence quote."""
+    if not statement or statement.endswith("?"):
+        return None
+
+    def stems(text):
+        return {
+            word[:6]
+            for word in re.findall("[a-z]{4,}", text.lower())
+            if word
+            not in {
+                "their",
+                "they",
+                "from",
+                "that",
+                "this",
+                "which",
+                "were",
+                "there",
+                "them",
+                "have",
+                "with",
+                "when",
+                "into",
+            }
+        }
+
+    words = stems(statement)
+    candidates = [
+        (len(words & stems(s)), s)
+        for quote in passages
+        for s in re.split(r"(?<=[.!?])(?:\[\d+\])*\s+", quote)
+    ]
+    if not candidates:
+        return None
+    matched, phrase = max(candidates, key=lambda pair: pair[0])
+    if matched < 2 and not any(len(w) >= 6 for w in words & stems(phrase)):
+        return None
+    if TENTATIVE.search(phrase) and not TENTATIVE.search(statement):
+        return "Keep a proposed explanation tentative. Use may, might or likely, in plain spoken English."
+    if OCCURRENCE.search(phrase) and not (
+        OCCURRENCE.search(statement) or TENTATIVE.search(statement)
+    ):
+        if re.search(
+            r"\b(?:survivors|those (?:who|that)|can|if|not all|for instance|for example)\b",
+            statement,
+            re.I,
+        ):
+            return None
+        return "Preserve the source's limits on who, how often and what can happen. Do not imply that it always happens."
+    return None
+
+
+def qualification_edits(draft, claims):
+    """Protect the scope of a spoken claim even when its ID was cited correctly."""
+    issues = {}
+    for s in draft.segments:
+        if not s.factual or not set(s.claim_ids) <= claims.keys():
+            continue
+        if gap := lost_scope(s.text, [claims[k]["text"] for k in s.claim_ids]):
+            issues[s.segment_id] = gap
+        if (
+            re.search(r"\b(?:die[sd]?|dying|deaths?|perish\w*|dead|killed)\b", s.text, re.I)
+            and any(
+                re.search(
+                    r"\b(?:often|usually|some|many|can|may|sometimes)\b.{0,55}\b(?:die[sd]?|dying|deaths?|perish\w*|dead|killed)\b",
+                    claims[k]["text"],
+                    re.I,
+                )
+                for k in s.claim_ids
+            )
+            and not (OCCURRENCE.search(s.text) or TENTATIVE.search(s.text))
+        ):
+            issues[s.segment_id] = (
+                "Make clear this outcome is not universal. Do not infer how soon it happens."
+            )
+    return issues
+
+
+def claim_qualifiers(claims):
+    """Return specific source mismatches for an evidence-bound correction."""
+    return {
+        k: problem
+        for k, c in claims.items()
+        if c["risk"] == "ordinary"
+        and not c.get("contradictory")
+        and (problem := lost_scope(c["text"], [e["excerpt"] for e in c["supporting"]]))
+    }
+
+
+def pending_edits(draft, claims):
+    """Reopen only demonstrable qualifier changes in an unpublished review."""
+    issues = qualification_edits(draft, claims)
+    facts = claim_qualifiers(claims)
+    if not issues and not facts:
+        return {}, {}
+    # A single qualified proposition may straddle a cut. Review the connected
+    # subject and outcome together. Preserve all unrelated narration verbatim.
+    affected = {k for s in draft.segments if s.segment_id in issues for k in s.claim_ids}
+    for s in draft.segments:
+        for k in s.claim_ids:
+            if (
+                (k in facts or k in affected)
+                and (
+                    len(s.text.split()) > 6
+                    or s == draft.segments[0]
+                    or TENTATIVE.search(claims[k]["text"])
+                )
+                and not re.search(r"\b(?:survivors|those who)\b", s.text, re.I)
+            ):
+                issues.setdefault(
+                    s.segment_id,
+                    facts.get(
+                        k, "Keep the original caveat on the affected action across these lines."
+                    ),
+                )
+    issues["angle"] = "Use a question, avoiding any absolute promise about the outcome."
+    # Do not let a dependent closing sentence reverse a qualification restored
+    # just before the payoff. Ask for one concrete supported consequence.
+    if any(s.segment_id in issues for s in draft.segments[-3:]):
+        for s in draft.segments[-2:]:
+            if s.factual:
+                issues.setdefault(
+                    s.segment_id,
+                    "Resolve the opening through a concrete effect in the passage. Avoid implied timing, direct causation or details about unseen individuals.",
+                )
+                for k in s.claim_ids:
+                    if claims[k]["risk"] == "ordinary" and not claims[k].get("contradictory"):
+                        facts.setdefault(
+                            k,
+                            "Specify the actual consequence in context. Keep its timing and beneficiaries faithful to the passage.",
+                        )
+    return issues, facts
+
 
 WRITE = """Tell a friend a complete story in spoken English. Follow the supplied story brief. Write 10-12 segments with consecutive S IDs. Aim for the requested TOTAL spoken word count including S1, excluding metadata and unused hooks.
 Hook in the first breath. Give three different specific hooks H1-H3 of 4-7 words. Choose one and copy it exactly into S1, with its IDs. Vary hook style. Set the scene and make us wonder, without giving away the answer. Use the middle for distinct concrete steps. Show how one clue leads to the next and hold the decisive result for late in the story. Resolve the opening with a specific final image, consequence or discovery. No filler, repeated conclusions, generic hype or call to action.

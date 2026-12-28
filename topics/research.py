@@ -504,6 +504,7 @@ class Researcher:
     async def story_research(self, topic, result, pending, visited):
         """One connected synthesis and, only if thin, one targeted follow-up."""
         from storytelling.content import stronger_than_evidence
+        from storytelling.development import lost_scope
 
         plan = story_brief(topic)
         used = set()
@@ -601,6 +602,7 @@ class Researcher:
                     any(k.startswith(f"{i}:") for k in review.contradicted_pairs)
                     or draft.claims[i].contradictory
                     or stronger_than_evidence(claim.model_dump())
+                    or lost_scope(claim.text, [c.excerpt for c in claim.supporting])
                 ):
                     claim.verification_status = "Unverified"
                     claim.confidence = "low"

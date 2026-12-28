@@ -395,3 +395,50 @@ def test_fallback_after_exhausting_first_assessment_batch(tmp_path):
     assert pending_leads(items, assessed, rejected) == [items[-1]]
     (tmp_path / "rejected_topics.json").write_text(json.dumps(items[6:]))
     assert not more_leads(tmp_path)
+
+
+def test_qualifiers_apply_to_the_current_event_in_a_passage_and_survive_rewording():
+    from storytelling.development import lost_scope, pending_edits
+
+    caveat = "It is thought that fish use magnetic fields at sea."
+    observation = "Researchers released the fish upstream."
+    assert not lost_scope(observation, [caveat + " " + observation])
+    assert lost_scope("Fish use magnetic fields at sea.", [caveat])
+    assert not lost_scope("Fish may use magnetic fields at sea.", [caveat])
+    story = draft()
+    story.segments[1].text = "They use magnetic fields."
+    story.segments[1].claim_ids = ["C1"]
+    story.segments[1].factual = True
+    story.segments[-1].text = "They perish shortly afterward."
+    story.segments[-1].claim_ids = ["C2"]
+    story.segments[-1].factual = True
+
+    def claim(s):
+        return dict(text=s, supporting=[dict(excerpt=s)], risk="ordinary")
+
+    claims = {
+        "C1": claim("Fish likely use magnetic fields at sea."),
+        "C2": claim("Spawning is often followed by death."),
+    }
+    issues, _ = pending_edits(story, claims)
+    assert story.segments[1].segment_id in issues
+    assert story.segments[-1].segment_id in issues
+
+
+def test_long_story_setting_is_bound_to_exact_cited_claims():
+    from topics.media import activity_bindings, activity_query
+
+    segments = [
+        SimpleNamespace(claim_ids=["C1"], text="The river"),
+        SimpleNamespace(claim_ids=["C2"], text="Waves swept across the ocean."),
+    ]
+    claims = {
+        "C1": dict(claim_id="a", text="The river rose."),
+        "C2": dict(claim_id="b", text="The open ocean."),
+    }
+    assert activity_query(claims, segments) is None
+    cue = activity_query(claims, segments, locations=True)
+    links = activity_bindings(claims, segments, cue)
+    assert links[0]["context_only"] == "ocean"
+    assert links[0]["activity_claims"] == ["C2"]
+    assert not links[0]["claim_mapping"][0]["verified_fact_depiction"]

@@ -21,7 +21,7 @@ def queries(topic, claims):
     )
 
 
-def activity_query(claims, segments):
+def activity_query(claims, segments, *, locations=False):
     """Translate a stated activity into a filmable action, never an asserted event."""
     # Use only the text of claims supporting an actual non-opening beat.
     used = {key for line in segments[1:] for key in line.claim_ids}
@@ -40,6 +40,33 @@ def activity_query(claims, segments):
                     term,
                     [k for k, c in claims.items() if re.search(rf"\b{term}s?\b", c["text"], re.I)],
                 )
+    if locations:
+        # Prefer a recurring physical setting with usable time on the timeline.
+        choices = []
+        for keyword, query in (
+            ("river", "flowing river"),
+            ("ocean", "open ocean waves"),
+            ("forest", "forest canopy"),
+            ("glacier", "glacier ice"),
+            ("reef", "coral reef"),
+            ("grassland", "grassland"),
+            ("volcano", "volcano"),
+            ("rainforest", "rainforest"),
+            ("wetland", "wetlands"),
+            ("desert", "desert landscape"),
+        ):
+            keys = [
+                k
+                for k, c in claims.items()
+                if k in used and re.search(rf"\b{keyword}s?\b", c["text"], re.I)
+            ]
+            if keys:
+                span = sum(
+                    len(s.text.split()) for s in segments[1:] if set(s.claim_ids).intersection(keys)
+                )
+                choices.append((span, (query, keyword, keys)))
+        if choices:
+            return max(choices)[1]
     return None
 
 

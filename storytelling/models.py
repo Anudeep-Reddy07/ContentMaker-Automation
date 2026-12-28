@@ -58,7 +58,9 @@ class PhraseRepair(Model):
 
 
 class PhraseRepairs(Model):
-    repairs: list[PhraseRepair] = Field(min_length=1, max_length=10)
+    # A corrected source proposition may also affect several linked lines.
+    # The caller enforces exact requested IDs including the C and S entries.
+    repairs: list[PhraseRepair] = Field(min_length=1, max_length=24)
 
 
 class Draft(Model):

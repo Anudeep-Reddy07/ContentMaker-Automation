@@ -467,7 +467,7 @@ def comparison(tts, out, segments, plans, voice):
 
 
 def reusable_speech(out, model_id):
-    """Reuse only a matching segment waveform from a measured duration edit."""
+    """Reuse only a checksum-matched waveform with identical delivery in a recut."""
     path = out / "prior_audio.json"
     pcm = out / "prior_audio.wav"
     if not path.is_file() or not pcm.is_file():
