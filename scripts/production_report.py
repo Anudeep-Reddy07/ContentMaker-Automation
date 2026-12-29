@@ -100,7 +100,13 @@ def usage_report(root):
     ledgers = [json.loads(research.read_text())["groq"]]
     if story.exists():
         ledgers.extend(json.loads(story.read_text()).values())
-    events = [e for ledger in ledgers for e in ledger["attempts"]]
+    # Older fallback runs could inherit the failed topic's billing suffix.
+    # A batch assessment always belongs to the common pool. Keep raw attempts intact.
+    events = [
+        dict(e, topic_id=None) if e.get("schema") == "AssessmentBatch" else e
+        for ledger in ledgers
+        for e in ledger["attempts"]
+    ]
     chosen = (root / "chosen.txt").read_text().strip() if (root / "chosen.txt").exists() else None
     first = next((e["workflow"] for e in events if e.get("workflow")), None)
 

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import resource
 import shutil
 import subprocess
 import sys
@@ -785,6 +786,11 @@ def main():
                     stage=name,
                     seconds=elapsed,
                     success=passed,
+                    peak_child_rss_mib_so_far=round(
+                        resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+                        / (1024**2 if sys.platform == "darwin" else 1024),
+                        1,
+                    ),
                     workflow=os.getenv("GITHUB_RUN_ID"),
                     topic=os.getenv("STORY_BILLING_SUFFIX") if name != "phase2" else None,
                 )
@@ -859,6 +865,10 @@ def main():
 
     def next_research():
         previous_calls, cost = story_spend(story)
+        # The initial assessment for this batch belongs to the common pool.
+        # No topic has been selected for the next production attempt yet.
+        os.environ.pop("STORY_BILLING_SUFFIX", None)
+        os.environ.pop("STORY_EDIT_SUFFIX", None)
         request_limit = min(25 - attempts, 37 - attempts - previous_calls)
         token_limit = min(50000 - spent, 75000 - spent - cost)
         if (

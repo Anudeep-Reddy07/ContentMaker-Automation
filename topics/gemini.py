@@ -54,7 +54,7 @@ async def generate(client, model, system, user, spec, cap):
                 },
             },
         },
-        timeout=60,
+        timeout=httpx.Timeout(90, connect=15),
     )
     try:
         raw = response.json()

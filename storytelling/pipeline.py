@@ -32,12 +32,14 @@ from storytelling.content import (
 from storytelling.development import (
     CHECK,
     EDIT,
+    SCOPE,
     WRITE,
     BeatEdits,
     apply_duration_edit,
     compact_review,
     duration_edit,
     qualification_edits,
+    scope_request,
 )
 from storytelling.grounding import check_quantities
 from storytelling.integrity import (
@@ -916,18 +918,18 @@ class Pipeline:
                 " For any C fields return a narrowed version of the claim supported directly by its passages. Remove every listed modifier or incidental detail. "
                 "No names absent from the evidence. For S fields use only the corresponding corrected claims, not the original overstatement. "
             )
-        patches = await self.call(
-            "scope_patch",
-            instructions
-            + " Tell one connected story. Introduce clues before the explanation. Use no new numbers. Do not rewrite protected lines.",
-            dict(
+        if package.get("story_profile"):
+            instructions = SCOPE
+            request = scope_request(draft, claims, lines, revise)
+        else:
+            instructions += " Tell one connected story. Introduce clues before the explanation. Use no new numbers. Do not rewrite protected lines."
+            request = dict(
                 subject=content["topic"]["primary_subject"],
                 lines={**lines, **revise},
                 citations=ids,
                 story=[s.text for s in draft.segments],
-            ),
-            PhraseRepairs,
-        )
+            )
+        patches = await self.call("scope_patch", instructions, request, PhraseRepairs)
         changes = {p.segment_id: p.text for p in patches.repairs}
         if set(changes) != set(lines) | set(revise) or len(changes) != len(patches.repairs):
             raise PackageError("incomplete scope correction")

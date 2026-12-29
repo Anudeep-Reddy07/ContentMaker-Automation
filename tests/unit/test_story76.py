@@ -33,6 +33,34 @@ from topics.store import Store
 from topics.story import material, narrative_signal, story_brief
 
 
+def test_budget_pinned_vocabulary_keeps_completion_and_unknown_usage(monkeypatch):
+    from topics import llm
+
+    tok = SimpleNamespace(encode=lambda v, add_special_tokens: SimpleNamespace(ids=v[::4]))
+    monkeypatch.setattr(llm, "_oss_tokenizer", lambda: tok)
+    prompt = "a" * 6000
+    reserve, basis = llm.reserve("openai/gpt-oss-20b", "ask", prompt, {}, 2400)
+    assert basis == "oss20b" and 2400 + 1500 + 512 < reserve < 6000
+    fallback = llm.reserve("other model", "ask", prompt, {}, 2400)
+    assert fallback == (6005 + 2400 + 256, "bytes")
+    monkeypatch.setattr(llm, "_oss_tokenizer", lambda: None)
+    assert llm.reserve("openai/gpt-oss-20b", "ask", prompt, {}, 2400) == fallback
+
+
+def test_scope_repair_shares_quotes_preserving_edits_and_exact_ids():
+    from storytelling.development import scope_request
+
+    d = draft()
+    edits = {k: dict(issue="Narrow", passages=["Verbatim evidence."]) for k in ("C1", "C2")}
+    payload = scope_request(
+        d, {"C1": dict(text="A"), "C2": dict(text="B")}, {"S2": dict(issue="Qualify")}, edits
+    )
+    assert payload["quotes"] == {"E1": "Verbatim evidence."}
+    assert set(payload["lines"]) == {"C1", "C2", "S2"}
+    assert payload["story"]["S1"] == d.segments[0].text
+    assert payload["citations"]["S2"] == d.segments[1].claim_ids
+
+
 def test_pcm_and_frame_duration_policy():
     for s in (40, 55.2, 1799 / 30):
         require_duration(s)
@@ -378,6 +406,14 @@ def test_cost_report_never_double_counts_a_cumulative_recovery(tmp_path):
     )
     assert result["other_candidates"]["reported_tokens"] == 380
     assert result["subsequent_runs"]["unknown_reserved"] == 4500
+    # A recovered assessment for several new leads isn't the last failed topic's cost.
+    (tmp_path / "research/performance.json").write_text(
+        json.dumps(dict(groq=dict(attempts=[early, dict(early, schema="AssessmentBatch")])))
+    )
+    result = usage_report(tmp_path)
+    assert result["other_candidates"]["reported_tokens"] == 380
+    assert result["by_topic"]["shared"]["reported_tokens"] == 380
+    assert result["total"]["reported_tokens"] == 760
 
 
 def test_fallback_after_exhausting_first_assessment_batch(tmp_path):

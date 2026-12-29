@@ -153,6 +153,34 @@ def pending_edits(draft, claims):
     return issues, facts
 
 
+def scope_request(draft, claims, issues, revised):
+    """One copy of each passage, claim and sentence. Retain the complete context."""
+    citations = {s.segment_id: s.claim_ids for s in draft.segments}
+    quotes = {}
+    lines = {}
+    for key, item in revised.items():
+        lines[key] = dict(
+            fix=item.get("issue") or f"Drop unsupported details {item['omit']}",
+            evidence=[quotes.setdefault(text, f"E{len(quotes) + 1}") for text in item["passages"]],
+        )
+    for key, row in issues.items():
+        lines[key] = dict(fix=row["issue"])
+        if key not in citations:
+            lines[key]["original"] = row["line"]
+        if key.startswith("H"):
+            citations[key] = next(h.claim_ids for h in draft.hooks if h.hook_id == key)
+    return dict(
+        quotes={v: k for k, v in quotes.items()},
+        facts={k: c["text"] for k, c in claims.items()},
+        story={s.segment_id: s.text for s in draft.segments},
+        citations=citations,
+        lines=lines,
+    )
+
+
+SCOPE = """Correct only IDs listed under lines. Return one replacement string per key. First narrow each flagged C fact to the precise observation explicitly supported by a single linked E quote. Preserve scope and qualifiers. Use concrete physical details instead of abstract labels. No inferred precision, timing, purpose or success. Then edit each flagged S sentence using ONLY its cited facts as corrected. Tell a friend the story in sequence. Keep the overall word count similar. Vary sentence lengths and connect actions without repeating yourself. Signal 'usually', 'may' or 'can' explicitly whenever a limitation applies. Write a short curiosity question (4-7 words) for S1 or H keys. Other spoken lines are declarative. Use no abbreviations or digits in spoken lines. Prefer concrete actions over statistics. Use a 2-5 word title and one specific question for angle if requested. End with a real, vivid consequence. Do not add dialogue, speculation or stage directions."""
+
+
 WRITE = """Tell a friend a complete story in spoken English. Follow the supplied story brief. Write 10-12 segments with consecutive S IDs. Aim for the requested TOTAL spoken word count including S1, excluding metadata and unused hooks.
 Hook in the first breath. Give three different specific hooks H1-H3 of 4-7 words. Choose one and copy it exactly into S1, with its IDs. Vary hook style. Set the scene and make us wonder, without giving away the answer. Use the middle for distinct concrete steps. Show how one clue leads to the next and hold the decisive result for late in the story. Resolve the opening with a specific final image, consequence or discovery. No filler, repeated conclusions, generic hype or call to action.
 Vary sentence lengths. Aim for ten more spoken thoughts averaging 11-12 words. Use plain active language, natural contractions and occasional questions. Avoid jargon, awkward compounds, abbreviations, numbered lists, invented dialogue, technical stage directions or references to particular footage. Describe concrete actions. Never add how often, how quickly, or how well something works without explicit evidence. Let the final action or contrast be the ending. No summaries about flexibility, ingenuity, importance or success. Avoid repeating a phrase across a cut.

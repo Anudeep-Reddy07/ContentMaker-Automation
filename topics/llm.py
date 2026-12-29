@@ -6,11 +6,42 @@ import json
 import os
 import re
 import time
+from functools import lru_cache
+from pathlib import Path
 
 import httpx
 from pydantic import ValidationError
 
 from topics import gemini
+
+OSS_TOKENIZER = Path("models/accounting/oss20b.json")
+OSS_SHA256 = "0614fe83cadab421296e664e1f48f4261fa8fef6e03e63bb75c20f38e37d07d3"
+
+
+@lru_cache(maxsize=1)
+def _oss_tokenizer():
+    from tokenizers import Tokenizer
+
+    if not OSS_TOKENIZER.is_file() or OSS_TOKENIZER.stat().st_size != 27_868_174:
+        return None
+    data = OSS_TOKENIZER.read_bytes()
+    if hashlib.sha256(data).hexdigest() != OSS_SHA256:
+        return None
+    return Tokenizer.from_buffer(data)
+
+
+def reserve(model, system, user, fmt, completion):
+    """Budget the complete wire prompt, structured schema and maximum output.
+
+    Use the pinned vocabulary only on its matching model. Leave a margin for
+    chat templating and server instructions. Unknown usage stays charged.
+    """
+    parts = system, user, json.dumps(fmt, separators=(",", ":"))
+    ceiling = sum(len(v.encode()) for v in parts) + completion + 256
+    if model == "openai/gpt-oss-20b" and (tokenizer := _oss_tokenizer()):
+        count = sum(len(tokenizer.encode(v, add_special_tokens=False).ids) for v in parts)
+        return min(ceiling, count + (count + 3) // 4 + 512 + completion), "oss20b"
+    return ceiling, "bytes"
 
 
 def response_format(model, schema, *, assertion_ids=(), google=False):
@@ -257,11 +288,7 @@ class Groq:
         last = None
         repaired = False
         for attempt in range(4):
-            reservation = (
-                len((system + user + feedback + json.dumps(fmt, separators=(",", ":"))).encode())
-                + cap
-                + 256
-            )
+            reservation, basis = reserve(model, system + feedback, user, fmt, cap)
             if (
                 self.requests >= self.settings.request_budget
                 or self.reserved_tokens + reservation > self.settings.token_budget
@@ -288,6 +315,8 @@ class Groq:
                 outcome="pending",
                 reported_tokens=None,
                 reserved_tokens=reservation,
+                initial_reservation=reservation,
+                reservation_basis=basis,
             )
             self.attempts.append(event)
             delay = 2**attempt
@@ -321,6 +350,7 @@ class Groq:
                                     "EvidenceDraft",
                                     "Draft",
                                     "BeatEdits",
+                                    "PhraseRepairs",
                                 }
                                 else {}
                             ),
