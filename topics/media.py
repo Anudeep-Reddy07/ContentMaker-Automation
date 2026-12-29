@@ -5,12 +5,13 @@ import os
 import re
 from copy import deepcopy
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from core.pipeline import Phase1Pipeline, PipelineOptions, visual_queries
 from core.schemas import LicenseStatus
 from media.licensing import classify_license
 from scrapers import build_providers
+from scrapers.wikimedia import ArticleImages
 from topics.assets import distinct_accepted
 
 
@@ -118,6 +119,56 @@ def asset_record(asset, root):
     data["attribution"] = asset.attribution
     data["artifact_path"] = str(Path(asset.local_path).resolve().relative_to(root.resolve()))
     return data
+
+
+async def event_images(config, repository, client, output, topic):
+    """One small pass over event illustrations with the normal Phase 1 gates."""
+    url = urlsplit(topic.get("source_url", ""))
+    source = config.providers.providers.get("wikimedia")
+    if (
+        not source
+        or not source.enabled
+        or url.hostname != "en.wikipedia.org"
+        or not url.path.startswith("/wiki/")
+    ):
+        return []
+    name = unquote(url.path.removeprefix("/wiki/"))
+    if not name or "|" in name or len(name) > 250:
+        return []
+    root = output.resolve().relative_to(config.output_dir.resolve())
+    cfg = deepcopy(config)
+    cfg.settings.discovery.max_queries = 1
+    cfg.settings.discovery.max_refinement_rounds = 0
+    cfg.settings.limits.max_image_candidates = min(14, cfg.settings.limits.max_image_candidates)
+    cfg.settings.limits.pipeline_timeout_minutes = min(
+        2, cfg.settings.limits.pipeline_timeout_minutes
+    )
+    event = topic.get("original_discovery_subject") or name.replace("_", " ")
+    report, _ = await Phase1Pipeline(
+        cfg,
+        PipelineOptions(
+            topic=event,
+            subject=topic["primary_subject"],
+            category=topic["category"],
+            context=event,
+            media_type="image",
+            max_results=6,
+            disable_web_discovery=True,
+            run_id=f"{root}/media/event",
+        ),
+        repository=repository,
+        providers={"wikimedia": ArticleImages(source, cfg.settings, client, name)},
+    ).run()
+    return [
+        asset_record(asset, output)
+        for asset in distinct_accepted(report.accepted)
+        if not asset.context_only
+        and asset.subject_status == "verified"
+        and asset.attribution_text
+        and asset.source_page_url
+        and asset.license_url
+        and classify_license(asset.license_name, asset.license_url).allowed
+    ]
 
 
 async def activity_clips(config, repository, output, query):

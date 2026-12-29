@@ -18,6 +18,7 @@ from scipy.ndimage import maximum_filter1d, uniform_filter1d
 from core.config import load_config
 from core.review import POLICY, require_duration
 from database.connection import Database
+from storytelling.grounding import INTEGER, SMALL, TENS, expand_integers, spoken_integer
 from storytelling.integrity import check_handoff, digest
 
 RATE = 48000
@@ -92,7 +93,7 @@ def key(word):
 
 
 def spoken(text):
-    return re.sub(r"\bE\b", "ee", text).replace("’", "'")
+    return expand_integers(re.sub(r"\bE\b", "ee", text).replace("’", "'"))
 
 
 def realign_after_pause(acoustic, recognized, asr):
@@ -148,24 +149,38 @@ def align(displays, recognized, offset, limit, segment):
         "doesnt": ("does", "not"),
         "isnt": ("is", "not"),
         "cant": ("can", "not"),
-        "100": ("one", "hundred"),
     }
     sentence = " ".join(key(w) for w in displays)
     merged = []
     j = 0
     for display in displays:
+        # Whisper may return "1991" as one word or report several words.
+        # Keep a single caption with exactly the observed outer boundaries.
+        # Never interpolate artificial per-syllable timestamps.
+        if number := INTEGER.match(display):
+            alternatives[key(display)] = tuple(spoken_integer(number[0]).split())
         if j >= len(recognized):
             break
         word, a, b, conf = recognized[j]
         j += 1
+        # Some Whisper decodes return a thousands separator as the start
+        # of the following word. Rejoin only a complete, exact integer.
+        if number and re.fullmatch(r"\d{1,3}", word):
+            while j < len(recognized) and re.fullmatch(r",\d{3}[.!?,]?", recognized[j][0]):
+                following, _, b, prob = recognized[j]
+                word += following
+                conf = min(conf, prob)
+                j += 1
         pair = alternatives.get(key(display))
-        if pair and j < len(recognized) and (key(word), key(recognized[j][0])) == pair:
-            following, _, b, prob = recognized[j]
-            word += " " + following
-            conf = min(conf, prob)
-            j += 1
+        if pair and (key(word), *(key(w[0]) for w in recognized[j : j + len(pair) - 1])) == pair:
+            for _ in pair[1:]:
+                following, _, b, prob = recognized[j]
+                word += " " + following
+                conf = min(conf, prob)
+                j += 1
         while (
-            key(word)
+            not number
+            and key(word)
             and key(display).startswith(key(word))
             and key(word) != key(display)
             and j < len(recognized)
@@ -186,7 +201,12 @@ def align(displays, recognized, offset, limit, segment):
         zip(displays, recognized, strict=True)
     ):
         warnings = []
-        if key(label) not in {key(display), key(spoken(display))}:
+        if any(c.isdigit() for c in label) and not INTEGER.match(label):
+            raise ValueError(f"{segment}: invalid numerical recognition {label!r}")
+        valid = {key(display), key(spoken(display))}
+        if key(display) in SMALL or key(display) in TENS:
+            valid.add(str(SMALL.get(key(display), TENS.get(key(display)))))
+        if key(label) not in valid:
             alias = any(
                 {key(display), key(label)} == {x, y}
                 and (f"{x} or {y}" in sentence or f"{y} or {x}" in sentence)
@@ -205,7 +225,7 @@ def align(displays, recognized, offset, limit, segment):
             elif (
                 key(label) != "".join(alternatives.get(key(display), ()))
                 or not key(label)
-                or ("'" not in display.replace("’", "'") and not display.isdigit())
+                or ("'" not in display.replace("’", "'") and not INTEGER.match(display))
             ):
                 raise ValueError(f"{segment}: {display!r} transcribed as {label!r}")
         a, b = round(start * RATE), round(end * RATE)

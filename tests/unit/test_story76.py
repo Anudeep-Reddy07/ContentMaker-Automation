@@ -61,6 +61,86 @@ def test_scope_repair_shares_quotes_preserving_edits_and_exact_ids():
     assert payload["citations"]["S2"] == d.segments[1].claim_ids
 
 
+def test_spoken_history_keeps_measured_year_and_number_boundaries():
+    from scripts.run_phase4 import align, spoken
+    from storytelling.grounding import check_quantities, display_numbers, quantities
+
+    text = display_numbers("In nineteen ninety-one, they waited forty-eight hours.")
+    assert text == "In 1991, they waited 48 hours."
+    assert spoken(text) == "In nineteen ninety one, they waited forty eight hours."
+    assert quantities("$250 million") == {250_000_000}
+    check_quantities(text, [{"text": "48 hours in 1991"}])
+    samples = [(t, n / 5, (n + 1) / 5, 0.96) for n, t in enumerate(spoken(text).split())]
+    words = align(text.split(), samples, 0, 96000, "S2")
+    assert words[1]["start"] == 0.2 and words[1]["end"] == 0.8
+    assert words[4]["start"] == 1.2 and words[4]["end"] == 1.6
+    assert len(align(["48"], [("forty-eight", 0, 0.4, 0.93)], 0, 24000, "S")) == 1
+    split = [("250", 0, 0.6, 0.95), (",000", 0.6, 1.0, 0.95)]
+    assert align(["250,000"], split, 0, 48000, "S")[0]["end_sample"] == 48000
+    with pytest.raises(ValueError):
+        align(["250"], split, 0, 48000, "S")
+    for wrong in ["49", "4.8", "-48", "forty"]:
+        with pytest.raises(ValueError):
+            align(["48"], [(wrong, 0, 0.3, 0.93)], 0, 20000, "S")
+    with pytest.raises(PackageError):
+        check_quantities(text, [{"text": "49 hours in 1991"}])
+
+
+def test_no_incompatible_measurements_or_uncited_dates_in_history():
+    from storytelling.grounding import numerical_gap
+
+    def gap(text, passage):
+        return numerical_gap(dict(text=text, supporting=[dict(excerpt=passage)]))
+
+    assert gap("It reached 28 miles.", "The cloud reached 28 miles (40 km).")
+    assert not gap("It was 9 miles from the base.", "The base was 9 miles (14 km) away.")
+    assert gap("On June 15 they left after 48 hours.", "They left after 48 hours.")
+    assert not gap("It saved more than 5,000 lives.", "More than 5,000 lives were saved.")
+
+
+async def test_event_photos_use_exact_commons_records_and_file_level_rights():
+    from core.config import load_config
+    from scrapers.wikimedia import ArticleImages
+
+    cfg = load_config()
+    source = ArticleImages(cfg.providers.providers["wikimedia"], cfg.settings, None, "An event")
+
+    def file(name, copyrighted):
+        return dict(
+            title="File:" + name,
+            imageinfo=[
+                dict(
+                    url="https://upload.wikimedia.org/" + name,
+                    mime="image/jpeg",
+                    descriptionurl="https://commons.wikimedia.org/wiki/File:" + name,
+                    extmetadata={
+                        "LicenseShortName": {"value": "Public domain"},
+                        "Artist": {"value": "Museum"},
+                        "Copyrighted": {"value": copyrighted},
+                    },
+                )
+            ],
+        )
+
+    source._get_json = AsyncMock(
+        side_effect=[
+            {
+                "query": {
+                    "pages": [
+                        dict(images=[{"title": "File:event.jpg"}, {"title": "File:fake.svg"}])
+                    ]
+                }
+            },
+            {"query": {"pages": [file("event.jpg", "False"), file("unclear.jpg", "True")]}},
+        ]
+    )
+    results = await source.search("Event", limit=10)
+    assert source._get_json.await_args_list[1].args[1]["titles"] == "File:event.jpg"
+    assert [m.license_url for m in results] == [
+        "https://commons.wikimedia.org/wiki/File:event.jpg#Licensing"
+    ]
+
+
 def test_pcm_and_frame_duration_policy():
     for s in (40, 55.2, 1799 / 30):
         require_duration(s)

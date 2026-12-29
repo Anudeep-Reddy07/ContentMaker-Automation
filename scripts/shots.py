@@ -501,6 +501,7 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         topic.get("category", "").casefold() == "animals" and len(named & stills.keys()) >= 2
     )
     extended = audio["duration"] >= 40
+    event_set = {k for k, m in audio["media"].items() if m.get("event_image") and k in named}
     usable = set(stills)
     if (
         extended
@@ -636,6 +637,18 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                 if counts[key] and key in {s["media_id"] for s in shots[-5:]}:
                     score -= 0.28
                 score += 0.045 * (not counts[key])
+                if event_set and key in event_set:
+                    # Article illustrations with confirmed subject identity
+                    # carry more of a historical story than generic portraits.
+                    description = (m.get("description") or "").lower()
+                    progress = start / (audio["duration"] * FPS)
+                    score += 0.25
+                    if re.search(r"\b(before|pre-\w+|prior to)\b", description):
+                        score += 0.35 if progress < 0.3 else -0.75
+                    elif re.search(r"\b(after|aftermath|remains of)\b", description):
+                        score += 0.4 if progress > 0.8 else -0.85
+                    elif len(event_set) > 2 and progress > 0.7:
+                        score += 0.2
             if key in products:
                 # Reserve a distinctive product shot for the hook and the
                 # exact mention. Let eligible action footage carry other beats.

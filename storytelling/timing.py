@@ -2,10 +2,13 @@
 
 import re
 
+from storytelling.grounding import INTEGER, expand_integers
+
 
 def tokens(text):
-    # Generation is instructed to spell numbers/units out. Do not silently change facts.
-    if re.search(r"\d|[%=<>]|\b(?:km|kg|mph)\b", text):
+    # Grouped integers retain measured outer word boundaries. Ambiguous
+    # dates, decimals, signs and unexpanded units still require correction.
+    if re.search(r"\d|[%=<>]|\b(?:km|kg|mph)\b", INTEGER.sub("", text)):
         raise ValueError("spoken normalization required: spell numbers and units out")
     return text.split()
 
@@ -24,6 +27,7 @@ def speech_seconds(text):
     technical words and short conversational ones need different allowances.
     Final acceptance always uses synthesized samples and encoded frames.
     """
+    text = expand_integers(text)
     count = len(tokens(text))
     letters = len(re.findall(r"[a-z]", text, re.I))
     return round(

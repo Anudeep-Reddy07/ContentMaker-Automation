@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 
 from core.exceptions import PipelineError
 from database.repository import Repository
+from media.deduplicator import Deduplicator
 from media.licensing import classify_license
 from storytelling.content import (
     bibliography_only,
@@ -38,10 +39,12 @@ from storytelling.development import (
     apply_duration_edit,
     compact_review,
     duration_edit,
+    evidence_edits,
+    prepare_numbers,
     qualification_edits,
     scope_request,
 )
-from storytelling.grounding import check_quantities
+from storytelling.grounding import check_quantities, numerical_gap
 from storytelling.integrity import (
     POLICY,
     MeaningDecision,
@@ -162,6 +165,15 @@ def local_failures(draft, claims, subject):
             check_quantities(text, facts)
             if key.startswith(("H", "S", "title", "angle")):
                 check_meaning(text, facts)
+            if re.search(
+                r"\b(?:destined|certain|inevitable|total devastation)\b", text, re.I
+            ) and not any(
+                re.search(r"\b(?:destined|certain|inevitable|total devastation)\b", c["text"], re.I)
+                for c in facts
+            ):
+                raise PackageError(
+                    "A forecast is not a certainty. Describe exactly what the team did and state only confirmed outcomes."
+                )
             if scope_problem(subject, text, claims.values()):
                 raise PackageError("keep general facts separate from the named example")
             source = " ".join(c["text"] for c in facts).casefold()
@@ -919,7 +931,11 @@ class Pipeline:
                 "No names absent from the evidence. For S fields use only the corresponding corrected claims, not the original overstatement. "
             )
         if package.get("story_profile"):
-            instructions = SCOPE
+            instructions = SCOPE + (
+                " For events: preserve a supported year if possible. Omit monetary figures and incidental measurements. Prefer ordinary words and the specific people at risk. Do not imply a hazard was certain, that a forecast was exact, or that all earlier activity began at the climax. Keep concrete figures for verified outcomes with qualifiers, and avoid technical acronyms."
+                if package["story_profile"]["format"] == "chronology"
+                else ""
+            )
             request = scope_request(draft, claims, lines, revise)
         else:
             instructions += " Tell one connected story. Introduce clues before the explanation. Use no new numbers. Do not rewrite protected lines."
@@ -942,6 +958,8 @@ class Pipeline:
         )
         if revise:
             await self.audit_claim_edits(archive, claims, {key: changes[key] for key in revise})
+            if package.get("story_profile") and any(numerical_gap(claims[k]) for k in revise):
+                raise PackageError("revised quantity lacks consistent evidence")
             self.saved["corrected_links"] = {
                 previous["claim_id"]: claims[f"C{i}"]["claim_id"]
                 for i, previous in enumerate(package["verified_claims"], 1)
@@ -989,6 +1007,63 @@ class Pipeline:
         package["verified_claims"] = keep
         self.saved["enriched"] = keep
         self.checkpoint()
+
+    async def event_photos(self, package):
+        """Supplement generic present-day views with licensed event images."""
+        from topics.media import event_images
+
+        media = package["accepted_media"]
+        if (
+            os.getenv("LOCAL_SCENES") != "1"
+            or package.get("story_profile", {}).get("format") != "chronology"
+            or len(media) >= 8
+        ):
+            return
+        if "event_photos" not in self.saved:
+            self.stage = "event_photos"
+            self.saved["event_photos"] = []
+            self.checkpoint()
+            try:
+                self.saved["event_photos"] = await event_images(
+                    self.core, Repository(self.db), self.client, self.output, package["topic"]
+                )
+            except (PipelineError, OSError, ValueError) as exc:
+                self.metrics["event_photos_warning"] = type(exc).__name__
+            self.checkpoint()
+        dedup = Deduplicator()
+        before = len(media)
+        for m in media:
+            dedup.register(
+                candidate_id=m["candidate_id"],
+                url=m["media_url"],
+                content_sha256=m["content_sha256"],
+                phash=m.get("phash"),
+            )
+        links = [
+            dict(claim_id=c["claim_id"], relation="subject_context", verified_fact_depiction=False)
+            for c in package["verified_claims"]
+            if c["central"]
+        ]
+        for m in self.saved["event_photos"]:
+            path = (self.output / m["artifact_path"]).resolve()
+            identity = dict(
+                url=m["media_url"], content_sha256=m["content_sha256"], phash=m.get("phash")
+            )
+            if (
+                not path.is_relative_to(self.output.resolve())
+                or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != m["content_sha256"]
+                or dedup.check(**identity).is_duplicate
+            ):
+                continue
+            item = dict(m, event_image=True, claim_mapping=links)
+            try:
+                validate_package(dict(package, accepted_media=[*media, item]))
+            except PackageError:
+                continue
+            media.append(item)
+            dedup.register(candidate_id=m["candidate_id"], **identity)
+        self.metrics["additional_event_images"] = len(media) - before
 
     async def cutaways(self, package, draft, content):
         """Fill an all-still pair once. A failed optional search preserves the original assets."""
@@ -1339,7 +1414,25 @@ class Pipeline:
                     starting_question=content["proposed_angle"],
                 )
             draft = await self.call("draft", WRITE if profile else DRAFT_PROMPT, creative, Draft)
-            content = await self.cutaways(package, draft, content)
+            if profile and "scope_patch" not in self.saved:
+                draft = prepare_numbers(draft)
+                issues, facts = evidence_edits(draft, content["claims"])
+                if facts:
+                    issues.update(local_failures(draft, content["claims"], payload["subject"]))
+                    self.saved.update(repair_scope=issues, source_qualifiers=facts)
+                    self.checkpoint()
+                    await self.repair_scope(package, archive)
+                    draft = Draft.model_validate(self.saved["draft"])
+                    context = source_context(package, archive)
+                    package["source_context"] = context
+                    identity = {
+                        k: [s.get("identity_excerpt") or s["title"] for s in sources]
+                        for k, sources in context.items()
+                    }
+                    content = brief(package)
+                    payload = compact(content)
+            await self.event_photos(package)
+            content = await self.cutaways(package, draft, brief(package))
             write(self.output / "content_brief.json", content)
             failures = set()
             for key, value in list(self.saved.items()):
@@ -1363,6 +1456,15 @@ class Pipeline:
             for revision in range(self.revisions, self.settings.revisions + 1):
                 problems = {}
                 try:
+                    if profile:
+                        draft = prepare_numbers(draft)
+                        for row in [*draft.hooks, *draft.segments]:
+                            try:
+                                tokens(row.text)
+                            except ValueError as exc:
+                                problems[getattr(row, "segment_id", None) or row.hook_id] = str(exc)
+                        if problems:
+                            raise PackageError("unpronounceable quantities: " + str(problems))
                     bind_opening(draft, content["claims"])
                     draft = canonical_punctuation(draft)
                     draft = trim_answer(draft) if revision == 0 else merge_repeated_action(draft)
@@ -1377,7 +1479,9 @@ class Pipeline:
                                 edit,
                                 BeatEdits,
                             )
-                            draft = canonical_punctuation(apply_duration_edit(draft, changes, edit))
+                            draft = canonical_punctuation(
+                                prepare_numbers(apply_duration_edit(draft, changes, edit))
+                            )
                             timing_edited = True
                             self.metrics["timing_edit"] = {
                                 k: edit[k]

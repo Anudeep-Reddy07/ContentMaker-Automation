@@ -4,6 +4,7 @@ import re
 
 from pydantic import Field
 
+from storytelling.grounding import display_numbers, numerical_gap
 from storytelling.models import Draft, Model, Segment
 from storytelling.timing import speech_seconds
 from topics.package import PackageError
@@ -151,6 +152,56 @@ def pending_edits(draft, claims):
                             "Specify the actual consequence in context. Keep its timing and beneficiaries faithful to the passage.",
                         )
     return issues, facts
+
+
+def prepare_numbers(draft):
+    """Use one caption token for multiword integers before checking the draft."""
+    for row in [*draft.hooks, *draft.segments]:
+        row.text = display_numbers(row.text)
+    return draft
+
+
+def evidence_edits(draft, claims):
+    """Revisit unsafe precision before paying for a full narrative review."""
+    facts = {
+        key: gap
+        for key, c in claims.items()
+        if not c.get("contradictory") and (gap := numerical_gap(c))
+    }
+    if not facts:
+        return {}, {}
+    # In the same review, check attribution when the grantee and the actor
+    # have been stitched together from different paragraphs.
+    for key, c in claims.items():
+        if key not in facts and len(c["supporting"]) > 1 and c["risk"] == "ordinary":
+            facts[key] = (
+                "Describe just the action in one passage. Keep the actors distinct from the recipients and use plain language instead of acronyms."
+            )
+    for key, c in claims.items():
+        if (
+            key not in facts
+            and c["risk"] == "ordinary"
+            and re.search(r"\b[A-Z]{3,}\b", c["text"])
+            and any(
+                not any(name in e["excerpt"] for e in c["supporting"])
+                for name in re.findall(r"\b[A-Z]{3,}\b", c["text"])
+            )
+        ):
+            facts[key] = (
+                "Drop acronyms and unverified affiliations. Keep the specific observed activity."
+            )
+    lines = {
+        s.segment_id: "Use only the corrected C entries. Emphasize the human stakes, the specific action or the physical effect. Keep the timeline clear. No invented detail or motive."
+        for s in draft.segments
+        if facts.keys() & set(s.claim_ids)
+    }
+    lines["angle"] = "Ask about the turning point without presuming a result."
+    for hook in draft.hooks:
+        if set(hook.claim_ids) & facts.keys():
+            lines[hook.hook_id] = (
+                "Open with a concrete question about the situation in the cited facts."
+            )
+    return lines, facts
 
 
 def scope_request(draft, claims, issues, revised):

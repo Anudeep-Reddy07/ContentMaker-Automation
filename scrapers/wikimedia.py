@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import re
 from typing import Any
+from urllib.parse import urlsplit
 
+from core.exceptions import ProviderUnavailable
 from core.logging import get_logger
 from core.schemas import MediaCandidate, MediaType
 from scrapers.base import BaseProvider
@@ -70,6 +72,8 @@ class WikimediaProvider(BaseProvider):
             "iiurlwidth": "800",
         }
         payload = await self._get_json(self.cfg.base_url, params)
+        if payload.get("error"):
+            raise ProviderUnavailable("Wikimedia search unavailable")
         pages = payload.get("query", {}).get("pages", []) or []
         candidates: list[MediaCandidate] = []
         for page in pages:
@@ -122,6 +126,17 @@ class WikimediaProvider(BaseProvider):
             license_short = usage_terms
         if license_short is None and copyrighted and copyrighted.lower() == "true":
             license_short = "All rights reserved"
+        # A Commons public-domain declaration often has no external deed.
+        # Retain the individual file's rights statement as its evidence.
+        page_url = info.get("descriptionurl") or ""
+        if (
+            not license_url
+            and (license_short or "").casefold() == "public domain"
+            and (copyrighted or "").casefold() == "false"
+            and urlsplit(page_url).hostname == "commons.wikimedia.org"
+            and page_url.startswith("https://commons.wikimedia.org/wiki/File:")
+        ):
+            license_url = page_url + "#Licensing"
 
         candidate = self.build_candidate(
             media_url=url,
@@ -149,6 +164,55 @@ class WikimediaProvider(BaseProvider):
         ):
             candidate.license_info.requires_attribution = True
         return candidate
+
+
+class ArticleImages(WikimediaProvider):
+    """Fetch file leads tied to a particular event, not a general place search."""
+
+    def __init__(self, cfg, settings, client, title):
+        super().__init__(cfg, settings, client)
+        self.title = title
+
+    @property
+    def max_queries(self):
+        return 1
+
+    async def search(self, query, *, limit, media_type=None):
+        if media_type == MediaType.VIDEO:
+            return []
+        options = dict(action="query", format="json", formatversion="2")
+        page = await self._get_json(
+            "https://en.wikipedia.org/w/api.php",
+            dict(options, prop="images", titles=self.title, imlimit=50),
+        )
+        if page.get("error"):
+            raise ProviderUnavailable("Article image index unavailable")
+        names = [
+            image["title"]
+            for row in page.get("query", {}).get("pages", [])
+            for image in row.get("images", [])
+            if re.fullmatch(r"File:[^|]+\.(?:jpe?g|png|webp)", image.get("title", ""), re.I)
+        ]
+        if not names:
+            return []
+        response = await self._get_json(
+            self.cfg.base_url,
+            dict(
+                options,
+                titles="|".join(names[:24]),
+                prop="imageinfo",
+                iiprop="url|size|mime|extmetadata|user",
+                iiurlwidth="800",
+            ),
+        )
+        if response.get("error"):
+            raise ProviderUnavailable("Commons file records unavailable")
+        candidates = [
+            item
+            for row in response.get("query", {}).get("pages", [])
+            if (item := self._parse_page(row, query, MediaType.IMAGE)) and item.license_url
+        ]
+        return candidates[:limit]
 
 
 def _float(value: Any) -> float | None:
