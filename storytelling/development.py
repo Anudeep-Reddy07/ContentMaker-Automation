@@ -241,7 +241,7 @@ def source_spill(draft, claims):
             continue
         sources = [claims[k] for k in s.claim_ids]
         extra = terms(s.text) - terms(" ".join(c["text"] for c in sources))
-        passage = " ".join(e["excerpt"] for c in sources for e in c["supporting"])
+        passage = " ".join(e["excerpt"] for c in sources for e in c.get("supporting", []))
         added = {term for term in extra & terms(passage) if len(term) >= 7}
         if len(added) >= 2:
             issues[s.segment_id] = (
@@ -250,6 +250,34 @@ def source_spill(draft, claims):
                 + ", ".join(sorted(added))
             )
     return issues
+
+
+def anchor_time_clause(draft, claims):
+    """Restore the explicit event after a time interval, before independent review.
+
+    "People left two hours before exploding" silently changes the actor of
+    the explosion. Only restore a single unambiguous, verbatim time anchor.
+    """
+    for s in draft.segments:
+        match = re.search(
+            r"\b(\d+ (?:minutes?|hours?|days?|weeks?|months?|years?) (?:after|before)) ([a-z]{4,})ing\.$",
+            s.text,
+            re.I,
+        )
+        if not match or not s.factual or not set(s.claim_ids) <= claims.keys():
+            continue
+        anchors = {
+            phrase[1]
+            for k in s.claim_ids
+            for phrase in re.finditer(
+                rf"\b{re.escape(match[1])} (the {re.escape(match[2])}(?:ion|ment|ure|al))(?=[.,;]|$)",
+                display_numbers(claims[k]["text"]),
+                re.I,
+            )
+        }
+        if len(anchors) == 1:
+            s.text = s.text[: match.start(2)] + anchors.pop() + "."
+    return draft
 
 
 def scope_request(draft, claims, issues, revised):
@@ -284,25 +312,26 @@ WRITE = """Tell a friend a complete story in spoken English. Follow the supplied
 Hook in the first breath. Give three different specific hooks H1-H3 of 4-7 words. Choose one and copy it exactly into S1, with its IDs. Vary hook style. Set the scene and make us wonder, without giving away the answer. Use the middle for distinct concrete steps. Show how one clue leads to the next and hold the decisive result for late in the story. Resolve the opening with a specific final image, consequence or discovery. No filler, repeated conclusions, generic hype or call to action.
 Vary sentence lengths. Aim for ten more spoken thoughts averaging 11-12 words. Use plain active language, natural contractions and occasional questions. Avoid jargon, awkward compounds, abbreviations, numbered lists, invented dialogue, technical stage directions or references to particular footage. Describe concrete actions. Never add how often, how quickly, or how well something works without explicit evidence. Let the final action or contrast be the ending. No summaries about flexibility, ingenuity, importance or success. Avoid repeating a phrase across a cut.
 Use ONLY the supplied C facts. Provide their exact C IDs per segment and per hook, including implied premises. Pure transitions may have no IDs and factual=false. Preserve actors, population, uncertainty, chronology, units and comparisons. Keep study-specific findings local. Do not invent motives, connections, causes, outcomes, measurements, dates or number words. Write out any supported quantities in spoken English.
-Use a vivid title of 2-5 words naming the subject for the cover. Angle is a self-contained, specific one-sentence teaser for the description. Keep both strictly grounded. Choose the closest structure (story for chronology, explanation for discovery, mystery or counterintuitive where appropriate)."""
+Use a vivid title of 2-5 words naming the subject for the cover. Angle is a self-contained, specific one-sentence teaser for the description. Keep both strictly grounded. Choose the closest structure (story for chronology, explanation for discovery, mystery or counterintuitive where appropriate).
+Build the opening around what is at stake. A discovery or behavior can start with the puzzle its final consequence explains. Tell us what changed and why it matters in plain words a listener can picture. Replace institutional names, acronyms and jargon with the people, tools or actions involved. Keep event actors unambiguous. Use one detail once. Each beat should change what the listener knows or expects."""
 
 CHECK = """Audit all C keys against their quoted passages. Check each title, angle, hook and spoken line against the cited C facts. Read S lines together for changing actors, timeline errors, causal implications or a promise left factually unanswered. Titles and teasers can use any verified fact. Allow conversational devices and faithful paraphrases. Reject material changes to scope, certainty, place, time, population, quantities or cause. Similar is not identical, some is not all. Could contribute does not mean provides. An observation doesn't establish frequency, precision, efficiency or success. Keep hypotheses tentative. Never transfer a general behavior to a specific subject. Uncertain fails. Give a concrete brief reason per ID, changed qualifier and possible fix when rejected. Score the selected story 0-1 for hook, continuity, retention, naturalness, visual potential, payoff and originality. Flag padding, repetition and weak payoff as editorial issues."""
 
-EDIT = """Edit only the middle of the attached spoken story to hit the target length. Return up to four replacement segments with the EXACT existing segment IDs. Unlisted lines stay unchanged. Leave the hook and ending intact. Each replacement must carry the correct approved C IDs. Expand with missing actions, context, investigation or consequences using the unused details first. For shortening, condense secondary details. Never repeat or pad. No generic transitions, invented links, extra numbers, altered sequence or lost qualifiers. Use clear sentences, at most two per replacement. Spell numbers out. No stage directions."""
+EDIT = """Edit only the middle of the spoken story. Return up to four replacements with the exact existing S IDs and correct C IDs. Include any flagged singular/plural fix as a fifth edit when needed. Keep the opening and payoff intact. Leave other lines out of your response. Expand with a specific missing action, context, investigation or consequence from the facts. Never add length through official names, lists, acronyms, statistics or jargon. For shortening, recast the priority lines as vivid actions. Keep the year, the stakes and who did what. Avoid repeating anything in a neighboring line. Preserve uncertainty, chronology and quantity. No new causes, invented links or generic transitions. Use one or two conversational sentences per segment. Spell numbers out."""
 
 
 class BeatEdits(Model):
-    segments: list[Segment] = Field(min_length=1, max_length=4)
+    segments: list[Segment] = Field(min_length=1, max_length=5)
 
 
 def duration_edit(draft, claims, target, measured=None):
     words = sum(len(s.text.split()) for s in draft.segments)
     seconds = measured or sum(speech_seconds(s.text) for s in draft.segments)
-    if measured is None and 44 <= seconds <= 56.5:
+    if measured is None and 42 <= seconds <= 56.5:
         return None
     desired = round(words * target / seconds)
     used = {k for s in draft.segments[1:] for k in s.claim_ids}
-    return dict(
+    request = dict(
         seconds=round(seconds, 2),
         measured=measured is not None,
         target_seconds=target,
@@ -314,12 +343,31 @@ def duration_edit(draft, claims, target, measured=None):
         facts={k: c["text"] for k, c in claims.items()},
         unused=list(k for k in claims if k not in used),
     )
+    if desired < words:
+        longest = sorted(draft.segments[1:-1], key=lambda s: -speech_seconds(s.text))[:4]
+        request["priority"] = [s.segment_id for s in longest]
+        request["combined_words_for_priority_lines"] = max(
+            5 * len(longest), sum(len(s.text.split()) for s in longest) + desired - words
+        )
+        for line in draft.segments[1:-1]:
+            evidence = " ".join(claims[k]["text"] for k in line.claim_ids if k in claims)
+            mismatch = [
+                word
+                for word in re.findall(r"\b([a-z]{3,})s\b", line.text)
+                if re.search(rf"\b(?:a|an|one) (?:\w+ ){{0,3}}{word}\b", evidence, re.I)
+                and not re.search(rf"\b{word}s\b", evidence, re.I)
+            ]
+            if mismatch:
+                request["check_singular_in_fact"] = {line.segment_id: mismatch}
+                break
+    return request
 
 
 def apply_duration_edit(draft, edit, request):
     changes = {s.segment_id: s for s in edit.segments}
     if (
         len(changes) != len(edit.segments)
+        or len(set(changes) - request.get("check_singular_in_fact", {}).keys()) > 4
         or not set(changes) <= set(request["eligible_ids"])
         or any(
             not s.claim_ids or not set(s.claim_ids) <= request["facts"].keys() or not s.factual

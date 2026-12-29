@@ -36,6 +36,7 @@ from storytelling.development import (
     SCOPE,
     WRITE,
     BeatEdits,
+    anchor_time_clause,
     apply_duration_edit,
     compact_review,
     duration_edit,
@@ -677,6 +678,26 @@ def recut_review(previous, draft, content, body):
         assertions=[row for row in body["assertions"] if row["id"] not in retained],
     )
     return payload, decisions
+
+
+def unchanged_decisions(previous, draft, content):
+    """Keep sealed evidence checks, never reuse approval of the spoken sequence."""
+    if previous.get("approval") != dict(
+        policy=POLICY, status="supported", digest=seal(previous)
+    ) or any(previous["brief"][k] != content[k] for k in ("topic", "claims", "sources")):
+        return []
+    validate_production(previous)
+    old = Draft.model_validate(previous["script"])
+    keys = set(content["claims"]) | {
+        h.hook_id
+        for h in draft.hooks
+        if h in old.hooks and h.hook_id not in (old.selected_hook_id, draft.selected_hook_id)
+    }
+    return [
+        d
+        for d in MeaningReview.model_validate(previous["full_review"]).decisions
+        if d.assertion_id in keys and d.supported
+    ]
 
 
 class Pipeline:
@@ -1529,6 +1550,8 @@ class Pipeline:
                                 k: edit[k]
                                 for k in ("seconds", "measured", "current_words", "target_words")
                             }
+                    if profile:
+                        draft = anchor_time_clause(draft, content["claims"])
                     problems = local_failures(draft, content["claims"], payload["subject"])
                     if profile:
                         problems.update(qualification_edits(draft, content["claims"]))
@@ -1590,6 +1613,13 @@ class Pipeline:
                                 for d in previous_review.decisions
                                 if d.assertion_id in content["claims"] and d.supported
                             ]
+                        elif self.saved.get("prior_scripts") and self.saved["prior_scripts"][
+                            -1
+                        ].get("recut"):
+                            retained = unchanged_decisions(
+                                self.saved["prior_scripts"][-1]["script"], draft, content
+                            )
+                        if retained:
                             skip = {d.assertion_id for d in retained}
                             body["assertions"] = [
                                 r for r in body["assertions"] if r["id"] not in skip

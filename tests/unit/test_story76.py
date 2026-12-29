@@ -355,6 +355,72 @@ def test_duration_edit_is_local_and_protected():
     assert speech_seconds("Rapid precipitation accumulates.") > speech_seconds("Ice can melt.")
 
 
+def test_measurement_targets_slow_sections_and_checks_changed_event_actor():
+    from storytelling.development import anchor_time_clause
+
+    d = draft()
+    d.segments[1].text = "People evacuated 48 hours before erupting."
+    facts = {"C1": dict(text="Evacuations occurred 48 hours before the eruption.")}
+    # No guessing the event or time from the script alone.
+    assert anchor_time_clause(d, {"C1": dict(text="A day before the eruption.")}) == d
+    assert d.segments[1].text.endswith("before erupting.")
+    anchor_time_clause(d, facts)
+    assert d.segments[1].text == "People evacuated 48 hours before the eruption."
+    d.segments.insert(
+        1,
+        Segment(
+            segment_id="S4",
+            text="Scientists prepared hazard maps to show where people faced the greatest risk.",
+            claim_ids=["C2"],
+            factual=True,
+        ),
+    )
+    facts["C2"] = dict(text="They made a rapid volcanic hazards map.")
+    req = duration_edit(d, facts, 53, 64.58)
+    assert req["priority"] == ["S4", "S2"]
+    assert req["check_singular_in_fact"] == {"S4": ["map"]}
+    assert req["target_words"] < req["current_words"]
+
+
+def test_recut_cannot_inherit_approval_for_changed_passages_or_spoken_lines(monkeypatch):
+    from storytelling import pipeline
+    from storytelling.content import brief
+    from storytelling.integrity import POLICY, seal
+    from storytelling.models import WEIGHTS
+    from tests.unit.test_storytelling import package
+
+    d = draft()
+    content = brief(package())
+    old = dict(
+        brief=content,
+        script=d.model_dump(),
+        full_review=dict(
+            decisions=[
+                dict(
+                    assertion_id=k,
+                    supported=True,
+                    verdict="supported",
+                    reason="An exact supported statement.",
+                    changed_qualifier=None,
+                    corrected_wording=None,
+                )
+                for k in ("C1", "S1", "S2", "title", "H1", "H2", "H3")
+            ],
+            scores=dict.fromkeys(WEIGHTS, 0.85),
+            issues=[],
+        ),
+    )
+    old["approval"] = dict(policy=POLICY, status="supported", digest=seal(old))
+    monkeypatch.setattr(pipeline, "validate_production", lambda p: p)
+    d.hooks[-1].text = "Which animals can regenerate?"
+    d.segments[1].text = "A new sentence."
+    keep = pipeline.unchanged_decisions(old, d, content)
+    assert [r.assertion_id for r in keep] == ["C1", "H2"]
+    assert not pipeline.unchanged_decisions(old, d, dict(content, sources=[]))
+    old["full_review"]["decisions"][0]["reason"] = "Changed."
+    assert not pipeline.unchanged_decisions(old, d, content)
+
+
 def test_compact_review_does_not_conflate_claims_sharing_a_passage():
     body = dict(
         subject="Voyage",

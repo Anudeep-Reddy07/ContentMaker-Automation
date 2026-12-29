@@ -237,6 +237,10 @@ def stage_recut(root, db, ident, old, current, reason):
     old.get("bindings", {}).pop("draft", None)
     archive = root.parent / "data" / "before-recut" / ident
     archive.mkdir(parents=True, exist_ok=True)
+    if any(archive.iterdir()):
+        earlier = archive.parent / (ident + "-" + str(len(old["prior_scripts"]) - 1))
+        archive.rename(earlier)
+        archive.mkdir()
     paths = [
         story / ident / "production_package.json",
         root / "phase4" / ident,
@@ -959,6 +963,13 @@ def main():
                     if issues := check_deferred_audio(db, script):
                         summary[ident] = issues
                         continue
+                    # An interrupted worker may already have a measured master.
+                    # Reuse it for a bounded edit instead of rerunning synthesis.
+                    if script.exists() and (audio / "duration_issue.json").is_file():
+                        if not prepare_duration_edit(root, db, ident):
+                            summary[ident] = "Measured edit unavailable or already attempted"
+                            continue
+                        os.environ["STORY_EDIT_SUFFIX"] = "-duration"
             if not long_form and script.exists() and os.getenv("HYBRID_RECOVERY") == "1":
                 with Database(load_config().database_path) as db:
                     reopen_defective_draft(root, db, ident)
@@ -1014,7 +1025,10 @@ def main():
                     previous_calls, previous_cost = story_spend(story)
                     calls = 37 - stats["requests"] - previous_calls
                     remaining = 75000 - stats["charged_or_reserved_tokens"] - previous_cost
-                    if calls < 2 or remaining < 18000:
+                    # The provider client budgets each concrete prompt and its
+                    # full completion cap. A fixed 18k estimate excluded short
+                    # edits and reviews of previously verified claim sets.
+                    if calls < 2 or remaining < 1000:
                         raise
                     with Database(load_config().database_path) as db:
                         if not prepare_duration_edit(root, db, ident):
