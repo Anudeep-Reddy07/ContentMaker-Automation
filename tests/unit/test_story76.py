@@ -98,6 +98,57 @@ def test_no_incompatible_measurements_or_uncited_dates_in_history():
     assert not gap("It saved more than 5,000 lives.", "More than 5,000 lives were saved.")
 
 
+def test_exact_extract_does_not_combine_two_observations_or_change_speaker():
+    from storytelling.development import single_passage, source_spill
+
+    first = "In 1989 a rescue team reached the ice shelf."
+    other = "In 2010 around one hundred visitors arrived at the base."
+    claim = dict(
+        text="The rescue team reached the ice shelf in 1989 with 100 visitors.",
+        supporting=[dict(url="https://example.org", excerpt=first + " " + other)],
+    )
+    assert single_passage(claim)["excerpt"] == first
+    assert single_passage(dict(claim, contradictory=[other])) is None
+    d = draft()
+    c = dict(
+        text="Salmon transport nutrients inland.",
+        supporting=[
+            dict(
+                excerpt="The nutrients can also wash into estuaries and support invertebrates and waterbirds."
+            )
+        ],
+    )
+    d.segments[1].text = "The nutrients provide support for invertebrates and waterbirds."
+    assert set(source_spill(d, {"C1": c})) == {"S2"}
+    d.segments[1].text = "The fish carry those nutrients inland."
+    assert not source_spill(d, {"C1": c})
+
+
+async def test_search_balances_story_angles_before_truncation():
+    from topics.discovery import Discovery
+
+    d = Discovery(None, load())
+
+    def results(**kw):
+        return dict(
+            query=dict(
+                pages=[
+                    dict(
+                        index=n,
+                        title=f"{kw['gsrsearch']} {n}",
+                        extract="A detailed event. " * 12,
+                        fullurl="https://example.org/",
+                    )
+                    for n in range(3)
+                ]
+            )
+        )
+
+    d.wiki = AsyncMock(side_effect=results)
+    items = await d.leads("History", ["voyage", "excavation"], 6)
+    assert [t.title for t in items[:4]] == ["voyage 0", "excavation 0", "voyage 1", "excavation 1"]
+
+
 async def test_event_photos_use_exact_commons_records_and_file_level_rights():
     from core.config import load_config
     from scrapers.wikimedia import ArticleImages

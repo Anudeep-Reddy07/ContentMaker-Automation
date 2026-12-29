@@ -979,11 +979,27 @@ class Phase1Pipeline:
                 await register_download(
                     self._client, candidate, self.config.providers.providers["unsplash"].api_key
                 )
-            result = await self._downloader.download(
-                url or candidate.media_url,
-                media_type=candidate.media_type,
-                max_bytes=max_bytes,
-            )
+            try:
+                result = await self._downloader.download(
+                    url or candidate.media_url,
+                    media_type=candidate.media_type,
+                    max_bytes=max_bytes,
+                )
+            except DownloadError as exc:
+                # Only a Content-Length rejection happens before a body is
+                # downloaded. Never repeat a partial or failed transfer here.
+                if not (
+                    is_video
+                    and candidate.provider == "pexels"
+                    and candidate.smaller_mp4
+                    and exc.message.startswith("declared size ")
+                ):
+                    raise
+                result = await self._downloader.download(
+                    candidate.smaller_mp4, media_type=candidate.media_type, max_bytes=max_bytes
+                )
+                candidate.media_url = candidate.smaller_mp4
+                candidate.smaller_mp4 = None
         except UnsafeURLError as exc:
             candidate.download_status = DownloadStatus.FAILED
             candidate.validation_status = ValidationStatus.INVALID

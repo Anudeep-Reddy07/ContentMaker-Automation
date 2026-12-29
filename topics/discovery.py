@@ -69,7 +69,7 @@ class Discovery:
                 articles = sorted(
                     data.get("query", {}).get("pages", []), key=lambda p: p.get("index", 99)
                 )
-                for page in articles:
+                for rank, page in enumerate(articles):
                     title = page["title"]
                     if (
                         title.startswith(("List of", "Timeline of", "Category:"))
@@ -79,19 +79,24 @@ class Discovery:
                     ):
                         continue
                     items.append(
-                        Topic(
-                            topic_id=identity(title),
-                            title=title,
-                            category=name,
-                            description=page["extract"][:1800],
-                            primary_subject=title,
-                            discovery_source="wikipedia",
-                            source_url=page["fullurl"],
+                        (
+                            rank,
+                            Topic(
+                                topic_id=identity(title),
+                                title=title,
+                                category=name,
+                                description=page["extract"][:1800],
+                                primary_subject=title,
+                                discovery_source="wikipedia",
+                                source_url=page["fullurl"],
+                            ),
                         )
                     )
             except Exception as exc:
                 self.errors.append(f"{name} action search: {failure(exc, WIKI)}")
-        return items
+        # Surface the first result for each story angle before deepening
+        # any one query. Preserve provider order for equally ranked leads.
+        return [t for _, t in sorted(items, key=lambda pair: pair[0])]
 
     async def category(self, name, cfg, limit):
         topics = []

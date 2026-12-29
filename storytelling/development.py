@@ -4,9 +4,11 @@ import re
 
 from pydantic import Field
 
-from storytelling.grounding import display_numbers, numerical_gap
+from storytelling.grounding import display_numbers, numerical_gap, quantities
 from storytelling.models import Draft, Model, Segment
 from storytelling.timing import speech_seconds
+from topics.evidence import evidence_blocks
+from topics.links import terms
 from topics.package import PackageError
 
 TENTATIVE = re.compile(
@@ -202,6 +204,52 @@ def evidence_edits(draft, claims):
                 "Open with a concrete question about the situation in the cited facts."
             )
     return lines, facts
+
+
+def single_passage(claim):
+    """Recover from composites using an exact sentence, subject to fresh verification."""
+    if claim.get("contradictory") or len({e["url"] for e in claim["supporting"]}) != 1:
+        return None
+    words = terms(claim["text"])
+    numbers = quantities(claim["text"])
+    candidates = []
+    for quote in claim["supporting"]:
+        pieces = evidence_blocks([dict(url=quote["url"], text=quote["excerpt"])])
+        for sentence in pieces.values():
+            text = sentence.excerpt
+            if (
+                len(text) > 600
+                or text not in quote["excerpt"]
+                or numerical_gap(dict(text=text, supporting=[sentence.model_dump()]))
+            ):
+                continue
+            overlap = len(words & terms(text))
+            if overlap < 2:
+                continue
+            score = (len(numbers & quantities(text)), overlap / len(terms(text)) ** 0.5)
+            candidates.append((score, sentence.model_dump()))
+    if candidates:
+        return max(candidates, key=lambda pair: pair[0])[1]
+    return None
+
+
+def source_spill(draft, claims):
+    """Flag concrete details copied from a broad quote beyond the approved fact."""
+    issues = {}
+    for s in draft.segments:
+        if not s.factual or not set(s.claim_ids) <= claims.keys():
+            continue
+        sources = [claims[k] for k in s.claim_ids]
+        extra = terms(s.text) - terms(" ".join(c["text"] for c in sources))
+        passage = " ".join(e["excerpt"] for c in sources for e in c["supporting"])
+        added = {term for term in extra & terms(passage) if len(term) >= 7}
+        if len(added) >= 2:
+            issues[s.segment_id] = (
+                "Keep only the consequence or action explicitly in your cited facts. "
+                "Do not introduce other individuals or places from the broader passage: "
+                + ", ".join(sorted(added))
+            )
+    return issues
 
 
 def scope_request(draft, claims, issues, revised):

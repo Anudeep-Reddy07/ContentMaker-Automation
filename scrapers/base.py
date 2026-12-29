@@ -51,6 +51,7 @@ class BaseProvider(abc.ABC):
         if cfg.key_env:
             register_secret(os.environ.get(cfg.key_env))
         self._last_request_at = 0.0
+        self._retry_at = 0.0
 
     # -- public API ------------------------------------------------------
     @abc.abstractmethod
@@ -96,6 +97,11 @@ class BaseProvider(abc.ABC):
         last_error: Exception | None = None
 
         for attempt in range(attempts):
+            remaining = self._retry_at - time.monotonic()
+            if remaining > 0:
+                raise ProviderRateLimited(
+                    f"{self.name}: provider cooldown", retry_after_s=remaining
+                )
             await self._throttle()
             try:
                 response = await self.client.request(
@@ -113,6 +119,16 @@ class BaseProvider(abc.ABC):
 
             if response.status_code == 429 or response.status_code == 503:
                 retry_after = _parse_retry_after(response.headers.get("retry-after"))
+                if retry_after and (
+                    retry_after > http.max_retry_after_s or retry_after >= self.timeout_s
+                ):
+                    # A truncated wait fires too early and consumes the next
+                    # query's deadline too. Yield to other providers instead.
+                    self._retry_at = time.monotonic() + retry_after
+                    raise ProviderRateLimited(
+                        f"{self.name}: HTTP {response.status_code}, provider cooldown",
+                        retry_after_s=retry_after,
+                    )
                 if attempt + 1 < attempts:
                     delay = min(
                         retry_after

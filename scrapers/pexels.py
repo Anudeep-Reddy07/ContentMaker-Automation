@@ -97,7 +97,7 @@ class PexelsProvider(BaseProvider):
         url = chosen.get("link")
         if not url:
             return None
-        return self.build_candidate(
+        candidate = self.build_candidate(
             media_url=url,
             media_type=MediaType.VIDEO,
             search_query=query,
@@ -113,3 +113,17 @@ class PexelsProvider(BaseProvider):
             mime_type="video/mp4",
             id_hint=str(item.get("id") or url),
         )
+        # A 1080p rendition may exceed the existing per-asset byte cap.
+        # Keep one alternative HD rendition of this same licensed clip.
+        longest = max(chosen.get("width") or 0, chosen.get("height") or 0)
+        fallback = [
+            f
+            for f in mp4s
+            if f.get("link")
+            and f["link"] != url
+            and min(f.get("width") or 0, f.get("height") or 0) >= 720
+            and max(f["width"], f["height"]) < longest
+        ]
+        if fallback:
+            candidate.smaller_mp4 = min(fallback, key=format_cost)["link"]
+        return candidate

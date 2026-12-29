@@ -507,6 +507,60 @@ async def test_rate_limit_raises_after_retries(client):
     await client.aclose()
 
 
+async def test_long_cooldown_preserves_budget_for_other_providers(client):
+    cfg = ProviderConfig(base_url="https://example.org/api", min_interval_s=0)
+    provider = OpenverseProvider(cfg, load_config().settings, client)
+    with respx.mock() as mock:
+        route = mock.get(url__startswith="https://example.org/api/images/").mock(
+            return_value=httpx.Response(429, headers={"retry-after": "120"})
+        )
+        for query in ("river", "rapids"):
+            with pytest.raises(ProviderRateLimited):
+                await provider.search(query, limit=1)
+        assert route.call_count == 1
+    await client.aclose()
+
+
+async def test_same_clip_falls_back_only_on_oversized_header(client, monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from core.exceptions import DownloadError
+    from core.pipeline import Phase1Pipeline, PipelineOptions
+
+    cfg = load_config()
+    provider = PexelsProvider(cfg.providers.providers["pexels"], cfg.settings, client)
+    files = [
+        dict(width=w, height=h, file_type="video/mp4", link=f"https://example.org/{h}.mp4")
+        for w, h in [(1920, 1080), (1280, 720), (640, 360)]
+    ]
+    item = provider._parse_video(
+        dict(id=5, user={"name": "Artist"}, video_files=files, url="https://pexels.com/video/5"),
+        "bird",
+    )
+    assert item.media_url.endswith("1080.mp4") and "smaller_mp4" not in item.model_dump()
+    pipe = Phase1Pipeline(cfg, PipelineOptions(topic="bird", offline=True, run_id="fixture"))
+    monkeypatch.setattr(
+        "core.pipeline.validate_video",
+        lambda *args: SimpleNamespace(width=1280, height=720, duration=4),
+    )
+    result = SimpleNamespace(
+        path=tmp_path / "bird.mp4", sha256="a" * 64, size_bytes=34, mime_type="video/mp4"
+    )
+    pipe._downloader = SimpleNamespace(
+        download=AsyncMock(
+            side_effect=[DownloadError("declared size 90000000 exceeds limit"), result]
+        )
+    )
+    await pipe._download_one(item)
+    assert item.media_url.endswith("720.mp4") and item.height == 720
+    assert item.creator == "Artist" and item.content_sha256 == result.sha256
+    assert (
+        len({call.kwargs["max_bytes"] for call in pipe._downloader.download.await_args_list}) == 1
+    )
+    await client.aclose()
+
+
 async def test_downloader_rejects_unsafe_schemes(tmp_path):
     downloader = SafeDownloader(SETTINGS, temp_dir=tmp_path)
     for url in (

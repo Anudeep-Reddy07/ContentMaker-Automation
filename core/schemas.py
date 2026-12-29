@@ -198,6 +198,9 @@ class MediaCandidate(BaseModel):
     date: str | None = None
     tags: list[str] = Field(default_factory=list)
     download_location: str | None = None
+    # Ephemeral, same-record rendition. Only the validated source URL
+    # belongs in exported manifests and published provenance.
+    smaller_mp4: str | None = Field(default=None, exclude=True)
     media_url: str
     preview_url: str | None = None
     source_page_url: str | None = None

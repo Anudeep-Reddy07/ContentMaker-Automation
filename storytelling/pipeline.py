@@ -43,6 +43,8 @@ from storytelling.development import (
     prepare_numbers,
     qualification_edits,
     scope_request,
+    single_passage,
+    source_spill,
 )
 from storytelling.grounding import check_quantities, numerical_gap
 from storytelling.integrity import (
@@ -715,7 +717,7 @@ class Pipeline:
         self.checkpoint()
         return response
 
-    async def audit_claim_edits(self, archive, claims, changes):
+    async def audit_claim_edits(self, archive, claims, changes, key="scope_evidence"):
         """A suggested correction is untrusted until its exact passages are rechecked."""
         documents = [
             Source.model_validate(s)
@@ -741,7 +743,7 @@ class Pipeline:
             for j, e in enumerate(c.supporting)
         ]
         verdict = await self.call(
-            "scope_evidence",
+            key,
             "Identify whole claims supported directly by the corresponding passage. Reject added details or changes in scope. Use the exact pair IDs.",
             dict(pairs=pairs),
             EvidenceReview,
@@ -959,7 +961,7 @@ class Pipeline:
         if revise:
             await self.audit_claim_edits(archive, claims, {key: changes[key] for key in revise})
             if package.get("story_profile") and any(numerical_gap(claims[k]) for k in revise):
-                raise PackageError("revised quantity lacks consistent evidence")
+                draft = await self.recover_composite(draft, claims, revise, archive)
             self.saved["corrected_links"] = {
                 previous["claim_id"]: claims[f"C{i}"]["claim_id"]
                 for i, previous in enumerate(package["verified_claims"], 1)
@@ -971,6 +973,46 @@ class Pipeline:
         self.saved.pop("repair_scope")
         self.saved.setdefault("bindings", {}).pop("draft", None)
         self.checkpoint()
+
+    async def recover_composite(self, draft, claims, revise, archive):
+        """One extractive fallback if a rewrite still combined incompatible evidence."""
+        exact = {}
+        for key in revise:
+            c = claims[key]
+            if not numerical_gap(c) and len(c["supporting"]) < 2:
+                continue
+            if anchor := single_passage(c):
+                claims[key] = dict(c, supporting=[anchor])
+                exact[key] = anchor["excerpt"]
+        if not exact:
+            raise PackageError("revised quantity lacks consistent evidence")
+        await self.audit_claim_edits(archive, claims, exact, "anchor_evidence")
+        if any(numerical_gap(claims[k]) for k in revise):
+            raise PackageError("conflicting quantities after exact passage check")
+        problems = {
+            s.segment_id: "Use the one verified event. Keep the period, location, people and their distinct roles accurate. Avoid stating the outcome early."
+            for s in draft.segments
+            if exact.keys() & set(s.claim_ids)
+        }
+        problems.update(local_failures(draft, claims, ""))
+        for s in draft.segments:
+            if s.claim_ids and any(claims[k]["risk"] == "quantitative" for k in s.claim_ids):
+                problems.setdefault(
+                    s.segment_id,
+                    "Retain only the quantity and specific action in this fact. Drop other measurements or guesses.",
+                )
+        problems[draft.segments[-1].segment_id] = (
+            "Resolve the stakes through the actual outcome. Give the human impact, preserving qualifiers like more than. Leave out financial details and hypotheticals."
+        )
+        lines = repair_lines(draft, claims, problems)
+        edits = await self.call(
+            "anchor_lines",
+            REPAIR_PROMPT
+            + " Speak as a storyteller. Preserve total story length. Use a verified year early. Keep one simple detail per beat. Avoid acronyms. Include real outcomes and stick to the sequence. No hype, invented certainty or invented danger. Paraphrase the facts in your own words.",
+            scope_request(draft, claims, lines, {}),
+            PhraseRepairs,
+        )
+        return apply_repairs(draft, lines, edits)
 
     def relink(self, package):
         """Only the claim identity changes. Preserve the original depiction and rights."""
@@ -1490,6 +1532,7 @@ class Pipeline:
                     problems = local_failures(draft, content["claims"], payload["subject"])
                     if profile:
                         problems.update(qualification_edits(draft, content["claims"]))
+                        problems.update(source_spill(draft, content["claims"]))
                     if problems:
                         raise PackageError("invalid lines: " + str(problems))
                     check_draft(draft, content)
