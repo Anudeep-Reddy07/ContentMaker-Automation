@@ -32,7 +32,9 @@ from storytelling.content import (
 )
 from storytelling.development import (
     CHECK,
+    CHECK_EDITS,
     EDIT,
+    LINE_EDIT,
     SCOPE,
     WRITE,
     BeatEdits,
@@ -40,12 +42,14 @@ from storytelling.development import (
     apply_duration_edit,
     compact_review,
     duration_edit,
+    edit_review,
     evidence_edits,
+    line_request,
     prepare_numbers,
     qualification_edits,
+    relation_edits,
     scope_request,
     single_passage,
-    source_spill,
 )
 from storytelling.grounding import check_quantities, numerical_gap
 from storytelling.integrity import (
@@ -700,6 +704,34 @@ def unchanged_decisions(previous, draft, content):
     ]
 
 
+def scoped_review(previous, draft, retained, body):
+    """A short recut can reuse only identical, validated decisions.
+
+    A change of order, title, selected hook or evidence needs the normal review.
+    S1 always receives a new contextual decision on the entire current story.
+    """
+    original = Draft.model_validate(previous["script"])
+    old_ids = [s.segment_id for s in original.segments]
+    if (
+        not set(body["facts"]) <= {d.assertion_id for d in retained}
+        or old_ids != [s.segment_id for s in draft.segments]
+        or old_ids[0] != "S1"
+        or original.model_dump(exclude={"segments"}) != draft.model_dump(exclude={"segments"})
+    ):
+        return None
+    changed = {
+        s.segment_id for s, old in zip(draft.segments, original.segments, strict=True) if s != old
+    }
+    prompt = edit_review(draft, body, changed)
+    check = {r["id"] for r in prompt["assertions"]}
+    decisions = [
+        d
+        for d in MeaningReview.model_validate(previous["full_review"]).decisions
+        if d.assertion_id not in check and not d.assertion_id.startswith("V")
+    ]
+    return prompt, decisions
+
+
 class Pipeline:
     def __init__(self, settings, llm, db, core, client, output):
         self.settings, self.llm, self.db, self.core, self.client = settings, llm, db, core, client
@@ -853,6 +885,17 @@ class Pipeline:
                 )
                 draft.angle = draft.segments[0].text
         lines = repair_lines(draft, claims, issues)
+        if self.saved.get("line_revision"):
+            request = line_request(draft, claims, issues)
+            if set(request["lines"]) != set(lines):
+                raise PackageError("invalid line edit scope")
+            patch = await self.call("line_patch", LINE_EDIT, request, PhraseRepairs)
+            corrected = apply_repairs(draft, lines, patch)
+            self.saved.update(draft=corrected.model_dump())
+            self.saved.pop("repair_scope")
+            self.saved.setdefault("bindings", {}).pop("draft", None)
+            self.checkpoint()
+            return
         # On a reopened comparison, fix clipped question grammar and any
         # estimate reported as direct measurement in the same patch request.
         subject = content["topic"]["primary_subject"]
@@ -1144,13 +1187,33 @@ class Pipeline:
         )
         if not cue:
             return content
+        saved = self.saved.get("activity_pass", {})
+        if (
+            saved
+            and self.saved.get("line_revision")
+            and not saved.get("clips")
+            and "earlier_activity" not in self.saved
+        ):
+            # Earlier cuts could only request the largest rendition. Recover
+            # once from an explicit size rejection under the same byte limit.
+            report = self.output / "media/activity/report.json"
+            if report.is_file() and any(
+                m.get("provider") == "pexels" and "file_too_large" in m.get("rejection_reasons", [])
+                for m in json.loads(report.read_text()).get("rejected", [])
+            ):
+                self.saved["earlier_activity"] = self.saved.pop("activity_pass")
+        retry_hd = "earlier_activity" in self.saved
+        if retry_hd:
+            cue = (cue[1], cue[1], cue[2])
         fingerprint = digest([cue, content["claims"]])
         if "activity_pass" not in self.saved:
             self.stage = "activity_search"
             self.saved["activity_pass"] = dict(key=fingerprint, clips=[])
             self.checkpoint()
             try:
-                clips = await activity_clips(self.core, Repository(self.db), self.output, cue[0])
+                clips = await activity_clips(
+                    self.core, Repository(self.db), self.output, cue[0], retry_hd=retry_hd
+                )
                 self.saved["activity_pass"]["clips"] = clips
             except (PipelineError, OSError, ValueError) as exc:
                 self.saved["activity_pass"]["warning"] = type(exc).__name__
@@ -1555,7 +1618,7 @@ class Pipeline:
                     problems = local_failures(draft, content["claims"], payload["subject"])
                     if profile:
                         problems.update(qualification_edits(draft, content["claims"]))
-                        problems.update(source_spill(draft, content["claims"]))
+                        problems.update(relation_edits(draft, content["claims"]))
                     if problems:
                         raise PackageError("invalid lines: " + str(problems))
                     check_draft(draft, content)
@@ -1616,9 +1679,13 @@ class Pipeline:
                         elif self.saved.get("prior_scripts") and self.saved["prior_scripts"][
                             -1
                         ].get("recut"):
-                            retained = unchanged_decisions(
-                                self.saved["prior_scripts"][-1]["script"], draft, content
-                            )
+                            prior = self.saved["prior_scripts"][-1]["script"]
+                            retained = unchanged_decisions(prior, draft, content)
+                            if self.saved.get("line_revision") and (
+                                result := scoped_review(prior, draft, retained, body)
+                            ):
+                                body, retained = result
+                                instruction = CHECK_EDITS
                         if retained:
                             skip = {d.assertion_id for d in retained}
                             body["assertions"] = [

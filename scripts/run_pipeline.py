@@ -21,7 +21,7 @@ from storytelling.content import (
     scope_problem,
     stronger_than_evidence,
 )
-from storytelling.development import pending_edits
+from storytelling.development import overreach_edits, pending_edits
 from storytelling.integrity import check_handoff, digest
 from storytelling.models import Draft
 from storytelling.pipeline import local_failures, merge_repeated_action, split_opening, trim_answer
@@ -334,22 +334,54 @@ def reopen_defective_draft(root, db, interrupted=None):
     ):
         return
     draft = Draft.model_validate(old["draft"])
-    if previous.get("story_profile") and not interrupted:
-        current = Draft.model_validate(previous["script"])
-        issues, facts = pending_edits(current, previous["brief"]["claims"])
-        if not issues or old.get("source_qualifiers") is not None:
-            return
-        pkg = validate(root / "release", root / "video" / ident, root / "phase4" / ident, db)
-        if pkg.get("human_review", {}).get("status") != "NOT TESTED":
-            return
+    if previous.get("story_profile"):
         audio = root / "phase4" / ident
-        timing = json.loads((audio / "audio_production_package.json").read_text())
-        old.update(repair_scope=issues, source_qualifiers=facts)
-        stage_recut(root, db, ident, old, current, "lost scope or certainty in review draft")
+        if interrupted and (
+            old.get("video")
+            or old.get("release")
+            or old.get("audio", {}).get("status") != "audio_deferred"
+            or (audio / "duration_issue.json").exists()
+        ):
+            return
+        current = Draft.model_validate(previous["script"])
+        facts = previous["brief"]["claims"]
+        error = old.get("audio", {}).get("reason", "")
+        issues = overreach_edits(current, facts, error)
+        if issues and not old.get("line_revision"):
+            old.update(repair_scope=issues, line_revision=True)
+        elif not interrupted and "source_qualifiers" not in old:
+            issues, edits = pending_edits(current, facts)
+            if not issues:
+                return
+            old.update(repair_scope=issues, source_qualifiers=edits)
+        else:
+            return
+        timing = None
+        if not interrupted:
+            pkg = validate(root / "release", root / "video" / ident, audio, db)
+            if pkg.get("human_review", {}).get("status") != "NOT TESTED":
+                return
+            timing = json.loads((audio / "audio_production_package.json").read_text())
+        elif (audio / "prior_audio.json").is_file() and (
+            audio / "master-checkpoint.json"
+        ).is_file():
+            checkpoint = json.loads((audio / "master-checkpoint.json").read_text())
+            segments = (audio / "audio_segments.json").read_bytes()
+            voice = json.loads((audio / "prior_audio.json").read_text())["synthesis"]
+            voice["delivery_digest"] = digest(
+                json.loads((audio / "delivery_plan.json").read_text())
+            )
+            if checkpoint["segments_digest"] == hashlib.sha256(segments).hexdigest() and checkpoint[
+                "identity"
+            ] == digest([previous["narration"], voice]):
+                timing = dict(segments=json.loads(segments), voice=voice)
+        stage_recut(
+            root, db, ident, old, current, "factual scope or event attribution in review draft"
+        )
         previous_pcm = (
             root.parent / "data" / "before-recut" / ident / ("phase4-" + ident) / "source.wav"
         )
-        if previous_pcm.is_file():
+        if timing and previous_pcm.is_file():
             audio.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(previous_pcm, audio / "prior_audio.wav")
             (audio / "prior_audio.json").write_text(
@@ -970,6 +1002,8 @@ def main():
                             summary[ident] = "Measured edit unavailable or already attempted"
                             continue
                         os.environ["STORY_EDIT_SUFFIX"] = "-duration"
+                    elif script.exists():
+                        reopen_defective_draft(root, db, ident)
             if not long_form and script.exists() and os.getenv("HYBRID_RECOVERY") == "1":
                 with Database(load_config().database_path) as db:
                     reopen_defective_draft(root, db, ident)

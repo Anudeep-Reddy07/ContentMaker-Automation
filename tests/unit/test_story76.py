@@ -416,9 +416,52 @@ def test_recut_cannot_inherit_approval_for_changed_passages_or_spoken_lines(monk
     d.segments[1].text = "A new sentence."
     keep = pipeline.unchanged_decisions(old, d, content)
     assert [r.assertion_id for r in keep] == ["C1", "H2"]
+    d.hooks = draft().hooks
+    body = dict(
+        facts={"C1": dict(text="The fact", risk="ordinary", uncertainty=[], evidence=["E1"])},
+        quotes={"E1": "Supporting quote"},
+    )
+    question, preserved = pipeline.scoped_review(old, d, keep, body)
+    assert question["assertions"] == [{"id": "S1"}, {"id": "S2"}]
+    assert question["sequence"]["S2"][0] == "A new sentence."
+    assert question["quotes"] == body["quotes"]
+    assert not any(a.assertion_id in ("S1", "S2") for a in preserved)
+    d.segments.reverse()
+    assert pipeline.scoped_review(old, d, keep, body) is None
+    assert pipeline.scoped_review(old, d, [], body) is None
     assert not pipeline.unchanged_decisions(old, d, dict(content, sources=[]))
     old["full_review"]["decisions"][0]["reason"] = "Changed."
     assert not pipeline.unchanged_decisions(old, d, content)
+
+
+def test_event_roles_and_estimates_survive_timing_edits():
+    from storytelling.development import overreach_edits, relation_edits
+
+    d = draft()
+    claims = {
+        "C1": {"text": "The group drew a risk map."},
+        "C2": {"text": "The group distributed an alert system to the officials."},
+        "C3": {"text": "Researchers used data to estimate the energy."},
+    }
+    d.segments[1].text = "The group distributed a risk map to officials."
+    d.segments[1].claim_ids = ["C1", "C2"]
+    d.segments[2].text = "They measured the energy."
+    d.segments[2].claim_ids = ["C3"]
+    assert set(relation_edits(d, claims)) == {"S2", "S3"}
+    d.segments[1].text = "The group distributed an alert system to officials."
+    d.segments[2].text = "They used data to estimate the energy."
+    assert not overreach_edits(d, claims)
+
+
+def test_alignment_retry_can_use_short_geographic_names_without_dictating_transcript():
+    from scripts.run_phase4 import alignment_vocabulary
+
+    assert alignment_vocabulary("They left South Georgia and entered the Weddell Sea.") == [
+        "South Georgia",
+        "Weddell Sea",
+    ]
+    assert alignment_vocabulary("Weddell Sea.") == []
+    assert alignment_vocabulary("They used tiltmeters.") == ["tiltmeters"]
 
 
 def test_compact_review_does_not_conflate_claims_sharing_a_passage():

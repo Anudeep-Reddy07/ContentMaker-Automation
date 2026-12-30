@@ -252,6 +252,126 @@ def source_spill(draft, claims):
     return issues
 
 
+def relation_edits(draft, claims):
+    """A real object and a real action in different facts need not form a true pair."""
+    issues = source_spill(draft, claims)
+    for s in draft.segments:
+        if not s.factual or not set(s.claim_ids) <= claims.keys():
+            continue
+        lines = [claims[k]["text"].lower() for k in s.claim_ids]
+        facts = " ".join(lines)
+        text = s.text.lower()
+        if (
+            re.search(r"\bestimat\w*\b", facts)
+            and re.search(r"\bmeasur(?:e|es|ing|ed)\b", text)
+            and not re.search(r"\bmeasur\w*\b", facts)
+        ):
+            issues[s.segment_id] = (
+                "Keep estimation distinct from direct measurement. Use 'estimate'."
+            )
+        if "to protect" in text and "protect" not in facts:
+            issues[s.segment_id] = (
+                "Give the year, named subject and actual stakes. Drop inferred intentions."
+            )
+        # A distributed warning and a map of affected areas are separate
+        # objects, even when the same team produced both of them.
+        if len(lines) > 1:
+            for m in re.finditer(
+                r"\b(distributed|issued|delivered|sent|shared|published|released|presented) (?:an?|the|their|its) (.+?)(?: to | with | for | at | in |[.,!?]|$)",
+                text,
+            ):
+                source = [f for f in lines if m[1] in f]
+                if source and terms(m[2]) and not any(terms(m[2]) & terms(f) for f in source):
+                    issues[s.segment_id] = (
+                        f"Use only the object actually {m[1]} in the corresponding fact. Do not combine objects from separate facts."
+                    )
+    return issues
+
+
+def overreach_edits(draft, claims, audio_error=""):
+    """One focused edit for a demonstrably faulty, unpublished review cut."""
+    issues = relation_edits(draft, claims)
+    if not issues:
+        return {}
+    for s in draft.segments[1:]:
+        if s.segment_id in issues or not s.factual:
+            continue
+        text = s.text.lower()
+        facts = " ".join(claims[k]["text"].lower() for k in s.claim_ids)
+        if audio_error.startswith(s.segment_id + ":") and "transcribed as" in audio_error:
+            issues[s.segment_id] = (
+                "This line failed speech recognition. Change the verb, avoid repeating the next line."
+            )
+        elif re.search(r"\b[a-z]{13,}\b", text):
+            issues[s.segment_id] = (
+                "Make this action clear to a child without the technical term. Keep any uncertainty."
+            )
+        elif re.search(r"\b(?:home in on|return to|arrive at|head for)\b", text):
+            issues[s.segment_id] = (
+                "Keep the precise destination and degree of certainty in the cited fact."
+            )
+        elif re.search(r", [a-z]+s, and ", text):
+            issues[s.segment_id] = "Keep specific names in lists. Do not broaden a subgroup."
+        elif (
+            not audio_error
+            and len(s.text.split()) > 7
+            and not {w for w in terms(text) & terms(facts) if len(w) >= 4}
+        ):
+            issues[s.segment_id] = (
+                "Use the exact scope and outcome in the cited fact, with concrete details."
+            )
+    return issues
+
+
+LINE_EDIT = """Edit flagged lines once each from ONLY their cited facts. Keep spoken length similar. No new motives, timing or locations. Use conversational, concrete verbs. Preserve the actors and qualifiers like might, often and likely. Avoid acronyms, jargon, new figures and repeats. End on one vivid consequence in two distinct steps if editing the last lines."""
+
+
+def line_request(draft, claims, issues):
+    refs = {s.segment_id: s.claim_ids for s in draft.segments if s.segment_id in issues}
+    used = {k for keys in refs.values() for k in keys}
+    return dict(
+        target_words_across_replacements=sum(
+            len(s.text.split()) for s in draft.segments if s.segment_id in refs
+        ),
+        story={s.segment_id: s.text for s in draft.segments},
+        facts={k: c["text"] for k, c in claims.items() if k in used},
+        lines={k: [ids, issues[k]] for k, ids in refs.items()},
+    )
+
+
+CHECK_EDITS = """Judge each listed ID against its cited facts and verbatim evidence. S1 also covers the ENTIRE sequence, title, teaser, and payoff. Reject S1 if any implication, chronology or attribution fails. Distinguish observations from estimates, and actions involving different objects. Reject a changed scope or probability. Give brief specific reasons and fixes for failures. Uncertain fails. Score this complete cut 0-1."""
+
+
+def edit_review(draft, body, changed):
+    """Give the reviewer every line, plus evidence for the edited propositions."""
+    targets = [s for s in draft.segments if s.segment_id in changed or s == draft.segments[0]]
+    citations = {k for s in targets for k in s.claim_ids}
+    excerpts = {}
+    facts = {}
+    for k, row in body["facts"].items():
+        if k not in citations:
+            facts[k] = row["text"]
+            continue
+        quotes = row["evidence"]
+        excerpts.update({i: body["quotes"][i] for i in quotes})
+        facts[k] = dict(
+            text=quotes[0]
+            if len(quotes) == 1 and excerpts[quotes[0]] == row["text"]
+            else row["text"],
+            evidence=quotes,
+            risk=row["risk"],
+            uncertainty=row["uncertainty"],
+        )
+    return dict(
+        title=draft.title,
+        teaser=draft.angle,
+        sequence={s.segment_id: [s.text, s.claim_ids] for s in draft.segments},
+        facts=facts,
+        quotes=excerpts,
+        assertions=[dict(id=s.segment_id) for s in targets],
+    )
+
+
 def anchor_time_clause(draft, claims):
     """Restore the explicit event after a time interval, before independent review.
 

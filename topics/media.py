@@ -171,7 +171,7 @@ async def event_images(config, repository, client, output, topic):
     ]
 
 
-async def activity_clips(config, repository, output, query):
+async def activity_clips(config, repository, output, query, *, retry_hd=False):
     """One bounded Phase 1 video-only pass when the subject pool contains only similar photos."""
     config = deepcopy(config)
     limits = config.settings.limits
@@ -187,7 +187,7 @@ async def activity_clips(config, repository, output, query):
             media_type="video",
             max_results=3,
             disable_web_discovery=True,
-            run_id=f"{root}/media/activity",
+            run_id=f"{root}/media/activity-hd" if retry_hd else f"{root}/media/activity",
         ),
         repository=repository,
     ).run()

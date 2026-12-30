@@ -96,6 +96,13 @@ def spoken(text):
     return expand_integers(re.sub(r"\bE\b", "ee", text).replace("’", "'"))
 
 
+def alignment_vocabulary(text):
+    """Give a retry names like 'Weddell Sea', never the whole transcript."""
+    names = re.findall(r"\b[A-Z][a-z]+(?: [A-Z][a-z]+){1,3}\b", text)
+    terms = re.findall(r"\b[A-Za-z]{9,}\b", text)
+    return list(dict.fromkeys(k for k in [*names, *terms] if k != text.strip(".,?!")))[:8]
+
+
 def realign_after_pause(acoustic, recognized, asr):
     """Remeasure a collapsed ASR interval after an audible clause break.
 
@@ -654,7 +661,7 @@ def run(args, p, db, out):
     for s in segments:
         pcm = samples[s["start_sample"] : s["start_sample"] + s["speech_samples"]]
         acoustic = resample_poly(pcm.astype(np.float32) / 32768, 1, 3)
-        vocabulary = sorted(set(re.findall(r"\b[A-Za-z]{9,}\b", s["canonical"])))
+        vocabulary = alignment_vocabulary(s["canonical"])
         for attempt in range(3):
             hypotheses, _ = asr.transcribe(
                 acoustic,
