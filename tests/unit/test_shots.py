@@ -132,6 +132,12 @@ def test_timed_video_edit_uses_nonoverlapping_motion_and_skips_frozen_clip(tmp_p
         assert 1 <= s["local_start"] < s["local_start"] + s["duration"] <= 11
     for a, b in itertools.pairwise(sorted(motion, key=lambda s: s["local_start"])):
         assert a["local_start"] + a["duration"] <= b["local_start"]
+    # A single short pan should give a long narrative visual breaks in both halves.
+    audio = _audio({"M1": _asset(), "M2": clip, "M3": _asset(), "M4": _asset()}, 51)
+    paths.update(M3=paths["M1"], M4=paths["M1"])
+    shots = plan(audio, paths)
+    cuts = [s["start_frame"] / 30 for s in shots if s["moving"]]
+    assert cuts[0] < 25 < cuts[-1]
 
 
 def test_verified_name_must_come_from_source_not_search_or_querystring(tmp_path):
@@ -246,3 +252,21 @@ def test_device_focus_tracks_print_detail_and_avoids_competing_app(tmp_path):
         assert image[100:130].mean() > image[200:225].mean() + 35
     audio["words"][2]["display"] = "Any"
     assert len({s["media_id"] for s in plan(audio, paths)}) == 2
+
+
+def test_baked_in_borders_removed_before_focus_render_and_thumbnail(tmp_path):
+    from scripts.run_phase5 import images
+    from scripts.run_phase6 import cover_crop
+    from scripts.shots import active_photo
+
+    original = Image.new("RGB", (1024, 680))
+    original.paste("orange", (0, 130, 1024, 551))
+    path = tmp_path / "matte.jpg"
+    original.save(path)
+    shot = plan(_audio({"M1": _asset()}, 1.8), {"M1": path})[0]
+    assert shot["source_matte_removed"]
+    still = next(images(path, "image", 1))
+    for frame in (cover(still, (180, 320), shot, 0), cover_crop(original)[0]):
+        assert np.asarray(frame)[:, :, 0].min() > 230  # allow JPEG edge ringing
+    original.paste("blue", (0, 0, 1024, 131))
+    assert active_photo(original) is original

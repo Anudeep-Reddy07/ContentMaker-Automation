@@ -21,7 +21,7 @@ from scripts.captions import bold_face
 from scripts.production_report import write_review
 from scripts.run_phase4 import sha, write
 from scripts.run_phase5 import media_path, video_handoff
-from scripts.shots import named_sources, screen_photo, still_focus
+from scripts.shots import active_photo, named_sources, screen_photo, still_focus
 from storytelling.integrity import digest
 
 CHECKLIST = [
@@ -91,6 +91,7 @@ def typeface(size):
 
 
 def cover_crop(image, asset=None):
+    image = active_photo(image)
     focus = still_focus(image, asset)
     size = (1080, 1920)
     if screen_photo(asset or {}):

@@ -295,8 +295,12 @@ def _best(scan, duration, used):
         # choice in the middle can strand usable action in two short tails.
         left = max([scan.start] + [b for _, b in used if b <= start])
         right = min([scan.start + scan.seconds] + [a for a, _ in used if a >= start + duration])
+        # Avoid stranding a fragment just shorter than the next typical take.
+        minimum = min(3.0, max(2.4, duration))
         score -= 0.08 * sum(
-            span / 2.4 for span in (start - left, right - start - duration) if 0 < span < 2.4
+            span / minimum
+            for span in (start - left, right - start - duration)
+            if 0 < span < minimum
         )
         camera_moves = (camera > 0.55).mean() > 0.25
         # Perspective parallax leaves residuals even in a static landscape. Report
@@ -335,16 +339,49 @@ def _best(scan, duration, used):
     return max(candidates, key=lambda x: x[0], default=None)
 
 
+def active_photo(image):
+    """Exclude symmetric black mattes baked into a source JPEG, before focus or cover."""
+    # Inspect both ends at once. Do not trim a shadow or a single dark horizon.
+    sample = image.convert("L")
+    sample.thumbnail((720, 720))
+    pixels = np.asarray(sample)
+    bounds = []
+    for axis, length in ((pixels.T, image.width), (pixels, image.height)):
+        active = np.flatnonzero(axis.max(axis=1) > 14)
+        if active.size:
+            lo, hi = int(active[0]), len(axis) - int(active[-1]) - 1
+            if (
+                min(lo, hi) >= 0.025 * len(axis)
+                and max(lo, hi) < 0.32 * len(axis)
+                and abs(lo - hi) <= 0.012 * len(axis)
+            ):
+                bounds.append(
+                    (
+                        math.ceil((lo + 1) * length / len(axis)),
+                        length - math.ceil((hi + 1) * length / len(axis)),
+                    )
+                )
+                continue
+        bounds.append((0, length))
+    (left, right), (top, bottom) = bounds
+    if not left and not top:
+        return image
+    return image.crop((left, top, right, bottom))
+
+
 def _still(path, asset=None):
     with Image.open(path) as source:
         image = ImageOps.exif_transpose(source)
+        trimmed = active_photo(image)
+        matte = trimmed.size != image.size
+        image = trimmed
         focus = still_focus(image, asset)
         thumb = np.asarray(image.convert("RGB").resize(_size(*image.size)))
         lab = cv2.cvtColor(thumb, cv2.COLOR_RGB2LAB)
         detail = cv2.Laplacian(lab[:, :, 0], cv2.CV_32F).var()
         contrast = min(1.0, float(lab[:, :, 0].std()) / 55)
         chroma = min(1.0, float(np.linalg.norm(lab[:, :, 1:].std(axis=(0, 1)))) / 18)
-        return 0.30 * contrast + 0.30 * min(1.0, float(detail) / 600) + 0.40 * chroma, focus
+        return 0.30 * contrast + 0.30 * min(1.0, float(detail) / 600) + 0.40 * chroma, focus, matte
 
 
 def _name(topic):
@@ -431,8 +468,8 @@ def visual_terms(text):
     }
 
 
-def living_portraits(keys, media, paths):
-    """When there is a choice, avoid a carcass illustrating a living animal.
+def preferred_stills(keys, media, paths, *, historical=False):
+    """Avoid carcasses in live portraits and vacation groups in historical accounts.
 
     Compare two prompt pairs on the existing pinned model. No new downloads
     or changes to acceptance, attribution or subject verification.
@@ -453,6 +490,13 @@ def living_portraits(keys, media, paths):
             engine.encode_images([(paths[k], media[k]["content_sha256"]) for k in keys])
             @ engine.encode_texts(
                 [
+                    "tourists posing for a group photo on holiday",
+                    "an archival photograph of a historic event",
+                    "a tour group of hikers on vacation",
+                    "a landscape with no people",
+                ]
+                if historical
+                else [
                     "a photograph of a dead animal carcass",
                     "a photograph of a living animal in motion",
                     "a close view of a decaying corpse",
@@ -462,8 +506,12 @@ def living_portraits(keys, media, paths):
         )
     except (ModelError, OSError):
         return set(keys)
-    live = {k for k, (a, b, c, d) in zip(keys, scores, strict=True) if a <= b or c <= d}
-    return live if len(live) >= 3 else set(keys)
+    keep = {
+        k
+        for k, (a, b, c, d) in zip(keys, scores, strict=True)
+        if a <= b or c <= d or (historical and media[k].get("event_image"))
+    }
+    return keep if len(keep) >= 3 else set(keys)
 
 
 def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list[dict]:
@@ -505,11 +553,11 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
     usable = set(stills)
     if (
         extended
-        and portraits
+        and (portraits or (event_set and len(event_set) < len(stills)))
         and len(stills) > 3
         and all(audio["media"][k].get("content_sha256") for k in stills)
     ):
-        usable = living_portraits(list(stills), audio["media"], paths)
+        usable = preferred_stills(list(stills), audio["media"], paths, historical=not portraits)
     named_place = bool(named) and topic.get("category", "").casefold() in {
         "nature",
         "geography",
@@ -518,6 +566,13 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
     }
     counts = Counter()
     used = {key: [] for key in scans}
+    # Spend a limited supply of distinct footage across the whole story
+    # instead of exhausting it halfway through a longer narration.
+    target = TARGET_MOVING
+    if extended and len(usable) >= 3:
+        target = min(
+            target, TARGET_MOVING * sum(scan.seconds for scan in scans.values()) / audio["duration"]
+        )
     shots = []
     moving_frames = 0
     still_count = 0
@@ -566,7 +621,7 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                 # A generic app listing can advertise a different product.
                 continue
             if picture:
-                quality, focus = stills[key]
+                quality, focus, matte = stills[key]
                 layout = (
                     "diagram"
                     if re.search(
@@ -583,6 +638,8 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                     focus=list(focus),
                     layout=layout,
                 )
+                if matte:
+                    info["source_matte_removed"] = True
                 weight = 0.25 * quality - 0.5 * (layout == "diagram")
                 if named_place and key not in named and any(c in named for c in stills):
                     continue
@@ -605,7 +662,9 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                     continue
                 quality, info = option
                 info["layout"] = "cover"
-                weight = 0.44 * quality + (0.30 if moving_frames < end * TARGET_MOVING else -0.18)
+                weight = 0.44 * quality + (0.30 if moving_frames < end * target else -0.18)
+                if target < TARGET_MOVING and moving_frames + (end - start) / 2 > end * target:
+                    weight -= 1.05
                 # Break up A/B/A/B patterns with a high-detail cutaway, even when
                 # both sources have enough moving material for another interval.
                 if (
@@ -636,6 +695,8 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                 # weaken subject or named-event guards to satisfy a quota.
                 if counts[key] and key in {s["media_id"] for s in shots[-5:]}:
                     score -= 0.28
+                if len(usable) >= 4 and len(shots) >= 2 and shots[-2]["media_id"] == key:
+                    score -= 0.42
                 score += 0.045 * (not counts[key])
                 if event_set and key in event_set:
                     # Article illustrations with confirmed subject identity

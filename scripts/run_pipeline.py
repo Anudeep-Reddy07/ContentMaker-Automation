@@ -691,7 +691,10 @@ def upgrade_review(root, db, prior):
 
 def refresh_cover(root, db):
     """Rebuild only the affected visuals of an unreviewed cut, retaining its audio."""
-    from scripts.shots import screen_photo, screen_products
+    from PIL import Image
+
+    from scripts.run_phase5 import media_path
+    from scripts.shots import active_photo, screen_photo, screen_products
 
     path = root / "release" / "publishing_package.json"
     if not path.is_file():
@@ -712,7 +715,8 @@ def refresh_cover(root, db):
     script = json.loads((audio / "input_production_package.json").read_text())
     media = script["brief"]["media"]
     products = screen_products(media, script["narration"])
-    if not duplicate and not products:
+    long_form = bool(script.get("story_profile"))
+    if not duplicate and not products and not long_form:
         return
     validate(path.parent, video, audio, db)
     old = json.loads(
@@ -727,6 +731,19 @@ def refresh_cover(root, db):
         and not s.get("display_focus")
         for s in selections
     )
+    if long_form and not reframe:
+        # Inspect only sources actually used in the approved edit. A release
+        # that already applied this crop remains reusable without re-encoding.
+        photos = {
+            s["media_id"]
+            for s in selections
+            if s.get("kind") == "image" and not s.get("source_matte_removed")
+        }
+        for mid in photos:
+            with Image.open(media_path(root / "phase3" / "story" / topic, media[mid])) as image:
+                if active_photo(image).size != image.size:
+                    reframe = True
+                    break
     if not reframe and (not duplicate or len(cover_labels(script, pkg["metadata"])) < 2):
         return
     old.setdefault("prior_releases", []).append(old.pop("release"))
@@ -850,8 +867,7 @@ def main():
         resumed_topic = (root / "chosen.txt").read_text().strip()
         with Database(load_config().database_path) as db:
             optional_source = reopen_defective_draft(root, db)
-            if not long_form:
-                refresh_cover(root, db)
+            refresh_cover(root, db)
     if revision and os.getenv("HYBRID_RECOVERY") == "1":
         with Database(load_config().database_path) as db:
             reserve_final_audit(db, revision, revision_path)

@@ -20,7 +20,7 @@ from media.licensing import classify_license
 from scripts.av_review import inspect_frames, sample_indexes
 from scripts.captions import ACCENT, bold_face, caption
 from scripts.run_phase4 import handoff, readwav, sha, write
-from scripts.shots import cover, plan
+from scripts.shots import active_photo, cover, plan
 from scripts.soundtrack import inspect_mix, mix
 from storytelling.integrity import digest
 
@@ -129,7 +129,7 @@ def clip_start(asset, duration):
 def images(path, media_type, count, offset=0):
     if media_type == "image":
         with Image.open(path) as source:
-            im = ImageOps.exif_transpose(source).convert("RGB")
+            im = active_photo(ImageOps.exif_transpose(source).convert("RGB"))
             im.thumbnail((2048, 2048))
             for _ in range(count):
                 yield im
