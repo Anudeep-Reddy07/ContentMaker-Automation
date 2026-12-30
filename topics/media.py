@@ -11,8 +11,8 @@ from core.pipeline import Phase1Pipeline, PipelineOptions, visual_queries
 from core.schemas import LicenseStatus
 from media.licensing import classify_license
 from scrapers import build_providers
-from scrapers.wikimedia import ArticleImages
-from topics.assets import distinct_accepted
+from scrapers.wikimedia import ArticleImages, SpeciesImages
+from topics.assets import distinct_accepted, species_identity
 
 
 def queries(topic, claims):
@@ -49,6 +49,7 @@ def activity_query(claims, segments, *, locations=False):
             ("ocean", "open ocean waves"),
             ("forest", "forest canopy"),
             ("glacier", "glacier ice"),
+            ("pack ice", "floating sea ice"),
             ("reef", "coral reef"),
             ("grassland", "grassland"),
             ("volcano", "volcano"),
@@ -137,6 +138,13 @@ async def event_images(config, repository, client, output, topic):
         return []
     root = output.resolve().relative_to(config.output_dir.resolve())
     cfg = deepcopy(config)
+    # Supplementary downloads are optional. Repeated 429 waits on originals
+    # can lose even the files already validated by Phase 1 to the outer timer.
+    cfg.settings.http.retries = 0
+    cfg.settings.http.read_timeout_s = min(12, cfg.settings.http.read_timeout_s)
+    cfg.settings.limits.max_concurrent_requests = min(
+        2, cfg.settings.limits.max_concurrent_requests
+    )
     cfg.settings.discovery.max_queries = 1
     cfg.settings.discovery.max_refinement_rounds = 0
     cfg.settings.limits.max_image_candidates = min(14, cfg.settings.limits.max_image_candidates)
@@ -144,11 +152,17 @@ async def event_images(config, repository, client, output, topic):
         2, cfg.settings.limits.pipeline_timeout_minutes
     )
     event = topic.get("original_discovery_subject") or name.replace("_", " ")
+    species = species_identity(topic)
+    if species:
+        event = species[0]
+        provider = SpeciesImages(source, cfg.settings, client, species[1])
+    else:
+        provider = ArticleImages(source, cfg.settings, client, name)
     report, _ = await Phase1Pipeline(
         cfg,
         PipelineOptions(
             topic=event,
-            subject=topic["primary_subject"],
+            subject=event if species else topic["primary_subject"],
             category=topic["category"],
             context=event,
             media_type="image",
@@ -157,7 +171,7 @@ async def event_images(config, repository, client, output, topic):
             run_id=f"{root}/media/event",
         ),
         repository=repository,
-        providers={"wikimedia": ArticleImages(source, cfg.settings, client, name)},
+        providers={"wikimedia": provider},
     ).run()
     return [
         asset_record(asset, output)

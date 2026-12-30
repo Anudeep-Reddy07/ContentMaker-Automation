@@ -231,6 +231,127 @@ def test_weak_proposition_repeated_six_times_needs_more_material():
     assert material([line] * 6)["usable_words"] == material([line])["usable_words"]
 
 
+def test_recut_requires_a_material_overreach_even_if_payoff_reuses_one_fact():
+    from storytelling.development import exhausted_payoff, relation_edits
+
+    story = draft()
+    claims = {"C1": dict(text="The animals return to their forest after breeding.", supporting=[])}
+    for segment in story.segments:
+        segment.text = "They return to the forest."
+    assert not exhausted_payoff(story, claims)
+    story.segments[-1].factual = False
+    story.segments[-1].text = "They stay hidden until next year."
+    assert exhausted_payoff(story, claims)
+    assert "S3" in relation_edits(story, claims)
+    story.segments[0].text = "The ice crushed their only ship."
+    story.segments[1].text = "They lose the ability to sprint."
+    claims["C1"]["text"] = "The ice crushed a ship. Leg muscles shift towards endurance."
+    assert set(relation_edits(story, claims)) == {"S1", "S2", "S3"}
+    claims["C1"]["text"] = "Their sole ship sank. They cannot sprint. They remain until next year."
+    assert not exhausted_payoff(story, claims)
+
+
+async def test_event_recovery_uses_only_archived_passages_and_a_fresh_independent_review(tmp_path):
+    from storytelling.content import enrich
+    from topics.links import article_body
+    from topics.models import ClaimDraft, ResearchDraft, identity
+    from topics.research import event_passages, verify
+
+    text = (
+        "During the winter of 1915 the vessel drifted in the pack ice. The crew camped on the ice."
+    )
+    body = text + '\n- 1 2 3 "A discovery that never happened". Archived 2017.'
+    assert article_body(body).strip() == text
+    doc = source(url="https://en.wikipedia.org/wiki/Example", text=body, reliability_tier=2)
+    t = topic("The winter journey")
+    t.category = "History"
+    cited = dict(url=doc.url, excerpt=text)
+    claims = verify(
+        ResearchDraft(
+            claims=[
+                ClaimDraft(
+                    text="In 1915 the vessel drifted in the ice.",
+                    central=True,
+                    risk="quantitative",
+                    supporting=[cited],
+                )
+            ]
+        ),
+        [doc],
+        EvidenceReview(supported_pairs=["0:s:0"], contradicted_pairs=[]),
+        "adaptive",
+    )
+    assert claims[0].verification_status == "Partially supported"
+    assert len(event_passages(claims * 2, [doc])) == 1
+    assert not event_passages(claims, [doc.model_copy(update={"text": "missing"})])
+    archive = tmp_path / "saved.json"
+    archive.write_text(
+        json.dumps(
+            [dict(topic_id=t.topic_id, sources=[doc.model_dump()], claims=[claims[0].model_dump()])]
+        )
+    )
+    package = dict(
+        topic=t.model_dump(),
+        story_profile=story_brief(t),
+        verified_claims=[
+            dict(
+                claim_id=identity("attempt"),
+                text="The expedition set out to cross the ice.",
+                supporting=[],
+            )
+        ],
+    )
+
+    async def respond(instruction, payload, schema):
+        if schema is EvidenceReview:
+            assert len(payload["sources"]) == 1 and len(payload["pairs"]) == 2
+            return EvidenceReview(supported_pairs=["0:s:0"], contradicted_pairs=[])
+        assert schema is EvidenceDraft and payload["evidence"] == {"E1": text}
+        return EvidenceDraft(
+            narrative_angle="How did they survive?",
+            final_title="Adrift",
+            claims=[
+                ExtractedClaim(text=line, central=True, risk="ordinary", supporting=["E1"])
+                for line in ["The crew camped on the ice.", "The crew escaped in an aircraft."]
+            ],
+        )
+
+    llm = AsyncMock()
+    llm.ask.side_effect = respond
+    updated, result = await enrich(package, archive, llm, expand=True)
+    assert llm.ask.await_count == 2 and len(updated["verified_claims"]) == 2
+    assert [c["text"] for c in result["added"]] == ["The crew camped on the ice."]
+
+
+def test_event_visual_identity_and_alternate_archival_scans(tmp_path):
+    import cv2
+
+    from topics.assets import modern_stand_in, repeat_scans, same_species, species_identity
+
+    identity = species_identity(
+        dict(
+            category="Nature",
+            primary_subject="Island red crab migration",
+            description="The Island red crab (Gecarcoidea natalis) moves along the coast.",
+        )
+    )
+    assert identity == ("Island red crab", "Gecarcoidea natalis")
+    assert same_species(dict(tags=["red", "crabs", "island"]), identity)
+    assert same_species(dict(title="Gecarcoidea natalis 2"), identity)
+    assert not same_species(dict(title="Red crab", search_query="Island red crab"), identity)
+    assert modern_stand_in(
+        dict(provider="pexels", source_page_url="https://pexels.com/video/a-modern-icebreaker-23/")
+    )
+    assert not modern_stand_in(dict(provider="wikimedia", title="An expedition ship"))
+    rng = np.random.default_rng(701)
+    scan = rng.integers(0, 255, (400, 540), dtype=np.uint8)
+    media = []
+    for key, image in (("first", scan), ("different", scan[::-1]), ("trim", scan[15:-14, 16:-19])):
+        cv2.imwrite(str(tmp_path / (key + ".jpg")), image)
+        media.append(dict(media_type="image", candidate_id=key, artifact_path=key + ".jpg"))
+    assert repeat_scans(media, tmp_path) == {"trim"}
+
+
 def test_split_anecdote_cannot_manufacture_research_depth_or_certainty():
     from storytelling.content import stronger_than_evidence
     from storytelling.integrity import check_meaning

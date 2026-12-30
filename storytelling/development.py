@@ -252,15 +252,59 @@ def source_spill(draft, claims):
     return issues
 
 
+def unsupported_limits(text, facts):
+    """Flag added exclusivity, a lost ability, or an invented end to an interval."""
+    for pattern, support, issue in (
+        (
+            r"\b(?:their|our|its|his|her|the) (?:one and )?only \w+",
+            r"\b(?:only|sole|single|last remaining|one and only)\b",
+            "Remove the unsupported claim of exclusivity. Identify the specific subject.",
+        ),
+        (
+            r"\b(?:los(?:e|es|t|ing) (?:their |the |its )?ability to|no longer (?:can|able)|can no longer)\b",
+            r"\b(?:unable|cannot|can't|no longer|los(?:e|es|t|ing) (?:their |the |its )?ability|incapable)\b",
+            "Describe the documented change without implying a total loss of ability.",
+        ),
+        (
+            r"\b(?:until|till|through) (?:the )?(?:next|following|entire|whole)\b",
+            r"\b(?:until|till|through|throughout|entire|whole|all year)\b",
+            "Remove the invented interval. End at the last explicitly supported event.",
+        ),
+    ):
+        if re.search(pattern, text, re.I) and not re.search(support, facts, re.I):
+            return issue
+    return None
+
+
+def exhausted_payoff(draft, claims):
+    """An unsupported assertion plus three cuts on the same closing fact warrants a recut."""
+    last = draft.segments[-3:]
+    if (
+        len(last) != 3
+        or len(last[0].claim_ids) != 1
+        or not all(s.claim_ids == last[0].claim_ids for s in last)
+    ):
+        return False
+    return any(
+        unsupported_limits(s.text, " ".join(claims[k]["text"] for k in s.claim_ids))
+        for s in draft.segments
+        if s.claim_ids
+    )
+
+
 def relation_edits(draft, claims):
     """A real object and a real action in different facts need not form a true pair."""
     issues = source_spill(draft, claims)
     for s in draft.segments:
-        if not s.factual or not set(s.claim_ids) <= claims.keys():
+        # A model can mark a declarative closing line as a transition.
+        # Check the words even when the generated factual flag is false.
+        if not set(s.claim_ids) <= claims.keys():
             continue
         lines = [claims[k]["text"].lower() for k in s.claim_ids]
         facts = " ".join(lines)
         text = s.text.lower()
+        if problem := unsupported_limits(text, facts):
+            issues[s.segment_id] = problem
         if (
             re.search(r"\bestimat\w*\b", facts)
             and re.search(r"\bmeasur(?:e|es|ing|ed)\b", text)

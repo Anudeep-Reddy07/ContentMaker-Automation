@@ -21,7 +21,7 @@ from storytelling.content import (
     scope_problem,
     stronger_than_evidence,
 )
-from storytelling.development import overreach_edits, pending_edits
+from storytelling.development import exhausted_payoff, overreach_edits, pending_edits
 from storytelling.integrity import check_handoff, digest
 from storytelling.models import Draft
 from storytelling.pipeline import local_failures, merge_repeated_action, split_opening, trim_answer
@@ -348,7 +348,14 @@ def reopen_defective_draft(root, db, interrupted=None):
         facts = previous["brief"]["claims"]
         error = old.get("audio", {}).get("reason", "")
         issues = overreach_edits(current, facts, error)
-        if issues and not old.get("line_revision"):
+        if (
+            not old.get("passage_recovery")
+            and "revised_evidence" not in old
+            and not old.get("scope_patch")
+            and exhausted_payoff(current, facts)
+        ):
+            old.update(expand_story=True, develop_story=True)
+        elif issues and not old.get("line_revision"):
             old.update(repair_scope=issues, line_revision=True)
         elif not interrupted and "source_qualifiers" not in old:
             issues, edits = pending_edits(current, facts)

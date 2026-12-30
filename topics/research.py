@@ -35,8 +35,38 @@ from topics.models import (
 from topics.policy import decide
 from topics.story import material, story_brief
 
+EVENT_GUIDANCE = (
+    "Retain who did what and which group the outcome applies to. Preserve named vessels, places and actors when supported. "
+    "Extract concrete actions independently from incidental dates, headcounts and distances. "
+    "If a measurement cannot be used, the event itself can still be reported when the passage directly supports it. "
+    "Do not change the sequence, omit conditions, turn a plan into an achievement or generalize an outcome to a larger group. "
+)
 
-def story_passages(sources, topic, used=()):
+
+def event_passages(claims, sources):
+    """Revisit the source of an excluded quantity, never the unapproved claim."""
+    documents = {s.url: article_body(s.text) for s in sources if s.credible}
+    result = {}
+    for c in claims:
+        if (
+            c.risk != "quantitative"
+            or c.verification_status != "Partially supported"
+            or c.contradictory
+        ):
+            continue
+        for e in c.supporting:
+            if (
+                e.excerpt in documents.get(e.url, "")
+                and not missing_evidence(e.excerpt)
+                and e not in result.values()
+            ):
+                result[f"E{len(result) + 1}"] = e
+                if len(result) == 4:
+                    return result
+    return result
+
+
+def story_passages(sources, topic, used=(), *, revisit=()):
     """Sample the beginning, investigation and outcome without splicing distant excerpts."""
     docs = [dict(url=s.url, text=s.text) for s in sources if s.credible]
     blocks = evidence_blocks(docs, paragraphs=True)
@@ -59,7 +89,8 @@ def story_passages(sources, topic, used=()):
         ranked.append((score, key, citation))
     # In a long article the conclusion often never repeats the subject's name.
     # Preserve representation from each third, still in reading order.
-    take, size = set(), 0
+    priority = event_passages(revisit, sources)
+    take, size = set(), sum(len(e.excerpt) for e in priority.values())
     thirds = [ranked[i * len(ranked) // 3 : (i + 1) * len(ranked) // 3] for i in range(3)]
     ordered = [max(part, key=lambda v: v[0]) for part in thirds if part]
     for _, key, cite in ordered + sorted(ranked, key=lambda v: -v[0]):
@@ -67,7 +98,28 @@ def story_passages(sources, topic, used=()):
             continue
         take.add(key)
         size += len(cite.excerpt)
-    return {f"E{i}": b for i, b in enumerate((c for k, c in blocks.items() if k in take), 1)}
+    for k, b in blocks.items():
+        if k in take and b not in priority.values():
+            priority[f"E{len(priority) + 1}"] = b
+    return priority
+
+
+async def review_passages(llm, draft, sources, mode):
+    """Check each proposed relation independently, sending each distinct passage once."""
+    documents = {s.url: s.title for s in sources}
+    pairs, refs, ids = {}, {}, {}
+    for i, claim in enumerate(draft.claims):
+        for kind, citations in (("s", claim.supporting), ("c", claim.contradictory)):
+            for j, citation in enumerate(citations):
+                key = ids.setdefault((citation.url, citation.excerpt), f"E{len(ids) + 1}")
+                refs[key] = dict(document=documents[citation.url], passage=citation.excerpt)
+                pairs[f"{i}:{kind}:{j}"] = [claim.text, key]
+    review = await llm.ask(
+        "Independently check each [claim, passage ID] pair. In supported_pairs list exact pair keys (like 0:s:0) only where the cited passage entails the whole claim. Preserve chronology, subjects, comparisons, uncertainty and causality. A shared subject is not proof. Return only actual contradictions in contradicted_pairs. Omit uncertain pairs.",
+        dict(sources=refs, pairs=pairs),
+        EvidenceReview,
+    )
+    return verify(draft, sources, review, mode), review
 
 
 class Retriever:
@@ -510,7 +562,9 @@ class Researcher:
         used = set()
         for step in range(2):
             supported = [c for c in result.claims if c.verification_status == "Supported"]
-            blocks = story_passages(result.sources, topic, used)
+            chronology = plan["format"] == "chronology"
+            revisit = result.claims if chronology and step else []
+            blocks = story_passages(result.sources, topic, used, revisit=revisit)
             if step and sum(len(b.excerpt) for b in blocks.values()) < 1250:
                 links = [u for u in pending if u not in visited and self.retriever.publisher(u)]
                 for url in sorted(links, key=lambda u: -relevance(topic, u))[:2]:
@@ -524,7 +578,7 @@ class Researcher:
                         ):
                             result.sources.append(extra)
                             self.store.research(result)
-                            blocks = story_passages(result.sources, topic, used)
+                            blocks = story_passages(result.sources, topic, used, revisit=revisit)
                             break
                     except Exception as exc:
                         result.errors.append(f"expansion: {url}: {exc}")
@@ -548,8 +602,10 @@ class Researcher:
                     else "No primary documents here. Select qualitative steps and relative sequence instead of dates, statistics, rankings or numerical claims. Never strip a necessary qualifier."
                 )
             )
+            if chronology:
+                direction += " " + EVENT_GUIDANCE
             if step:
-                direction += " This is one expansion. Extract only missing setup, steps, explanation or consequences from unused passages that connect to the confirmed facts."
+                direction += " This is one expansion. Extract only missing setup, steps, explanation or consequences that connect to the confirmed facts."
             extracted = await self.llm.ask(
                 direction,
                 dict(
@@ -576,24 +632,10 @@ class Researcher:
                 used.update(b.excerpt for b in blocks.values())
                 continue
             draft = materialize(extracted, blocks)
-            documents = {s.url: s for s in result.sources}
-            pairs = {}
-            refs = {}
-            for i, claim in enumerate(draft.claims):
-                for kind, citations in (("s", claim.supporting), ("c", claim.contradictory)):
-                    for j, citation in enumerate(citations):
-                        key = next(k for k, b in blocks.items() if b == citation)
-                        refs[key] = dict(
-                            document=documents[citation.url].title, passage=citation.excerpt
-                        )
-                        pairs[f"{i}:{kind}:{j}"] = [claim.text, key]
-                        used.add(citation.excerpt)
-            review = await self.llm.ask(
-                "Independently check each [claim, passage ID] pair. In supported_pairs list exact pair keys (like 0:s:0) only where the cited passage entails the whole claim. Preserve chronology, subjects, comparisons, uncertainty and causality. A shared subject is not proof. Return only actual contradictions in contradicted_pairs. Omit uncertain pairs.",
-                dict(sources=refs, pairs=pairs),
-                EvidenceReview,
+            used.update(e.excerpt for c in draft.claims for e in c.supporting + c.contradictory)
+            verified, review = await review_passages(
+                self.llm, draft, result.sources, self.settings.acceptance_policy
             )
-            verified = verify(draft, result.sources, review, self.settings.acceptance_policy)
             prior = {c.claim_id for c in result.claims}
             for i, claim in enumerate(verified):
                 if claim.claim_id in prior:

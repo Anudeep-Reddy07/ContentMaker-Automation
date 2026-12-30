@@ -147,9 +147,13 @@ def article_body(text):
             re.I,
         ):
             break
-        if re.match(r"(?:[-*]\s*)?[↑^]", raw) or (
-            re.match(r"(?:[-*]\s*)?(?:\[\d+\]|\d+[.)])\s+", raw)
-            and re.search(r"\b(?:doi:|pmid|isbn)|\((?:19|20)\d\d", raw, re.I)
+        if (
+            re.match(r"(?:[-*]\s*)?[↑^]", raw)
+            or re.match(r"""[-*]\s+(?:\d{1,3}\s+){2,}(?=["“A-Z])""", raw)
+            or (
+                re.match(r"(?:[-*]\s*)?(?:\[\d+\]|\d+[.)])\s+", raw)
+                and re.search(r"\b(?:doi:|pmid|isbn)|\((?:19|20)\d\d", raw, re.I)
+            )
         ):
             continue
         lines.append(line)

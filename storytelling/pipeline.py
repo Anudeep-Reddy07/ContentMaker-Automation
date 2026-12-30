@@ -1117,16 +1117,33 @@ class Pipeline:
 
     async def event_photos(self, package):
         """Supplement generic present-day views with licensed event images."""
+        from topics.assets import modern_stand_in, repeat_scans, same_species, species_identity
         from topics.media import event_images
 
         media = package["accepted_media"]
-        if (
-            os.getenv("LOCAL_SCENES") != "1"
-            or package.get("story_profile", {}).get("format") != "chronology"
-            or len(media) >= 8
-        ):
+        profile = package.get("story_profile")
+        if os.getenv("LOCAL_SCENES") != "1" or not profile:
             return
-        if "event_photos" not in self.saved:
+        species = species_identity(package["topic"])
+        event = profile["format"] == "chronology"
+        if not event and not species:
+            return
+        folder = self.output / "media" / "event"
+        if (
+            self.saved.get("event_photos") == []
+            and (folder / "execution.log").is_file()
+            and not (folder / "report.json").is_file()
+            and not self.saved.get("event_retry")
+        ):
+            folder.rename(folder.with_name("interrupted-event"))
+            self.saved.pop("event_photos")
+            self.saved["event_retry"] = True
+        pool = [
+            m
+            for m in media
+            if (not species or same_species(m, species)) and (not event or not modern_stand_in(m))
+        ]
+        if len(pool) < 8 and "event_photos" not in self.saved:
             self.stage = "event_photos"
             self.saved["event_photos"] = []
             self.checkpoint()
@@ -1151,7 +1168,7 @@ class Pipeline:
             for c in package["verified_claims"]
             if c["central"]
         ]
-        for m in self.saved["event_photos"]:
+        for m in self.saved.get("event_photos", []):
             path = (self.output / m["artifact_path"]).resolve()
             identity = dict(
                 url=m["media_url"], content_sha256=m["content_sha256"], phash=m.get("phash")
@@ -1163,14 +1180,30 @@ class Pipeline:
                 or dedup.check(**identity).is_duplicate
             ):
                 continue
-            item = dict(m, event_image=True, claim_mapping=links)
+            if species and not same_species(m, species):
+                continue
+            item = dict(m, event_image=event, claim_mapping=links)
             try:
                 validate_package(dict(package, accepted_media=[*media, item]))
             except PackageError:
                 continue
             media.append(item)
+            pool.append(item)
             dedup.register(candidate_id=m["candidate_id"], **identity)
         self.metrics["additional_event_images"] = len(media) - before
+        repeated = repeat_scans(pool, self.output) if event else set()
+        allowed = [m for m in pool if m["candidate_id"] not in repeated]
+        self.metrics["excluded_visuals"] = {
+            m["candidate_id"]: "alternate scan"
+            if m["candidate_id"] in repeated
+            else "unconfirmed species"
+            if species
+            else "present-day stock participant"
+            for m in media
+            if m not in allowed
+        }
+        package["accepted_media"] = allowed
+        validate_package(package)
 
     async def cutaways(self, package, draft, content):
         """Fill an all-still pair once. A failed optional search preserves the original assets."""
@@ -1181,6 +1214,7 @@ class Pipeline:
             or any(m["media_type"] == "video" for m in content["media"].values())
         ):
             return content
+        from topics.assets import modern_stand_in
         from topics.media import activity_bindings, activity_clips, activity_query
 
         cue = activity_query(
@@ -1224,6 +1258,10 @@ class Pipeline:
             return content
         links = activity_bindings(content["claims"], draft.segments, cue)
         for i, raw in enumerate(result["clips"]):
+            if package.get("story_profile", {}).get("format") == "chronology" and modern_stand_in(
+                raw
+            ):
+                continue
             clip = dict(raw, **links[i % len(links)])
             path = (self.output / clip["artifact_path"]).resolve()
             if (
@@ -1418,6 +1456,7 @@ class Pipeline:
             if (
                 os.getenv("GEMINI_TASKS")
                 and "revised_evidence" not in self.saved
+                and not self.saved.get("develop_story")
                 and not (self.saved.get("repair_scope") or self.saved.get("scope_patch"))
             ):
                 # Only optional enrichment may be pruned. Keep all originally mapped claims.
@@ -1456,7 +1495,7 @@ class Pipeline:
                 self.saved["expand_story"] = False
                 self.saved["passage_recovery"] = True
                 if (
-                    self.settings.enrichment
+                    (self.settings.enrichment or self.saved.get("develop_story"))
                     and self.settings.request_budget - self.llm.requests >= 4
                     and self.settings.token_budget - self.llm.reserved_tokens >= 18000
                 ):
@@ -1476,7 +1515,16 @@ class Pipeline:
                     )
                 self.saved["enriched"] = package["verified_claims"]
                 self.saved["hybrid_expansion"] = True
+                if self.saved.get("develop_story"):
+                    # The old version remains sealed in prior_scripts. The formerly
+                    # missing middle changes the premises of both hook and payoff.
+                    self.saved.pop("draft", None)
+                    self.saved["new_development"] = len(
+                        self.metrics["story_expansion"].get("added", [])
+                    )
                 self.checkpoint()
+            if self.saved.get("develop_story") and not self.saved.get("new_development"):
+                raise PackageError("No verified development to replace the repeated ending")
             validate_package(package)
             if self.saved.get("repair_scope"):
                 await self.repair_scope(package, archive)
@@ -1540,6 +1588,18 @@ class Pipeline:
                     words=min(135, round(profile["target_seconds"] * 2.65)),
                     starting_question=content["proposed_angle"],
                 )
+                if profile["format"] == "chronology":
+                    creative["direction"] = (
+                        "The C numbers are unordered. Reconstruct the timeline. Lead with a specific human predicament or a question. "
+                        "Name the people or vessel early. Contrast their plan with what happened. Give concrete intermediate actions. "
+                        "State the outcome once, at the end, only for the group it applies to. Avoid 'only', 'against all odds' and invented motives."
+                    )
+                elif profile["format"] == "behavior":
+                    creative["direction"] = (
+                        "Name the actual species and setting early. Show the puzzle through an action. Contrast a familiar situation with a surprising adaptation. "
+                        "Show how the behavior unfolds, ending on a single specific consequence. A change in ability is not a total loss. "
+                        "Do not invent what happens after the last documented action."
+                    )
             draft = await self.call("draft", WRITE if profile else DRAFT_PROMPT, creative, Draft)
             if profile and "scope_patch" not in self.saved:
                 draft = prepare_numbers(draft)
@@ -1704,7 +1764,7 @@ class Pipeline:
                             body["assertions"] = [
                                 r for r in body["assertions"] if r["id"] not in skip
                             ]
-                            instruction += " The facts have already passed independent audit. Return decisions only for IDs in assertions."
+                            instruction += " Recheck every ID in assertions including any new facts. Return decisions only for these IDs."
                     if (
                         revision == 0
                         and self.saved.get("prior_scripts")

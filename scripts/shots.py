@@ -433,6 +433,7 @@ def named_sources(topic: dict, media: dict) -> set[str]:
 
 def visual_terms(text):
     """Concrete overlaps in approved media metadata, never the search query."""
+    text = re.sub(r"\b(sank|sunk|sinks|sinking)\b", "sink", text, flags=re.I)
     return set(re.findall(r"[a-z]{4,}", text.casefold())) - {
         "about",
         "after",
@@ -538,7 +539,14 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
     subject = visual_terms(topic.get("primary_subject", ""))
     narration = visual_terms(" ".join(w.get("display", "") for w in words))
     details = {
-        k: (visual_terms((m.get("title") or "") + " " + (m.get("description") or "")) - subject)
+        k: (
+            visual_terms(
+                re.sub(r"(?<=[a-z])(?=[A-Z])", " ", m.get("title") or "")
+                + " "
+                + (m.get("description") or "")
+            )
+            - subject
+        )
         & narration
         for k, m in audio["media"].items()
     }
@@ -697,6 +705,14 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                     score -= 0.28
                 if len(usable) >= 4 and len(shots) >= 2 and shots[-2]["media_id"] == key:
                     score -= 0.42
+                if m.get("event_image"):
+                    # A distinctive named location or outcome belongs on the
+                    # corresponding beat, even if an archive omits the event name.
+                    specific = details[key] - {"ship", "crew", "team", "people", "island"}
+                    if specific & spoken:
+                        score += 0.42
+                    if "sink" in specific and "sink" not in spoken:
+                        score -= 0.7
                 score += 0.045 * (not counts[key])
                 if event_set and key in event_set:
                     # Article illustrations with confirmed subject identity

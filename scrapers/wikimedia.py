@@ -166,6 +166,40 @@ class WikimediaProvider(BaseProvider):
         return candidate
 
 
+class SpeciesImages(WikimediaProvider):
+    """One file metadata request for a binomial given by the source article."""
+
+    def __init__(self, cfg, settings, client, species):
+        super().__init__(cfg, settings, client)
+        self.species = species
+
+    async def search(self, query, *, limit, media_type=None):
+        if media_type == MediaType.VIDEO or not re.fullmatch(r"[A-Z][a-z]+ [a-z]+", self.species):
+            return []
+        response = await self._get_json(
+            self.cfg.base_url,
+            dict(
+                action="query",
+                format="json",
+                formatversion="2",
+                generator="categorymembers",
+                gcmtitle=f"Category:{self.species}",
+                gcmtype="file",
+                gcmlimit=48,
+                prop="imageinfo",
+                iiprop="url|size|mime|extmetadata|user",
+                iiurlwidth="800",
+            ),
+        )
+        if response.get("error"):
+            raise ProviderUnavailable("Commons species index unavailable")
+        return [
+            item
+            for row in response.get("query", {}).get("pages", [])
+            if (item := self._parse_page(row, query, MediaType.IMAGE)) and item.license_url
+        ][:limit]
+
+
 class ArticleImages(WikimediaProvider):
     """Fetch file leads tied to a particular event, not a general place search."""
 

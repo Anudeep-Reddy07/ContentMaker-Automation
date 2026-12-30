@@ -13,9 +13,16 @@ from media.validator import sniff_mime
 from topics.config import load
 from topics.evidence import EvidenceDraft, evidence_blocks, explicit_causal_support, materialize
 from topics.links import article_body, excerpt_window
-from topics.models import ClaimDraft, EvidenceReview, ResearchDraft, Source, Topic
+from topics.models import Claim, ClaimDraft, EvidenceReview, ResearchDraft, Source, Topic
 from topics.package import PackageError, validate_package
-from topics.research import Retriever, verify
+from topics.research import (
+    EVENT_GUIDANCE,
+    Retriever,
+    event_passages,
+    review_passages,
+    story_passages,
+    verify,
+)
 
 
 def brief(package):
@@ -354,6 +361,15 @@ async def enrich(package, research_path, llm, *, expand=False):
                 text = body[start:end][:4100]
         documents.append(dict(url=s.url, text=text))
     blocks = evidence_blocks(documents, paragraphs=expand)
+    development = expand and package.get("story_profile", {}).get("format")
+    if development == "chronology":
+        # Previous extraction merged the events with uncorroborated figures.
+        # Reopen only the archived excerpts and require fresh entailment.
+        claims = [Claim.model_validate(c) for r in records for c in r.get("claims", [])]
+        blocks = event_passages(claims, sources) or blocks
+    elif development:
+        used = {e["excerpt"] for c in package["verified_claims"] for e in c["supporting"]}
+        blocks = story_passages(sources, topic, used) or blocks
     if not blocks:
         return package, dict(attempted=False, reason="no eligible article passages")
     guidance = ""
@@ -365,7 +381,17 @@ async def enrich(package, research_path, llm, *, expand=False):
             "What did people examine? What did they notice? How did they reason from it? "
             "Extract concrete clues from the body of the report, not the headlines. "
         )
-    if any("participants" in d["text"].casefold() for d in documents):
+    if development == "chronology":
+        guidance += EVENT_GUIDANCE + (
+            "Fill the missing turning points between the approved facts. Include the specific setback, how the people coped, "
+            "and the journey or action that changed the situation. Each new step should stand on its own. "
+        )
+    elif development == "behavior":
+        guidance += (
+            "Find concrete details of how the behavior starts and how it ends. Look for interactions, obstacles, adaptations and the circumstances of a return. "
+            "Distinguish males, females, adults and young where relevant. No guesses about what happens after the account ends. "
+        )
+    elif any("participants" in d["text"].casefold() for d in documents):
         guidance += (
             "For an experiment tell the story through the design. Extract distinct qualitative steps: "
             "the task, what participants were told or believed, what was held constant and which "
@@ -392,26 +418,17 @@ async def enrich(package, research_path, llm, *, expand=False):
         ),
         blocks,
     )
-    pairs = [
-        dict(id=f"{i}:s:{j}", claim=c.text, evidence=e.model_dump())
-        for i, c in enumerate(draft.claims)
-        for j, e in enumerate(c.supporting)
-    ]
-    pairs += [
-        dict(id=f"{i}:c:{j}", claim=c.text, evidence=e.model_dump())
-        for i, c in enumerate(draft.claims)
-        for j, e in enumerate(c.contradictory)
-    ]
-    review = await llm.ask(
-        "Check whole-claim entailment, not word overlap. List supported_pairs and contradicted_pairs IDs. Unsupported numbers, causal implications and missing qualifiers must fail.",
-        dict(pairs=pairs),
-        EvidenceReview,
-    )
-    claims = verify(draft, sources, review, "adaptive")
-    for claim in claims:
-        if claim.verification_status == "Supported" and not explicit_causal_support(claim):
+    from storytelling.development import lost_scope
+
+    claims, review = await review_passages(llm, draft, sources, "adaptive")
+    for i, claim in enumerate(claims):
+        if claim.verification_status == "Supported" and (
+            draft.claims[i].contradictory
+            or any(k.startswith(f"{i}:") for k in review.contradicted_pairs)
+            or (development and lost_scope(claim.text, [c.excerpt for c in claim.supporting]))
+        ):
             claim.verification_status = "Unverified"
-            claim.policy_explanation = "Causal explanation absent from cited evidence"
+            claim.policy_explanation = "unresolved conflict or qualifier"
     existing = {c["claim_id"] for c in package["verified_claims"]}
     added = [
         c.model_dump()
