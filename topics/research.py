@@ -26,13 +26,14 @@ from topics.links import article_body, article_url, body_links, excerpt_window, 
 from topics.llm import Deferred
 from topics.models import (
     Claim,
+    ClaimDraft,
     EvidenceReview,
     Research,
     Source,
     identity,
     normalize,
 )
-from topics.policy import decide
+from topics.policy import decide, risk_floor
 from topics.story import material, story_brief
 
 EVENT_GUIDANCE = (
@@ -102,6 +103,43 @@ def story_passages(sources, topic, used=(), *, revisit=()):
         if k in take and b not in priority.values():
             priority[f"E{len(priority) + 1}"] = b
     return priority
+
+
+def event_action(claim):
+    """Propose a separate qualitative action, never approve an excluded headcount.
+
+    Only remove an incidental crew size or the number of additional companions.
+    Leave comparisons, exceptions and the actor/group distinction intact.
+    """
+    if (
+        claim.contradictory
+        or not claim.supporting
+        or claim.risk not in {"ordinary", "quantitative"}
+        or re.search(
+            r"\b(?:not|only|all|none|most|just|than|at least|at most|except|surviv\w*|remaining)\b",
+            claim.text,
+            re.I,
+        )
+    ):
+        return None
+    count = r"(?:\d{1,4}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
+    text = re.sub(
+        rf"\b(crew|group|team|party) of {count} (?:men|women|people|members|sailors|explorers)\b",
+        r"\1",
+        claim.text,
+        flags=re.I,
+    )
+    text = re.sub(
+        rf"\band {count} other (?=members|people|sailors|explorers|crew)",
+        "and other ",
+        text,
+        flags=re.I,
+    )
+    if text == claim.text or risk_floor(text) != "ordinary":
+        return None
+    return ClaimDraft(
+        text=text, central=claim.central, risk="ordinary", supporting=claim.supporting
+    )
 
 
 async def review_passages(llm, draft, sources, mode):
@@ -632,6 +670,8 @@ class Researcher:
                 used.update(b.excerpt for b in blocks.values())
                 continue
             draft = materialize(extracted, blocks)
+            if chronology and not authority and len(result.sources) == 1:
+                draft.claims = [event_action(c) or c for c in draft.claims]
             used.update(e.excerpt for c in draft.claims for e in c.supporting + c.contradictory)
             verified, review = await review_passages(
                 self.llm, draft, result.sources, self.settings.acceptance_policy

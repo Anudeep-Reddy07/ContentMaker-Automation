@@ -863,3 +863,104 @@ def test_long_story_setting_is_bound_to_exact_cited_claims():
     assert links[0]["context_only"] == "ocean"
     assert links[0]["activity_claims"] == ["C2"]
     assert not links[0]["claim_mapping"][0]["verified_fact_depiction"]
+
+
+def test_spoken_story_binds_selected_opening_once_and_checks_all_references():
+    from storytelling.development import SpokenStory
+    from storytelling.planning import check_draft
+    from topics.llm import response_format
+
+    def line(text, key):
+        return dict(text=text, claim_ids=[key])
+
+    response = SpokenStory(
+        title="Ice at Sea",
+        angle="What happened to the crew?",
+        hooks=[
+            line("Can a ship get stuck?", "C1"),
+            line("A ship in the ice.", "C1"),
+            line("Where did the crew go?", "C2"),
+        ],
+        body=[line("The ship stopped in the pack ice.", "C1"), line("The crew went ashore.", "C2")],
+    )
+    cut = response.draft("chronology")
+    assert cut.structure == "story" and cut.selected_hook_id == "H1"
+    assert [s.segment_id for s in cut.segments] == ["S1", "S2", "S3"]
+    assert cut.segments[0].text == cut.hooks[0].text
+    assert cut.segments[0].claim_ids == cut.hooks[0].claim_ids
+    assert all(s.factual for s in cut.segments)
+    fmt = response_format("openai/gpt-oss-20b", SpokenStory)
+    assert fmt["json_schema"]["strict"] and "selected_hook_id" not in str(fmt)
+    content = {"claims": {s.claim_ids[0]: dict(text=s.text) for s in cut.segments}}
+    check_draft(cut, content)
+    cut.segments[2].claim_ids = ["C9"]
+    with pytest.raises(PackageError, match="invalid claim reference"):
+        check_draft(cut, content)
+
+
+def test_recover_event_action_requires_independent_review_and_keeps_scope():
+    from topics.models import ClaimDraft, ResearchDraft
+    from topics.research import event_action, verify
+
+    passage = "The crew of 14 men camped on the ice. The captain and four other members sailed across the bay."
+    doc = source("https://example.org/story", text=passage)
+
+    def propose(text):
+        return event_action(
+            ClaimDraft(
+                text=text,
+                central=True,
+                risk="quantitative",
+                supporting=[dict(url=doc.url, excerpt=passage)],
+            )
+        )
+
+    group = propose("The crew of 14 men camped on the ice.")
+    assert group.text == "The crew camped on the ice."
+    assert (
+        propose("The captain and four other members sailed across the bay.").text
+        == "The captain and other members sailed across the bay."
+    )
+    assert propose("Only a group of 14 men camped on the ice.") is None
+    assert propose("The crew of 14 men camped on the ice for 23 days.") is None
+    declined = verify(
+        ResearchDraft(claims=[group]),
+        [doc],
+        EvidenceReview(supported_pairs=[], contradicted_pairs=[]),
+        "adaptive",
+    )
+    assert declined[0].verification_status == "Unverified"
+
+
+def test_reviewer_sees_adjacent_sentence_for_split_qualifier_only_in_article(tmp_path):
+    from storytelling.content import complete_passages
+
+    a = "The females remain in burrows and brood their eggs.[4]"
+    b = "Guided by the lunar cycle, the females release the eggs."
+    url = "https://example.org/article"
+    claim = dict(
+        text="Females brood until the lunar-timed release of eggs.",
+        supporting=[dict(url=url, excerpt=a)],
+    )
+    pkg = dict(topic=dict(topic_id="abc"), verified_claims=[claim])
+    path = tmp_path / "sources.json"
+    for body, expected in [
+        (a + "\nReferences\n" + b, a),
+        (a + " " + b + " More details follow.", a + " " + b),
+    ]:
+        path.write_text(
+            json.dumps([dict(topic_id="abc", sources=[dict(credible=True, url=url, text=body)])])
+        )
+        complete_passages(pkg, path)
+        assert claim["supporting"] == [dict(url=url, excerpt=expected)]
+
+
+def test_recut_rejects_inferred_emotions_and_opposite_polar_region():
+    from storytelling.development import unsupported_limits
+    from topics.assets import modern_stand_in
+
+    assert unsupported_limits("They left, brimming with hope.", "They set sail.")
+    assert not unsupported_limits("They left, brimming with hope.", "They hoped to arrive early.")
+    clip = dict(provider="pexels", source_page_url="https://www.pexels.com/video/arctic-ice/")
+    assert modern_stand_in(clip, "Trans-Antarctic crossing")
+    assert not modern_stand_in(clip, "Arctic crossing")

@@ -55,7 +55,7 @@ def response_format(model, schema, *, assertion_ids=(), google=False):
             "required": list(assertion_ids),
             "additionalProperties": False,
         }
-    if schema.__name__ in {"Draft", "VisualPlan", "MeaningReview"}:
+    if schema.__name__ in {"Draft", "SpokenStory", "VisualPlan", "MeaningReview"}:
         # Open dictionaries prevent constrained decoding. Keep optional hints
         # local and express the fixed editorial rubric as named numeric fields.
         props = spec["properties"]
@@ -185,7 +185,8 @@ class Groq:
         google = (
             not self.gemini_disabled
             and bool(os.getenv("GEMINI_API_KEY"))
-            and ("Draft" if schema.__name__ == "BeatEdits" else schema.__name__) in routes
+            and ("Draft" if schema.__name__ in {"BeatEdits", "SpokenStory"} else schema.__name__)
+            in routes
             and schema.__name__ not in {"MeaningReview", "EvidenceReview"}
         )
         try:
@@ -284,6 +285,8 @@ class Groq:
         )
         if schema.__name__ == "PhraseRepairs":
             cap = min(cap, max(768, 72 * len(assertion_ids)))
+        if schema.__name__ == "SpokenStory":
+            cap = min(cap, 2048)
         feedback = ""
         last = None
         repaired = False
@@ -349,6 +352,7 @@ class Groq:
                                     "EvidenceReview",
                                     "EvidenceDraft",
                                     "Draft",
+                                    "SpokenStory",
                                     "BeatEdits",
                                     "PhraseRepairs",
                                 }

@@ -18,6 +18,7 @@ from topics.package import PackageError, validate_package
 from topics.research import (
     EVENT_GUIDANCE,
     Retriever,
+    event_action,
     event_passages,
     review_passages,
     story_passages,
@@ -35,6 +36,68 @@ def brief(package):
         sources=package["sources"],
         media={f"M{i + 1}": a for i, a in enumerate(package["accepted_media"])},
     )
+
+
+def omitted_actions(report):
+    """Recover proposals from single-source event passages, never their old verdict."""
+    if not report.is_file():
+        return []
+    proposals = []
+    for raw in json.loads(report.read_text()).get("rejected", []):
+        claim = Claim.model_validate(raw)
+        if (
+            claim.verification_status == "Partially supported"
+            and claim.risk == "quantitative"
+            and (action := event_action(claim))
+        ):
+            proposals.append(action.model_dump())
+    return proposals
+
+
+def complete_passages(package, archive):
+    """Give the final reviewer the exact supporting sentence for a split modifier.
+
+    Only use the same paragraph or a passage already cited for this subject in
+    that document. This never adds a proposition or another independent source.
+    """
+    if not archive.is_file():
+        return
+    documents = {
+        s["url"]: article_body(s["text"])
+        for r in json.loads(archive.read_text())
+        if r["topic_id"] == package["topic"]["topic_id"]
+        for s in r["sources"]
+        if s.get("text") and s.get("credible")
+    }
+    claims = package["verified_claims"]
+    cited = [e.copy() for c in claims for e in c["supporting"]]
+    for claim in claims:
+        if len(claim["supporting"]) != 1:
+            continue
+        entry = claim["supporting"][0]
+        text = documents.get(entry["url"], "")
+        quote = entry["excerpt"]
+        if not text or text.count(quote) != 1:
+            continue
+        missing = set(re.findall(r"\b([a-z]{5,})(?=-| season\b| cycle\b)", claim["text"].lower()))
+        missing = {term for term in missing if term not in quote.lower()}
+        if not missing:
+            continue
+        following = text.partition(quote)[2].split("\n", 1)[0]
+        end = re.match(r" +[^.!?]{16,350}[.!?](?:\[\d+\])*", following)
+        if end and len(quote + end[0]) <= 1200 and any(t in end[0].lower() for t in missing):
+            entry["excerpt"] = quote + end[0]
+        elif other := next(
+            (
+                e
+                for e in cited
+                if e["url"] == entry["url"]
+                and e["excerpt"] in text
+                and any(t in e["excerpt"].lower() for t in missing)
+            ),
+            None,
+        ):
+            claim["supporting"].append(other.copy())
 
 
 def compact(content):
@@ -420,6 +483,8 @@ async def enrich(package, research_path, llm, *, expand=False):
     )
     from storytelling.development import lost_scope
 
+    if development == "chronology" and len(sources) == 1 and not sources[0].primary_document:
+        draft.claims = [event_action(c) or c for c in draft.claims]
     claims, review = await review_passages(llm, draft, sources, "adaptive")
     for i, claim in enumerate(claims):
         if claim.verification_status == "Supported" and (

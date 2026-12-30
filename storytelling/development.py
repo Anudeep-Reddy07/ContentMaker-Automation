@@ -5,7 +5,7 @@ import re
 from pydantic import Field
 
 from storytelling.grounding import display_numbers, numerical_gap, quantities
-from storytelling.models import Draft, Model, Segment
+from storytelling.models import Draft, Hook, Model, Segment
 from storytelling.timing import speech_seconds
 from topics.evidence import evidence_blocks
 from topics.links import terms
@@ -253,8 +253,13 @@ def source_spill(draft, claims):
 
 
 def unsupported_limits(text, facts):
-    """Flag added exclusivity, a lost ability, or an invented end to an interval."""
+    """Flag invented states of mind, exclusivity, lost ability or time limits."""
     for pattern, support, issue in (
+        (
+            r"\b(?:(?:brimming|filled) with (?:hope|fear|confidence)|panic(?:ked)?|realiz(?:ing|ed) (?:that |the |they ))\b",
+            r"\b(?:hop\w*|fear\w*|confiden\w*|panic\w*|reali[sz]\w*)\b",
+            "Describe the recorded action without inventing what participants thought or felt.",
+        ),
         (
             r"\b(?:their|our|its|his|her|the) (?:one and )?only \w+",
             r"\b(?:only|sole|single|last remaining|one and only)\b",
@@ -519,12 +524,49 @@ def scope_request(draft, claims, issues, revised):
 SCOPE = """Correct only IDs listed under lines. Return one replacement string per key. First narrow each flagged C fact to the precise observation explicitly supported by a single linked E quote. Preserve scope and qualifiers. Use concrete physical details instead of abstract labels. No inferred precision, timing, purpose or success. Then edit each flagged S sentence using ONLY its cited facts as corrected. Tell a friend the story in sequence. Keep the overall word count similar. Vary sentence lengths and connect actions without repeating yourself. Signal 'usually', 'may' or 'can' explicitly whenever a limitation applies. Write a short curiosity question (4-7 words) for S1 or H keys. Other spoken lines are declarative. Use no abbreviations or digits in spoken lines. Prefer concrete actions over statistics. Use a 2-5 word title and one specific question for angle if requested. End with a real, vivid consequence. Do not add dialogue, speculation or stage directions."""
 
 
-WRITE = """Tell a friend a complete story in spoken English. Follow the supplied story brief. Write 10-12 segments with consecutive S IDs. Aim for the requested TOTAL spoken word count including S1, excluding metadata and unused hooks.
-Hook in the first breath. Give three different specific hooks H1-H3 of 4-7 words. Choose one and copy it exactly into S1, with its IDs. Vary hook style. Set the scene and make us wonder, without giving away the answer. Use the middle for distinct concrete steps. Show how one clue leads to the next and hold the decisive result for late in the story. Resolve the opening with a specific final image, consequence or discovery. No filler, repeated conclusions, generic hype or call to action.
-Vary sentence lengths. Aim for ten more spoken thoughts averaging 11-12 words. Use plain active language, natural contractions and occasional questions. Avoid jargon, awkward compounds, abbreviations, numbered lists, invented dialogue, technical stage directions or references to particular footage. Describe concrete actions. Never add how often, how quickly, or how well something works without explicit evidence. Let the final action or contrast be the ending. No summaries about flexibility, ingenuity, importance or success. Avoid repeating a phrase across a cut.
-Use ONLY the supplied C facts. Provide their exact C IDs per segment and per hook, including implied premises. Pure transitions may have no IDs and factual=false. Preserve actors, population, uncertainty, chronology, units and comparisons. Keep study-specific findings local. Do not invent motives, connections, causes, outcomes, measurements, dates or number words. Write out any supported quantities in spoken English.
-Use a vivid title of 2-5 words naming the subject for the cover. Angle is a self-contained, specific one-sentence teaser for the description. Keep both strictly grounded. Choose the closest structure (story for chronology, explanation for discovery, mystery or counterintuitive where appropriate).
-Build the opening around what is at stake. A discovery or behavior can start with the puzzle its final consequence explains. Tell us what changed and why it matters in plain words a listener can picture. Replace institutional names, acronyms and jargon with the people, tools or actions involved. Keep event actors unambiguous. Use one detail once. Each beat should change what the listener knows or expects."""
+class SpokenLine(Model):
+    text: str
+    claim_ids: list[str]
+
+
+class SpokenStory(Model):
+    """Only ask the writer for editorial choices. Bind IDs and the opener locally."""
+
+    title: str
+    angle: str
+    hooks: list[SpokenLine] = Field(min_length=3, max_length=3)
+    body: list[SpokenLine] = Field(min_length=2, max_length=11)
+
+    def draft(self, style):
+        return Draft(
+            title=self.title,
+            angle=self.angle,
+            structure={
+                "chronology": "story",
+                "mystery": "mystery",
+                "comparison": "counterintuitive",
+            }.get(style, "explanation"),
+            voice="curious",
+            hooks=[
+                Hook(
+                    hook_id=f"H{i}",
+                    style="question" if h.text.endswith("?") else "statement",
+                    **h.model_dump(),
+                )
+                for i, h in enumerate(self.hooks, 1)
+            ],
+            selected_hook_id="H1",
+            segments=[
+                Segment(segment_id=f"S{i}", factual=bool(line.claim_ids), **line.model_dump())
+                for i, line in enumerate([self.hooks[0], *self.body], 1)
+            ],
+        )
+
+
+WRITE = """Tell a friend a story in plain spoken English. Three different 4-7 word hooks, strongest first. Only the first is spoken. Continue in body with 10-11 NEW sentences averaging 11-12 words. Never repeat the opener. Hit the requested total spoken words. Short, complete, natural sentences. Vary their rhythm.
+Show what is at stake, then walk us through changes with vivid concrete details. Move the story forward with every line. Save the decisive action or consequence for the ending. Avoid lists, slogans, summaries, jargon, generic hype and repeated actions.
+Use only supplied claims. Attach exact C IDs to each line, including the premises of questions. Only pure transitions may have empty claim_ids. Preserve actors, scope, sequence, uncertainty, comparisons, numbers and units. Do not invent feelings, causes, motives, absolutes, quantities, dates or dialogue. Spell out supported quantities.
+Title is a specific 2-5 word cover line naming the subject. Angle is a one-sentence teaser. Keep both grounded in the claims."""
 
 CHECK = """Audit all C keys against their quoted passages. Check each title, angle, hook and spoken line against the cited C facts. Read S lines together for changing actors, timeline errors, causal implications or a promise left factually unanswered. Titles and teasers can use any verified fact. Allow conversational devices and faithful paraphrases. Reject material changes to scope, certainty, place, time, population, quantities or cause. Similar is not identical, some is not all. Could contribute does not mean provides. An observation doesn't establish frequency, precision, efficiency or success. Keep hypotheses tentative. Never transfer a general behavior to a specific subject. Uncertain fails. Give a concrete brief reason per ID, changed qualifier and possible fix when rejected. Score the selected story 0-1 for hook, continuity, retention, naturalness, visual potential, payoff and originality. Flag padding, repetition and weak payoff as editorial issues."""
 

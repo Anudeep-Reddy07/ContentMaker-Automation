@@ -17,6 +17,7 @@ from scripts.run_phase3 import priority
 from scripts.run_phase6 import cover_labels, rights, validate
 from storytelling.content import (
     bibliography_only,
+    omitted_actions,
     retained_findings,
     scope_problem,
     stronger_than_evidence,
@@ -349,6 +350,14 @@ def reopen_defective_draft(root, db, interrupted=None):
         error = old.get("audio", {}).get("reason", "")
         issues = overreach_edits(current, facts, error)
         if (
+            interrupted
+            and issues
+            and previous["story_profile"]["format"] == "chronology"
+            and not old.get("action_recovery")
+            and omitted_actions(story / "expanded_claims.json")
+        ):
+            old.update(action_recovery=True, develop_story=True)
+        elif (
             not old.get("passage_recovery")
             and "revised_evidence" not in old
             and not old.get("scope_patch")
@@ -972,6 +981,19 @@ def main():
         raise SystemExit("NO_SELECTION: see research/rejected_topics.json")
     story = root / "phase3" / "story"
     candidates = sorted(research.glob("topic_packages/*.json"), key=priority, reverse=True)
+    if long_form and os.getenv("HYBRID_RECOVERY") == "1" and not resumed_topic:
+        # A replacement cut can fail between withdrawing chosen.txt and saving
+        # its new script. Prefer that edit to re-running another failed master.
+        with Database(load_config().database_path) as db:
+            edits = {
+                r["topic_id"]
+                for r in db.query("""
+                SELECT topic_id FROM production_status WHERE status='script_deferred'
+                AND json_extract(payload,'$.develop_story')=1
+                AND json_extract(payload,'$.prior_scripts[0].recut') IS NOT NULL
+            """)
+            }
+        resumed_topic = next((c.stem for c in candidates if c.stem in edits), None)
     # Recover the selected story first, even if we just withdrew its script.
     # A different, previously deferred candidate might still have a script file.
     candidates.sort(

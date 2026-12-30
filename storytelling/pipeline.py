@@ -21,8 +21,10 @@ from storytelling.content import (
     bibliography_only,
     brief,
     compact,
+    complete_passages,
     enrich,
     literal_repair,
+    omitted_actions,
     restore_media,
     retained_findings,
     scope_problem,
@@ -38,6 +40,7 @@ from storytelling.development import (
     SCOPE,
     WRITE,
     BeatEdits,
+    SpokenStory,
     anchor_time_clause,
     apply_duration_edit,
     compact_review,
@@ -808,6 +811,29 @@ class Pipeline:
                 raise PackageError("scope correction lacks independent evidence: " + key)
             claims[key] = c.model_dump()
 
+    async def recover_actions(self, package, archive):
+        """Independently review the missing actions before recutting an interrupted story."""
+        claims = brief(package)["claims"]
+        changes = {}
+        for proposal in omitted_actions(self.output / "expanded_claims.json"):
+            if any(c["text"] == proposal["text"] for c in claims.values()):
+                continue
+            key = f"C{len(claims) + 1}"
+            claims[key] = proposal
+            changes[key] = proposal["text"]
+        if not changes:
+            raise PackageError("No newly supported development available for the event")
+        await self.audit_claim_edits(archive, claims, changes, "action_review")
+        package["verified_claims"] = list(claims.values())
+        validate_package(package)
+        self.saved.pop("draft", None)
+        self.saved.update(
+            enriched=package["verified_claims"],
+            new_development=len(changes),
+            action_keys=list(changes),
+        )
+        self.checkpoint()
+
     async def reconsider_claims(self, archive):
         """On recovery, recheck a reviewer's narrow correction once, with a fresh story audit."""
         from topics.media import activity_query
@@ -1255,11 +1281,28 @@ class Pipeline:
             self.checkpoint()
         result = self.saved["activity_pass"]
         if result["key"] != fingerprint:
-            return content
+            # A new approved claim can use the same physical setting. Reuse only
+            # the source, after checking the original key, then bind to new IDs.
+            if not self.saved.get("prior_scripts"):
+                return content
+            old = self.saved["prior_scripts"][-1]["script"]
+            facts = old["brief"]["claims"]
+            previous = activity_query(
+                facts,
+                Draft.model_validate(old["script"]).segments,
+                locations=bool(old.get("story_profile")),
+            )
+            if (
+                not previous
+                or previous[:2] != cue[:2]
+                or result["key"] != digest([previous, facts])
+            ):
+                return content
+            result["key"] = fingerprint
         links = activity_bindings(content["claims"], draft.segments, cue)
         for i, raw in enumerate(result["clips"]):
             if package.get("story_profile", {}).get("format") == "chronology" and modern_stand_in(
-                raw
+                raw, package["topic"]["primary_subject"]
             ):
                 continue
             clip = dict(raw, **links[i % len(links)])
@@ -1523,8 +1566,13 @@ class Pipeline:
                         self.metrics["story_expansion"].get("added", [])
                     )
                 self.checkpoint()
+            if self.saved.get("action_recovery") and not self.saved.get("action_keys"):
+                await self.recover_actions(package, archive)
             if self.saved.get("develop_story") and not self.saved.get("new_development"):
                 raise PackageError("No verified development to replace the repeated ending")
+            if package.get("story_profile") and not self.saved.get("draft"):
+                complete_passages(package, archive)
+                self.saved["enriched"] = package["verified_claims"]
             validate_package(package)
             if self.saved.get("repair_scope"):
                 await self.repair_scope(package, archive)
@@ -1585,22 +1633,48 @@ class Pipeline:
             if profile:
                 creative.update(
                     story=profile,
-                    words=min(135, round(profile["target_seconds"] * 2.65)),
-                    starting_question=content["proposed_angle"],
+                    words=min(128, round(profile["target_seconds"] * 2.55)),
                 )
+                # The explanatory angle and visuals are proposals, never evidence.
+                creative.pop("visuals")
+                creative["claims"] = {
+                    k: {a: b for a, b in c.items() if b and not (a == "risk" and b == "ordinary")}
+                    for k, c in creative["claims"].items()
+                }
                 if profile["format"] == "chronology":
                     creative["direction"] = (
                         "The C numbers are unordered. Reconstruct the timeline. Lead with a specific human predicament or a question. "
                         "Name the people or vessel early. Contrast their plan with what happened. Give concrete intermediate actions. "
-                        "State the outcome once, at the end, only for the group it applies to. Avoid 'only', 'against all odds' and invented motives."
+                        "Distinguish organizing an action from personally performing it. State the outcome once, at the end, only for the group it applies to. "
+                        "Avoid long expedition names, 'only', 'against all odds' and invented motives."
                     )
+                    if self.saved.get("action_keys"):
+                        prior = self.saved["prior_scripts"][-1]["script"]["script"]
+                        creative["turning_points"] = self.saved["action_keys"]
+                        creative["direction"] += (
+                            " Use each missing turning point in its proper place. Merge duplicate facts and keep this final line."
+                        )
+                        creative["ending"] = {
+                            k: prior["segments"][-1][k] for k in ("text", "claim_ids")
+                        }
                 elif profile["format"] == "behavior":
                     creative["direction"] = (
-                        "Name the actual species and setting early. Show the puzzle through an action. Contrast a familiar situation with a surprising adaptation. "
+                        "Name the actual species and setting in the first two sentences. Show the puzzle through an action. Contrast a familiar situation with a surprising adaptation. "
                         "Show how the behavior unfolds, ending on a single specific consequence. A change in ability is not a total loss. "
-                        "Do not invent what happens after the last documented action."
+                        "Explain adaptations in ordinary words without technical names. Do not invent what happens after the last documented action."
                     )
-            draft = await self.call("draft", WRITE if profile else DRAFT_PROMPT, creative, Draft)
+            if profile and not previous_draft:
+                spoken = await self.call("spoken_story", WRITE, creative, SpokenStory)
+                draft = spoken.draft(profile["format"])
+                self.saved["draft"] = draft.model_dump()
+                self.saved["bindings"].pop("draft", None)
+                self.checkpoint()
+            elif profile:
+                # A surviving draft belongs to this input fingerprint. An edit
+                # targets its lines, never re-generates it on a prompt change.
+                draft = Draft.model_validate(previous_draft)
+            else:
+                draft = await self.call("draft", DRAFT_PROMPT, creative, Draft)
             if profile and "scope_patch" not in self.saved:
                 draft = prepare_numbers(draft)
                 issues, facts = evidence_edits(draft, content["claims"])

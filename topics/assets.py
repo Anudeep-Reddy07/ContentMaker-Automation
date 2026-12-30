@@ -38,7 +38,7 @@ def same_species(asset, identity):
     )
 
 
-def modern_stand_in(asset):
+def modern_stand_in(asset, subject=""):
     """Contemporary stock of a person or vehicle can falsely identify an event participant."""
     if asset.get("provider") not in {"pexels", "pixabay", "unsplash"}:
         return False
@@ -49,6 +49,11 @@ def modern_stand_in(asset):
             unquote(urlsplit(asset.get("source_page_url") or "").path).replace("_", " "),
         ]
     )
+    for place, other in (("arctic", "antarctic"), ("antarctic", "arctic")):
+        if re.search(rf"\b{place}a?\b", subject, re.I) and re.search(
+            rf"\b{other}a?\b", label, re.I
+        ):
+            return True
     return bool(
         re.search(
             r"\b(?:icebreaker|ship|boat|vessel|airplane|plane|helicopter|aircraft|tank|soldier|troop|rescue|sailor|crew|hiker|tourist|protester|train|truck)s?\b",
