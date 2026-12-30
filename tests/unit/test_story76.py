@@ -464,6 +464,30 @@ def test_alignment_retry_can_use_short_geographic_names_without_dictating_transc
     assert alignment_vocabulary("They used tiltmeters.") == ["tiltmeters"]
 
 
+def test_evidence_fallback_undoes_object_swap_even_when_the_verb_is_paraphrased():
+    from storytelling.development import relation_edits, restore_predicates
+
+    d = draft()
+    d.segments[1].text = "They distributed a risk map to the city."
+    d.segments[1].claim_ids = ["C1", "C2"]
+    d.segments[2].claim_ids = ["C3"]
+    d.segments[2].text = "Scientists used software to measure the heat."
+    claims = dict(
+        C1=dict(text="The team drew a risk map."),
+        C2=dict(text="The team distributed an alert to the city."),
+        C3=dict(text="Scientists used software to estimate the heat."),
+    )
+    attempt = d.model_copy(deep=True)
+    attempt.segments[1].text = "They shared the map with the city."
+    attempt.segments[2].text = "Scientists estimated how the software worked."
+    fixed = restore_predicates(attempt, d, claims)
+    assert not relation_edits(fixed, claims)
+    assert fixed.segments[1].text == claims["C2"]["text"]
+    assert fixed.segments[1].claim_ids == ["C2"]
+    assert fixed.segments[2].text == claims["C3"]["text"]
+    assert fixed.segments[0] == d.segments[0]
+
+
 def test_compact_review_does_not_conflate_claims_sharing_a_passage():
     body = dict(
         subject="Voyage",

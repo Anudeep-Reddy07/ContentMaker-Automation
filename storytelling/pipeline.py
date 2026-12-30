@@ -48,6 +48,7 @@ from storytelling.development import (
     prepare_numbers,
     qualification_edits,
     relation_edits,
+    restore_predicates,
     scope_request,
     single_passage,
 )
@@ -1576,7 +1577,19 @@ class Pipeline:
                 draft = faithful_revision(draft, content["claims"], failures) or draft
             quality = None
             visual_feedback = ""
+            # A later factual recut starts from the last measured correction.
+            # The original out-of-range measurement belongs to its predecessor.
             retime = self.saved.get("measured_duration")
+            if (
+                profile
+                and self.saved.get("line_revision")
+                and not self.saved["prior_scripts"][-1].get("measured")
+            ):
+                prior = self.saved["prior_scripts"][-1]["script"]
+                draft = restore_predicates(
+                    draft, Draft.model_validate(prior["script"]), content["claims"]
+                )
+                retime = None
             timing_edited = False
             previous_review = None
             for revision in range(self.revisions, self.settings.revisions + 1):

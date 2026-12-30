@@ -269,7 +269,9 @@ def relation_edits(draft, claims):
             issues[s.segment_id] = (
                 "Keep estimation distinct from direct measurement. Use 'estimate'."
             )
-        if "to protect" in text and "protect" not in facts:
+        if re.search(r"\bto (?:protect|shield|safeguard)\b", text) and not re.search(
+            r"\b(?:protect|shield|safeguard)\w*\b", facts
+        ):
             issues[s.segment_id] = (
                 "Give the year, named subject and actual stakes. Drop inferred intentions."
             )
@@ -280,12 +282,57 @@ def relation_edits(draft, claims):
                 r"\b(distributed|issued|delivered|sent|shared|published|released|presented) (?:an?|the|their|its) (.+?)(?: to | with | for | at | in |[.,!?]|$)",
                 text,
             ):
-                source = [f for f in lines if m[1] in f]
+                source = [f for f in lines if TRANSFER.search(f)]
                 if source and terms(m[2]) and not any(terms(m[2]) & terms(f) for f in source):
                     issues[s.segment_id] = (
                         f"Use only the object actually {m[1]} in the corresponding fact. Do not combine objects from separate facts."
                     )
     return issues
+
+
+TRANSFER = re.compile(
+    r"\b(?:distributed|issued|delivered|sent|shared|published|released|presented)\b", re.I
+)
+
+
+def restore_predicates(draft, prior, claims):
+    """Prefer a short approved proposition when a rewrite switches objects again.
+
+    Only correct the lines previously flagged for these relations. Do this
+    before timing, a fresh narrative review, and the audio integrity seal.
+    """
+    before = relation_edits(prior, claims)
+    failed = relation_edits(draft, claims)
+    revised = draft.model_copy(deep=True)
+    for line in revised.segments[1:]:
+        issue = before.get(line.segment_id, "")
+        if not issue:
+            continue
+        if issue.endswith("Drop inferred intentions.") and line.segment_id in failed:
+            prefix = re.split(r" to (?:shield|protect|safeguard) ", line.text, flags=re.I)[0]
+            if len(prefix.split()) >= 5:
+                line.text = prefix.rstrip(",.") + "."
+            continue
+        if issue.startswith("Use only the object") and line.segment_id in failed:
+            match = TRANSFER
+        elif issue.startswith("Keep estimation distinct"):
+            match = re.compile(r"\bestimate\b", re.I)
+        else:
+            continue
+        keys = [k for k in line.claim_ids if match.search(claims[k]["text"])]
+        if len(keys) != 1:
+            continue
+        text = claims[keys[0]]["text"]
+        if len(text.split()) > 26 or re.search(r"\b(?:not|never|unless|except)\b", text, re.I):
+            continue
+        # A team or tool can be described by its function without reading
+        # an institutional acronym aloud. Preserve the action and recipient.
+        text = re.sub(r"\b[A-Z]{3,}(?:-[A-Z]+)* (?=team\b|software\b)", "", text)
+        text = re.sub(r"\butilized\b", "used", text)
+        text = re.sub(r" as a (?:simple )?means to ", " to ", text)
+        line.text = text
+        line.claim_ids = keys
+    return revised
 
 
 def overreach_edits(draft, claims, audio_error=""):
@@ -339,7 +386,7 @@ def line_request(draft, claims, issues):
     )
 
 
-CHECK_EDITS = """Judge each listed ID against its cited facts and verbatim evidence. S1 also covers the ENTIRE sequence, title, teaser, and payoff. Reject S1 if any implication, chronology or attribution fails. Distinguish observations from estimates, and actions involving different objects. Reject a changed scope or probability. Give brief specific reasons and fixes for failures. Uncertain fails. Score this complete cut 0-1."""
+CHECK_EDITS = """Judge each listed ID against its cited facts and verbatim evidence. S1 also covers the ENTIRE sequence, title, teaser, and payoff. A question asserts only its premise. Allow a supported question answered in the story. Reject S1 if any implication, chronology or attribution fails. Distinguish observations from estimates, and actions involving different objects. Reject a changed scope or probability. Give brief specific reasons and fixes for failures. Uncertain fails. Score this complete cut 0-1."""
 
 
 def edit_review(draft, body, changed):

@@ -221,7 +221,7 @@ def reserve_final_audit(db, revision, path):
     path.write_text(json.dumps(revision, indent=2))
 
 
-def stage_recut(root, db, ident, old, current, reason):
+def stage_recut(root, db, ident, old, current, reason, *, measured=False):
     """Archive the exact reviewed source before rebuilding all dependent stages."""
     check_handoff(old["production_package"], db)
     story = root / "phase3" / "story"
@@ -230,6 +230,7 @@ def stage_recut(root, db, ident, old, current, reason):
         dict(
             script=old.pop("production_package"),
             recut=reason,
+            measured=measured,
             **{key: old.pop(key) for key in ("video", "audio", "release") if key in old},
         )
     )
@@ -780,6 +781,7 @@ def prepare_duration_edit(root, db, ident):
             old,
             Draft.model_validate(p["script"]),
             "measured duration outside production window",
+            measured=True,
         )
         previous = root.parent / "data" / "before-recut" / ident / ("phase4-" + ident)
         audio.mkdir(parents=True, exist_ok=True)
