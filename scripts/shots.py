@@ -515,6 +515,44 @@ def preferred_stills(keys, media, paths, *, historical=False):
     return keep if len(keep) >= 3 else set(keys)
 
 
+def vessel_loss(words, media):
+    """Avoid portraying a lost ship as the rescue craft later in an archival story."""
+    at = next(
+        (
+            w["start"]
+            for w in words
+            if re.fullmatch(r"(?:sank|sunk|sinks|sinking)[.,!?]?", w.get("display", ""), re.I)
+        ),
+        None,
+    )
+    titles = {
+        k: re.sub(r"(?<=[a-z])(?=[A-Z])", " ", m.get("title") or "") for k, m in media.items()
+    }
+    names = set()
+    for label in titles.values():
+        if match := re.search(r"\b([A-Z][\w-]+) (?:Final )?[Ss]inking\b", label):
+            names.add(match[1].lower())
+    if at is None and names:
+        at = next(
+            (
+                w["start"]
+                for w in words
+                if re.fullmatch(
+                    r"(?:crushed|wrecked|stranded|lifeboats?)[.,!?]?", w.get("display", ""), re.I
+                )
+            ),
+            None,
+        )
+    if at is None:
+        return None, set()
+    return _frame(at), {
+        k
+        for k, label in titles.items()
+        if names.intersection(visual_terms(label))
+        or re.search(r"\b(?:under (?:full )?sail|ship|trapped in .*ice)\b", label, re.I)
+    }
+
+
 def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list[dict]:
     """Choose only licensed subject context. Claim and scene IDs follow the aligned speech."""
     if not 0 < _frame(audio["duration"]) < 60 * FPS:
@@ -573,6 +611,11 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         "space",
     }
     counts = Counter()
+    loss, ship_views = (
+        vessel_loss(words, audio["media"])
+        if extended and any(m.get("event_image") for m in audio["media"].values())
+        else (None, set())
+    )
     used = {key: [] for key in scans}
     # Spend a limited supply of distinct footage across the whole story
     # instead of exhausting it halfway through a longer narration.
@@ -614,6 +657,14 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
             if any(s.get("depiction") == "direct" and s["media_id"] != key for s in scenes):
                 continue
             picture = key in stills
+            if (
+                loss is not None
+                and start > loss
+                and key in ship_views
+                and len(usable - ship_views) >= 3
+                and not any(s.get("depiction") == "direct" for s in scenes)
+            ):
+                continue
             if (
                 picture
                 and key not in usable

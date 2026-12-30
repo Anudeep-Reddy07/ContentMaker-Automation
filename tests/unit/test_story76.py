@@ -964,3 +964,40 @@ def test_recut_rejects_inferred_emotions_and_opposite_polar_region():
     clip = dict(provider="pexels", source_page_url="https://www.pexels.com/video/arctic-ice/")
     assert modern_stand_in(clip, "Trans-Antarctic crossing")
     assert not modern_stand_in(clip, "Arctic crossing")
+
+
+def test_padded_cadence_carries_a_spoiler_and_an_invented_actor():
+    from storytelling.development import cadence_edits, line_request
+
+    d = draft()
+    d.segments = [
+        Segment(segment_id=f"S{i}", text=line, claim_ids=["C1"], factual=True)
+        for i, line in enumerate(
+            ["The crew survived."]
+            + ["Wet clothes dried slowly."] * 5
+            + ["A vessel returned later.", "The crew survived."],
+            1,
+        )
+    ]
+    claims = {"C1": {"text": "Rescuers took the crew home."}}
+    for hook in d.hooks:
+        hook.claim_ids = ["C1"]
+    changes = cadence_edits(d, claims)
+    assert {"S1", "S7"} <= changes.keys()
+    assert "S8" not in changes
+    assert set(line_request(d, claims, changes)["lines"]) == set(changes)
+    for i, s in enumerate(d.segments[1:-1]):
+        s.text += " fresh" * i
+    assert not cadence_edits(d, claims)
+
+
+def test_archival_ship_loss_constrains_later_rescue_shots():
+    from scripts.shots import vessel_loss
+
+    views = {
+        "a": {"title": "Fortuna Final Sinking"},
+        "b": {"title": "Fortuna under full sail"},
+        "c": {"title": "Crew ashore"},
+    }
+    assert vessel_loss([dict(start=10, display="sank.")], views) == (300, {"a", "b"})
+    assert vessel_loss([dict(start=9, display="ashore")], views) == (None, set())

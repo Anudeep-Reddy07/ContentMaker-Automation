@@ -22,7 +22,7 @@ from storytelling.content import (
     scope_problem,
     stronger_than_evidence,
 )
-from storytelling.development import exhausted_payoff, overreach_edits, pending_edits
+from storytelling.development import cadence_edits, exhausted_payoff, overreach_edits, pending_edits
 from storytelling.integrity import check_handoff, digest
 from storytelling.models import Draft
 from storytelling.pipeline import local_failures, merge_repeated_action, split_opening, trim_answer
@@ -348,7 +348,7 @@ def reopen_defective_draft(root, db, interrupted=None):
         current = Draft.model_validate(previous["script"])
         facts = previous["brief"]["claims"]
         error = old.get("audio", {}).get("reason", "")
-        issues = overreach_edits(current, facts, error)
+        issues = cadence_edits(current, facts) or overreach_edits(current, facts, error)
         if (
             interrupted
             and issues

@@ -326,6 +326,8 @@ def apply_repairs(draft, lines, repair):
             hook.text = result.segments[0].text
         elif hook.hook_id in updates:
             hook.text = updates[hook.hook_id]
+        if hook.text.endswith("?"):
+            hook.style = "question"
     return Draft.model_validate(result.model_dump())
 
 
@@ -914,6 +916,7 @@ class Pipeline:
         lines = repair_lines(draft, claims, issues)
         if self.saved.get("line_revision"):
             request = line_request(draft, claims, issues)
+            request["subject"] = content["topic"]["primary_subject"]
             if set(request["lines"]) != set(lines):
                 raise PackageError("invalid line edit scope")
             patch = await self.call("line_patch", LINE_EDIT, request, PhraseRepairs)

@@ -1,6 +1,8 @@
 """Long-form Short writing instructions and small, claim-bound edits."""
 
 import re
+from collections import Counter
+from itertools import pairwise
 
 from pydantic import Field
 
@@ -310,6 +312,13 @@ def relation_edits(draft, claims):
         text = s.text.lower()
         if problem := unsupported_limits(text, facts):
             issues[s.segment_id] = problem
+        vehicle = r"\b(?:ship|vessel|boat|aircraft|helicopter|plane|train|truck|car)s?\b"
+        if re.search(
+            vehicle + r" (?:returned|arrived|came|took|collected|picked up|rescued)\b", text
+        ) and not re.search(vehicle, facts):
+            issues[s.segment_id] = (
+                "Remove the unsupported vehicle. Give the documented rescue action and who was waiting, without inferring the means."
+            )
         if (
             re.search(r"\bestimat\w*\b", facts)
             and re.search(r"\bmeasur(?:e|es|ing|ed)\b", text)
@@ -384,6 +393,66 @@ def restore_predicates(draft, prior, claims):
     return revised
 
 
+def cadence_edits(draft, claims):
+    """Catch a writer satisfying a word quota by padding almost every line to identical length."""
+    middle = draft.segments[1:-1]
+    if len(middle) < 6 or max(Counter(len(s.text.split()) for s in middle).values()) < 0.75 * len(
+        middle
+    ):
+        return {}
+    issues = relation_edits(draft, claims)
+    first, last = draft.segments[0], draft.segments[-1]
+    if first.claim_ids == last.claim_ids and not first.text.endswith("?"):
+        issues[first.segment_id] = (
+            "Open with a natural question, at most seven words. Make us wonder how. Save the outcome for the end."
+        )
+    for i, s in enumerate(middle):
+        facts = " ".join(claims[k]["text"] for k in s.claim_ids)
+        if s.segment_id in issues:
+            continue
+        if i == 0:
+            issues[s.segment_id] = (
+                "State the subject and original goal plainly, naming the place. Use an active verb."
+            )
+        elif re.search(
+            r"\b(?:upon|within|soon|formal|successfully|eventually|distant|isolated)\b",
+            s.text,
+            re.I,
+        ):
+            issues[s.segment_id] = (
+                "Cut the padding. Give one concrete step in the action and use the specific place or name in the claim. Keep this distinct from its neighbours."
+            )
+        if re.search(
+            r"\b(?:to (?:initiate|begin|start|organize)|in order to)\b", s.text, re.I
+        ) and not re.search(r"\b(?:purpose|in order|aim|goal|objective|mission)\b", facts, re.I):
+            issues[s.segment_id] = (
+                "Stop at the destination or observed result. No inferred intent or details from the following line."
+            )
+    for left, right in pairwise(middle):
+        if issues.get(right.segment_id, "").startswith("Remove the unsupported vehicle") and any(
+            "rescue" in claims[k]["text"].lower() for k in left.claim_ids
+        ):
+            issues[left.segment_id] = (
+                "Establish who still needed help and precisely where. Save the rescue for the next line."
+            )
+            issues[right.segment_id] = (
+                "Give the specific action to get them back. Who arranged the rescue and from where? Use a statement. Do not imply personal retrieval or specify a vehicle."
+            )
+    for hook in draft.hooks:
+        if (
+            hook.hook_id != draft.selected_hook_id
+            and not hook.text.endswith("?")
+            and any(
+                re.search(r"\b(plan|ambition|objective|goal|aim)\b", claims[k]["text"], re.I)
+                for k in hook.claim_ids
+            )
+        ):
+            issues[hook.hook_id] = (
+                "This is a goal, not an accomplished result. Ask a short question about the goal, at most seven words."
+            )
+    return issues
+
+
 def overreach_edits(draft, claims, audio_error=""):
     """One focused edit for a demonstrably faulty, unpublished review cut."""
     issues = relation_edits(draft, claims)
@@ -419,15 +488,23 @@ def overreach_edits(draft, claims, audio_error=""):
     return issues
 
 
-LINE_EDIT = """Edit flagged lines once each from ONLY their cited facts. Keep spoken length similar. No new motives, timing or locations. Use conversational, concrete verbs. Preserve the actors and qualifiers like might, often and likely. Avoid acronyms, jargon, new figures and repeats. End on one vivid consequence in two distinct steps if editing the last lines."""
+LINE_EDIT = """Edit flagged lines once each from ONLY their cited facts. Preserve the overall spoken length across replacements, but vary line lengths deliberately. Mix a short punchy sentence with longer connected thoughts. Tell a friend what happened. No dangling adverbs. No new motives, timing or locations. Use conversational, concrete verbs. Preserve actors and qualifiers like might, often and likely. Avoid acronyms, jargon, new figures and repeats. Use the arc of the story to explain each distinct action. Prefer concrete names over vague euphemisms. A hook is at most seven words."""
 
 
 def line_request(draft, claims, issues):
     refs = {s.segment_id: s.claim_ids for s in draft.segments if s.segment_id in issues}
+    spoken = set(refs)
+    refs.update(
+        {
+            h.hook_id: h.claim_ids
+            for h in draft.hooks
+            if h.hook_id in issues and h.hook_id != draft.selected_hook_id
+        }
+    )
     used = {k for keys in refs.values() for k in keys}
     return dict(
-        target_words_across_replacements=sum(
-            len(s.text.split()) for s in draft.segments if s.segment_id in refs
+        target_words_across_spoken_replacements=sum(
+            len(s.text.split()) for s in draft.segments if s.segment_id in spoken
         ),
         story={s.segment_id: s.text for s in draft.segments},
         facts={k: c["text"] for k, c in claims.items() if k in used},
@@ -563,7 +640,7 @@ class SpokenStory(Model):
         )
 
 
-WRITE = """Tell a friend a story in plain spoken English. Three different 4-7 word hooks, strongest first. Only the first is spoken. Continue in body with 10-11 NEW sentences averaging 11-12 words. Never repeat the opener. Hit the requested total spoken words. Short, complete, natural sentences. Vary their rhythm.
+WRITE = """Tell a friend a story in plain spoken English. Three different 4-7 word hooks, strongest first. Only the first is spoken. Continue in body with ten or eleven NEW sentences. Never repeat the opener or give away the ending in it. Aim near the requested total spoken words. Vary your rhythm deliberately. Mix a few punchy lines with longer flowing ones. Never add modifiers to hit a line length.
 Show what is at stake, then walk us through changes with vivid concrete details. Move the story forward with every line. Save the decisive action or consequence for the ending. Avoid lists, slogans, summaries, jargon, generic hype and repeated actions.
 Use only supplied claims. Attach exact C IDs to each line, including the premises of questions. Only pure transitions may have empty claim_ids. Preserve actors, scope, sequence, uncertainty, comparisons, numbers and units. Do not invent feelings, causes, motives, absolutes, quantities, dates or dialogue. Spell out supported quantities.
 Title is a specific 2-5 word cover line naming the subject. Angle is a one-sentence teaser. Keep both grounded in the claims."""
