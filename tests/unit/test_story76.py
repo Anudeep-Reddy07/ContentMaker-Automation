@@ -47,6 +47,59 @@ def test_archive_places_use_exact_landmarks_and_only_on_a_journey():
     assert event_landmarks(words[:3], photos) == {}
 
 
+def test_rate_modifier_does_not_imply_the_speed_of_a_subject():
+    from storytelling.development import clipped_modifiers
+
+    story = draft()
+    claim = dict(
+        text="The change allows sustained effort in these fibers.",
+        supporting=[dict(excerpt="The fast-fatiguing fibers become more resistant to fatigue.")],
+    )
+    facts = {"C1": claim}
+    story.segments[1].text = "The change affects fast muscle fibers."
+    assert set(clipped_modifiers(story, facts)) == {"S2"}
+    assert "fast-fatiguing" in clipped_modifiers(story, facts)["S2"]
+    story.segments[1].text = "The change affects fast-fatiguing fibers."
+    assert not clipped_modifiers(story, facts)
+    story.segments[1].text = "These fibers can sustain effort."
+    assert not clipped_modifiers(story, facts)
+    claim["supporting"].append(dict(excerpt="These are also fast muscle fibers."))
+    story.segments[1].text = "The change affects fast muscle fibers."
+    assert not clipped_modifiers(story, facts)
+
+
+def test_inspection_budget_carries_prior_charges_and_does_not_reopen_on_resume():
+    from scripts.run_pipeline import correction_window
+
+    audit = dict(requests=19, charged_or_reserved=60978)
+    assert correction_window(audit, 19, 60978, 12, 1297) == (3, 7200)
+    assert correction_window(audit, 21, 66978, 10, -4703) == (1, 1200)
+    assert correction_window(audit, 22, 68200, 9, -5925) == (0, 0)
+    assert correction_window(audit, 19, 60978, 0, 10) == (0, 6010)
+    with pytest.raises(ValueError, match="lost its prior charges"):
+        correction_window(audit, 19, 0, 10, 60000)
+
+
+def test_recover_cutaway_only_from_matching_verified_bytes_once(tmp_path):
+    from scripts.run_pipeline import lost_activity
+
+    clip = dict(artifact_path="source.mp4", content_sha256=hashlib.sha256(b"match").hexdigest())
+    saved = dict(
+        production_package=dict(brief=dict(media={})),
+        prior_scripts=[
+            dict(script=dict(brief=dict(media={"C": dict(clip, activity_claims=["A"])})))
+        ],
+        activity_pass=dict(clips=[clip]),
+    )
+    assert not lost_activity(saved, tmp_path)
+    (tmp_path / "source.mp4").write_bytes(b"mismatch")
+    assert not lost_activity(saved, tmp_path)
+    (tmp_path / "source.mp4").write_bytes(b"match")
+    assert lost_activity(saved, tmp_path)
+    assert not lost_activity(dict(saved, rebound_activity=True), tmp_path)
+    assert not lost_activity(dict(saved, prior_scripts=[]), tmp_path)
+
+
 def test_alternate_location_has_to_match_passage_claim_and_spoken_beat():
     from topics.media import activity_bindings
 
@@ -55,6 +108,8 @@ def test_alternate_location_has_to_match_passage_claim_and_spoken_beat():
         supporting=[dict(excerpt="The forest was quiet at first.")],
     )
     claims = {k: dict(claim, claim_id=k) for k in ("A", "B", "C", "D", "E")}
+    claims["A"]["text"] = claims["B"]["text"] = "They heard noises in the forest."
+    claims["E"]["text"] = "They left the forest for the beach."
     claims["C"]["supporting"] = []
     claims["D"]["text"] = "They heard surf."
     lines = [
@@ -63,6 +118,11 @@ def test_alternate_location_has_to_match_passage_claim_and_spoken_beat():
     ]
     links = activity_bindings(claims, lines, ("forest canopy", "forest", ["A"]))
     assert links[0]["activity_claims"] == ["A", "B"]
+    # A mention in the quote alone cannot authorize a new claim mapping.
+    claims["B"]["text"] = "They heard noises in the woodland."
+    assert activity_bindings(claims, lines, ("forest canopy", "forest", ["A"]))[0][
+        "activity_claims"
+    ] == ["A"]
     assert all(
         v["relation"] == "setting_only" and not v["verified_fact_depiction"]
         for v in links[0]["claim_mapping"]

@@ -24,6 +24,7 @@ from storytelling.content import (
 )
 from storytelling.development import (
     cadence_edits,
+    clipped_modifiers,
     evidence_cut,
     exhausted_payoff,
     narrative_order,
@@ -317,6 +318,39 @@ def preserve_unedited_review(db, ident, original, metrics):
         )
 
 
+def lost_activity(saved, folder):
+    """A recut may have lost all its previously licensed cutaways to one invalid link."""
+    media = saved["production_package"]["brief"]["media"]
+    if saved.get("rebound_activity") or any(m.get("activity_claims") for m in media.values()):
+        return False
+    earlier = {
+        m["content_sha256"]
+        for old in saved.get("prior_scripts", [])
+        for m in old.get("script", {}).get("brief", {}).get("media", {}).values()
+        if m.get("activity_claims") and m.get("content_sha256")
+    }
+    for clip in saved.get("activity_pass", {}).get("clips", []):
+        if clip.get("content_sha256") not in earlier:
+            continue
+        path = (folder / clip["artifact_path"]).resolve()
+        if (
+            path.is_relative_to(folder.resolve())
+            and path.is_file()
+            and hashlib.sha256(path.read_bytes()).hexdigest() == clip["content_sha256"]
+        ):
+            return True
+    return False
+
+
+def correction_window(audit, previous_calls, previous_cost, calls, remaining):
+    """One narrowly scoped post-inspection check, cumulative across runner restarts."""
+    used = previous_calls - audit["requests"]
+    cost = previous_cost - audit["charged_or_reserved"]
+    if min(used, cost) < 0:
+        raise ValueError("Post-inspection ledger lost its prior charges")
+    return max(0, min(3 - used, calls)), max(0, min(7200 - cost, remaining + 6000))
+
+
 def reopen_defective_draft(root, db, interrupted=None):
     """Reopen only a matching, unpublished draft with a demonstrable defect."""
     chosen = root / "chosen.txt"
@@ -367,6 +401,19 @@ def reopen_defective_draft(root, db, interrupted=None):
             return
         issues = cadence_edits(current, facts) or overreach_edits(current, facts, error)
         if (
+            not interrupted
+            and not old.get("term_audit")
+            and (terms := clipped_modifiers(current, facts))
+        ):
+            calls, charge = story_spend(story.parent)
+            old.update(
+                repair_scope=terms,
+                line_revision=True,
+                term_audit=dict(requests=calls, charged_or_reserved=charge),
+            )
+        elif not interrupted and lost_activity(old, story):
+            old.update(rebound_activity=True, line_revision=True)
+        elif (
             interrupted
             and issues
             and previous["story_profile"]["format"] == "chronology"
@@ -427,6 +474,10 @@ def reopen_defective_draft(root, db, interrupted=None):
             reason = "repeated action or incomplete subject in adjacent beats"
         if old.get("order_edit"):
             reason = "earlier action or ongoing condition presented as a later event"
+        if old.get("term_audit"):
+            reason = "a rate of change was presented as a property of the subject"
+        if old.get("rebound_activity"):
+            reason = "previously verified contextual media lost during a recut"
         stage_recut(root, db, ident, old, current, reason)
         previous_pcm = (
             root.parent / "data" / "before-recut" / ident / ("phase4-" + ident) / "source.wav"
@@ -1105,6 +1156,27 @@ def main():
                 previous_calls, previous_cost = story_spend(story)
                 remaining = 75000 - spent - metrics["charged_or_reserved_tokens"] - previous_cost
                 calls = 37 - attempts - metrics["requests"] - previous_calls
+                if (
+                    long_form
+                    and resumed_topic == ident
+                    and not revision
+                    and not experiment.exists()
+                ):
+                    with Database(load_config().database_path) as db:
+                        rows = db.query(
+                            "SELECT payload FROM production_status WHERE topic_id=? AND status='script_deferred'",
+                            (ident,),
+                        )
+                    if rows and (audit := json.loads(rows[0]["payload"]).get("term_audit")):
+                        calls, remaining = correction_window(
+                            audit, previous_calls, previous_cost, calls, remaining
+                        )
+                        summary["term_audit"] = dict(
+                            prior=audit,
+                            additional_ceiling=6000,
+                            remaining=remaining,
+                            requests_remaining=calls,
+                        )
                 if experiment.exists():
                     remaining = 35000 - previous_cost
                     calls = 12 - previous_calls

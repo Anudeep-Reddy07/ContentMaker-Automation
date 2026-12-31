@@ -1330,7 +1330,8 @@ class Pipeline:
             proposal = dict(package, accepted_media=package["accepted_media"] + [clip])
             try:
                 validate_package(proposal)
-            except PackageError:
+            except PackageError as exc:
+                self.metrics.setdefault("activity_rejections", []).append(str(exc)[:200])
                 continue
             package.update(proposal)
         self.metrics["activity_search"] = dict(

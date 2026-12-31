@@ -309,9 +309,39 @@ def exhausted_payoff(draft, claims):
     )
 
 
+def clipped_modifiers(draft, claims):
+    """Catch a rate of change shortened into a property of the subject."""
+    issues = {}
+    for line in draft.segments:
+        if not set(line.claim_ids) <= claims.keys():
+            continue
+        linked = [claims[k] for k in line.claim_ids]
+        facts = " ".join(c["text"] for c in linked).casefold()
+        quotes = " ".join(e["excerpt"] for c in linked for e in c.get("supporting", [])).casefold()
+        for term in re.finditer(r"\b(fast|slow|quick|rapid)[‑-]([a-z]+ing)\b", quotes):
+            prefix = term[1]
+            # e.g. fast-growing cells need not be fast cells. If another
+            # passage actually describes their speed, leave it to review.
+            bare = re.search(rf"\b{prefix} (?:[a-z]+ )?([a-z]+s)\b", line.text.casefold())
+            if (
+                bare
+                and re.search(rf"\b{bare[1]}\b", facts)
+                and bare[0] not in quotes
+                and bare[0] not in facts
+            ):
+                issues[line.segment_id] = (
+                    f"The source says {term[0]}. The rate refers to {term[2]}, "
+                    f"not to the speed or type of {bare[1]}. Remove the bare adjective. "
+                    "Describe what changes in everyday language. Contrast capabilities "
+                    "without implying a loss, total conversion or change of size."
+                )
+    return issues
+
+
 def relation_edits(draft, claims):
     """A real object and a real action in different facts need not form a true pair."""
     issues = source_spill(draft, claims)
+    issues.update(clipped_modifiers(draft, claims))
     for s in draft.segments:
         # A model can mark a declarative closing line as a transition.
         # Check the words even when the generated factual flag is false.
@@ -668,7 +698,7 @@ def line_request(draft, claims, issues):
     )
 
 
-CHECK_EDITS = """Judge each listed ID against its cited facts and verbatim evidence. S1 also covers the ENTIRE sequence, title, teaser, and payoff. A question asserts only its premise. Allow a supported question answered in the story. Reject S1 if any implication, chronology or attribution fails. Distinguish observations from estimates, and actions involving different objects. Reject a changed scope or probability. Give brief specific reasons and fixes for failures. Uncertain fails. Score this complete cut 0-1."""
+CHECK_EDITS = """Judge each listed ID against its cited facts and verbatim evidence. S1 also covers the ENTIRE sequence, title, teaser, and payoff. A question asserts only its premise. Allow a supported question answered in the story. Reject S1 if any implication, chronology or attribution fails. Distinguish observations from estimates, and actions involving different objects. Reject a changed scope or probability. Give brief specific reasons and fixes for failures. Uncertain fails. Evaluate each editorial dimension for the entire story even if only one decision is requested, from 0 (weakest) to 1 (strongest)."""
 
 
 def edit_review(draft, body, changed):
