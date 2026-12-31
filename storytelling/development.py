@@ -258,6 +258,16 @@ def unsupported_limits(text, facts):
     """Flag invented states of mind, exclusivity, lost ability or time limits."""
     for pattern, support, issue in (
         (
+            r"\b(?:immediately|instantly|right (?:after|away)|as soon as)\b",
+            r"\b(?:immediat\w*|instant\w*|right (?:after|away)|as soon as|at once)\b",
+            "Preserve sequence without implying how much time passed.",
+        ),
+        (
+            r"\b(?:trigger\w*|caus\w*|force[sd]?)\b",
+            r"\b(?:trigger\w*|caus\w*|forc\w*|leads? to|makes? them|induces?|prompts?|results? in)\b",
+            "Report the timing or observation without adding a cause.",
+        ),
+        (
             r"\b(?:(?:brimming|filled) with (?:hope|fear|confidence)|panic(?:ked)?|realiz(?:ing|ed) (?:that |the |they ))\b",
             r"\b(?:hop\w*|fear\w*|confiden\w*|panic\w*|reali[sz]\w*)\b",
             "Describe the recorded action without inventing what participants thought or felt.",
@@ -312,6 +322,22 @@ def relation_edits(draft, claims):
         text = s.text.lower()
         if problem := unsupported_limits(text, facts):
             issues[s.segment_id] = problem
+        for direction, opposite in (
+            ("inland", "sea|coast|ocean|shore"),
+            ("offshore|seaward", "inland|interior"),
+        ):
+            if (
+                re.search(
+                    rf"\b(?:head|move|travel|march|walk|go|migrate)\w* (?:{direction})\b", text
+                )
+                and re.search(
+                    rf"\b(?:to|toward|towards|for) (?:the )?(?:\w+ ){{0,2}}(?:{opposite})\b", facts
+                )
+                and not re.search(rf"\b(?:to|towards?|return\w*) (?:the )?(?:{direction})\b", facts)
+            ):
+                issues[s.segment_id] = (
+                    "The direction of travel conflicts with this leg of the journey. Keep its actual destination."
+                )
         vehicle = r"\b(?:ship|vessel|boat|aircraft|helicopter|plane|train|truck|car)s?\b"
         if re.search(
             vehicle + r" (?:returned|arrived|came|took|collected|picked up|rescued)\b", text
@@ -453,6 +479,119 @@ def cadence_edits(draft, claims):
     return issues
 
 
+def unsupported_growth(short, edited, claims):
+    """Find substantial invented detail added by a length correction.
+
+    Ordinary synonyms are expected. A cluster of new descriptive words in a
+    nearly doubled sentence merits returning to the original proposition.
+    """
+    if (
+        not short.claim_ids
+        or short.claim_ids != edited.claim_ids
+        or len(edited.text.split()) < len(short.text.split()) + 6
+    ):
+        return False
+    source = short.text + " " + " ".join(claims[k]["text"] for k in edited.claim_ids)
+    known = {w[:5] for w in terms(source)}
+    new = {w[:5] for w in terms(edited.text) if len(w) >= 5} - known
+    return len(new) >= 3
+
+
+def evidence_cut(short, edited, claims):
+    """On failed expansion keep the arc, restoring exact actions from the approved pool.
+
+    Each run of repeated beats about the same action gets one supported sentence.
+    Require a fresh review of the resulting story. Never inherit an old approval.
+    """
+    if not all(set(s.claim_ids) <= claims.keys() for s in [*short.segments, *edited.segments]):
+        return None
+    initial = {s.segment_id: s for s in short.segments}
+    changed = {
+        s.segment_id
+        for s in edited.segments
+        if s.segment_id in initial
+        and set(s.claim_ids) <= claims.keys()
+        and unsupported_growth(initial[s.segment_id], s, claims)
+    }
+    if not changed:
+        return None
+    result = short.model_copy(deep=True)
+    first, *middle, last = result.segments
+    if first.claim_ids == last.claim_ids and not first.text.endswith("?"):
+        alt = next(
+            (
+                h
+                for h in result.hooks
+                if h.claim_ids != last.claim_ids
+                and any(set(h.claim_ids) & set(s.claim_ids) for s in middle)
+                and len(h.text.split()) <= 8
+            ),
+            None,
+        )
+        if alt:
+            result.selected_hook_id = alt.hook_id
+            first.text, first.claim_ids = alt.text, alt.claim_ids.copy()
+    kept = [first]
+    previous = set()
+    for index, segment in enumerate(middle):
+        if len(segment.claim_ids) != 1:
+            kept.append(segment)
+            previous = set()
+            continue
+        fact = claims[segment.claim_ids[0]]["text"]
+        words = terms(fact)
+        # A second C number may paraphrase exactly the same event.
+        if previous and words and len(words & previous) >= 0.68 * min(len(words), len(previous)):
+            continue
+        previous = words
+        repeated = False
+        if index + 1 < len(middle) and len(middle[index + 1].claim_ids) == 1:
+            following = terms(claims[middle[index + 1].claim_ids[0]]["text"])
+            repeated = bool(
+                words
+                and following
+                and len(words & following) >= 0.68 * min(len(words), len(following))
+            )
+        if repeated or segment.segment_id in changed:
+            segment.text = fact
+            # Keep both actions in a long temporal clause but give each
+            # its own natural delivery and caption boundary.
+            split = re.fullmatch(r"After (.{28,}?), ([a-z].{25,}\.)", fact)
+            if (
+                split
+                and re.search(r"\b(?:was|were|had|[a-z]+ed)\b", split[1])
+                and not re.search(r"\b(if|may|might|could|reportedly|suggests?)\b", fact, re.I)
+                and len(kept) + len(middle) - index < 11
+            ):
+                segment.text = split[1][0].upper() + split[1][1:] + "."
+                kept.append(segment)
+                segment = segment.model_copy(update={"text": split[2][0].upper() + split[2][1:]})
+        kept.append(segment)
+    kept.append(last)
+    for i, segment in enumerate(kept, 1):
+        segment.segment_id = f"S{i}"
+        if i == 1 or i == len(kept):
+            continue
+        # Prefer spoken verbs. Never replace a measured quantity, comparison
+        # or qualifier. Collapse a place name only after an exact destination.
+        segment.text = re.sub(r"^Upon departing ", "After leaving ", segment.text)
+        segment.text = segment.text.replace("impeded progress", "slowed progress")
+        prev = kept[i - 2].text
+        group = re.match(r"^The (?:team|crew|group|researchers|explorers|scientists) ", prev)
+        if group and segment.text.startswith(group[0]):
+            segment.text = "They " + segment.text[len(group[0]) :]
+        location = re.search(
+            r"\b(?:reach(?:ed)?|arriv(?:e|ed) in|returned to) ((?:[A-Z][\w-]+ ){1,2}[A-Z][\w-]+)\.$",
+            prev,
+        )
+        if location:
+            phrase = " from " + location[1] + " to "
+            if phrase in segment.text and not segment.text.startswith(("From ", "After ")):
+                segment.text = "From there, " + segment.text.replace(phrase, " to ", 1)
+    result.segments = kept
+    return Draft.model_validate(result.model_dump())
+
+
 def overreach_edits(draft, claims, audio_error=""):
     """One focused edit for a demonstrably faulty, unpublished review cut."""
     issues = relation_edits(draft, claims)
@@ -466,6 +605,22 @@ def overreach_edits(draft, claims, audio_error=""):
         if audio_error.startswith(s.segment_id + ":") and "transcribed as" in audio_error:
             issues[s.segment_id] = (
                 "This line failed speech recognition. Change the verb, avoid repeating the next line."
+            )
+        elif (
+            "convert" in facts
+            and (" into " in facts or (" from " in facts and " to " in facts))
+            and not re.search(r"\b(?:convert|turn|chang|transform|break)\w*\b", text)
+        ):
+            issues[s.segment_id] = (
+                "Preserve what is converted into what. Use plain language for the mechanism. Distinguish a change in ability from losing it."
+            )
+        elif "must" in text and "must" not in facts:
+            issues[s.segment_id] = (
+                "State the documented encounter without implying deliberate avoidance or necessity."
+            )
+        elif re.search(r"\bseason (?:start|end)\b", text):
+            issues[s.segment_id] = (
+                "Lead naturally with when it starts. Name the specific subject and origin."
             )
         elif re.search(r"\b[a-z]{13,}\b", text):
             issues[s.segment_id] = (
@@ -488,7 +643,8 @@ def overreach_edits(draft, claims, audio_error=""):
     return issues
 
 
-LINE_EDIT = """Edit flagged lines once each from ONLY their cited facts. Preserve the overall spoken length across replacements, but vary line lengths deliberately. Mix a short punchy sentence with longer connected thoughts. Tell a friend what happened. No dangling adverbs. No new motives, timing or locations. Use conversational, concrete verbs. Preserve actors and qualifiers like might, often and likely. Avoid acronyms, jargon, new figures and repeats. Use the arc of the story to explain each distinct action. Prefer concrete names over vague euphemisms. A hook is at most seven words."""
+LINE_EDIT = """Give only the requested IDs. Edit each flagged sentence using only its cited facts. Preserve the event, exact place, actors, qualifiers and overall spoken length. No new motives, imagery, timings or quantities. No dangling adverbs. Be concrete and conversational.
+S1 is a short curiosity question (4-7 words). The other spoken lines explain a step each, usually 9-17 words each. Keep them flowing and vary the lengths. Give specific details from their cited facts. Leave the outcome for the end. Never repeat the same idea. Keep the other sentences untouched."""
 
 
 def line_request(draft, claims, issues):
@@ -503,7 +659,7 @@ def line_request(draft, claims, issues):
     )
     used = {k for keys in refs.values() for k in keys}
     return dict(
-        target_words_across_spoken_replacements=sum(
+        approximate_words=sum(
             len(s.text.split()) for s in draft.segments if s.segment_id in spoken
         ),
         story={s.segment_id: s.text for s in draft.segments},

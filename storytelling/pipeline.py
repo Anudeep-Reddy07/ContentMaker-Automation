@@ -46,6 +46,7 @@ from storytelling.development import (
     compact_review,
     duration_edit,
     edit_review,
+    evidence_cut,
     evidence_edits,
     line_request,
     prepare_numbers,
@@ -77,6 +78,7 @@ from storytelling.planning import (
     validate_production,
 )
 from storytelling.timing import estimate, tokens
+from topics.assets import location_matches
 from topics.llm import Deferred
 from topics.models import ClaimDraft, EvidenceReview, ResearchDraft, Source, Topic, now
 from topics.package import PackageError, validate_package, web_url
@@ -437,7 +439,11 @@ def plan_context(draft, media, settings):
             video = item.get("media_type") == "video"
             activity = item.get("activity_claims")
             if activity:
-                if not i or not set(activity).intersection(segment.claim_ids):
+                if (
+                    not i
+                    or not set(activity).intersection(segment.claim_ids)
+                    or not location_matches(item, segment.text)
+                ):
                     continue
             elif item.get("context_only") and item["context_only"] not in words:
                 continue
@@ -921,6 +927,9 @@ class Pipeline:
                 raise PackageError("invalid line edit scope")
             patch = await self.call("line_patch", LINE_EDIT, request, PhraseRepairs)
             corrected = apply_repairs(draft, lines, patch)
+            if "S1" in issues and corrected.segments[0].text.endswith("?"):
+                # Never leave the prior opening's rejected premise in the teaser.
+                corrected.angle = corrected.segments[0].text
             self.saved.update(draft=corrected.model_dump())
             self.saved.pop("repair_scope")
             self.saved.setdefault("bindings", {}).pop("draft", None)
@@ -1720,6 +1729,7 @@ class Pipeline:
             if (
                 profile
                 and self.saved.get("line_revision")
+                and not self.saved.get("restored_actions")
                 and not self.saved["prior_scripts"][-1].get("measured")
             ):
                 prior = self.saved["prior_scripts"][-1]["script"]
@@ -1755,9 +1765,17 @@ class Pipeline:
                                 edit,
                                 BeatEdits,
                             )
-                            draft = canonical_punctuation(
+                            edited = canonical_punctuation(
                                 prepare_numbers(apply_duration_edit(draft, changes, edit))
                             )
+                            # Never pass a padded timing edit directly to the
+                            # reviewer if it introduced a new physical event.
+                            restored = evidence_cut(draft, edited, content["claims"])
+                            if restored and not retime:
+                                self.metrics["restored_cited_actions"] = True
+                                draft = restored
+                            else:
+                                draft = edited
                             timing_edited = True
                             self.metrics["timing_edit"] = {
                                 k: edit[k]

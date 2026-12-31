@@ -7,6 +7,21 @@ from core.schemas import Decision, LicenseStatus
 from media.deduplicator import Deduplicator
 
 
+def location_matches(asset, text):
+    """A compound claim can include places belonging to different spoken beats."""
+    place = asset.get("context_only")
+    settings = {
+        "forest": r"(?:rain)?forests?|woodlands?|tree canopy",
+        "rainforest": r"(?:rain)?forests?|tree canopy",
+        "ocean": r"oceans?|seas?|coast\w*|shore\w*|waves?",
+        "pack ice": r"ice|floes?",
+        "river": r"river\w*|stream\w*",
+    }
+    if not text or not asset.get("activity_claims") or place not in settings:
+        return True
+    return bool(re.search(rf"\b(?:{settings[place]})\b", text, re.I))
+
+
 def species_identity(topic):
     """Only resolve a named animal when the article pairs it with a scientific name."""
     if topic.get("category") not in {"Animals", "Nature"}:

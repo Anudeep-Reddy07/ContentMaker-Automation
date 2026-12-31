@@ -1001,3 +1001,68 @@ def test_archival_ship_loss_constrains_later_rescue_shots():
     }
     assert vessel_loss([dict(start=10, display="sank.")], views) == (300, {"a", "b"})
     assert vessel_loss([dict(start=9, display="ashore")], views) == (None, set())
+
+
+def test_contextual_footage_tracks_spoken_leg_of_journey():
+    from topics.assets import location_matches
+
+    clip = dict(context_only="forest", activity_claims=["C1", "C7"])
+    assert location_matches(clip, "They return to their forest homes.")
+    assert not location_matches(clip, "The females stay along the coast to brood.")
+    assert location_matches(
+        dict(context_only="ocean", activity_claims=["C1"]), "They arrive at the coast."
+    )
+
+
+def test_migration_direction_timing_and_trigger_are_independent_assertions():
+    from storytelling.development import relation_edits
+
+    d = draft()
+    c = {
+        "C1": dict(
+            text="Some birds head toward the ocean and return after breeding. Egg release is lunar-timed.",
+            supporting=[],
+        )
+    }
+
+    def line(i, text):
+        return Segment(segment_id=f"S{i}", text=text, claim_ids=["C1"], factual=True)
+
+    d.segments = [
+        line(1, "Birds march inland."),
+        line(2, "They return immediately after breeding."),
+        line(3, "The moon triggers egg release."),
+        line(4, "They head toward the ocean."),
+    ]
+    assert set(relation_edits(d, c)) == {"S1", "S2", "S3"}
+
+
+def test_failed_timing_expansion_restores_approved_action_without_fiction():
+    from storytelling.development import evidence_cut
+
+    before = draft()
+    before.segments = [
+        Segment(segment_id=f"S{i}", text=t, claim_ids=[k], factual=True)
+        for i, (k, t) in enumerate(
+            [
+                ("C1", "Could they reach the coast?"),
+                ("C2", "They traveled by boat."),
+                ("C3", "They reached the island."),
+            ],
+            1,
+        )
+    ]
+    facts = {
+        "C1": dict(text="They set out toward the coast."),
+        "C2": dict(text="The team sailed north on an open boat."),
+        "C3": dict(text="They reached the island."),
+    }
+    assert evidence_cut(before, before, facts) is None
+    extended = before.model_copy(deep=True)
+    extended.segments[
+        1
+    ].text = "They traveled by boat through gale force winds until the hull scraped against gravel beaches."
+    revised = evidence_cut(before, extended, facts)
+    assert revised.segments[1].text == facts["C2"]["text"]
+    assert revised.segments[0] == before.segments[0] and revised.segments[-1] == before.segments[-1]
+    assert "gale" in extended.segments[1].text

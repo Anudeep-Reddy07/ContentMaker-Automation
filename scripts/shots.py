@@ -13,6 +13,8 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 
+from topics.assets import location_matches
+
 FPS = 30
 SAMPLE_HZ = 4
 MAX_SCAN = 30
@@ -649,7 +651,9 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                 # Activity B-roll is illustration only. Keep it off the hook
                 # and only on narration supported by the mapped claims.
                 if n == 0 or not all(
-                    set(s["claim_ids"]) & set(m["activity_claims"]) for s in scenes
+                    set(s["claim_ids"]) & set(m["activity_claims"])
+                    and location_matches(m, s.get("narration"))
+                    for s in scenes
                 ):
                     continue
             elif m.get("context_only") and (not preferred or n == 0):
