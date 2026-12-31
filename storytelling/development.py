@@ -810,6 +810,49 @@ class BeatEdits(Model):
     segments: list[Segment] = Field(min_length=1, max_length=5)
 
 
+def tighten_links(draft, claims):
+    """Remove echoed clauses across adjacent beats, retaining IDs for review."""
+    edit = draft.model_copy(deep=True)
+    for left, right in pairwise(edit.segments[1:]):
+        if not left.factual or not right.factual:
+            continue
+        # An outcome preview immediately followed by the actual return.
+        tail = re.search(r" and then return to the (?:\w+ )?(\w+)\.$", left.text)
+        if tail and re.match(
+            rf"^\w+ (?:head back|return) to the {tail[1]} (?:after|once|when)\b", right.text
+        ):
+            left.text = left.text[: tail.start()] + "."
+        if left.claim_ids != right.claim_ids:
+            continue
+        # "… bees that produce wax. These bees produce wax that can …"
+        # Keep the precise object in the first line and the modal in the second.
+        echo = re.match(r"^These (\w+) (\w+) (\w+) that ((?:can|may|might|could) .+)", right.text)
+        if echo and re.search(
+            rf"\b{echo[1]} that {echo[2]} (?:\w+ )?{echo[3]}(?: at them)?\.$", left.text
+        ):
+            right.text = f"That {echo[3]} {echo[4]}"
+        # Do not repeat a subject and its exact location on consecutive lines.
+        loc = re.match(r"^([A-Z]\w+s) (wait|stay|remain) (in their \w+) (until .+)", right.text)
+        if loc and re.match(rf"^{loc[1]} (?:wait|stay|remain) {loc[3]}\b", left.text):
+            right.text = f"They {loc[2]} {loc[4]}"
+
+    # Restore a dropped place/species modifier in a quantified introduction,
+    # only when the exact longer noun phrase is in its own approved claim.
+    if len(edit.segments) > 1:
+        setup = edit.segments[1]
+        match = re.match(r"^(\w+ of) ([a-z]+ [a-z]+s)\b", setup.text)
+        if match and setup.factual and len(setup.claim_ids) == 1:
+            fact = claims.get(setup.claim_ids[0], {}).get("text", "")
+            names = set(
+                re.findall(rf"\b{match[1].lower()} ((?:[A-Z][a-z]+ ){{1,3}}){match[2]}\b", fact)
+            )
+            if len(names) == 1:
+                name = names.pop()
+                if name.strip() not in edit.segments[0].text:
+                    setup.text = setup.text[: match.start(2)] + name + setup.text[match.start(2) :]
+    return edit
+
+
 def duration_edit(draft, claims, target, measured=None):
     words = sum(len(s.text.split()) for s in draft.segments)
     seconds = measured or sum(speech_seconds(s.text) for s in draft.segments)

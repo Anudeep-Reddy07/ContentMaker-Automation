@@ -33,6 +33,41 @@ from topics.store import Store
 from topics.story import material, narrative_signal, story_brief
 
 
+def test_edit_repeated_action_keeps_modality_and_named_population():
+    from storytelling.development import tighten_links
+
+    d = draft()
+    d.segments[1].text = "Thousands of honey bees gather near bees that produce wax."
+    d.segments[2].text = "These bees produce wax that may darken."
+    claims = {"C1": {"text": "Here, thousands of Cape honey bees gather."}}
+    edited = tighten_links(d, claims)
+    assert edited.segments[1].text.startswith("Thousands of Cape honey bees")
+    assert edited.segments[2].text == "That wax may darken."
+    assert d.segments[2].text.startswith("These bees")
+    assert tighten_links(edited, claims) == edited
+    d.segments[2].claim_ids = ["C2"]
+    assert tighten_links(d, {}).segments == d.segments
+    claims["C1"]["text"] += " Also thousands of Asian honey bees."
+    assert tighten_links(d, claims) == d
+
+
+def test_edit_return_preview_preserves_different_places_and_timing():
+    from storytelling.development import tighten_links
+
+    d = draft()
+    a, b = d.segments[1:]
+    a.text = "They breed on the coast and then return to the forest."
+    b.text = "Adults return to the plains after winter."
+    assert tighten_links(d, {}) == d
+    b.text = "Adults return to the forest after winter."
+    edited = tighten_links(d, {})
+    assert edited.segments[1].text == "They breed on the coast."
+    assert edited.segments[2] == b
+    a.text = "Adults remain in their shelters to rest."
+    b.text = "Adults wait in their shelters until the storm ends."
+    assert tighten_links(d, {}).segments[2].text == "They wait until the storm ends."
+
+
 def test_context_retry_keeps_only_observed_current_words(tmp_path):
     from scripts.run_phase4 import RATE, align_master
 

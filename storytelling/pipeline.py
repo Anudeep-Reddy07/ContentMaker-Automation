@@ -55,6 +55,7 @@ from storytelling.development import (
     restore_predicates,
     scope_request,
     single_passage,
+    tighten_links,
 )
 from storytelling.grounding import check_quantities, numerical_gap
 from storytelling.integrity import (
@@ -1729,6 +1730,7 @@ class Pipeline:
             if (
                 profile
                 and self.saved.get("line_revision")
+                and not self.saved.get("link_edit")
                 and not self.saved.get("restored_actions")
                 and not self.saved["prior_scripts"][-1].get("measured")
             ):
@@ -1754,6 +1756,8 @@ class Pipeline:
                     bind_opening(draft, content["claims"])
                     draft = canonical_punctuation(draft)
                     draft = trim_answer(draft) if revision == 0 else merge_repeated_action(draft)
+                    if profile and not retime:
+                        draft = tighten_links(draft, content["claims"])
                     if profile and not timing_edited:
                         edit = duration_edit(
                             draft, content["claims"], profile["target_seconds"], retime

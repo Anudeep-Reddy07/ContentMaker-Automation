@@ -28,6 +28,7 @@ from storytelling.development import (
     exhausted_payoff,
     overreach_edits,
     pending_edits,
+    tighten_links,
 )
 from storytelling.integrity import check_handoff, digest
 from storytelling.models import Draft
@@ -381,6 +382,12 @@ def reopen_defective_draft(root, db, interrupted=None):
             old.update(expand_story=True, develop_story=True)
         elif issues and not old.get("line_revision"):
             old.update(repair_scope=issues, line_revision=True)
+        elif interrupted and not old.get("link_edit") and not old.get("measured_duration"):
+            edit = tighten_links(current, facts)
+            if edit == current:
+                return
+            current = edit
+            old.update(link_edit=True, line_revision=True)
         elif not interrupted and "source_qualifiers" not in old:
             issues, edits = pending_edits(current, facts)
             if not issues:
@@ -407,9 +414,10 @@ def reopen_defective_draft(root, db, interrupted=None):
                 "identity"
             ] == digest([previous["narration"], voice]):
                 timing = dict(segments=json.loads(segments), voice=voice)
-        stage_recut(
-            root, db, ident, old, current, "factual scope or event attribution in review draft"
-        )
+        reason = "factual scope or event attribution in review draft"
+        if old.get("link_edit"):
+            reason = "repeated action or incomplete subject in adjacent beats"
+        stage_recut(root, db, ident, old, current, reason)
         previous_pcm = (
             root.parent / "data" / "before-recut" / ident / ("phase4-" + ident) / "source.wav"
         )
