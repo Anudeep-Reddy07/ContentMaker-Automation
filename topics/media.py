@@ -12,7 +12,7 @@ from core.schemas import LicenseStatus
 from media.licensing import classify_license
 from scrapers import build_providers
 from scrapers.wikimedia import ArticleImages, SpeciesImages
-from topics.assets import distinct_accepted, species_identity
+from topics.assets import distinct_accepted, location_matches, species_identity
 
 
 def queries(topic, claims):
@@ -75,6 +75,22 @@ def activity_query(claims, segments, *, locations=False):
 def activity_bindings(claims, segments, cue):
     """Distribute illustrative cutaways over distinct, explicitly mentioned activities."""
     _, term, keys = cue
+    if term in {"forest", "rainforest", "ocean", "river", "pack ice"}:
+        # Adjacent beats can name the same setting in different words. Require
+        # the exact setting in that claim's evidence and a match in both its
+        # text and the current narration. Never inherit a location by topic.
+        source = dict(context_only=term, activity_claims=keys)
+        others = [
+            k
+            for k, c in claims.items()
+            if k not in keys
+            and location_matches(source, c["text"])
+            and any(
+                re.search(rf"\b{term}\b", ref["excerpt"], re.I) for ref in c.get("supporting", [])
+            )
+            and any(k in s.claim_ids and location_matches(source, s.text) for s in segments[1:])
+        ]
+        keys = [*keys, *others]
     groups = [(term, keys)]
     if term in {"chatbot", "chatbots"}:
         # Only in an explicit digital conversation. Talking in person doesn't

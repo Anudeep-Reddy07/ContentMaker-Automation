@@ -33,6 +33,97 @@ from topics.store import Store
 from topics.story import material, narrative_signal, story_brief
 
 
+def test_archive_places_use_exact_landmarks_and_only_on_a_journey():
+    from scripts.shots import event_landmarks
+
+    places = ["At", "North", "Bay,", "then", "South", "Island."]
+    words = [dict(display=w) for w in places]
+    photos = {
+        "a": {"title": "North Bay, evening"},
+        "b": {"title": "Ship off South island"},
+        "c": {"title": "South River"},
+    }
+    assert event_landmarks(words, photos) == {"a": "north", "b": "south"}
+    assert event_landmarks(words[:3], photos) == {}
+
+
+def test_alternate_location_has_to_match_passage_claim_and_spoken_beat():
+    from topics.media import activity_bindings
+
+    claim = dict(
+        text="They heard noises in the woodland.",
+        supporting=[dict(excerpt="The forest was quiet at first.")],
+    )
+    claims = {k: dict(claim, claim_id=k) for k in ("A", "B", "C", "D", "E")}
+    claims["C"]["supporting"] = []
+    claims["D"]["text"] = "They heard surf."
+    lines = [
+        SimpleNamespace(claim_ids=[k], text="Crossing the woodland." if k != "E" else "Now at sea.")
+        for k in claims
+    ]
+    links = activity_bindings(claims, lines, ("forest canopy", "forest", ["A"]))
+    assert links[0]["activity_claims"] == ["A", "B"]
+    assert all(
+        v["relation"] == "setting_only" and not v["verified_fact_depiction"]
+        for v in links[0]["claim_mapping"]
+    )
+
+
+def test_context_pacing_counts_only_eligible_locations_without_double_counting():
+    from scripts.shots import footage_windows
+
+    forest = dict(activity_claims=["C1"], context_only="forest")
+    audio = dict(
+        duration=45,
+        media={"A": forest, "B": forest, "C": {}},
+        scenes=[
+            dict(start=0, end=5, claim_ids=["C2"], narration="The forest is quiet."),
+            dict(start=5, end=15, claim_ids=["C1"], narration="They trek through the forest."),
+            dict(start=15, end=45, claim_ids=["C1"], narration="They enter the sea."),
+        ],
+    )
+    assert footage_windows(audio, ["A", "B"]) == [(150, 450)]
+    assert footage_windows(audio, ["A", "C"]) == [(0, 1350)]
+
+
+def test_chronology_separates_prior_actions_from_subsequent_use():
+    from storytelling.development import narrative_order
+
+    d = draft()
+    d.segments.insert(
+        -1,
+        Segment(
+            segment_id="S4",
+            claim_ids=["C1"],
+            factual=True,
+            text="They recovered tools from the mine to escape.",
+        ),
+    )
+    d.segments[1].text = "The workers established temporary shelters on the hill."
+    claims = {
+        "C1": {
+            "supporting": [
+                {
+                    "excerpt": "After days spent in temporary shelters, they used tools that had been recovered from the mine."
+                }
+            ]
+        }
+    }
+    revised = narrative_order(d, claims)
+    assert revised.segments[1].text == "The workers stayed in temporary shelters on the hill."
+    assert (
+        revised.segments[2].text
+        == "They used tools that had been recovered from the mine to escape."
+    )
+    assert narrative_order(revised, claims) == revised
+    assert (
+        narrative_order(
+            d, {"C1": {"supporting": [{"excerpt": "They built shelters and recovered tools."}]}}
+        )
+        == d
+    )
+
+
 def test_edit_repeated_action_keeps_modality_and_named_population():
     from storytelling.development import tighten_links
 

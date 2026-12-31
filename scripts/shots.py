@@ -555,6 +555,39 @@ def vessel_loss(words, media):
     }
 
 
+def event_landmarks(words, media):
+    """Reserve named archive views for the matching stops of a journey."""
+    text = " ".join(w.get("display", "") for w in words)
+    places = set(
+        re.findall(r"\b[A-Z][a-z]{3,} (?:Island|Sea|River|Bay|Lake|Strait|Harbor|Pass)\b", text)
+    )
+    if len(places) < 2:
+        return {}
+    return {
+        key: name.split()[0].lower()
+        for key, item in media.items()
+        for name in sorted(places)
+        if re.search(rf"\b{name}\b", item.get("title") or "", re.I)
+    }
+
+
+def eligible_activity(media, scene):
+    return bool(
+        set(scene["claim_ids"]).intersection(media["activity_claims"])
+    ) and location_matches(media, scene.get("narration"))
+
+
+def footage_windows(audio, scans):
+    """Pace scarce B-roll across the portion of the story where it can be shown."""
+    if not scans or any(not audio["media"][k].get("activity_claims") for k in scans):
+        return [(0, _frame(audio["duration"]))]
+    return [
+        (_frame(s["start"]), _frame(s["end"]))
+        for s in audio["scenes"]
+        if any(eligible_activity(audio["media"][k], s) for k in scans)
+    ]
+
+
 def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list[dict]:
     """Choose only licensed subject context. Claim and scene IDs follow the aligned speech."""
     if not 0 < _frame(audio["duration"]) < 60 * FPS:
@@ -598,6 +631,11 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
     )
     extended = audio["duration"] >= 40
     event_set = {k for k, m in audio["media"].items() if m.get("event_image") and k in named}
+    landmarks = (
+        event_landmarks(words, audio["media"])
+        if extended and any(m.get("event_image") for m in audio["media"].values())
+        else {}
+    )
     usable = set(stills)
     if (
         extended
@@ -613,24 +651,31 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         "space",
     }
     counts = Counter()
+    stops_at = {
+        place: [_frame(w["start"]) for w in words if place in visual_terms(w.get("display", ""))]
+        for place in set(landmarks.values())
+    }
     loss, ship_views = (
         vessel_loss(words, audio["media"])
         if extended and any(m.get("event_image") for m in audio["media"].values())
         else (None, set())
     )
     used = {key: [] for key in scans}
-    # Spend a limited supply of distinct footage across the whole story
-    # instead of exhausting it halfway through a longer narration.
+    # A location may appear only in the setup. Do not reserve its footage
+    # for later scenes where it would be misleading to show it.
     target = TARGET_MOVING
+    windows = [(0, _frame(audio["duration"]))]
     if extended and len(usable) >= 3:
-        target = min(
-            target, TARGET_MOVING * sum(scan.seconds for scan in scans.values()) / audio["duration"]
-        )
+        windows = footage_windows(audio, scans)
+        available = sum(scan.seconds for scan in scans.values()) * FPS
+        capacity = sum(b - a for a, b in windows)
+        target *= min(1, available / max(1, capacity))
     shots = []
     moving_frames = 0
     still_count = 0
     for n, (start, end) in enumerate(beats(audio)):
         duration = (end - start) / FPS
+        moving_goal = target * sum(max(0, min(b, end) - a) for a, b in windows)
         scenes = [
             s for s in audio["scenes"] if _frame(s["start"]) < end and _frame(s["end"]) > start
         ]
@@ -639,6 +684,7 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         spoken = visual_terms(
             " ".join(w.get("display", "") for w in words if start <= _frame(w["start"]) < end)
         )
+        stops = spoken.intersection(landmarks.values())
         for group in audio.get("subtitles", []):
             midpoint = (group["start"] + group.get("end", group["start"])) / 2
             if start <= _frame(midpoint) < end:
@@ -650,11 +696,7 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
             if m.get("activity_claims"):
                 # Activity B-roll is illustration only. Keep it off the hook
                 # and only on narration supported by the mapped claims.
-                if n == 0 or not all(
-                    set(s["claim_ids"]) & set(m["activity_claims"])
-                    and location_matches(m, s.get("narration"))
-                    for s in scenes
-                ):
+                if n == 0 or not all(eligible_activity(m, s) for s in scenes):
                     continue
             elif m.get("context_only") and (not preferred or n == 0):
                 continue
@@ -725,8 +767,8 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                     continue
                 quality, info = option
                 info["layout"] = "cover"
-                weight = 0.44 * quality + (0.30 if moving_frames < end * target else -0.18)
-                if target < TARGET_MOVING and moving_frames + (end - start) / 2 > end * target:
+                weight = 0.44 * quality + (0.30 if moving_frames < moving_goal else -0.18)
+                if target < TARGET_MOVING and moving_frames + (end - start) / 2 > moving_goal:
                     weight -= 1.05
                 # Break up A/B/A/B patterns with a high-detail cutaway, even when
                 # both sources have enough moving material for another interval.
@@ -754,6 +796,16 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
             if shots and shots[-1]["media_id"] == key:
                 score -= 1.0
             if extended and picture:
+                if key in landmarks:
+                    place = landmarks[key]
+                    if place in stops:
+                        score += 0.38
+                    elif stops or any(end <= at < end + 3 * FPS for at in stops_at[place]):
+                        score -= 1.5
+                    elif stops_at[place] and start > stops_at[place][-1] + 3 * FPS:
+                        score -= 0.9
+                    else:
+                        score -= 0.23
                 # Prefer fresh views between already seen photos. Do not
                 # weaken subject or named-event guards to satisfy a quota.
                 if counts[key] and key in {s["media_id"] for s in shots[-5:]}:
@@ -797,6 +849,10 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
             options.append((score, key, info))
         if not options:
             raise ValueError("insufficient usable, distinct shot windows")
+        if extended and shots and not shots[-1]["moving"]:
+            # A bonus for a place name must not turn two adjacent stills
+            # into the same long hold with the crop restarted halfway.
+            options = [o for o in options if o[1] != shots[-1]["media_id"]] or options
         _, key, info = max(options, key=lambda option: option[0])
         media = audio["media"][key]
         if info["moving"]:

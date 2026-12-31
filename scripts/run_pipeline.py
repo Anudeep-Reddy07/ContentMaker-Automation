@@ -26,6 +26,7 @@ from storytelling.development import (
     cadence_edits,
     evidence_cut,
     exhausted_payoff,
+    narrative_order,
     overreach_edits,
     pending_edits,
     tighten_links,
@@ -382,6 +383,13 @@ def reopen_defective_draft(root, db, interrupted=None):
             old.update(expand_story=True, develop_story=True)
         elif issues and not old.get("line_revision"):
             old.update(repair_scope=issues, line_revision=True)
+        elif (
+            previous["story_profile"]["format"] == "chronology"
+            and not old.get("order_edit")
+            and (edit := narrative_order(current, facts)) != current
+        ):
+            current = edit
+            old.update(order_edit=True, line_revision=True)
         elif interrupted and not old.get("link_edit") and not old.get("measured_duration"):
             edit = tighten_links(current, facts)
             if edit == current:
@@ -417,6 +425,8 @@ def reopen_defective_draft(root, db, interrupted=None):
         reason = "factual scope or event attribution in review draft"
         if old.get("link_edit"):
             reason = "repeated action or incomplete subject in adjacent beats"
+        if old.get("order_edit"):
+            reason = "earlier action or ongoing condition presented as a later event"
         stage_recut(root, db, ident, old, current, reason)
         previous_pcm = (
             root.parent / "data" / "before-recut" / ident / ("phase4-" + ident) / "source.wav"

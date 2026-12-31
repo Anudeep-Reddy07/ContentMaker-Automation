@@ -14,7 +14,7 @@ def location_matches(asset, text):
         "forest": r"(?:rain)?forests?|woodlands?|tree canopy",
         "rainforest": r"(?:rain)?forests?|tree canopy",
         "ocean": r"oceans?|seas?|coast\w*|shore\w*|waves?",
-        "pack ice": r"ice|floes?",
+        "pack ice": r"(?:pack|drifting|sea|floating) ice|floes?",
         "river": r"river\w*|stream\w*",
     }
     if not text or not asset.get("activity_claims") or place not in settings:

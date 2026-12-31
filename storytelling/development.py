@@ -810,6 +810,42 @@ class BeatEdits(Model):
     segments: list[Segment] = Field(min_length=1, max_length=5)
 
 
+def narrative_order(draft, claims):
+    """Keep background conditions and already completed actions off the event timeline.
+
+    Only restore templates attested in a cited passage. Any changes still go
+    through the same independent contextual review as the original narration.
+    """
+    edit = draft.model_copy(deep=True)
+    for line in edit.segments[1:-1]:
+        if not line.factual or not set(line.claim_ids) <= claims.keys():
+            continue
+        passages = [
+            ref["excerpt"] for k in line.claim_ids for ref in claims[k].get("supporting", [])
+        ]
+        # Time spent in a place doesn't date its founding or construction.
+        setting = re.match(r"^(The \w+|They) (?:established|set up|built) (\w+ \w+s)\b", line.text)
+        if (
+            setting
+            and any(re.search(rf"\bspent in {setting[2]}\b", p, re.I) for p in passages)
+            and not any(re.search(r"\b(established|set up|built)\b", p, re.I) for p in passages)
+        ):
+            line.text = f"{setting[1]} stayed in {setting[2]}" + line.text[setting.end() :]
+        # "used tools that had been recovered" should never turn into
+        # "recovered tools" as the next event after the recovery was over.
+        action = re.match(
+            r"^(The \w+|They) ([a-z]+ed) ([a-z]+s) (from|in|at|on|during)\b", line.text
+        )
+        if action:
+            phrase = rf"\bused {action[3]} (?:that |which )?had been {action[2]} {action[4]}\b"
+            if any(re.search(phrase, p, re.I) for p in passages):
+                line.text = (
+                    f"{action[1]} used {action[3]} that had been {action[2]} {action[4]}"
+                    + line.text[action.end() :]
+                )
+    return edit
+
+
 def tighten_links(draft, claims):
     """Remove echoed clauses across adjacent beats, retaining IDs for review."""
     edit = draft.model_copy(deep=True)

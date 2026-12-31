@@ -16,6 +16,14 @@ The draft combines the hook choices, title, teaser, structure, spoken beats and 
 
 The planning target is usually 45–55 seconds. Word and letter counts, punctuation and prior voice timing inform the estimate. The real tests use the 48 kHz narration sample count and encoded stream durations. At 30 fps a rounded 1,800th frame would reach the excluded upper bound. An out-of-range master can trigger one measured correction to the middle of the story, preserving its hook and ending. Identical synthesis settings, cue text, pace, pause, voice and PCM checksums allow reuse. All word positions are measured against the final master. Earlier short review files retain historical evidence but cannot qualify as new productions.
 
+## Checking a longer cut
+
+Compare the setup, turning point and outcome with the linked source passages. In chronological accounts, the order of two accurate sentences can still be misleading. The editor distinguishes ongoing conditions from new events and checks whether an action described in the past perfect happened earlier. A wording correction always goes back through independent review. With unchanged evidence and structure, the reviewer can reuse sealed decisions on untouched lines while checking the complete revised sequence and the edited lines.
+
+If a short sentence fails recognition in isolation, the aligner can include one or two following sentences from the same master. The retry supplies no transcript. Only timestamps inside the original sentence are eligible, and the usual coverage, numerical and timing checks still apply.
+
+For a longer story, the shot planner spreads limited footage across the beats where the setting is actually supported. A later scene at another location cannot consume that allowance. The footage report counts moving source intervals separately from animated photos. On the three covers, compare the mobile preview with the full-size candidate. The score includes detail in the center of the preview so that a strong text match alone is less likely to select a featureless frame.
+
 ## Recovery and cost
 
 For an interrupted run choose `resume` and enter the latest run ID in `prior_run`. The workflow restores the matching archive and persistent production records. The state branch contains compact evidence and decisions. It does not hold the MP4s. Keep the full archive before its retention period expires.

@@ -49,6 +49,7 @@ from storytelling.development import (
     evidence_cut,
     evidence_edits,
     line_request,
+    narrative_order,
     prepare_numbers,
     qualification_edits,
     relation_edits,
@@ -1787,6 +1788,8 @@ class Pipeline:
                             }
                     if profile:
                         draft = anchor_time_clause(draft, content["claims"])
+                        if profile["format"] == "chronology":
+                            draft = narrative_order(draft, content["claims"])
                     problems = local_failures(draft, content["claims"], payload["subject"])
                     if profile:
                         problems.update(qualification_edits(draft, content["claims"]))
