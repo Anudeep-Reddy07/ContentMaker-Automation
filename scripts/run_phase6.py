@@ -11,7 +11,16 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps, ImageStat
+from PIL import (
+    Image,
+    ImageChops,
+    ImageDraw,
+    ImageEnhance,
+    ImageFilter,
+    ImageFont,
+    ImageOps,
+    ImageStat,
+)
 
 from core.config import load_config
 from core.review import POLICY, require_duration
@@ -107,6 +116,25 @@ def cover_crop(image, asset=None):
     else:
         center = focus
     return ImageOps.fit(image, size, method=Image.Resampling.LANCZOS, centering=center), focus
+
+
+def rank_mobile_detail(candidates, folder):
+    """Keep relevance and typography primary, but distinguish fog from visible features."""
+    details = []
+    for candidate in candidates:
+        with Image.open(folder / candidate["file"]) as cover:
+            # Measure localized contrast between the two possible title areas.
+            band = cover.convert("L").resize((180, 320)).crop((8, 91, 172, 204))
+        edges = ImageChops.difference(band, band.filter(ImageFilter.GaussianBlur(2)))
+        details.append(ImageStat.Stat(edges).rms[0])
+    peak = max(details)
+    for candidate, detail in zip(candidates, details, strict=True):
+        factors = candidate.setdefault("selection_factors", {})
+        base = factors.setdefault("layout_score", candidate["score"])
+        factors["mobile_detail"] = detail
+        if peak:
+            candidate["score"] = 0.9 * base + 0.1 * detail / peak
+    return max(candidates, key=lambda c: c["score"])
 
 
 def plate(path, subject, layout, target, asset=None):
@@ -603,7 +631,7 @@ def build(video, audio, media, out, db, source_run, policy):
                     sha256=sha(out / file),
                 )
             )
-        chosen = max(candidates, key=lambda c: c["score"])
+        chosen = rank_mobile_detail(candidates, out)
         sheet = Image.new("RGB", (540, 320))
         for i, c in enumerate(candidates):
             with Image.open(out / c["file"]) as im:
@@ -642,7 +670,7 @@ def build(video, audio, media, out, db, source_run, policy):
         package = dict(
             schema_version=1,
             copy_version=6,
-            cover_version=2,
+            cover_version=3,
             music=v.get("music"),
             topic_id=topic,
             release_id=digest([topic, v["sha256"]]),

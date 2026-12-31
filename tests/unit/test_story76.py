@@ -33,6 +33,73 @@ from topics.store import Store
 from topics.story import material, narrative_signal, story_brief
 
 
+def test_context_retry_keeps_only_observed_current_words(tmp_path):
+    from scripts.run_phase4 import RATE, align_master
+
+    segments = [
+        dict(
+            segment_id=str(i),
+            canonical=phrase,
+            start_sample=i * RATE,
+            speech_samples=RATE * 9 // 10,
+            pause_samples=RATE // 10,
+        )
+        for i, phrase in enumerate(["Ice crushed.", "Next."])
+    ]
+    calls = []
+
+    def transcribe(pcm, **opts):
+        calls.append(opts["initial_prompt"])
+        spans = [("Ice", 0, 0.2), ("crush", 0.2, 0.58)]
+        if len(pcm) > 16000:
+            assert opts["initial_prompt"] is None
+            spans = [spans[0], (decoded, 0.2, end), ("Next.", 1.0, 1.4)]
+        elif pcm[4000] > 0:
+            spans = [("Next.", 0.0, 0.4)]
+        words = [SimpleNamespace(word=w, start=a, end=b, probability=0.9) for w, a, b in spans]
+        return [SimpleNamespace(words=words)], None
+
+    args = (
+        np.repeat([0, 300], RATE),
+        segments,
+        SimpleNamespace(transcribe=transcribe),
+        "Ice",
+        tmp_path,
+    )
+    decoded, end = "crushed", 0.62
+    words = align_master(*args)
+    assert [w["recognized"] for w in words] == ["Ice", "crushed", "Next."]
+    assert words[1]["end_sample"] == round(end * RATE)
+    assert not words[1]["vocabulary_prompt_used"] and "following" in words[1]["method"]
+    assert calls == [None, "Vocabulary: Ice.", None, None]
+    decoded = "crush"
+    with pytest.raises(ValueError, match="transcribed as"):
+        align_master(*args)
+    decoded, end = "crushed", 1.1
+    with pytest.raises(ValueError, match="invalid acoustic interval"):
+        align_master(*args)
+
+
+def test_cover_detail_balances_source_label_without_scoring_text(tmp_path):
+    from PIL import Image, ImageDraw
+
+    from scripts.run_phase6 import rank_mobile_detail
+
+    candidates = []
+    for name, score, y in [("haze", 0.69, 5), ("clear", 0.65, 108)]:
+        img = Image.new("RGB", (180, 320), "grey")
+        draw = ImageDraw.Draw(img)
+        for x in range(0, 180, 8):
+            draw.rectangle((x, y, x + 4, y + 66), fill="white")
+        img.save(tmp_path / (name + ".png"))
+        candidates.append(dict(file=name + ".png", score=score))
+    best = rank_mobile_detail(candidates, tmp_path)
+    assert best["file"] == "clear.png"
+    scores = [c["score"] for c in candidates]
+    rank_mobile_detail(candidates, tmp_path)
+    assert [c["score"] for c in candidates] == scores
+
+
 def test_budget_pinned_vocabulary_keeps_completion_and_unknown_usage(monkeypatch):
     from topics import llm
 

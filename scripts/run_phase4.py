@@ -264,6 +264,76 @@ def align(displays, recognized, offset, limit, segment):
     return result
 
 
+def align_master(samples, segments, asr, subject, out):
+    from scipy.signal import resample_poly
+
+    words = []
+    for i, s in enumerate(segments):
+        pcm = samples[s["start_sample"] : s["start_sample"] + s["speech_samples"]]
+        acoustic = resample_poly(pcm.astype(np.float32) / 32768, 1, 3)
+        vocabulary = alignment_vocabulary(s["canonical"])
+        prompts = [None, subject]
+        if vocabulary:
+            prompts.append(", ".join(vocabulary))
+        # A short phrase alone can give the right sounds but the wrong words.
+        # Add at most two following sentences to the acoustic context. Start at
+        # the exact same sample, without prompting with any approved wording.
+        trials = [(prompt, 0) for prompt in prompts]
+        for count, other in enumerate(segments[i + 1 : i + 3], 1):
+            stop = other["start_sample"] + other["speech_samples"]
+            if stop - s["start_sample"] <= 20 * RATE:
+                trials.append((None, count))
+        for attempt, (prompt, following) in enumerate(trials):
+            if following:
+                other = segments[i + following]
+                pcm = samples[s["start_sample"] : other["start_sample"] + other["speech_samples"]]
+                acoustic = resample_poly(pcm.astype(np.float32) / 32768, 1, 3)
+            hypotheses, _ = asr.transcribe(
+                acoustic,
+                language="en",
+                word_timestamps=True,
+                condition_on_previous_text=False,
+                beam_size=5,
+                initial_prompt=f"Vocabulary: {prompt}." if prompt else None,
+            )
+            recognized = [
+                (w.word.strip(), w.start, w.end, w.probability)
+                for hyp in hypotheses
+                for w in hyp.words
+            ]
+            if following:
+                # Only discard the next sentence. A word spanning the boundary
+                # must still fail the same timing checks as an isolated decode.
+                boundary = (s["speech_samples"] + s["pause_samples"] / 2) / RATE
+                recognized = [word for word in recognized if word[1] < boundary]
+            original = recognized
+            if attempt == 0:
+                recognized = realign_after_pause(acoustic, original, asr)
+                if recognized is not original:
+                    write(out / f"recognition-{s['segment_id']}-before-realignment.json", original)
+            try:
+                matched = align(
+                    s["canonical"].split(),
+                    recognized,
+                    s["start_sample"],
+                    s["speech_samples"],
+                    s["segment_id"],
+                )
+                break
+            except ValueError:
+                write(out / f"recognition-{s['segment_id']}-{attempt}.json", recognized)
+                if attempt + 1 == len(trials):
+                    raise
+        for word in matched:
+            word["vocabulary_prompt_used"] = bool(prompt)
+            if following:
+                word["method"] += f" with {following} following segment(s)"
+            if recognized is not original:
+                word["method"] += " with acoustic pause re-alignment"
+        words.extend(matched)
+    return words
+
+
 def reconcile(p, segments, words):
     by_id = {s["segment_id"]: s for s in segments}
     groups = []
@@ -657,58 +727,7 @@ def run(args, p, db, out):
         compute_type="int8",
         cpu_threads=2,
     )
-    words = []
-    for s in segments:
-        pcm = samples[s["start_sample"] : s["start_sample"] + s["speech_samples"]]
-        acoustic = resample_poly(pcm.astype(np.float32) / 32768, 1, 3)
-        vocabulary = alignment_vocabulary(s["canonical"])
-        for attempt in range(3):
-            hypotheses, _ = asr.transcribe(
-                acoustic,
-                language="en",
-                word_timestamps=True,
-                condition_on_previous_text=False,
-                beam_size=5,
-                initial_prompt=(
-                    "Vocabulary: "
-                    + (
-                        p["brief"]["topic"]["primary_subject"]
-                        if attempt == 1
-                        else ", ".join(vocabulary)
-                    )
-                    + "."
-                )
-                if attempt
-                else None,
-            )
-            recognized = [
-                (w.word.strip(), w.start, w.end, w.probability)
-                for hyp in hypotheses
-                for w in hyp.words
-            ]
-            original = recognized
-            if attempt == 0:
-                recognized = realign_after_pause(acoustic, original, asr)
-                if recognized is not original:
-                    write(out / f"recognition-{s['segment_id']}-before-realignment.json", original)
-            try:
-                matched = align(
-                    s["canonical"].split(),
-                    recognized,
-                    s["start_sample"],
-                    s["speech_samples"],
-                    s["segment_id"],
-                )
-                break
-            except ValueError:
-                write(out / f"recognition-{s['segment_id']}-{attempt}.json", recognized)
-                if attempt == 2 or (attempt == 1 and not vocabulary):
-                    raise
-        for word in matched:
-            word["vocabulary_prompt_used"] = bool(attempt)
-            if recognized is not original:
-                word["method"] += " with acoustic pause re-alignment"
-        words.extend(matched)
+    words = align_master(samples, segments, asr, p["brief"]["topic"]["primary_subject"], out)
     groups, scenes = reconcile(p, segments, words)
     a = dict(
         schema_version=1,

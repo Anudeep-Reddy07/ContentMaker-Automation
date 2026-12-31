@@ -14,7 +14,7 @@ from pathlib import Path
 from core.config import load_config
 from database.connection import Database
 from scripts.run_phase3 import priority
-from scripts.run_phase6 import cover_labels, rights, validate
+from scripts.run_phase6 import cover_labels, rank_mobile_detail, rights, validate
 from storytelling.content import (
     bibliography_only,
     omitted_actions,
@@ -775,7 +775,16 @@ def refresh_cover(root, db):
                 if active_photo(image).size != image.size:
                     reframe = True
                     break
-    if not reframe and (not duplicate or len(cover_labels(script, pkg["metadata"])) < 2):
+    rerank = (
+        long_form
+        and pkg.get("cover_version") == 2
+        and rank_mobile_detail(pkg["thumbnails"], path.parent)["file"] != pkg["thumbnail"]
+    )
+    if (
+        not reframe
+        and not rerank
+        and (not duplicate or len(cover_labels(script, pkg["metadata"])) < 2)
+    ):
         return
     old.setdefault("prior_releases", []).append(old.pop("release"))
     archive = root.parent / "data" / "before-cover" / topic
@@ -1003,7 +1012,11 @@ def main():
             edits = {
                 r["topic_id"]
                 for r in db.query("""
-                SELECT topic_id FROM production_status WHERE status='script_deferred'
+                SELECT topic_id FROM production_status WHERE (
+                    status='script_deferred' OR (
+                        status='script_ready' AND json_extract(payload,'$.audio.status')='audio_deferred'
+                    )
+                )
                 AND json_extract(payload,'$.develop_story')=1
                 AND json_extract(payload,'$.prior_scripts[0].recut') IS NOT NULL
             """)
