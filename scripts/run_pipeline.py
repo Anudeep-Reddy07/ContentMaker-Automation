@@ -204,7 +204,6 @@ def reserve_final_audit(db, revision, path):
         and old.get("audience_story")
         and not old.get("release")
         and not old.get("publications")
-        and not revision.get("corrective_audit")
     ):
         ledger = path.parent / "phase3" / "story" / "usage_history.json"
         if ledger.is_file():
@@ -213,11 +212,23 @@ def reserve_final_audit(db, revision, path):
                 for group in json.loads(ledger.read_text()).values()
                 for e in group.get("attempts", [])
             ]
-            if any(
-                e.get("schema") == "ViewerReview"
-                and e.get("provider_code") == "json_validate_failed"
+            affected_runs = {
+                e.get("workflow")
                 for e in events
-            ):
+                if e.get("schema") == "ViewerReview"
+                and e.get("provider_code") == "json_validate_failed"
+            }
+            if len(affected_runs) >= 2 and (audit := revision.get("corrective_audit")):
+                # A second strict-schema failure uses one of the two optional
+                # historical slots for the alternate reader protocol. The
+                # 84k aggregate and the request count stay fixed across resumes.
+                audit["reassigned_slot"] = dict(
+                    reason="Two separate rejected review grammars, use JSON with local closed-schema validation.",
+                    ceiling=OPTIONAL_TOKENS,
+                )
+                path.write_text(json.dumps(revision, indent=2))
+                return
+            if affected_runs and not revision.get("corrective_audit"):
                 # Use the remaining historical audit allocation, with both
                 # optional recoveries still reserved. Retain every charge.
                 revision["corrective_audit"] = dict(
@@ -1263,13 +1274,16 @@ def main():
                             # Continue via the same provider fallback after a fresh runner restore.
                             os.environ["GEMINI_TASKS"] = "disabled"
                         audit = revision["corrective_audit"]
+                        reassigned = OPTIONAL_TOKENS if audit.get("reassigned_slot") else 0
+                        if reassigned:
+                            os.environ["READER_JSON_RECOVERY"] = "1"
                         calls = min(
                             calls + audit["max_requests"],
                             HISTORICAL_CALLS - 2 * OPTIONAL_CALLS - previous_calls,
                         )
                         remaining = min(
-                            remaining + audit["additional_tokens"],
-                            HISTORICAL_TOKENS - 2 * OPTIONAL_TOKENS - previous_cost,
+                            remaining + audit["additional_tokens"] + reassigned,
+                            HISTORICAL_TOKENS - 2 * OPTIONAL_TOKENS + reassigned - previous_cost,
                         )
                         os.environ["CORRECTIVE_AUDIT"] = "1"
                 if remaining < 1000 or calls < 1:

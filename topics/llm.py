@@ -92,6 +92,7 @@ def response_format(model, schema, *, assertion_ids=(), google=False):
                     # The local schema still checks reason length and verdict.
                     # Keep the wire grammar free of nullable prose on every ID.
                     fields["reason"] = {"type": "string"}
+                    spec["$defs"]["Answer"]["properties"]["note"] = {"type": "string"}
                 props["decisions"] = {
                     "type": "object",
                     "properties": {key: item for key in assertion_ids},
@@ -131,6 +132,47 @@ def response_format(model, schema, *, assertion_ids=(), google=False):
             "json_schema": {"name": schema.__name__, "schema": spec, "strict": True},
         }
     return {"type": "json_object"}
+
+
+def viewer_protocol(ids):
+    """JSON mode fallback when the service rejects the constrained grammar."""
+    from storytelling.models import WEIGHTS
+    from storytelling.storyboard import ListeningChecks
+
+    return (
+        "\nReturn JSON with five fields. decisions is an object with exactly these keys: "
+        + ",".join(ids)
+        + '. Each value is {"verdict":"supported or unsupported or uncertain","reason":"short reason"}. '
+        "scores is an object with numbers 0 to 1 for "
+        + ",".join(WEIGHTS)
+        + ". clarity is an object with keys "
+        + ",".join(ListeningChecks.model_fields)
+        + '. Each value is {"status":"pass or warning or repair","line":"S ID","note":"brief explanation"}. '
+        "Use a single enum value, never a list of alternatives. issues and omit_visuals are arrays of strings, [] when none."
+    )
+
+
+def review_failure(text, ids):
+    """Diagnose grammar rejection without retaining text from a rejected generation."""
+    try:
+        value = json.loads(text)
+    except (ValueError, TypeError):
+        return {"syntax": False}
+    if not isinstance(value, dict):
+        return {"syntax": True, "object": False}
+    choices = value.get("decisions")
+    return dict(
+        syntax=True,
+        object=True,
+        missing_sections=[
+            s
+            for s in ("decisions", "scores", "clarity", "issues", "omit_visuals")
+            if s not in value
+        ],
+        decisions_type=type(choices).__name__,
+        missing_ids=[k for k in ids if not isinstance(choices, dict) or k not in choices],
+        extra_id_count=len(set(choices) - set(ids)) if isinstance(choices, dict) else None,
+    )
 
 
 class Deferred(RuntimeError):
@@ -244,6 +286,12 @@ class Groq:
             ):
                 raise Deferred("invalid repair IDs", "schema")
         fmt = response_format(model, schema, assertion_ids=assertion_ids, google=google)
+        reader = schema.__name__ == "ViewerReview" and bool(assertion_ids)
+        if reader and (fmt["type"] == "json_object" or os.getenv("READER_JSON_RECOVERY") == "1"):
+            # A previous attempt on this restored job already failed strict
+            # grammar validation. Never pay for the identical rejection again.
+            fmt = {"type": "json_object"}
+            instruction += viewer_protocol(assertion_ids)
         if google:
             if not self.gemini_model:
                 try:
@@ -268,7 +316,7 @@ class Groq:
             "Return only a JSON object matching this schema: "
             + (
                 schema.__name__
-                if fmt["type"] == "json_schema"
+                if fmt["type"] == "json_schema" or reader
                 else json.dumps(schema.model_json_schema(), separators=(",", ":"))
             )
             + "\n"
@@ -332,6 +380,7 @@ class Groq:
             self.reserved_tokens += reservation
             event = dict(
                 request=self.requests,
+                response_mode=fmt["type"],
                 topic_id=self.candidate or os.getenv("STORY_BILLING_SUFFIX"),
                 workflow=os.getenv("GITHUB_RUN_ID", "local"),
                 provider="gemini" if google else "groq",
@@ -450,6 +499,13 @@ class Groq:
                         feedback = (
                             "\nReturn one compact JSON object only. Include all required fields."
                         )
+                        if reader:
+                            event["failure_shape"].update(review_failure(failed, assertion_ids))
+                            if fmt["type"] == "json_schema":
+                                fmt = {"type": "json_object"}
+                                feedback += viewer_protocol(assertion_ids)
+                            else:
+                                retry = False
                         raise Deferred(
                             "provider could not generate valid JSON; usage unknown unless reported",
                             "json",
@@ -481,6 +537,13 @@ class Groq:
                     feedback = "\nReturn valid JSON without markdown."
                     raise Deferred("completion is not valid JSON", "json") from exc
                 try:
+                    if reader and (
+                        not isinstance(parsed, dict)
+                        or not isinstance(parsed.get("decisions"), dict)
+                        or set(parsed)
+                        != {"decisions", "scores", "clarity", "issues", "omit_visuals"}
+                    ):
+                        raise Deferred("missing reader sections", "schema")
                     if repair and fmt["type"] == "json_schema":
                         if not isinstance(parsed, dict) or set(parsed) != set(assertion_ids):
                             raise Deferred("incorrect repair coverage", "schema")
@@ -490,7 +553,7 @@ class Groq:
                     if (
                         not repair
                         and assertion_ids
-                        and fmt["type"] == "json_schema"
+                        and (fmt["type"] == "json_schema" or reader)
                         and isinstance(parsed, dict)
                         and isinstance(parsed.get("decisions"), dict)
                     ):
@@ -533,6 +596,11 @@ class Groq:
                 raise
             except Deferred as exc:
                 last = exc
+                if reader and exc.code == "schema":
+                    retry = not repaired
+                    repaired = True
+                    if retry:
+                        feedback += viewer_protocol(assertion_ids)
             event["outcome"] = last.code
             event["detail"] = str(last)
             if (

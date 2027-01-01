@@ -189,6 +189,52 @@ def story_conflicts(draft, claims, profile):
     return result
 
 
+def chronology_edits(draft, claims):
+    """Narrow inferences from completed actions and compound historical summaries."""
+    defects = {}
+    for s in draft.segments:
+        citations = [claims[c] for c in s.claim_ids if c in claims]
+        text = " ".join(timing_scope(c) for c in citations)
+        passages = " ".join(t["excerpt"] for c in citations for t in c.get("supporting", []))
+        if s is draft.segments[0] and re.search(
+            r"\b(?:[A-Z][\w-]+ ){2,}(?:Expedition|Association|Organisation|Organization|Initiative|Institute)\b",
+            s.text,
+        ):
+            defects[s.segment_id] = (
+                "Open with the named person's role and goal, skipping the formal project title. Use the ordinary place name."
+            )
+        if any(timing_scope(c) != c["text"] for c in citations) and re.search(
+            r"\b(?:built|set up|made|established|waiting for|erected)\b", s.text, re.I
+        ):
+            defects[s.segment_id] = (
+                "Describe their living conditions. Do not date the start of a stay or assume what they were waiting for."
+            )
+        for action in re.finditer(
+            r"\b(?:used|using) (\w+) (?:that |which )?had been (\w+ed)\b", passages, re.I
+        ):
+            if re.search(rf"\b{action[2]} (?:the |some )?{action[1]}\b", s.text, re.I):
+                defects[s.segment_id] = (
+                    f"Show them using the {action[1]} that had already been {action[2]}. "
+                    "Do not place the earlier action here. Keep the supported destination and explain why the situation is still unresolved."
+                )
+        # Organizing a response and personally returning are different claims.
+        if re.search(r"\b(organized|arranged|coordinated)\b", text, re.I) and re.search(
+            r"\b(?:he|she) (?:\w+ly )?(?:went back|returned|rescued|brought|saved)\b", s.text, re.I
+        ):
+            defects[s.segment_id] = (
+                "Stay with the people who needed help, and where they were. Do not imply who personally returned. Don't repeat the previous action."
+            )
+        for m in re.finditer(
+            r"\b(wooden|steel|rocky|metal|concrete|plastic|rubber|golden)\b", s.text, re.I
+        ):
+            if not re.search(rf"\b{m[1]}\b", text, re.I):
+                defects.setdefault(
+                    s.segment_id,
+                    "Remove unverified materials and adjectives. Tell us what actually happened.",
+                )
+    return defects
+
+
 def notes_instead_of_story(draft, claims, profile):
     """One structural rewrite only for a copied outline with a broken chronology."""
     defects = story_conflicts(draft, claims, profile)

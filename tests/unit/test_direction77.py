@@ -512,3 +512,82 @@ def test_reader_recovery_has_one_nonrenewable_allocation(tmp_path):
         prior = path.read_bytes()
         reserve_final_audit(db, revision, path)
         assert prior == path.read_bytes() and "6400" in (root / "usage_history.json").read_text()
+
+
+async def test_strict_reader_rejection_switches_transport_but_cannot_approve_partial_data(
+    monkeypatch,
+):
+    from unittest.mock import AsyncMock
+
+    import httpx
+
+    from topics.config import load
+    from topics.llm import Deferred, Groq
+
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    monkeypatch.delenv("READER_JSON_RECOVERY", raising=False)
+    monkeypatch.setattr("topics.llm.asyncio.sleep", AsyncMock())
+    cfg = load()
+    cfg.model = "openai/gpt-oss-20b"
+    formats = []
+
+    def respond(req):
+        if req.url.path.endswith("/models"):
+            return httpx.Response(200, json={"data": [{"id": cfg.model}]})
+        wire = json.loads(req.content)
+        formats.append(wire["response_format"]["type"])
+        if len(formats) == 1:
+            return httpx.Response(
+                400,
+                json={
+                    "error": {
+                        "code": "json_validate_failed",
+                        "failed_generation": '{"decisions":{"unexpected_personal_data":"irrelevant"}}',
+                    }
+                },
+            )
+        response = dict(
+            decisions={},
+            scores={},
+            issues=[],
+            clarity=answers().clarity.model_dump(),
+            omit_visuals=[],
+        )
+        return httpx.Response(
+            200,
+            json={
+                "usage": {"total_tokens": 103},
+                "choices": [dict(finish_reason="stop", message={"content": json.dumps(response)})],
+            },
+        )
+
+    with Database(None) as db:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as c:
+            llm = Groq(c, cfg, db)
+            with pytest.raises(Deferred, match="incorrect review coverage"):
+                await llm.ask("Review", dict(assertions=[dict(id="S2")]), ViewerReview)
+            assert formats == ["json_schema", "json_object"]
+            assert llm.reserved_tokens == llm.attempts[0]["initial_reservation"] + 103
+            assert "unexpected_personal_data" not in json.dumps(llm.attempts)
+            assert llm.attempts[0]["failure_shape"]["missing_ids"] == ["S2"]
+
+
+def test_prior_salvage_is_not_a_new_event_and_organizing_does_not_imply_personal_return():
+    from storytelling.storyboard import chronology_edits
+
+    story = draft()
+    c = {
+        "C1": {
+            "text": "A coordinator arranged a rescue for the crew.",
+            "supporting": [
+                {"excerpt": "The crew used tools that had been salvaged from their boat."}
+            ],
+        }
+    }
+    story.segments[1].text = "They then salvaged tools near the shore."
+    story.segments[2].text = "She returned for the crew."
+    assert set(chronology_edits(story, c)) == {"S2", "S3"}
+    story.segments[1].text = "They used tools they had already salvaged."
+    story.segments[2].text = "She coordinated the crew's rescue."
+    assert not chronology_edits(story, c)
+    assert cues(EXPEDITION, story.segments, dict(S2e="arctic ice floe"))[0].query == "ice floe"

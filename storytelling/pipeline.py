@@ -1972,6 +1972,8 @@ class Pipeline:
                         problems.update(director.clarity_defects(draft))
                         problems.update(director.copied_paragraphs(draft, content["claims"]))
                         problems.update(director.story_conflicts(draft, content["claims"], profile))
+                        if profile["format"] == "chronology":
+                            problems.update(director.chronology_edits(draft, content["claims"]))
                     if profile:
                         problems.update(qualification_edits(draft, content["claims"]))
                         problems.update(relation_edits(draft, content["claims"]))
@@ -2217,7 +2219,12 @@ class Pipeline:
                             continue
 
                     if problems:
-                        lines = repair_lines(draft, content["claims"], problems)
+                        edits = content["claims"]
+                        if story and profile["format"] == "chronology":
+                            edits = {
+                                k: dict(c, text=director.timing_scope(c)) for k, c in edits.items()
+                            }
+                        lines = repair_lines(draft, edits, problems)
                         if not story and (revision or len(lines) > 6):
                             corrected = faithful_revision(draft, content["claims"], set(problems))
                             if corrected:

@@ -174,6 +174,11 @@ def cues(topic, segments, concepts):
     if not historical(topic):
         result[subject] = Cue(subject, "direct")
     for key, term in concepts.items():
+        # A writing model may confuse the poles. Drop the conflicting
+        # modifier rather than searching for the opposite location.
+        for home, opposite in (("antarctic[a]?", "arctic"), ("arctic", "antarctic[a]?")):
+            if re.search(rf"\b{home}\b", subject):
+                term = re.sub(rf"\b{opposite}\b", "", term).strip()
         if not words(term) or NONLIVE.search(term) or IDENTIFIABLE.search(term):
             continue
         if OBJECT.search(term):
