@@ -7,6 +7,7 @@ The review archive contains the MP4, music and narration stems, thumbnail choice
 captions, sources and credits. New productions must run at least 40 seconds and
 finish before 60 seconds.
 
+[Story clarity and visual review](docs/phase77.md) ·
 [Story production and recovery](docs/phase76.md) ·
 [Audiovisual editing](docs/phase75.md) ·
 [Publishing safeguards](docs/phase7.md) ·

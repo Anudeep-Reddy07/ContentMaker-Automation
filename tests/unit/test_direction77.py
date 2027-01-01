@@ -590,4 +590,20 @@ def test_prior_salvage_is_not_a_new_event_and_organizing_does_not_imply_personal
     story.segments[1].text = "They used tools they had already salvaged."
     story.segments[2].text = "She coordinated the crew's rescue."
     assert not chronology_edits(story, c)
+    story.segments[1].text = "They used salvaged tools."
+    assert not chronology_edits(story, c)
     assert cues(EXPEDITION, story.segments, dict(S2e="arctic ice floe"))[0].query == "ice floe"
+
+
+def test_adjacent_citations_can_still_repeat_the_same_action():
+    from storytelling.storyboard import echoed_action, polish_edit
+
+    story = draft()
+    story.segments[1].text = "They planned a search operation."
+    story.segments[2].text = "The search operation began."
+    assert set(echoed_action(story)) == {"S2", "S3"}
+    story.segments[1].text = "They reached a rocky island for food."
+    story.segments[2].text = "They searched for supplies."
+    revised = polish_edit(story, {"S2"}, {"C1": {"text": "They reached an island."}})
+    assert revised.segments[1].text == "They reached an island."
+    assert revised.segments[2].text == story.segments[2].text

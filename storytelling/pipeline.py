@@ -1977,6 +1977,8 @@ class Pipeline:
                     if profile:
                         problems.update(qualification_edits(draft, content["claims"]))
                         problems.update(relation_edits(draft, content["claims"]))
+                    if story and not problems and revision < self.settings.revisions:
+                        problems.update(director.echoed_action(draft))
                     if problems:
                         raise PackageError("invalid lines: " + str(problems))
                     check_draft(draft, content)
@@ -2242,6 +2244,8 @@ class Pipeline:
                                 PhraseRepairs,
                             )
                             draft = apply_repairs(draft, lines, repair)
+                            if story:
+                                draft = director.polish_edit(draft, lines, content["claims"])
                             continue
                         raise
                     if any(

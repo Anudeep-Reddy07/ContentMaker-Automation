@@ -1,5 +1,6 @@
 """One writer, one independent reader. Visual ideas never become factual sources."""
 
+import itertools
 import re
 from typing import Literal
 
@@ -212,7 +213,13 @@ def chronology_edits(draft, claims):
         for action in re.finditer(
             r"\b(?:used|using) (\w+) (?:that |which )?had been (\w+ed)\b", passages, re.I
         ):
-            if re.search(rf"\b{action[2]} (?:the |some )?{action[1]}\b", s.text, re.I):
+            if re.search(
+                rf"\b{action[2]} (?:the |some )?{action[1]}\b", s.text, re.I
+            ) and not re.search(
+                rf"\b(?:used|using|in|on|with|aboard|the|their|some|previously|already) {action[2]} {action[1]}\b",
+                s.text,
+                re.I,
+            ):
                 defects[s.segment_id] = (
                     f"Show them using the {action[1]} that had already been {action[2]}. "
                     "Do not place the earlier action here. Keep the supported destination and explain why the situation is still unresolved."
@@ -233,6 +240,57 @@ def chronology_edits(draft, claims):
                     "Remove unverified materials and adjectives. Tell us what actually happened.",
                 )
     return defects
+
+
+def polish_edit(draft, lines, claims):
+    """Trim unsupported modifiers introduced by a repair. The reader still checks every line."""
+    for s in draft.segments:
+        if s.segment_id not in lines or not s.claim_ids:
+            continue
+        facts = " ".join(claims[k]["text"] for k in s.claim_ids)
+        for modifier in re.findall(
+            r"\b(wooden|steel|rocky|metal|plastic|rubber|golden) (?=\w)", s.text
+        ):
+            if not re.search(rf"\b{modifier}\b", facts, re.I):
+                s.text = re.sub(rf"\ba {modifier} (?=[aeiou])", "an ", s.text)
+                s.text = s.text.replace(" " + modifier + " ", " ")
+        # A destination does not establish a motive for the journey.
+        motive = re.search(
+            r" (?:for|seeking|in search of) (?:permanent |temporary )?(shelter|refuge|safety|food|water|supplies)\.$",
+            s.text,
+            re.I,
+        )
+        if (
+            motive
+            and not re.search(rf"\b{motive[1]}\b", facts, re.I)
+            and re.search(r"\b(?:to reach|towards?|reached|arrived at|returned to)\b", s.text)
+        ):
+            s.text = s.text[: motive.start()] + "."
+        if s is draft.segments[0]:
+            if re.search(r"\b(?:expedition|mission|journey)\b", facts, re.I):
+                s.text = re.sub(
+                    r"\bled a (?:journey|mission|expedition) to\b", "set out to", s.text
+                )
+            if re.search(r"\bcrossing\b", facts, re.I):
+                s.text = s.text.replace("walk across", "cross")
+            # A formal expedition name can carry the only identification of a
+            # region. Keep it even when the formal title is dropped.
+            regions = set(re.findall(r"\bTrans-([A-Z][a-z]+)\b", facts))
+            if len(regions) == 1:
+                region = regions.pop()
+                excerpts = " ".join(
+                    ref["excerpt"] for k in s.claim_ids for ref in claims[k].get("supporting", [])
+                )
+                if re.search(rf"\b{region}\b", excerpts):
+                    s.text = re.sub(
+                        r"\bthe (?:icy |frozen |entire )?continent\b",
+                        f"the {region} continent",
+                        s.text,
+                    )
+            for h in draft.hooks:
+                if h.hook_id == draft.selected_hook_id:
+                    h.text = s.text
+    return draft
 
 
 def notes_instead_of_story(draft, claims, profile):
@@ -269,6 +327,28 @@ def clarity_defects(draft, review=None):
                     raise PackageError("reader repair points to unknown line")
                 defects[answer["line"]] = key + " " + answer["note"]
     return defects
+
+
+def echoed_action(draft):
+    """Two descriptions of one operation can bury the reason it was needed."""
+    issues = {}
+    body = draft.segments[1:]
+    for a, b in itertools.pairwise(body):
+        for m in re.finditer(
+            r"\b(?:a|the|an) (\w+ (?:operation|attempt|procedure|campaign|mission|investigation|project))\b",
+            a.text,
+            re.I,
+        ):
+            if re.search(rf"\b{m[1]}\b", b.text, re.I):
+                issues[a.segment_id] = (
+                    "Establish who still has a problem, where and why, using this line's facts. Leave the response to the next line."
+                )
+                issues[b.segment_id] = (
+                    "Name who organized the response and how, in active everyday speech. Save the outcome for the ending. Avoid the repeated phrase "
+                    + m[1]
+                    + "."
+                )
+    return issues
 
 
 def approved_direction(story, draft, review, style):
