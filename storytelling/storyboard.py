@@ -160,6 +160,47 @@ def timing_scope(claim):
     return text
 
 
+def story_conflicts(draft, claims, profile):
+    """Look for a repeated resolution and unattested hazards before paying a reader."""
+    result = {}
+    if profile["format"] != "chronology":
+        return result
+    hazards = re.compile(
+        r"\b(storm|wind|gale|fire|blizzard|hurricane|tsunami|lightning|explosion)s?\b", re.I
+    )
+    # A similar setting is not evidence of weather or a specific emergency.
+    source = " ".join(c["text"] for c in claims.values())
+    for s in draft.segments:
+        if any(not re.search(rf"\b{m[1]}s?\b", source, re.I) for m in hazards.finditer(s.text)):
+            result[s.segment_id] = "Remove unsourced hazards or weather, including figurative ones."
+    payoff = draft.segments[-1].text
+    for line in draft.segments[1:-2]:
+        for hit in re.finditer(
+            r"\b(return\w* home|surviv\w*|rescue[d]?|escap\w*|succeed\w*|won|safe and sound)\b",
+            payoff,
+            re.I,
+        ):
+            if re.search(rf"\b{hit[1]}\b", line.text, re.I) and re.search(
+                r"\b(all|every|entire|everyone|finally|whole|safely)\b", line.text, re.I
+            ):
+                result[line.segment_id] = (
+                    "The outcome is already the final beat. Show the earlier problem first."
+                )
+    return result
+
+
+def notes_instead_of_story(draft, claims, profile):
+    """One structural rewrite only for a copied outline with a broken chronology."""
+    defects = story_conflicts(draft, claims, profile)
+    if len(defects) < 2:
+        return False
+    text = " ".join(x.text for x in draft.segments).casefold()
+    return (
+        sum(len(c["text"].split()) >= 10 and c["text"].casefold() in text for c in claims.values())
+        >= 2
+    )
+
+
 def clarity_defects(draft, review=None):
     """Only high confidence mechanical failures. A link need not repeat a noun."""
     defects = {}

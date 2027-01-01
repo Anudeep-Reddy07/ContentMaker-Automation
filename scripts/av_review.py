@@ -44,7 +44,9 @@ def motion(shot, gray, width, caption_min):
     start = shot["start_frame"] + shot["transition_frames"]
     end = shot["end_frame"]
     # Keep the disclosure region out of both the motion and freeze measurement.
-    top = int(gray.shape[1] * 0.16) if shot.get("illustrative_label") else 0
+    # gray holds only the top 44% of the canvas. Use the full 9:16
+    # height to mask the overlay at 10.8% of the encoded image.
+    top = round(gray.shape[2] * 16 / 9 * 0.16) if shot.get("illustrative_label") else 0
     view = gray[start:end, top:caption_min]
     spans = []
     stride = min(6, len(view) - 1)
@@ -136,7 +138,7 @@ def inspect_frames(path, shots, size, checks, color, output=None):
     return dict(
         shots=stats,
         highlighted_words=len(visible),
-        motion_region="upper 44% of decoded frame, transitions excluded",
+        motion_region="upper 44% of decoded frame, excluding transitions and top 16% on labeled shots",
         warnings=[
             f"Check low motion on shot {i + 1}"
             for i, row in enumerate(stats)

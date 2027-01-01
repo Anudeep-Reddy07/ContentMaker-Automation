@@ -200,6 +200,36 @@ def reserve_final_audit(db, revision, path):
         return
     old = json.loads(rows[0]["payload"])
     if (
+        old.get("av_origin") == revision["source_run"]
+        and old.get("audience_story")
+        and not old.get("release")
+        and not old.get("publications")
+        and not revision.get("corrective_audit")
+    ):
+        ledger = path.parent / "phase3" / "story" / "usage_history.json"
+        if ledger.is_file():
+            events = [
+                e
+                for group in json.loads(ledger.read_text()).values()
+                for e in group.get("attempts", [])
+            ]
+            if any(
+                e.get("schema") == "ViewerReview"
+                and e.get("provider_code") == "json_validate_failed"
+                for e in events
+            ):
+                # Use the remaining historical audit allocation, with both
+                # optional recoveries still reserved. Retain every charge.
+                revision["corrective_audit"] = dict(
+                    max_requests=HISTORICAL_CALLS - 2 * OPTIONAL_CALLS - revision["request_limit"],
+                    additional_tokens=HISTORICAL_TOKENS
+                    - 2 * OPTIONAL_TOKENS
+                    - revision["token_limit"],
+                    reason="Unmetered reader failure. One bounded correction from the existing historical audit pool.",
+                )
+                path.write_text(json.dumps(revision, indent=2))
+                return
+    if (
         old.get("av_origin") != revision["source_run"]
         or not old.get("scope_evidence")
         or not old.get("prior_scripts")

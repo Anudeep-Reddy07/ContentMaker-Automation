@@ -35,6 +35,17 @@ from topics.visual_roles import cues, safe_substitute, validate_use
 EXPEDITION = dict(primary_subject="Historical Antarctic expedition", category="History")
 
 
+def test_label_pixels_are_outside_source_motion_measurement():
+    from scripts.av_review import motion
+
+    sample = np.zeros((30, 211, 270), dtype=np.uint8)
+    sample[:, 51:68] = np.random.default_rng(11).integers(0, 255, (30, 17, 270))
+    shot = dict(start_frame=0, end_frame=30, transition_frames=0, illustrative_label=True)
+    assert motion(shot, sample, 1080, 211)["near_duplicate_seconds"] > 0.95
+    sample[:, 100:117] = sample[:, 51:68]
+    assert motion(shot, sample, 1080, 211)["near_duplicate_seconds"] == 0
+
+
 @pytest.mark.asyncio
 async def test_second_footage_batch_can_use_borrowed_connection_pool(tmp_path):
     import httpx
@@ -400,3 +411,104 @@ def test_highest_scoring_mobile_cover_is_retained(tmp_path):
         candidates.append(dict(file=name, score=0.81))
     assert rank_mobile_detail(candidates, tmp_path) is candidates[2]
     assert candidates[2]["score"] == max(c["score"] for c in candidates)
+
+
+def test_detect_unattested_hazard_and_premature_resolution_in_copied_outline():
+    from storytelling.storyboard import notes_instead_of_story, story_conflicts
+
+    story = draft()
+    s = story.segments[1]
+    first = "The entire party returned home after several days at sea."
+    other = "They traveled from the camp to a village across the river."
+    story.segments[0].text = "The group was caught in a storm."
+    story.segments[1].text = first
+    story.segments.insert(2, s.model_copy(update={"segment_id": "S4", "text": other}))
+    story.segments[-1].text = "Everyone returned home."
+    history = {"format": "chronology"}
+    facts = {"C1": {"text": first}, "C2": {"text": other}}
+    assert set(story_conflicts(story, facts, history)) == {"S1", "S2"}
+    assert notes_instead_of_story(story, facts, history)
+    story.segments[0].text = "The party started at a camp."
+    assert not notes_instead_of_story(story, facts, history)
+
+
+async def test_reader_wire_format_rejects_unsupported_with_compact_reason(monkeypatch):
+    import httpx
+
+    from topics.config import load
+    from topics.llm import Groq
+
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    cfg = load()
+    cfg.model = "openai/gpt-oss-20b"
+
+    def respond(req):
+        if req.url.path.endswith("/models"):
+            return httpx.Response(200, json={"data": [{"id": cfg.model}]})
+        wire = json.loads(req.content)
+        schema = wire["response_format"]["json_schema"]["schema"]
+        assert set(schema["$defs"]["MeaningDecision"]["properties"]) == {"reason", "verdict"}
+        response = dict(
+            decisions=dict(
+                S2=dict(reason="The first event was placed last.", verdict="unsupported")
+            ),
+            scores={},
+            issues=[],
+            clarity=answers().clarity.model_dump(),
+            omit_visuals=[],
+        )
+        return httpx.Response(
+            200,
+            json={
+                "usage": {"total_tokens": 114},
+                "choices": [dict(finish_reason="stop", message={"content": json.dumps(response)})],
+            },
+        )
+
+    with Database(None) as db:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as c:
+            llm = Groq(c, cfg, db)
+            review = await llm.ask("Review", dict(assertions=[dict(id="S2")]), ViewerReview)
+            assert not review.decisions[0].supported and llm.tokens == 114
+            assert review.decisions[0].corrected_wording is None
+
+
+def test_reader_recovery_has_one_nonrenewable_allocation(tmp_path):
+    from scripts.run_pipeline import reserve_final_audit
+
+    t = topic()
+    root = tmp_path / "phase3/story"
+    root.mkdir(parents=True)
+    (root / "usage_history.json").write_text(
+        json.dumps(
+            {
+                "old": {
+                    "attempts": [
+                        dict(
+                            schema="ViewerReview",
+                            provider_code="json_validate_failed",
+                            reserved_tokens=6400,
+                        )
+                    ]
+                }
+            }
+        )
+    )
+    revision = dict(topic_id=t.topic_id, source_run="1", token_limit=35000, request_limit=12)
+    path = tmp_path / "av_revision.json"
+    with Database(None) as db:
+        Store(db).save(t)
+        with db.cursor() as cur:
+            cur.execute(
+                "INSERT INTO production_status(topic_id,status,payload) VALUES(?,?,?)",
+                (
+                    t.topic_id,
+                    "script_deferred",
+                    json.dumps(dict(av_origin="1", audience_story={"body": ["draft"]})),
+                ),
+            )
+        reserve_final_audit(db, revision, path)
+        assert revision["corrective_audit"]["additional_tokens"] == 16000
+        prior = path.read_bytes()
+        reserve_final_audit(db, revision, path)
+        assert prior == path.read_bytes() and "6400" in (root / "usage_history.json").read_text()

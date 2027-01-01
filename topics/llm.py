@@ -86,7 +86,12 @@ def response_format(model, schema, *, assertion_ids=(), google=False):
                 if schema.__name__ == "ViewerReview":
                     # A single tri-state verdict suffices over the wire. The
                     # long-standing downstream contract retains both fields.
-                    spec["$defs"]["MeaningDecision"]["properties"].pop("supported")
+                    fields = spec["$defs"]["MeaningDecision"]["properties"]
+                    for k in ("supported", "changed_qualifier", "corrected_wording"):
+                        fields.pop(k)
+                    # The local schema still checks reason length and verdict.
+                    # Keep the wire grammar free of nullable prose on every ID.
+                    fields["reason"] = {"type": "string"}
                 props["decisions"] = {
                     "type": "object",
                     "properties": {key: item for key in assertion_ids},
@@ -308,6 +313,8 @@ class Groq:
             cap = min(cap, 2048)
         if schema.__name__ == "AudienceStory":
             cap = min(cap, 2450)
+        if schema.__name__ == "ViewerReview":
+            cap = min(cap, 1450 + 48 * len(assertion_ids))
         feedback = ""
         last = None
         repaired = False
@@ -497,6 +504,8 @@ class Groq:
                         ]
                         if schema.__name__ == "ViewerReview":
                             for decision in parsed["decisions"]:
+                                decision.setdefault("changed_qualifier", None)
+                                decision.setdefault("corrected_wording", None)
                                 decision.setdefault(
                                     "supported", decision.get("verdict") == "supported"
                                 )

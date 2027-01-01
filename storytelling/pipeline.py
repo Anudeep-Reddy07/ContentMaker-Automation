@@ -1772,6 +1772,18 @@ class Pipeline:
             ):
                 if (
                     previous_draft
+                    and not self.saved.get("structural_revision")
+                    and not self.saved.get("production_package")
+                    and director.notes_instead_of_story(
+                        Draft.model_validate(previous_draft), content["claims"], profile
+                    )
+                ):
+                    self.saved["structural_revision"] = self.saved.pop("audience_story")
+                    self.saved.pop("draft")
+                    previous_draft = None
+                    self.checkpoint()
+                if (
+                    previous_draft
                     and "unnamed_draft" not in self.saved
                     and not self.saved.get("production_package")
                     and director.anonymous_story(
@@ -1799,6 +1811,13 @@ class Pipeline:
                     )
                     creative["body_words"] = 116
                     creative.pop("words")
+                    if self.saved.get("structural_revision"):
+                        creative["revision"] = (
+                            "The previous outline put the outcome before the struggle and invented hazards. "
+                            "Rebuild the sequence around the original goal, obstacle, response, "
+                            "turning point and outcome. Tell us what each person or object is. "
+                            "Use the actual names. Use fresh spoken wording. Do not copy whole claims."
+                        )
                     if profile["format"] == "chronology":
                         for key, row in creative["claims"].items():
                             row["text"] = director.timing_scope(content["claims"][key])
@@ -1952,6 +1971,7 @@ class Pipeline:
                     if story:
                         problems.update(director.clarity_defects(draft))
                         problems.update(director.copied_paragraphs(draft, content["claims"]))
+                        problems.update(director.story_conflicts(draft, content["claims"], profile))
                     if profile:
                         problems.update(qualification_edits(draft, content["claims"]))
                         problems.update(relation_edits(draft, content["claims"]))
@@ -2058,7 +2078,10 @@ class Pipeline:
                         )
                     if story:
                         body["illustrative_queries"] = story.concepts(draft)
-                        instruction += director.READ
+                        instruction += (
+                            director.READ
+                            + " Give verdict and reason for each ID. Under 14 words per reason. Include any changed qualifier or suggested fix in the reason itself."
+                        )
                     review = await self.call(
                         f"review_{revision}",
                         instruction,
