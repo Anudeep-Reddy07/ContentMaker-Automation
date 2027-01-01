@@ -165,7 +165,7 @@ def fixed_directions(rows):
     ]
 
 
-def local_failures(draft, claims, subject):
+def local_failures(draft, claims, subject, hook_limit=8):
     """Locate repairable defects before spending the independent review call."""
     problems = {}
     for row in assertions(draft):
@@ -175,8 +175,8 @@ def local_failures(draft, claims, subject):
             continue  # Unknown references must fail structural validation.
         facts = [claims[k] for k in relevant]
         try:
-            if key.startswith("H") and len(tokens(text)) > 8:
-                raise PackageError("shorten to seven spoken words")
+            if key.startswith("H") and len(tokens(text)) > hook_limit:
+                raise PackageError(f"shorten to {hook_limit - 1} spoken words")
             check_quantities(text, facts)
             if key.startswith(("H", "S", "title", "angle")):
                 check_meaning(text, facts)
@@ -440,7 +440,11 @@ def plan_context(draft, media, settings):
         for key, item in media.items():
             video = item.get("media_type") == "video"
             activity = item.get("activity_claims")
-            if activity:
+            approved_for = item.get("visual_use", {}).get("segments")
+            if approved_for:
+                if segment.segment_id not in approved_for or (not i and activity):
+                    continue
+            elif activity:
                 if (
                     not i
                     or not set(activity).intersection(segment.claim_ids)
@@ -1245,6 +1249,84 @@ class Pipeline:
         package["accepted_media"] = allowed
         validate_package(package)
 
+    async def illustrate(self, package, draft, plan):
+        """An existing clip never suppresses a search for a different narrative beat."""
+        from topics.illustration import attach, footage
+        from topics.visual_roles import (
+            cues,
+            describe_subject,
+            historical,
+            identifies,
+            safe_substitute,
+            words,
+        )
+
+        self.stage = "illustrations"
+        self.checkpoint()
+        topic = package["topic"]
+        claims = brief(package)["claims"]
+        pool = []
+        options = cues(topic, draft.segments, plan["concepts"])
+
+        def add(item):
+            if any(
+                a["candidate_id"] == item["candidate_id"]
+                or a["content_sha256"] == item["content_sha256"]
+                or a["media_url"] == item["media_url"]
+                for a in pool
+            ):
+                return
+            pool.append(item)
+
+        for item in package["accepted_media"]:
+            if (
+                item["media_type"] == "video"
+                and not item.get("context_only")
+                and not identifies(item, topic)
+            ):
+                continue
+            add(dict(item, visual_use=describe_subject(item, topic)))
+        for clip in self.saved.get("activity_pass", {}).get("clips", []):
+            path = (self.output / clip["artifact_path"]).resolve()
+            if (
+                not path.is_relative_to(self.output.resolve())
+                or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != clip["content_sha256"]
+            ):
+                continue
+            query = words(clip.get("search_query", ""))
+            # Only reuse a prior setting where the new reader approved that
+            # same physical setting, and never borrow its old line numbers.
+            match = max(
+                (
+                    c
+                    for c in options
+                    if c.role == "environment" and safe_substitute(clip, topic, c.role, c.query)
+                ),
+                key=lambda c: len(words(c.query) & query),
+                default=None,
+            )
+            if match and len(words(match.query) & query) >= 2:
+                add(attach(clip, match, topic, draft, claims))
+        found = await footage(
+            self.core,
+            Repository(self.db),
+            self.client,
+            self.output,
+            topic,
+            plan,
+            draft,
+            claims,
+            pool,
+        )
+        for item in found:
+            add(item)
+        self.metrics["illustrations"] = dict(
+            new=len(found), available=len(pool), historical=historical(topic)
+        )
+        package["accepted_media"] = pool
+        validate_package(package)
+
     async def cutaways(self, package, draft, content):
         """Fill an all-still pair once. A failed optional search preserves the original assets."""
         if (
@@ -1514,6 +1596,9 @@ class Pipeline:
             if (
                 os.getenv("GEMINI_TASKS")
                 and "revised_evidence" not in self.saved
+                # One paragraph often establishes several *different* events.
+                # Only the old enrichment adapter prunes by passage identity.
+                and os.getenv("CONTENTMAKER_DIRECTION") != "1"
                 and not self.saved.get("develop_story")
                 and not (self.saved.get("repair_scope") or self.saved.get("scope_patch"))
             ):
@@ -1678,7 +1763,53 @@ class Pipeline:
                         "Show how the behavior unfolds, ending on a single specific consequence. A change in ability is not a total loss. "
                         "Explain adaptations in ordinary words without technical names. Do not invent what happens after the last documented action."
                     )
-            if profile and not previous_draft:
+            from storytelling import storyboard as director
+
+            story = None
+            if profile and (
+                self.saved.get("audience_story")
+                or (not previous_draft and os.getenv("CONTENTMAKER_DIRECTION") == "1")
+            ):
+                if previous_draft:
+                    story = director.AudienceStory.model_validate(self.saved["audience_story"])
+                    draft = Draft.model_validate(previous_draft)
+                else:
+                    creative["direction"] = {
+                        "chronology": "Start with WHO was trying to do WHAT and WHERE. Tell the setback, actions and outcome in order. Introduce unfamiliar names by function, or omit them. Distinguish groups, an ongoing situation from its onset and leading help from personally performing a rescue.",
+                        "behavior": "Name the species and situation first. Follow what changes and why it matters. Explain one behavior vividly. Leave out unrelated threats or mechanisms.",
+                        "discovery": "Follow a puzzle through one investigation and its result. Explain the method simply.",
+                        "mystery": "Set out the puzzle, reveal the clues in order and distinguish observations from hypotheses.",
+                    }.get(
+                        profile["format"],
+                        "Show the audience a concrete puzzle, develop one explanation and land its consequence.",
+                    )
+                    creative["words"] = 117
+                    if profile["format"] == "chronology":
+                        # A quote can clarify a person's role or the type of a
+                        # named object even when the claim only gives its name.
+                        creative["context_for_names_and_order"] = list(
+                            dict.fromkeys(
+                                e["excerpt"]
+                                for c in payload["claims"].values()
+                                for e in c["evidence"]
+                            )
+                        )[:3]
+                        creative["direction"] += (
+                            " Quoted passages are for identifying roles and sequence only. "
+                            "Do not borrow quantities, new events or dates from them. "
+                            "Distinguish previous preparations from the later use of equipment. "
+                            "Never infer when a stay began from a description of time spent somewhere."
+                        )
+                    story = await self.call(
+                        "audience_story", director.DIRECT, creative, director.AudienceStory
+                    )
+                    draft = story.draft(profile["format"])
+                    self.saved["draft"] = draft.model_dump()
+                    self.saved["bindings"].pop("draft", None)
+                    self.checkpoint()
+                package["audience_version"] = 1
+                content = brief(package)
+            elif profile and not previous_draft:
                 spoken = await self.call("spoken_story", WRITE, creative, SpokenStory)
                 draft = spoken.draft(profile["format"])
                 self.saved["draft"] = draft.model_dump()
@@ -1694,7 +1825,14 @@ class Pipeline:
                 draft = prepare_numbers(draft)
                 issues, facts = evidence_edits(draft, content["claims"])
                 if facts:
-                    issues.update(local_failures(draft, content["claims"], payload["subject"]))
+                    issues.update(
+                        local_failures(
+                            draft,
+                            content["claims"],
+                            payload["subject"],
+                            director.HOOK_WORDS if story else 8,
+                        )
+                    )
                     self.saved.update(repair_scope=issues, source_qualifiers=facts)
                     self.checkpoint()
                     await self.repair_scope(package, archive)
@@ -1707,8 +1845,9 @@ class Pipeline:
                     }
                     content = brief(package)
                     payload = compact(content)
-            await self.event_photos(package)
-            content = await self.cutaways(package, draft, brief(package))
+            if not story:
+                await self.event_photos(package)
+                content = await self.cutaways(package, draft, brief(package))
             write(self.output / "content_brief.json", content)
             failures = set()
             for key, value in list(self.saved.items()):
@@ -1757,8 +1896,11 @@ class Pipeline:
                             raise PackageError("unpronounceable quantities: " + str(problems))
                     bind_opening(draft, content["claims"])
                     draft = canonical_punctuation(draft)
-                    draft = trim_answer(draft) if revision == 0 else merge_repeated_action(draft)
-                    if profile and not retime:
+                    if not story:
+                        draft = (
+                            trim_answer(draft) if revision == 0 else merge_repeated_action(draft)
+                        )
+                    if profile and not retime and not story:
                         draft = tighten_links(draft, content["claims"])
                     if profile and not timing_edited:
                         edit = duration_edit(
@@ -1791,13 +1933,28 @@ class Pipeline:
                         draft = anchor_time_clause(draft, content["claims"])
                         if profile["format"] == "chronology":
                             draft = narrative_order(draft, content["claims"])
-                    problems = local_failures(draft, content["claims"], payload["subject"])
+                    problems = local_failures(
+                        draft,
+                        content["claims"],
+                        payload["subject"],
+                        director.HOOK_WORDS if story else 8,
+                    )
+                    if story:
+                        problems.update(director.clarity_defects(draft))
                     if profile:
                         problems.update(qualification_edits(draft, content["claims"]))
                         problems.update(relation_edits(draft, content["claims"]))
                     if problems:
                         raise PackageError("invalid lines: " + str(problems))
                     check_draft(draft, content)
+                    if story:
+                        for first, second in zip(draft.segments, draft.segments[1:], strict=False):
+                            if repeated_proposition(first, second):
+                                problems[second.segment_id] = (
+                                    "Advance the story with a different detail from the cited facts."
+                                )
+                        if problems:
+                            raise PackageError("consecutive restatement")
                     if any(
                         repeated_proposition(a, b)
                         for a, b in zip(draft.segments[:-1], draft.segments[1:], strict=True)
@@ -1852,13 +2009,19 @@ class Pipeline:
                                 for d in previous_review.decisions
                                 if d.assertion_id in content["claims"] and d.supported
                             ]
+                        elif story and self.saved.get("av_history", {}).get("production_package"):
+                            retained = unchanged_decisions(
+                                self.saved["av_history"]["production_package"], draft, content
+                            )
                         elif self.saved.get("prior_scripts") and self.saved["prior_scripts"][
                             -1
                         ].get("recut"):
                             prior = self.saved["prior_scripts"][-1]["script"]
                             retained = unchanged_decisions(prior, draft, content)
-                            if self.saved.get("line_revision") and (
-                                result := scoped_review(prior, draft, retained, body)
+                            if (
+                                not story
+                                and self.saved.get("line_revision")
+                                and (result := scoped_review(prior, draft, retained, body))
                             ):
                                 body, retained = result
                                 instruction = CHECK_EDITS
@@ -1882,13 +2045,21 @@ class Pipeline:
                             "Reject unsupported premises, lost context, changes in period, scope, certainty, comparison or cause. "
                             "Allow natural paraphrases and purely conversational lines. Give a precise reason, any changed qualifier and possible fix. Score 0-1 for this cut."
                         )
-                    review = await self.call(f"review_{revision}", instruction, body, MeaningReview)
+                    if story:
+                        body["illustrative_queries"] = story.concepts(draft)
+                        instruction += director.READ
+                    review = await self.call(
+                        f"review_{revision}",
+                        instruction,
+                        body,
+                        director.ViewerReview if story else MeaningReview,
+                    )
                     if retained:
                         review = review.model_copy(
                             update={"decisions": review.decisions + retained}
                         )
                     previous_review = review
-                    if select_supported_hook(draft, review):
+                    if not story and select_supported_hook(draft, review):
                         self.metrics["hook_reselections"] = (
                             self.metrics.get("hook_reselections", 0) + 1
                         )
@@ -1985,6 +2156,10 @@ class Pipeline:
                             or d.assertion_id == draft.selected_hook_id
                         )
                     }
+                    if story:
+                        problems.update(director.clarity_defects(draft, review))
+                        if problems:
+                            raise PackageError("reader requested focused edits: " + str(problems))
                     quality = review_result(factual_review, draft, self.settings)
                     break
                 except (PackageError, ValueError) as exc:
@@ -2009,7 +2184,7 @@ class Pipeline:
 
                     if problems:
                         lines = repair_lines(draft, content["claims"], problems)
-                        if revision or len(lines) > 6:
+                        if not story and (revision or len(lines) > 6):
                             corrected = faithful_revision(draft, content["claims"], set(problems))
                             if corrected:
                                 draft = corrected
@@ -2017,7 +2192,7 @@ class Pipeline:
                         if 0 < len(lines) <= 6:
                             repair = await self.call(
                                 f"phrasing_{revision}",
-                                REPAIR_PROMPT,
+                                director.FIX if story else REPAIR_PROMPT,
                                 dict(
                                     subject=payload["subject"],
                                     lines=lines,
@@ -2050,6 +2225,22 @@ class Pipeline:
                         ),
                         Draft,
                     )
+            if story:
+                plan = director.approved_direction(story, draft, review, profile["format"])
+                write(
+                    self.output / "editorial_plan.json",
+                    dict(plan, clarity=review.clarity.model_dump()),
+                )
+                self.saved["draft"] = draft.model_dump()
+                self.checkpoint()
+                await self.event_photos(package)
+                await self.illustrate(package, draft, plan)
+                content = brief(package)
+                write(self.output / "content_brief.json", content)
+                visuals = plan_context(draft, content["media"], self.settings)
+                for visual in visuals.scenes:
+                    visual.purpose = "Context only."
+                scenes, groups, duration = build(draft, visuals, content, self.settings)
             narration = " ".join(s.text for s in draft.segments)
             audio = dict(
                 language="en",
@@ -2084,6 +2275,8 @@ class Pipeline:
             )
             if profile:
                 production["story_profile"] = profile
+            if story:
+                production["editorial_plan"] = plan
             production["approval"] = dict(
                 policy=POLICY, status="supported", digest=seal(production)
             )

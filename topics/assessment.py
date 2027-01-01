@@ -25,7 +25,7 @@ Scores are editorial judgments, not probabilities: .8+ curiosity requires an unu
 .5 is ordinary educational background; below .5 is routine news. Be selective.
 Use exactly the top-level key "items" with an array of objects. Return items with topic_id, primary_subject, curiosity (0..1), novelty (0..1), short_form (0..1),
 suitable (boolean), reason, narrative_angle (a specific question/premise, not a script),
-research_query (subject plus the key mechanism, at most 10 words).
+research_query (subject plus the key mechanism, at most 10 words), visual_queries (two brief, distinct stock video searches for relevant actions and environments. Avoid names, people, other events, generic scenery and invented details).
 Do not invent quotations, evidence or source URLs. Return one item per input ID."""
 
 

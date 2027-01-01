@@ -44,11 +44,11 @@ jobs:
           path: models/audio
           key: audio-kokoro-v1.0-asr-d1d751a5-v1
       - uses: actions/cache@v4
-        if: inputs.mode == 'resume' || startsWith(inputs.mode, 'generate')
+        if: inputs.mode == 'resume' || inputs.mode == 'upgrade_review' || startsWith(inputs.mode, 'generate')
         with:
           path: models/accounting
           key: oss20b-vocab-0614fe83
-      - if: inputs.mode == 'resume' || startsWith(inputs.mode, 'generate')
+      - if: inputs.mode == 'resume' || inputs.mode == 'upgrade_review' || startsWith(inputs.mode, 'generate')
         name: Cache optional tokenizer for request estimates
         run: |
           mkdir -p models/accounting
@@ -75,6 +75,7 @@ jobs:
           GEMINI_TASKS: ${{ vars.GEMINI_TASKS || 'EvidenceDraft,SupportedAngle,Draft,PhraseRepairs' }}
           GEMINI_FALLBACK: '1'
           LOCAL_SCENES: '1'
+          CONTENTMAKER_DIRECTION: '1'
           AV_UPGRADE: ${{ inputs.mode == 'upgrade_review' && '1' || '0' }}
           SOURCE_RUN: ${{ inputs.prior_run }}
           HYBRID_RECOVERY: ${{ inputs.mode == 'resume' && '1' || '0' }}

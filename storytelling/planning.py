@@ -27,8 +27,11 @@ def check_draft(draft, content):
     ids = [h.hook_id for h in draft.hooks] + [s.segment_id for s in draft.segments]
     if len(set(ids)) != len(ids) or set(ids) & {"title", "angle"}:
         raise PackageError("duplicate or reserved assertion ID")
-    if any(len(tokens(h.text)) > 8 for h in draft.hooks):
-        raise PackageError("hook too long: use at most eight spoken words")
+    from storytelling.storyboard import HOOK_WORDS
+
+    limit = HOOK_WORDS if content.get("audience_version") else 8
+    if any(len(tokens(h.text)) > limit for h in draft.hooks):
+        raise PackageError(f"hook too long: use at most {limit} spoken words")
     if any(not re.fullmatch(r"H[1-9][0-9]*", h.hook_id) for h in draft.hooks) or any(
         not re.fullmatch(r"S[1-9][0-9]*", s.segment_id) for s in draft.segments
     ):
@@ -179,6 +182,12 @@ def validate_production(package):
     if content != brief(package["input_package"]):
         raise PackageError("content brief differs from validated input evidence/media")
     draft = Draft.model_validate(package["script"])
+    if content.get("audience_version") or "editorial_plan" in package:
+        from storytelling.storyboard import check_direction
+
+        if not content.get("audience_version") or "editorial_plan" not in package:
+            raise PackageError("missing narrative review")
+        check_direction(package, draft)
     from storytelling.integrity import comparison_issue
 
     for row in assertions(draft):

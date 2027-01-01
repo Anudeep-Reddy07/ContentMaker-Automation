@@ -28,6 +28,7 @@ from topics.research import (
 
 def brief(package):
     return dict(
+        **({"audience_version": 1} if package.get("audience_version") == 1 else {}),
         schema_version=1,
         topic=package["topic"],
         proposed_angle=package["narrative_angle"],

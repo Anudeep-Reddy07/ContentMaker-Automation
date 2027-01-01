@@ -287,7 +287,10 @@ def metadata(
         ) and set(re.findall(r"\w{4,}", title.casefold())) & set(
             re.findall(r"\w{4,}", p["narration"].casefold())
         ):
-            options.append(title)
+            if p.get("editorial_plan"):
+                options.insert(0, title)
+            else:
+                options.append(title)
         options.extend(["A closer look at " + subject, subject])
     else:
         options.extend([subject + " in focus", "A closer look at " + subject, subject])
@@ -314,6 +317,32 @@ def metadata(
         + (f" · {m['license_url']}" if m["license_url"] else "")
         for m in credits.values()
     ]
+    if p.get("editorial_plan"):
+        # Retain every linked license, source and creator. Avoid repeating an
+        # identical license link a dozen times in a long production.
+        groups = {}
+        for key, m in credits.items():
+            license = (m["license_name"], m["license_url"])
+            role = brief["media"][key]["visual_use"]["role"]
+            tag = {
+                "action": "Illustration",
+                "environment": "Setting",
+                "process": "Illustration",
+                "archive": "Archive",
+            }.get(role, "")
+            title = (m["title"] or "").strip()
+            author = m["creator"] or m["provider"]
+            groups.setdefault(license, []).append(
+                " · ".join(filter(None, [tag, title, author, m["source_page_url"]]))
+            )
+        credit_lines = [
+            f"{name} {url}\n" + "\n".join(lines) for (name, url), lines in groups.items()
+        ]
+        if any(brief["media"][k].get("context_only") for k in credits):
+            credit_lines.insert(
+                0,
+                "Stock scenes illustrate actions and settings. They do not document the event or identify its participants.",
+            )
     # Use contiguous approved narration for context and preserve all qualifiers.
     summary = (
         " ".join(s["text"] for s in p["script"]["segments"][:2]) if concise else p["narration"]
@@ -372,6 +401,14 @@ def editorial(p):
     quality = p.get("quality", {})
     score = round(100 * quality.get("total", 0.85))
     warnings.extend(quality.get("issues", []))
+    if p.get("editorial_plan"):
+        clarity = p["full_review"]["clarity"]
+        for check, item in clarity.items():
+            if item["status"] == "repair":
+                raise ValueError("material editorial issue remains")
+            if item["status"] == "warning":
+                warnings.append(f"{check.replace('_', ' ')} · {item['note']}")
+                score -= 4
 
     def terms(text):
         return set(re.findall(r"[a-z]{4,}", text.casefold())) - {
@@ -433,6 +470,7 @@ def editorial(p):
         score -= 7
     return dict(
         score=max(0, score),
+        **({"clarity": clarity} if p.get("editorial_plan") else {}),
         kind="editorial heuristic",
         warnings=warnings,
         dimensions=quality.get("scores", {}),
@@ -644,6 +682,9 @@ def build(video, audio, media, out, db, source_run, policy):
             )
 
         review = editorial(p)
+        if p.get("editorial_plan"):
+            write(out / "visual_diversity.json", v["quality"]["diversity"])
+            write(out / "editorial_plan.json", dict(p["editorial_plan"], clarity=review["clarity"]))
         audio_data = json.loads((audio / "audio_production_package.json").read_text())
         warnings = list(review["warnings"])
         if any(p["brief"]["media"][mid].get("context_only") for mid in used):

@@ -761,7 +761,7 @@ def upgrade_review(root, db, prior):
     new.update(
         status="script_deferred",
         av_history=old,
-        expand_story=not recovery and len(pkg["verified_claims"]) < 4,
+        expand_story=not recovery and len(new.get("enriched") or pkg["verified_claims"]) < 4,
         av_origin=prior,
     )
     # Exclude superseded media, scripts, receipts and active ledgers from this run's outputs.
@@ -782,6 +782,25 @@ def upgrade_review(root, db, prior):
         if src.exists():
             src.rename(archive / name)
     (root / "av_revision.json").write_text(json.dumps(baseline, indent=2))
+    if os.getenv("CONTENTMAKER_DIRECTION") == "1" and not recovery:
+        # Carry only approved immutable source files across the cut. Validate
+        # the origin, rights and applicability again on the edited timeline.
+        original = archive / "phase3" / "story" / ident
+        for key in ("event_photos", "activity_pass"):
+            if not old.get(key):
+                continue
+            assets = old[key] if key == "event_photos" else old[key]["clips"]
+            for asset in assets:
+                source = (original / asset["artifact_path"]).resolve()
+                if (
+                    source.is_relative_to((original / "media").resolve())
+                    and source.is_file()
+                    and hashlib.sha256(source.read_bytes()).hexdigest() == asset["content_sha256"]
+                ):
+                    target = story / ident / source.relative_to(original.resolve())
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, target)
+            new[key] = old[key]
     with db.cursor() as cur:
         cur.execute(
             "UPDATE production_status SET status='script_deferred',payload=? WHERE topic_id=?",
@@ -1109,7 +1128,7 @@ def main():
         for candidate in candidates[:3]:
             seen.add(candidate.stem)
             yield candidate
-        while long_form and len(seen) < 3 and more_leads(research):
+        while long_form and not revision and len(seen) < 3 and more_leads(research):
             stats = json.loads((research / "performance.json").read_text())
             calls, charge = story_spend(story)
             if (
@@ -1224,6 +1243,9 @@ def main():
                     previous_calls, previous_cost = story_spend(story)
                     calls = 37 - stats["requests"] - previous_calls
                     remaining = 75000 - stats["charged_or_reserved_tokens"] - previous_cost
+                    if revision:
+                        calls = revision["request_limit"] - previous_calls
+                        remaining = revision["token_limit"] - previous_cost
                     # The provider client budgets each concrete prompt and its
                     # full completion cap. A fixed 18k estimate excluded short
                     # edits and reviews of previously verified claim sets.

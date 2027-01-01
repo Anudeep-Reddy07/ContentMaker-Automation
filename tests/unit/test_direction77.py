@@ -1,0 +1,336 @@
+"""A truthful story and edit are independent of the encoding or publishing status."""
+
+import json
+from types import SimpleNamespace
+
+import cv2
+import numpy as np
+import pytest
+from PIL import Image
+from pydantic import ValidationError
+
+from core.review import require_duration
+from database.connection import Database
+from scripts.diversity import audit, choose, fingerprint, identities, same_print, windows
+from scripts.production_report import usage_report
+from scripts.run_phase6 import rank_mobile_detail
+from scripts.run_phase7 import authorize, decision
+from scripts.youtube_api import PublicationError
+from storytelling.development import narrative_order
+from storytelling.integrity import digest
+from storytelling.models import PhraseRepairs
+from storytelling.pipeline import apply_repairs, repair_lines
+from storytelling.storyboard import AudienceStory, ListeningChecks, ViewerReview, clarity_defects
+from tests.unit.test_phase7 import CHOICES, ENV, PKG
+from tests.unit.test_storytelling import draft, package
+from tests.unit.test_topics import topic
+from topics.illustration import attach
+from topics.llm import response_format
+from topics.package import PackageError, validate_package
+from topics.pipeline import media_signals
+from topics.state import export_state, restore_state
+from topics.store import Store
+from topics.visual_roles import cues, safe_substitute, validate_use
+
+EXPEDITION = dict(primary_subject="Historical Antarctic expedition", category="History")
+
+
+def answers(**repairs):
+    return SimpleNamespace(
+        clarity=ListeningChecks.model_validate(
+            {
+                k: dict(
+                    status="repair" if k in repairs else "pass",
+                    line=repairs.get(k, "S1"),
+                    note=k + " needs a clear link" if k in repairs else "Reviewed",
+                )
+                for k in ListeningChecks.model_fields
+            }
+        )
+    )
+
+
+def test_opening_context_and_unresolved_ending_do_not_depend_on_a_title():
+    s = draft()
+    s.segments[0].text = "Why did they return?"
+    s.segments[-1].text = "Can you guess what comes next?"
+    assert set(clarity_defects(s)) == {"S1", "S3"}
+    s.segments[0].text = "A small salamander can grow a whole new leg."
+    s.segments[-1].text = "The axolotl regains its lost limb."
+    assert not clarity_defects(s)
+    assert set(clarity_defects(s, answers(connected_story="S2", resolution="S3"))) == {"S2", "S3"}
+    with pytest.raises(PackageError, match="unknown line"):
+        clarity_defects(s, answers(progression="S19"))
+
+
+def test_reader_requests_one_link_without_regenerating_supported_lines():
+    s = draft()
+    failure = clarity_defects(s, answers(accessible_terms="S2"))
+    facts = {"C1": {"text": "Axolotls regenerate limbs."}}
+    rows = repair_lines(s, facts, failure)
+    assert list(rows) == ["S2"]
+    update = apply_repairs(
+        s,
+        rows,
+        PhraseRepairs(
+            repairs=[dict(segment_id="S2", text="It grows back, right down to the bone.")]
+        ),
+    )
+    assert update.segments[::2] == s.segments[::2] and update.segments[1] != s.segments[1]
+    assert update.segments[1].claim_ids == s.segments[1].claim_ids
+
+
+def test_reader_and_writer_use_distinct_closed_contracts():
+    fmt = response_format("openai/gpt-oss-20b", ViewerReview, assertion_ids=("S1", "S2"))
+    spec = fmt["json_schema"]["schema"]
+    assert spec["properties"]["decisions"]["required"] == ["S1", "S2"]
+    assert len(spec["$defs"]["ListeningChecks"]["required"]) == 8
+    assert "clarity" in spec["required"]
+    writer = response_format("flash", AudienceStory, google=True)["json_schema"]["schema"]
+    assert next(iter(writer["properties"])) == "outline"
+    assert {"setting", "action", "claim_ids"} <= set(writer["$defs"]["Beat"]["required"])
+    with pytest.raises(ValidationError):
+        ListeningChecks.model_validate({"subject": dict(status="pass", line="S1", note="A name")})
+
+
+def test_earlier_recovery_is_not_a_later_action():
+    s = draft()
+    s.segments[1].text = "They recovered tools from a shed."
+    claims = {
+        "C1": {"supporting": [dict(excerpt="They used tools that had been recovered from a shed.")]}
+    }
+    revised = narrative_order(s, claims)
+    assert revised.segments[1].text == "They used tools that had been recovered from a shed."
+    assert revised.segments[0] == s.segments[0]
+
+
+def test_contextual_icebreaker_and_environment_never_identify_the_expedition():
+    ship = dict(title="An icebreaker passing through sea ice")
+    assert safe_substitute(ship, EXPEDITION, "action", "ship passing through sea ice")
+    assert not safe_substitute(ship, EXPEDITION, "direct", "expedition")
+    assert safe_substitute(dict(title="Frozen ocean"), EXPEDITION, "environment", "sea ice")
+    for title in [
+        "Arctic sea ice",
+        "Ship disaster reenactment",
+        "Protesters and rescue ship",
+        "Shipwreck victims",
+        "3D ship animation",
+        "A tourist on a ship",
+    ]:
+        assert not safe_substitute(dict(title=title), EXPEDITION, "action", "ice ship")
+    assert not safe_substitute(dict(title="Beach sunset"), EXPEDITION, "action", "boat rescue")
+
+
+def test_verified_identity_instead_of_an_animal_search_hit():
+    animal = dict(
+        category="Animals", primary_subject="Red panda", description="Red panda (Ailurus fulgens)"
+    )
+    other = dict(title="Giant panda eating", search_query="red panda")
+    assert not safe_substitute(other, animal, "direct", "red panda")
+    assert not safe_substitute(other, animal, "action", "panda eating")
+    assert safe_substitute(
+        dict(source_page_url="https://www.pexels.com/video/red-panda-playing-100/"),
+        animal,
+        "direct",
+        "red panda",
+    )
+
+
+def test_stock_is_bound_to_approved_spoken_beats_and_labeled():
+    story = draft()
+    inputs = package()
+    plan = dict(concepts={"S2a": "small boat in waves", "S3e": "ocean waves"})
+    cue = cues(EXPEDITION, story.segments, plan["concepts"])[0]
+    sample = {**inputs["accepted_media"][0], "media_type": "video", "title": "Small boat at sea"}
+    clip = attach(sample, cue, EXPEDITION, story, {"C1": inputs["verified_claims"][0]})
+    validate_use(clip, EXPEDITION, plan, story.segments)
+    assert clip["visual_use"]["label"] and clip["visual_use"]["segments"] == ["S2"]
+    inputs.update(audience_version=1)
+    inputs["accepted_media"][0] = clip
+    validate_package(inputs)
+    clip["claim_mapping"][0]["verified_fact_depiction"] = True
+    with pytest.raises(PackageError):
+        validate_package(inputs)
+    clip["visual_use"]["segments"].append("S3")
+    with pytest.raises(ValueError, match="context"):
+        validate_use(clip, EXPEDITION, plan, story.segments)
+
+
+def test_recompressed_and_mirrored_crops_across_providers(tmp_path):
+    rng = np.random.default_rng(77)
+    raw = np.zeros((360, 540), np.uint8)
+    for x, y, r, c in rng.integers([0, 0, 3, 20], [540, 360, 32, 255], size=(240, 4)):
+        cv2.circle(raw, (int(x), int(y)), int(r), int(c), -1)
+    crop = cv2.resize(raw[38:-28, 40:-48], (350, 222))
+    changed = cv2.imdecode(
+        cv2.imencode(".jpg", cv2.flip(crop, 1), [cv2.IMWRITE_JPEG_QUALITY, 70])[1], 0
+    )
+    assert same_print(raw, changed) and not same_print(raw, np.rot90(raw[:300, 60:360]) + 50)
+    paths = {}
+    media = {}
+    for i, (provider, im) in enumerate([("pexels", raw), ("other", cv2.flip(raw, 1))]):
+        paths[i + 1] = tmp_path / f"{i}.png"
+        cv2.imwrite(str(paths[i + 1]), im)
+        media[i + 1] = dict(provider=provider, media_type="image", content_sha256=str(i))
+    assert identities(paths, media, {}) == {1: 1, 2: 1}
+
+
+def test_video_aliases_use_multiple_source_frames():
+    arrays = np.random.default_rng(7).integers(0, 255, (12, 80, 80), np.uint8)
+    scans = {
+        k: SimpleNamespace(hashes=[fingerprint(g) for g in frames])
+        for k, frames in [("v", arrays), ("mirror", arrays[:, :, ::-1]), ("other", 255 - arrays)]
+    }
+    media = {k: dict(media_type="video", media_url=k) for k in scans}
+    assert identities(dict.fromkeys(scans), media, scans) == {
+        "v": "v",
+        "mirror": "v",
+        "other": "other",
+    }
+
+
+def media_item(name, role, video=False):
+    return dict(
+        media_type="video" if video else "image",
+        visual_use=dict(role=role, concept=name, label=role == "environment"),
+    )
+
+
+def test_global_photo_budget_spreads_distinct_views_and_blocks_a_slideshow():
+    media = {str(i): media_item(str(i), "archive") for i in range(7)}
+    options = [
+        (1 - 0.01 * i, k, dict(moving=False, local_start=0, layout="cover"))
+        for i, k in enumerate(media)
+    ]
+    grid = [
+        (i * 75, (i + 1) * 75, [dict(scene_id=f"S{i}", claim_ids=[])], options) for i in range(8)
+    ]
+    chosen = choose(grid, media, {}, {k: k for k in media}, None, True)
+    facts = audit(chosen, media, 600)
+    assert facts["unique_photos"] == 7 and facts["max_photo_reuse"] == 2
+    assert len(facts["reuses"]) == 1 and facts["footage_pct"] == 0
+    with pytest.raises(ValueError, match="diverse"):
+        choose(grid, media, {}, dict.fromkeys(media, "same"), None, True)
+
+
+def test_real_interval_overlap_cannot_increase_footage():
+    media = dict(
+        still=media_item("portrait", "archive"), clip=media_item("water", "environment", True)
+    )
+
+    def make(key, index, offset):
+        use = media[key]["visual_use"]
+        return dict(
+            identity=key,
+            media_id=key,
+            start_frame=index * 60,
+            end_frame=(index + 1) * 60,
+            moving=key == "clip",
+            relationship=use["role"],
+            illustrative_label=use["label"],
+            concept=use["concept"],
+            active_fraction=0.7,
+            source_start=offset,
+            reuse_reason="later event" if index > 1 else "",
+        )
+
+    sequence = [make("clip", 0, 1), make("still", 1, 0), make("clip", 2, 4)]
+    result = audit(sequence, media, 180, sequence)
+    assert result["unique_clips"] == 1 and result["footage_pct"] == 66.7
+    assert result["role_pct"]["archive"] == 33.3
+    sequence[-1]["source_start"] = 2.9
+    with pytest.raises(ValueError, match="repeated source"):
+        audit(sequence, media, 180)
+
+
+def test_long_story_cut_grid_keeps_illustrations_on_the_correct_speech():
+    scenes = [dict(start=i * 5, end=i * 5 + 5) for i in range(10)]
+    grid = list(windows(dict(scenes=scenes, duration=50)))
+    assert len(grid) == 20 and grid[0][0] == 0 and grid[-1][1] == 1500
+    assert all(a // 150 == (b - 1) // 150 and 45 <= b - a <= 105 for a, b in grid)
+    require_duration(40)
+    require_duration(59.95)
+    for t in [39.999, 59.99, 60]:
+        with pytest.raises(ValueError):
+            require_duration(t)
+
+
+def test_a_promising_archival_lead_gets_credit_for_multiple_settings():
+    baseline = dict(
+        candidates=[dict(provider="wikimedia", title="Arctic journey", media_type="image")]
+    )
+    expanded = dict(
+        baseline, illustration_leads={"storm": ["a", "b", "c"], "forest": ["b", "c", "d"]}
+    )
+    available, motion = media_signals("Arctic journey", expanded)
+    same, none = media_signals("Arctic journey", baseline)
+    assert available == same and motion > none
+    expanded["illustration_leads"]["forest"] = []
+    assert media_signals("Arctic journey", expanded)[1] < motion
+
+
+def test_revision_reports_inherited_cost_without_billing_it_twice(tmp_path):
+    (tmp_path / "research").mkdir()
+    (tmp_path / "phase3/story").mkdir(parents=True)
+
+    def ledger(run, count, reservation=0):
+        return dict(
+            attempts=[
+                dict(
+                    workflow=run,
+                    provider="groq",
+                    schema="ViewerReview",
+                    reported_tokens=count,
+                    reserved_tokens=reservation,
+                )
+            ]
+        )
+
+    (tmp_path / "research/performance.json").write_text(json.dumps(dict(groq=ledger("old", 80))))
+    (tmp_path / "av_revision.json").write_text(
+        json.dumps(dict(history={"old": ledger("old", None, 150)}))
+    )
+    (tmp_path / "phase3/story/usage_history.json").write_text(
+        json.dumps(dict(new=ledger("new", 92), retry=ledger("retry", 20)))
+    )
+    report = usage_report(tmp_path)
+    assert report["total"]["reported_tokens"] == 112 and report["subsequent_runs"]["requests"] == 1
+    assert (
+        report["inherited_usage"]["unknown_reserved"] == 150
+        and report["inherited_usage"]["reported_tokens"] == 80
+    )
+
+
+def test_restored_review_never_confers_an_upload_approval(tmp_path):
+    path = tmp_path / "state.json"
+    subject = topic()
+    package = dict(
+        PKG, topic_id=subject.topic_id, editorial={"score": 100, "clarity": {"subject": "pass"}}
+    )
+    with Database(None) as db:
+        Store(db).save(subject)
+        with db.cursor() as cur:
+            cur.execute(
+                "INSERT INTO production_status(topic_id,status,payload) VALUES(?,?,?)",
+                (subject.topic_id, "script_ready", json.dumps(dict(release=package))),
+            )
+        export_state(db, path)
+    with Database(None) as db:
+        restore_state(db, path)
+        restored = json.loads(db.query("SELECT payload FROM production_status")[0]["payload"])[
+            "release"
+        ]
+        req = decision(restored, "publish", "UC", CHOICES)
+        with pytest.raises(PublicationError, match="human_review"):
+            authorize(restored, req, "owner", digest(req), ENV)
+
+
+def test_highest_scoring_mobile_cover_is_retained(tmp_path):
+    candidates = []
+    data = np.random.default_rng(42).integers(0, 255, (320, 180), np.uint8)
+    for i in range(3):
+        name = f"{i}.png"
+        Image.fromarray(data if i == 2 else np.full_like(data, 90)).save(tmp_path / name)
+        candidates.append(dict(file=name, score=0.81))
+    assert rank_mobile_detail(candidates, tmp_path) is candidates[2]
+    assert candidates[2]["score"] == max(c["score"] for c in candidates)

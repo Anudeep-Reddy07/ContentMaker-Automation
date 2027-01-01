@@ -53,6 +53,9 @@ video{max-height:80vh;aspect-ratio:9/16}
         "<p>Playback records no approval.</p>",
     ]
     if footage is not None:
+        if footage.get("diversity"):
+            page.append(details("Source diversity and time on screen", footage["diversity"]))
+            page.append(details("First-time viewer checks", pkg["editorial"].get("clarity", {})))
         page += [
             "<h2>Narration</h2>",
             esc((release / "narration.txt").read_text()),
@@ -98,6 +101,12 @@ def usage_report(root):
     research = root / "research" / "performance.json"
     story = root / "phase3" / "story" / "usage_history.json"
     ledgers = [json.loads(research.read_text())["groq"]]
+    revision = root / "av_revision.json"
+    if revision.exists():
+        # The research ledger belongs to the previous production. Keep it
+        # alongside the previous story, without charging it to this revision.
+        baseline = [*ledgers, *json.loads(revision.read_text())["history"].values()]
+        ledgers = []
     if story.exists():
         ledgers.extend(json.loads(story.read_text()).values())
     # Older fallback runs could inherit the failed topic's billing suffix.
@@ -126,6 +135,11 @@ def usage_report(root):
 
     return dict(
         topic_id=chosen,
+        **(
+            {"inherited_usage": totals([e for ledger in baseline for e in ledger["attempts"]])}
+            if revision.exists()
+            else {}
+        ),
         total=totals(events),
         by_provider=breakdown("provider"),
         by_topic=breakdown("topic_id"),
@@ -151,6 +165,7 @@ def summarize(root):
     for path in (
         *root.glob("research/media/*/provider_stats.json"),
         *root.glob("phase3/story/*/media/activity/provider_stats.json"),
+        *root.glob("phase3/story/*/media/director/*/provider_stats.json"),
     ):
         assets = []
         for file in path.parent.glob("*_media.json"):
@@ -226,6 +241,7 @@ def summarize(root):
             s["end_frame"] - s["start_frame"] for s in shots if s["moving"] and s["kind"] == "video"
         )
         footage.update(
+            diversity=video["quality"].get("diversity"),
             video_seconds=moving / 30,
             still_seconds=sum(s["duration"] for s in shots if s["kind"] == "image"),
             percentage=moving * 100 / length,

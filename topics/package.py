@@ -104,7 +104,24 @@ def validate_package(package):
                     f"C{i}" for i, c in enumerate(claims, 1) if c.claim_id in linked
                 ]:
                     errors.append("unbound activity footage")
-            if asset.context_only:
+            use = raw.get("visual_use") or {}
+            if use.get("segments") and asset.context_only:
+                from topics.visual_roles import ILLUSTRATIONS
+
+                if (
+                    package.get("audience_version") != 1
+                    or use.get("role") not in ILLUSTRATIONS
+                    or not use.get("query_ids")
+                    or use.get("concept") != asset.context_only
+                    or not raw.get("activity_claims")
+                    or any(
+                        m.get("relation") != "illustration"
+                        or m.get("verified_fact_depiction") is not False
+                        for m in mappings
+                    )
+                ):
+                    errors.append("unbound illustration or implied direct evidence")
+            elif asset.context_only:
                 setting_ids = {
                     c.claim_id
                     for c in claims

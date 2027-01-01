@@ -11,14 +11,15 @@ import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 
 from core.config import load_config
 from core.review import require_duration
 from database.connection import Database
 from media.licensing import classify_license
 from scripts.av_review import inspect_frames, sample_indexes
-from scripts.captions import ACCENT, bold_face, caption
+from scripts.captions import ACCENT, bold_face, caption, font
+from scripts.diversity import audit
 from scripts.run_phase4 import handoff, readwav, sha, write
 from scripts.shots import active_photo, cover, plan
 from scripts.soundtrack import inspect_mix, mix
@@ -229,6 +230,13 @@ def video_handoff(out, source, db):
         ] != len(a["words"]):
             raise ValueError("invalid soundtrack or subtitle evidence")
         check_shots(pkg["selections"], a, frame(a["duration"]))
+        if p.get("editorial_plan") and pkg["quality"].get("diversity") != audit(
+            pkg["selections"],
+            a["media"],
+            pkg["quality"]["decoded_frames"],
+            pkg["quality"]["edit"]["shots"],
+        ):
+            raise ValueError("changed visual timeline")
     return pkg
 
 
@@ -245,6 +253,26 @@ def check_shots(shots, audio, count):
         ):
             raise ValueError("invalid shot timing, source or composition")
         if shot["kind"] == "video":
+            if use := asset.get("visual_use"):
+                active = [
+                    s
+                    for s in audio["scenes"]
+                    if frame(s["start"]) < shot["end_frame"] and frame(s["end"]) > cursor
+                ]
+                if (
+                    [s["scene_id"] for s in active] != shot["scene_ids"]
+                    or (
+                        use["segments"]
+                        and any(not set(s["segment_ids"]) <= set(use["segments"]) for s in active)
+                    )
+                    or abs(
+                        shot["source_start"]
+                        - shot["local_start"]
+                        - (asset.get("analysis_window_start_s") or 0)
+                    )
+                    > 1e-6
+                ):
+                    raise ValueError("shot disagrees with approved beat or source time")
             if asset.get("activity_claims") and (
                 not cursor
                 or shot["depiction"] != "contextual"
@@ -263,6 +291,8 @@ def check_shots(shots, audio, count):
         cursor = shot["end_frame"]
     if cursor != count:
         raise ValueError("incomplete visual coverage")
+    if any(a.get("visual_use") for a in audio["media"].values()):
+        audit(shots, audio["media"], count)
 
 
 def narration_correlation(original, decoded):
@@ -411,6 +441,16 @@ def render(source, root, out, db, size, face, color, run_id, caption_y=0.665):
                         if i == end - start - 1:
                             last = canvas.copy()
                         n = start + i
+                        if s.get("illustrative_label"):
+                            draw = ImageDraw.Draw(canvas)
+                            draw.text(
+                                (round(size[0] * 0.075), round(size[1] * 0.108)),
+                                "Illustrative footage",
+                                font=font(round(size[0] * 0.034), face),
+                                fill="white",
+                                stroke_fill="#11161d",
+                                stroke_width=max(1, round(size[0] * 0.003)),
+                            )
                         if n in timeline:
                             group, j, elapsed = timeline[n]
                             box = caption(
@@ -428,6 +468,11 @@ def render(source, root, out, db, size, face, color, run_id, caption_y=0.665):
         require_duration(metrics["audio_duration"])
         metrics["mix"] = inspect_mix(mp4, clean, wav)
         metrics["edit"] = inspect_frames(mp4, selections, size, checks, color)
+        if p.get("editorial_plan"):
+            metrics["diversity"] = audit(
+                selections, a["media"], metrics["decoded_frames"], metrics["edit"]["shots"]
+            )
+            write(out / "visual_diversity.json", metrics["diversity"])
         if metrics["edit"]["highlighted_words"] != len(a["words"]):
             raise ValueError("word coverage mismatch in output")
         metrics["edit"]["max_quantization_ms"] = round(

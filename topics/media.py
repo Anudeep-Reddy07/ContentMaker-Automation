@@ -294,6 +294,39 @@ class Media:
             queries=queries(topic, claims),
         )
 
+    async def visual_preflight(self, queries):
+        """One metadata-only sample per proposed role. These are leads, never approvals."""
+        from core.schemas import MediaType
+        from topics.visual_roles import label, words
+
+        estimates = {}
+        for raw in queries[:2]:
+            name = " ".join(re.findall(r"[a-z]+", raw.casefold())[:5])
+            if not words(name) or name in estimates:
+                continue
+            available = set()
+            for provider in ("pexels", "pixabay", "wikimedia"):
+                if provider not in self.providers:
+                    continue
+                try:
+                    async with asyncio.timeout(6):
+                        rows = await self.providers[provider].search(
+                            name, limit=6, media_type=MediaType.VIDEO
+                        )
+                    available.update(
+                        item.candidate_id
+                        for item in rows
+                        if item.media_type == MediaType.VIDEO
+                        and item.license_status == LicenseStatus.VERIFIED
+                        and words(name).intersection(words(label(item.model_dump())))
+                    )
+                except Exception:
+                    continue
+                if len(available) >= 3:
+                    break
+            estimates[name] = sorted(available)
+        return estimates
+
     async def retrieve(self, topic, claims):
         context = " ".join(
             c.text for c in claims if c.central and c.verification_status == "Supported"

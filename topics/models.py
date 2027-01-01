@@ -64,6 +64,7 @@ class Topic(Model):
 
 
 class Assessment(Model):
+    visual_queries: list[str] = Field(default_factory=list)
     topic_id: str
     primary_subject: str = Field(min_length=2, max_length=150)
     curiosity: float = Field(ge=0, le=1)

@@ -39,6 +39,11 @@ def media_signals(subject, assets):
         counts[provider] = min(3, counts.get(provider, 0) + strength)
         if candidate.get("media_type") == "video":
             footage = max(footage, strength)
+    options = assets.get("illustration_leads", {})
+    if options:
+        distinct = len(set().union(*options.values()))
+        coverage = min(1, distinct / 6) * min(1, sum(bool(v) for v in options.values()) / 2)
+        footage = max(footage, 0.8 * coverage)
     return min(sum(counts.values()) / 6, 1), footage
 
 
@@ -300,11 +305,15 @@ class Pipeline:
         ]
 
     async def rank_leads(self, assessed):
-        """One subject-only metadata search per lead. No inference or downloads."""
+        """Weigh exact subjects and the feasibility of distinct visual beats separately."""
         scored = []
         for t, a in assessed[: self.settings.research_budget]:
             try:
                 preview = await self.media.preflight(t, [])
+                if os.getenv("CONTENTMAKER_DIRECTION") == "1" and a.visual_queries:
+                    preview["illustration_leads"] = await self.media.visual_preflight(
+                        a.visual_queries
+                    )
                 available, motion = media_signals(t.primary_subject, preview)
                 value = sum(
                     w * x

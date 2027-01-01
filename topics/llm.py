@@ -55,12 +55,19 @@ def response_format(model, schema, *, assertion_ids=(), google=False):
             "required": list(assertion_ids),
             "additionalProperties": False,
         }
-    if schema.__name__ in {"Draft", "SpokenStory", "VisualPlan", "MeaningReview"}:
+    if schema.__name__ in {
+        "Draft",
+        "SpokenStory",
+        "AudienceStory",
+        "VisualPlan",
+        "MeaningReview",
+        "ViewerReview",
+    }:
         # Open dictionaries prevent constrained decoding. Keep optional hints
         # local and express the fixed editorial rubric as named numeric fields.
         props = spec["properties"]
         props.pop("pronunciation_hints", None)
-        if schema.__name__ == "MeaningReview":
+        if schema.__name__ in {"MeaningReview", "ViewerReview"}:
             from storytelling.models import WEIGHTS
 
             props["scores"] = {
@@ -72,6 +79,10 @@ def response_format(model, schema, *, assertion_ids=(), google=False):
                 # model still supplies the verdict and rationale for each decision.
                 item = props["decisions"]["items"]
                 spec["$defs"]["MeaningDecision"]["properties"].pop("assertion_id")
+                if schema.__name__ == "ViewerReview":
+                    # A single tri-state verdict suffices over the wire. The
+                    # long-standing downstream contract retains both fields.
+                    spec["$defs"]["MeaningDecision"]["properties"].pop("supported")
                 props["decisions"] = {
                     "type": "object",
                     "properties": {key: item for key in assertion_ids},
@@ -185,9 +196,13 @@ class Groq:
         google = (
             not self.gemini_disabled
             and bool(os.getenv("GEMINI_API_KEY"))
-            and ("Draft" if schema.__name__ in {"BeatEdits", "SpokenStory"} else schema.__name__)
+            and (
+                "Draft"
+                if schema.__name__ in {"BeatEdits", "SpokenStory", "AudienceStory"}
+                else schema.__name__
+            )
             in routes
-            and schema.__name__ not in {"MeaningReview", "EvidenceReview"}
+            and schema.__name__ not in {"MeaningReview", "ViewerReview", "EvidenceReview"}
         )
         try:
             return await self._ask(instruction, payload, schema, google)
@@ -204,7 +219,7 @@ class Groq:
     async def _ask(self, instruction, payload, schema, google):
         model = self.settings.model
         assertion_ids = ()
-        if schema.__name__ == "MeaningReview" and isinstance(payload, dict):
+        if schema.__name__ in {"MeaningReview", "ViewerReview"} and isinstance(payload, dict):
             rows = payload.get("assertions", [])
             assertion_ids = tuple(x["id"] for x in rows)
             if len(assertion_ids) != len(set(assertion_ids)) or any(
@@ -287,6 +302,8 @@ class Groq:
             cap = min(cap, max(768, 72 * len(assertion_ids)))
         if schema.__name__ == "SpokenStory":
             cap = min(cap, 2048)
+        if schema.__name__ == "AudienceStory":
+            cap = min(cap, 2450)
         feedback = ""
         last = None
         repaired = False
@@ -349,6 +366,8 @@ class Groq:
                                     "AssessmentBatch",
                                     "VisualPlan",
                                     "MeaningReview",
+                                    "ViewerReview",
+                                    "AudienceStory",
                                     "EvidenceReview",
                                     "EvidenceDraft",
                                     "Draft",
@@ -472,6 +491,11 @@ class Groq:
                         parsed["decisions"] = [
                             dict(assertion_id=k, **mapping[k]) for k in assertion_ids
                         ]
+                        if schema.__name__ == "ViewerReview":
+                            for decision in parsed["decisions"]:
+                                decision.setdefault(
+                                    "supported", decision.get("verdict") == "supported"
+                                )
                     result = schema.model_validate(parsed)
                 except ValidationError as exc:
                     details = [

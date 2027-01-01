@@ -13,7 +13,9 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 
+from scripts import diversity
 from topics.assets import location_matches
+from topics.visual_roles import historical
 
 FPS = 30
 SAMPLE_HZ = 4
@@ -187,6 +189,7 @@ class _Scan:
     flow: np.ndarray
     detail: np.ndarray
     crop_width: float | None = None
+    hashes: tuple = ()
 
 
 def _scan(path, asset):
@@ -233,10 +236,11 @@ def _scan(path, asset):
     header = len(dims) + 8
     samples = np.frombuffer(stream, np.uint8).reshape(-1, header + width * height * 3)
     prior = None
-    focus, flow, detail = [], [], []
+    focus, flow, detail, hashes = [], [], [], []
     for i, sample in enumerate(samples):
         rgb = sample[header:].reshape(height, width, 3)
         gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+        hashes.append(diversity.fingerprint(gray))
         sharpness = float(cv2.Laplacian(gray, cv2.CV_32F).var())
         detail.append(min(1.0, sharpness / 220) * min(1.0, gray.mean() / 55))
         gray = cv2.GaussianBlur(gray, (5, 5), 0.8)
@@ -258,6 +262,7 @@ def _scan(path, asset):
         np.array(flow),
         np.array(detail),
         height * 9 / 16 if height * 9 / 16 < width / 2 else None,
+        tuple(hashes),
     )
 
 
@@ -572,6 +577,10 @@ def event_landmarks(words, media):
 
 
 def eligible_activity(media, scene):
+    if ids := media.get("visual_use", {}).get("segments"):
+        return set(scene["segment_ids"]) <= set(ids) and bool(
+            set(scene["claim_ids"]).intersection(media["activity_claims"])
+        )
     return bool(
         set(scene["claim_ids"]).intersection(media["activity_claims"])
     ) and location_matches(media, scene.get("narration"))
@@ -606,6 +615,8 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         elif m.get("subject_status") == "verified" and len(m.get("frame_evidence", [])) >= 3:
             scans[key] = _scan(path, m)
     topic = topic or {}
+    directed = bool(paths) and all(audio["media"][k].get("visual_use") for k in paths)
+    grid = []
     named = named_sources(topic, audio["media"])
     words = audio.get("words", [])
     products = screen_products(audio["media"], " ".join(w.get("display", "") for w in words))
@@ -673,7 +684,7 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
     shots = []
     moving_frames = 0
     still_count = 0
-    for n, (start, end) in enumerate(beats(audio)):
+    for n, (start, end) in enumerate(diversity.windows(audio) if directed else beats(audio)):
         duration = (end - start) / FPS
         moving_goal = target * sum(max(0, min(b, end) - a) for a, b in windows)
         scenes = [
@@ -693,6 +704,13 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         for key in paths:
             m = audio["media"][key]
             preferred = all(s["media_id"] == key for s in scenes)
+            allowed = m.get("visual_use", {}).get("segments")
+            if (
+                directed
+                and allowed
+                and not all(set(s["segment_ids"]) <= set(allowed) for s in scenes)
+            ):
+                continue
             if m.get("activity_claims"):
                 # Activity B-roll is illustration only. Keep it off the hook
                 # and only on narration supported by the mapped claims.
@@ -746,7 +764,12 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                 if matte:
                     info["source_matte_removed"] = True
                 weight = 0.25 * quality - 0.5 * (layout == "diagram")
-                if named_place and key not in named and any(c in named for c in stills):
+                if (
+                    named_place
+                    and key not in named
+                    and any(c in named for c in stills)
+                    and not (directed and m.get("event_image"))
+                ):
                     continue
                 if (
                     portraits
@@ -767,8 +790,14 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                     continue
                 quality, info = option
                 info["layout"] = "cover"
-                weight = 0.44 * quality + (0.30 if moving_frames < moving_goal else -0.18)
-                if target < TARGET_MOVING and moving_frames + (end - start) / 2 > moving_goal:
+                weight = 0.44 * quality + (
+                    0 if directed else 0.30 if moving_frames < moving_goal else -0.18
+                )
+                if (
+                    not directed
+                    and target < TARGET_MOVING
+                    and moving_frames + (end - start) / 2 > moving_goal
+                ):
                     weight -= 1.05
                 # Break up A/B/A/B patterns with a high-detail cutaway, even when
                 # both sources have enough moving material for another interval.
@@ -846,9 +875,27 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                 # A distinctive visible detail on this exact beat beats a generic portrait.
                 score += 0.8
                 info["matched_detail"] = sorted(matched)
+            if directed:
+                info["subject_named"] = key in named
+                if m.get("event_image") and key not in named:
+                    specific = details[key] - {"ship", "crew", "team", "people", "island"}
+                    if "sink" in specific and "sink" not in spoken:
+                        score -= 0.9
+                if (
+                    picture
+                    and key in ship_views
+                    and "sink" in details[key]
+                    and "sink" not in spoken
+                ):
+                    score -= 1.2
+                if info["moving"] and m.get("activity_claims"):
+                    score += 0.13 * len(visual_terms(m["visual_use"]["concept"]) & spoken)
             options.append((score, key, info))
         if not options:
             raise ValueError("insufficient usable, distinct shot windows")
+        if directed:
+            grid.append((start, end, scenes, options))
+            continue
         if extended and shots and not shots[-1]["moving"]:
             # A bonus for a place name must not turn two adjacent stills
             # into the same long hold with the crop restarted halfway.
@@ -907,6 +954,9 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
             )
         )
         counts[key] += 1
+    if directed:
+        aliases = diversity.identities(paths, audio["media"], scans)
+        return diversity.choose(grid, audio["media"], scans, aliases, _best, historical(topic))
     return shots
 
 

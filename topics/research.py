@@ -631,6 +631,7 @@ class Researcher:
                 "Build an evidence brief for a 50 second spoken story. Find 7-9 distinct, connected facts with concrete details (about 140 words total) if supported. "
                 "Draw on different passages across the article. Do not subdivide one anecdote into many claims. Skip abstract conclusions about intelligence or success. "
                 "Focus on a single story and its outcome. Include the circumstances, observable steps, obstacles, turning point, and what followed. Respect event order. "
+                "Supply a beginner's setup. Identify people by role, things by function and places by their importance. Explain a mechanism in ordinary words. Look for what connects each change to the next. Distinguish ongoing conditions from their start. Prefer the actions linking setup to outcome over unrelated trivia or technical mechanisms. "
                 "Prefer direct observations over hypotheses. Use each E ID only for a fact that its passage establishes on its own. Never transfer a general property to a named person, place or species. "
                 "Keep uncertainty, actual agent and experimental limits. Preserve may or could verbatim if the explanation is proposed. Never infer frequency from existence. Classify risk honestly. Mark central steps. No prior knowledge. Return a specific angle actually answered and a short accurate title. "
                 "Avoid records, superlatives, controversial claims and recent forecasts. "

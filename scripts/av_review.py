@@ -43,7 +43,9 @@ def motion(shot, gray, width, caption_min):
     # Ignore the transition and the entire region which can contain caption pixels.
     start = shot["start_frame"] + shot["transition_frames"]
     end = shot["end_frame"]
-    view = gray[start:end, :caption_min]
+    # Keep the disclosure region out of both the motion and freeze measurement.
+    top = int(gray.shape[1] * 0.16) if shot.get("illustrative_label") else 0
+    view = gray[start:end, top:caption_min]
     spans = []
     stride = min(6, len(view) - 1)
     if stride > 0:
