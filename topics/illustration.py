@@ -320,6 +320,7 @@ async def footage(config, repository, client, output, topic, plan, draft, claims
             write_cache(target, log)
             continue
         successful = set()
+        exclusions = {}
         for asset in distinct_accepted(report.accepted):
             if (
                 asset.subject_status != "verified"
@@ -327,14 +328,18 @@ async def footage(config, repository, client, output, topic, plan, draft, claims
                 or not asset.license_url
                 or asset.context_only
             ):
+                exclusions[asset.candidate_id] = "missing_identity_or_attribution"
                 continue
             license = classify_license(asset.license_name, asset.license_url)
             if not license.allowed or (license.requires_attribution and not asset.creator):
+                exclusions[asset.candidate_id] = "rights"
                 continue
             raw = asset_record(asset, output)
-            if len(raw["frame_evidence"]) < 3 or not safe_substitute(
-                raw, topic, cue.role, cue.query
-            ):
+            if len(raw["frame_evidence"]) < 3:
+                exclusions[asset.candidate_id] = "insufficient_distinct_frames"
+                continue
+            if not safe_substitute(raw, topic, cue.role, cue.query):
+                exclusions[asset.candidate_id] = "misleading_substitute"
                 continue
             successful.add(asset.candidate_id)
             clips.append(attach(raw, cue, topic, draft, claims))
@@ -348,10 +353,15 @@ async def footage(config, repository, client, output, topic, plan, draft, claims
                     provider=m.provider,
                     source=m.source_page_url,
                     accepted=m.candidate_id in successful,
-                    reasons=list(m.rejection_reasons),
+                    reasons=list(m.rejection_reasons)
+                    or (
+                        []
+                        if m.candidate_id in successful
+                        else [exclusions.get(m.candidate_id, "duplicate_or_uncertain")]
+                    ),
                 )
             )
-            log["bytes"] += int(m.file_size or 0)
+        log["bytes"] += report.performance.download_bytes
         write_cache(target, log)
     log.update(finished=True, unevaluated=len(queue), seconds=round(time.monotonic() - started, 2))
     write_cache(target, log)

@@ -35,6 +35,49 @@ from topics.visual_roles import cues, safe_substitute, validate_use
 EXPEDITION = dict(primary_subject="Historical Antarctic expedition", category="History")
 
 
+@pytest.mark.asyncio
+async def test_second_footage_batch_can_use_borrowed_connection_pool(tmp_path):
+    import httpx
+
+    from core.config import load_config
+    from media.downloader import SafeDownloader
+
+    transport = httpx.MockTransport(lambda req: httpx.Response(200, text=req.url.path))
+    async with httpx.AsyncClient(transport=transport) as client:
+        for query in ("a", "b"):
+            dl = SafeDownloader(load_config().settings, client=client, temp_dir=tmp_path)
+            assert (await dl.client.get("https://example.org/" + query)).text == "/" + query
+            await dl.aclose()
+            assert not client.is_closed
+    assert client.is_closed
+    standalone = SafeDownloader(load_config().settings, temp_dir=tmp_path)
+    pool = standalone.client
+    await standalone.aclose()
+    assert pool.is_closed
+
+
+def test_story_construction_cannot_read_out_whole_evidence_paragraphs():
+    from storytelling.storyboard import copied_paragraphs, timing_scope
+
+    writer = response_format("flash", AudienceStory, google=True)["json_schema"]["schema"]
+    assert 6 <= writer["properties"]["body"]["minItems"] < writer["properties"]["body"]["maxItems"]
+    story = draft()
+    facts = dict(
+        C1=dict(
+            text="After the road closed, the workers established temporary camps on the coast.",
+            supporting=[
+                dict(excerpt="After months spent in temporary camps, the workers flew home.")
+            ],
+        ),
+        C2=dict(text="The rest of the group boarded a ferry and returned to the village."),
+    )
+    story.segments[1].text = " ".join(v["text"] for v in facts.values())
+    assert set(copied_paragraphs(story, facts)) == {"S2"}
+    assert "established" not in timing_scope(facts["C1"])
+    assert "established" in facts["C1"]["text"]  # historical evidence unchanged
+    assert timing_scope(facts["C2"]) == facts["C2"]["text"]
+
+
 def test_repeated_unnamed_actor_and_invalid_extra_edit():
     from storytelling.development import BeatEdits
     from storytelling.storyboard import anonymous_story, limited_edits

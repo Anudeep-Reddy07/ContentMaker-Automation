@@ -799,6 +799,21 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                     and moving_frames + (end - start) / 2 > moving_goal
                 ):
                     weight -= 1.05
+                if (
+                    not directed
+                    and extended
+                    and windows
+                    and used[key]
+                    and start < (windows[0][0] + windows[-1][1]) / 2
+                    and not _best(
+                        scans[key],
+                        2.8,
+                        [*used[key], (info["local_start"], info["local_start"] + duration)],
+                    )
+                ):
+                    # Different encoders move the best interval by a few frames.
+                    # Budget the last usable take, not just the file's duration.
+                    weight -= 2.0
                 # Break up A/B/A/B patterns with a high-detail cutaway, even when
                 # both sources have enough moving material for another interval.
                 if (

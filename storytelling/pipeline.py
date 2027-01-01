@@ -1800,6 +1800,8 @@ class Pipeline:
                     creative["body_words"] = 116
                     creative.pop("words")
                     if profile["format"] == "chronology":
+                        for key, row in creative["claims"].items():
+                            row["text"] = director.timing_scope(content["claims"][key])
                         creative["direction"] += (
                             " Distinguish previous preparations from the later use of equipment. "
                             "Describe time spent somewhere without dating when the stay began."
@@ -1949,6 +1951,7 @@ class Pipeline:
                     )
                     if story:
                         problems.update(director.clarity_defects(draft))
+                        problems.update(director.copied_paragraphs(draft, content["claims"]))
                     if profile:
                         problems.update(qualification_edits(draft, content["claims"]))
                         problems.update(relation_edits(draft, content["claims"]))

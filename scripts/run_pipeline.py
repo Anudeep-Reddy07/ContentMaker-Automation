@@ -244,7 +244,11 @@ def stage_recut(root, db, ident, old, current, reason, *, measured=False):
             **{key: old.pop(key) for key in ("video", "audio", "release") if key in old},
         )
     )
-    old.update(status="script_deferred", draft=current.model_dump())
+    old["status"] = "script_deferred"
+    if current is None:
+        old.pop("draft", None)
+    else:
+        old["draft"] = current.model_dump()
     old.get("bindings", {}).pop("draft", None)
     archive = root.parent / "data" / "before-recut" / ident
     archive.mkdir(parents=True, exist_ok=True)
@@ -378,6 +382,28 @@ def reopen_defective_draft(root, db, interrupted=None):
     ):
         return
     draft = Draft.model_validate(old["draft"])
+    if (
+        interrupted
+        and previous.get("editorial_plan")
+        and old.get("video", {}).get("status") == "video_deferred"
+        and not old.get("release")
+        and not old.get("paragraph_revision")
+    ):
+        from storytelling.storyboard import copied_paragraphs
+
+        defects = copied_paragraphs(draft, previous["brief"]["claims"])
+        if len(defects) >= 2 and len(defects) * 2 >= len(draft.segments):
+            # The entire body was concatenated fact cards, leaving no usable
+            # beat-level direction. Retain the original seal and ledger.
+            old["paragraph_revision"] = dict(defects=defects, writer=old.pop("audience_story"))
+            for key in list(old.get("bindings", {})):
+                if key in {"audience_story", "planning_edit"} or key.startswith(
+                    ("review_", "phrasing_")
+                ):
+                    old.pop(key, None)
+                    old["bindings"].pop(key)
+            stage_recut(root, db, ident, old, None, "copied research paragraphs")
+            return
     if previous.get("story_profile"):
         audio = root / "phase4" / ident
         if interrupted and (

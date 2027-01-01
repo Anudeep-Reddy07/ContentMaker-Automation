@@ -15,9 +15,10 @@ HOOK_WORDS = 14
 DIRECT = """Tell ONE story to someone who knows nothing about this subject. Work in order.
 Outline first. Choose a thread the claims can actually explain. Pick the most interesting detail and a payoff. Drop tangents, even impressive facts. The supplied angle is optional. No invented stakes.
 In the spoken text use actual names from the approved claims. Three possible openings (only the first is spoken). Start with the NAME and an intriguing action or goal in at most 13 words. By sentence two establish who, where if relevant, and why the situation matters. Say a person's role or an object's function along with its name. Avoid anonymous 'a leader', 'an explorer', 'a creature'. Never assume the viewer sees a title or picture.
-Write about 116 words in body alone. Use natural beats, one or two short sentences per beat. Show each change with plain verbs and clear links. Explain a technical idea through what we can see. Resolve the opening with a specific outcome in the last beat. No recap, lecture, list of facts, decorative numbers, generic engagement or artificial suspense.
+The first hook IS the first sentence. Continue it, never restart the story. Write 7 or 8 connected body beats of about 15 words each (110-118 body words). Each beat is one new step, a concrete picture for a new camera shot. Make us want to find out what happens next. One or two short conversational sentences per beat. Use everyday verbs and clear links between actions. Explain a technical idea through what we can see. Resolve the opening with a specific outcome in the last beat.
+Paraphrase the notes. Never read them out. Avoid bureaucratic phrases like initiated, utilized, ambition of completing or upon departing. Explain places, equipment or formal names with their role, or leave the names out. Keep tense consistent. No recap, lecture, lists, unsupported superlatives, generic engagement or artificial suspense.
 C IDs are unordered. Use only these propositions. Attach exact IDs to each line including implied premises and questions. Preserve actor, subgroup, uncertainty, units and chronology. No invented causes, motives, conditions or dialogue. Spell out numbers. Use a specific short cover title (2-5 words) identifying the subject and an accurate teaser as angle.
-For the separate action and setting fields ONLY, supply illustrative footage searches (2-4 concrete English words). Vary objects, actions, environments and conditions. Prefer anonymous equipment and environments over reenactments. Use stock-friendly words. These search ideas never supply facts. The spoken story must retain proper names."""
+For the separate action and setting fields ONLY, supply two distinct illustrative footage searches (2-4 concrete English words). Vary the scenes. Include physical surroundings and subject where useful. Prefer details of equipment, moving objects or processes over people reenacting events. Use stock-friendly words. These search ideas never supply facts. The spoken story must retain proper names."""
 
 READ = """ Also listen as a first-time viewer, using ONLY S lines in order (never rely on the title, notes, visuals or unused hooks). Answer all eight clarity checks. Can you identify the subject from the opening? Does each beat follow logically? Are unfamiliar terms introduced? Are situation and stakes established? What sustains curiosity? Does the ending resolve the setup? Does it avoid disconnected research notes? Is the language easy to follow aloud? For each give a specific short observation, the affected S ID and pass, warning or repair. Repair material confusion, missing links, scope or chronology problems and unresolved endings. Warn only on minor polish. Give short precise reasons per factual decision. Flag any misleading illustrative query by its query ID in omit_visuals (e.g. S3a). Generic stock explicitly used as illustration is fine. Never treat queries as supporting evidence."""
 
@@ -122,6 +123,41 @@ def limited_edits(changes, request):
         ):
             candidates.setdefault(line.segment_id, line)
     return changes.model_copy(update={"segments": list(candidates.values())[:4]})
+
+
+def copied_paragraphs(draft, claims):
+    """Catch a writer reading back a sequence of fact cards as a paragraph."""
+    notes = {" ".join(c["text"].casefold().split()) for c in claims.values()}
+    issues = {}
+    for s in draft.segments[1:]:
+        line = " ".join(s.text.casefold().split())
+        copied = sum(len(t) for t in notes if len(t.split()) >= 9 and t in line)
+        if copied >= len(line) * 0.70 and len(line.split()) >= 23:
+            issues[s.segment_id] = "Explain the action plainly. Do not concatenate the notes."
+    return issues
+
+
+def timing_scope(claim):
+    """A passage describing a stay does not establish when construction began."""
+    text = claim["text"]
+    match = re.match(
+        r"^After (.+?), (the \w+|they) (?:established|set up|built) (\w+ \w+s)\b", text, re.I
+    )
+    if match:
+        passages = " ".join(r["excerpt"] for r in claim.get("supporting", []))
+        if re.search(rf"\bspent in {match[3]}\b", passages, re.I) and not re.search(
+            r"\b(established|set up|built)\b", passages, re.I
+        ):
+            return (
+                match[1][0].upper()
+                + match[1][1:]
+                + ". "
+                + match[2].capitalize()
+                + " stayed in "
+                + match[3]
+                + text[match.end() :]
+            )
+    return text
 
 
 def clarity_defects(draft, review=None):

@@ -67,6 +67,10 @@ def response_format(model, schema, *, assertion_ids=(), google=False):
         # local and express the fixed editorial rubric as named numeric fields.
         props = spec["properties"]
         props.pop("pronunciation_hints", None)
+        if schema.__name__ == "AudienceStory":
+            # Beat-sized speech and illustration prompts rather than paragraphs.
+            # Keep old archives readable without applying this to their schema.
+            props["body"].update(minItems=6, maxItems=9)
         if schema.__name__ in {"MeaningReview", "ViewerReview"}:
             from storytelling.models import WEIGHTS
 

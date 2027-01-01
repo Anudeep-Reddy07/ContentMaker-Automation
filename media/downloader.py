@@ -81,6 +81,7 @@ class SafeDownloader:
     ) -> None:
         self.settings = settings
         self._client = client
+        self._owns_client = client is None
         self.temp_dir = Path(temp_dir)
         self.temp_dir.mkdir(parents=True, exist_ok=True)
 
@@ -94,7 +95,9 @@ class SafeDownloader:
         return self._client
 
     async def aclose(self) -> None:
-        if self._client is not None:
+        # A phase can borrow one connection pool for successive batches.
+        # Only the owner of the pool can release it.
+        if self._owns_client and self._client is not None:
             await self._client.aclose()
             self._client = None
 
