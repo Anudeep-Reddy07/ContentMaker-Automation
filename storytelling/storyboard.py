@@ -7,17 +7,17 @@ from pydantic import Field
 
 from storytelling.development import SpokenLine, SpokenStory
 from storytelling.integrity import MeaningReview, digest
-from storytelling.models import Model
+from storytelling.models import Draft, Model
 from topics.package import PackageError
 
 HOOK_WORDS = 14
 
 DIRECT = """Tell ONE story to someone who knows nothing about this subject. Work in order.
 Outline first. Choose a thread the claims can actually explain. Pick the most interesting detail and a payoff. Drop tangents, even impressive facts. The supplied angle is optional. No invented stakes.
-Then write for the ear. Three possible openings (only the first is spoken). Begin with a concrete subject doing something intriguing, up to 13 words. A statement often works better than a question. By sentence two establish who, where if relevant, the goal or puzzle and what is at stake. Introduce the role of a person, place, vessel or object before using its name alone. Never assume the viewer sees a title or picture.
-Continue in natural beats, one or two short sentences per beat. Aim for 112-123 spoken words TOTAL including opening one. Use plain verbs and clear links so each change follows the last. Explain a technical idea through what we can see. Resolve the opening with a specific outcome in the last beat. No recap, lecture, list of facts, decorative numbers, generic engagement or artificial suspense.
+In the spoken text use actual names from the approved claims. Three possible openings (only the first is spoken). Start with the NAME and an intriguing action or goal in at most 13 words. By sentence two establish who, where if relevant, and why the situation matters. Say a person's role or an object's function along with its name. Avoid anonymous 'a leader', 'an explorer', 'a creature'. Never assume the viewer sees a title or picture.
+Write about 116 words in body alone. Use natural beats, one or two short sentences per beat. Show each change with plain verbs and clear links. Explain a technical idea through what we can see. Resolve the opening with a specific outcome in the last beat. No recap, lecture, list of facts, decorative numbers, generic engagement or artificial suspense.
 C IDs are unordered. Use only these propositions. Attach exact IDs to each line including implied premises and questions. Preserve actor, subgroup, uncertainty, units and chronology. No invented causes, motives, conditions or dialogue. Spell out numbers. Use a specific short cover title (2-5 words) identifying the subject and an accurate teaser as angle.
-For each beat supply an action or object and a physical setting as short filmable stock video search phrases (2-4 concrete words, English). Vary the actions, details, environments and conditions through the story. Use only faithful visual equivalents, no specific other event or place, people or lookalike species. Prefer anonymous equipment and environments over reenactments. An empty phrase is fine when none fits. Describe risky substitutions to avoid once in outline. These are illustrative search terms, never additional evidence."""
+For the separate action and setting fields ONLY, supply illustrative footage searches (2-4 concrete English words). Vary objects, actions, environments and conditions. Prefer anonymous equipment and environments over reenactments. Use stock-friendly words. These search ideas never supply facts. The spoken story must retain proper names."""
 
 READ = """ Also listen as a first-time viewer, using ONLY S lines in order (never rely on the title, notes, visuals or unused hooks). Answer all eight clarity checks. Can you identify the subject from the opening? Does each beat follow logically? Are unfamiliar terms introduced? Are situation and stakes established? What sustains curiosity? Does the ending resolve the setup? Does it avoid disconnected research notes? Is the language easy to follow aloud? For each give a specific short observation, the affected S ID and pass, warning or repair. Repair material confusion, missing links, scope or chronology problems and unresolved endings. Warn only on minor polish. Give short precise reasons per factual decision. Flag any misleading illustrative query by its query ID in omit_visuals (e.g. S3a). Generic stock explicitly used as illustration is fine. Never treat queries as supporting evidence."""
 
@@ -82,6 +82,46 @@ class ListeningChecks(Model):
 class ViewerReview(MeaningReview):
     clarity: ListeningChecks
     omit_visuals: list[str]
+
+
+def anonymous_story(draft: Draft, claims, profile):
+    """A missing protagonist throughout is a structural issue, not a bad individual pronoun."""
+    if profile["format"] != "chronology":
+        return False
+    spoken = " ".join(s.text for s in draft.segments)
+    roles = re.findall(
+        r"\b(?:the|an?) (?:leader|explorer|inventor|president|scientist|captain|commander|engineer|pilot)\b",
+        spoken,
+        re.I,
+    )
+    names = {
+        n.split()[-1]
+        for c in claims.values()
+        for n in re.findall(r"\b[A-Z][a-z]+ [A-Z][a-z]+\b", c["text"])
+    }
+    return (
+        len(roles) > 1
+        and names
+        and not any(
+            re.search(rf"\b{name}\b", spoken)
+            for name in names
+            if name not in {"Sea", "Island", "Bay", "State", "City"}
+        )
+    )
+
+
+def limited_edits(changes, request):
+    """Never apply an invalid proposal. Keep at most four valid unique line edits."""
+    candidates = {}
+    for line in changes.segments:
+        if (
+            line.segment_id in request["eligible_ids"]
+            and line.claim_ids
+            and set(line.claim_ids) <= request["facts"].keys()
+            and line.factual
+        ):
+            candidates.setdefault(line.segment_id, line)
+    return changes.model_copy(update={"segments": list(candidates.values())[:4]})
 
 
 def clarity_defects(draft, review=None):

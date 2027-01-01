@@ -1770,12 +1770,26 @@ class Pipeline:
                 self.saved.get("audience_story")
                 or (not previous_draft and os.getenv("CONTENTMAKER_DIRECTION") == "1")
             ):
+                if (
+                    previous_draft
+                    and "unnamed_draft" not in self.saved
+                    and not self.saved.get("production_package")
+                    and director.anonymous_story(
+                        Draft.model_validate(previous_draft), content["claims"], profile
+                    )
+                ):
+                    # The entire account substituted generic roles for the
+                    # named subject. Preserve it and its cost for diagnosis.
+                    self.saved["unnamed_draft"] = self.saved.pop("audience_story")
+                    previous_draft = None
+                    self.saved.pop("draft", None)
+                    self.checkpoint()
                 if previous_draft:
                     story = director.AudienceStory.model_validate(self.saved["audience_story"])
                     draft = Draft.model_validate(previous_draft)
                 else:
                     creative["direction"] = {
-                        "chronology": "Start with WHO was trying to do WHAT and WHERE. Tell the setback, actions and outcome in order. Introduce unfamiliar names by function, or omit them. Distinguish groups, an ongoing situation from its onset and leading help from personally performing a rescue.",
+                        "chronology": "Open on the named protagonist with a clear goal. Identify their companions, equipment and destination in context. Follow the specific setbacks, their response, and how the outcome was reached. Preserve which people the outcome covers. Separate organizing help from personally performing a rescue. Do not invent distances, weather, material, speed, actions, dialogue or emotions.",
                         "behavior": "Name the species and situation first. Follow what changes and why it matters. Explain one behavior vividly. Leave out unrelated threats or mechanisms.",
                         "discovery": "Follow a puzzle through one investigation and its result. Explain the method simply.",
                         "mystery": "Set out the puzzle, reveal the clues in order and distinguish observations from hypotheses.",
@@ -1783,22 +1797,12 @@ class Pipeline:
                         profile["format"],
                         "Show the audience a concrete puzzle, develop one explanation and land its consequence.",
                     )
-                    creative["words"] = 117
+                    creative["body_words"] = 116
+                    creative.pop("words")
                     if profile["format"] == "chronology":
-                        # A quote can clarify a person's role or the type of a
-                        # named object even when the claim only gives its name.
-                        creative["context_for_names_and_order"] = list(
-                            dict.fromkeys(
-                                e["excerpt"]
-                                for c in payload["claims"].values()
-                                for e in c["evidence"]
-                            )
-                        )[:3]
                         creative["direction"] += (
-                            " Quoted passages are for identifying roles and sequence only. "
-                            "Do not borrow quantities, new events or dates from them. "
-                            "Distinguish previous preparations from the later use of equipment. "
-                            "Never infer when a stay began from a description of time spent somewhere."
+                            " Distinguish previous preparations from the later use of equipment. "
+                            "Describe time spent somewhere without dating when the stay began."
                         )
                     story = await self.call(
                         "audience_story", director.DIRECT, creative, director.AudienceStory
@@ -1809,6 +1813,8 @@ class Pipeline:
                     self.checkpoint()
                 package["audience_version"] = 1
                 content = brief(package)
+                if director.anonymous_story(draft, content["claims"], profile):
+                    raise PackageError("ambiguous historical story with no named actors")
             elif profile and not previous_draft:
                 spoken = await self.call("spoken_story", WRITE, creative, SpokenStory)
                 draft = spoken.draft(profile["format"])
@@ -1913,6 +1919,8 @@ class Pipeline:
                                 edit,
                                 BeatEdits,
                             )
+                            if story:
+                                changes = director.limited_edits(changes, edit)
                             edited = canonical_punctuation(
                                 prepare_numbers(apply_duration_edit(draft, changes, edit))
                             )

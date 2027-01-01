@@ -35,6 +35,29 @@ from topics.visual_roles import cues, safe_substitute, validate_use
 EXPEDITION = dict(primary_subject="Historical Antarctic expedition", category="History")
 
 
+def test_repeated_unnamed_actor_and_invalid_extra_edit():
+    from storytelling.development import BeatEdits
+    from storytelling.storyboard import anonymous_story, limited_edits
+
+    story = draft()
+    story.segments[0].text = "An inventor wanted to communicate."
+    story.segments[1].text = "The inventor worked in London."
+    facts = {"C1": {"text": "Alexander Bell worked in London."}}
+    assert anonymous_story(story, facts, {"format": "chronology"})
+    story.segments[0].text = "Inventor Alexander Bell wanted to communicate."
+    assert not anonymous_story(story, facts, {"format": "chronology"})
+    proposals = BeatEdits(
+        segments=[
+            story.segments[0],
+            story.segments[1],
+            story.segments[2].model_copy(update={"claim_ids": ["invented"]}),
+        ]
+    )
+    assert limited_edits(proposals, dict(eligible_ids=["S2", "S3"], facts=facts)).segments == [
+        story.segments[1]
+    ]
+
+
 def answers(**repairs):
     return SimpleNamespace(
         clarity=ListeningChecks.model_validate(
