@@ -136,6 +136,47 @@ def windows(audio):
                 start = cut
 
 
+def archive_spacing(grid):
+    """Let a photograph bridge two lines when both allow the very same stills.
+
+    A succession of four-second thoughts should not force two cuts per
+    thought. Do not move the boundaries of any live or restricted footage.
+    """
+
+    def palette(row):
+        if any(opt["moving"] for _, _, opt in row[3]):
+            return None
+        return frozenset(k for _, k, _ in row[3])
+
+    i = 0
+    while i < len(grid):
+        pool = palette(grid[i])
+        j = i + 1
+        while pool and j < len(grid) and palette(grid[j]) == pool:
+            j += 1
+        group = grid[i:j]
+        i = j
+        first, last = group[0][0], group[-1][1]
+        count = math.ceil((last - first) / (3.6 * FPS))
+        if count >= len(group) or len(group) < len(pool):
+            yield from group
+            continue
+        left = first
+        for n in range(1, count + 1):
+            right = first + round(n * (last - first) / count)
+            overlap = [row for row in group if row[0] < right and row[1] > left]
+            scenes = {
+                s["scene_id"]: s
+                for row in overlap
+                for s in row[2]
+                if math.ceil(s["start"] * FPS - 1e-8) < right
+                and math.ceil(s["end"] * FPS - 1e-8) > left
+            }
+            strongest = max(overlap, key=lambda row: min(right, row[1]) - max(left, row[0]))
+            yield left, right, list(scenes.values()), strongest[3]
+            left = right
+
+
 def choose(grid, media, scans, aliases, best, history):
     """Bounded sequence search. Prefer distinct sources and keep useful archive views for reveals."""
 
@@ -316,7 +357,9 @@ def audit(shots, media, count, decoded=None):
             hi = lo + length / FPS
             if any(a < hi - 1e-6 and b > lo + 1e-6 for a, b in intervals.setdefault(key, [])):
                 raise ValueError("repeated source interval")
-            intervals[key].append((lo, hi))
+            # This report is compared after the package has crossed a JSON
+            # boundary. Keep the time pairs JSON-native on both sides.
+            intervals[key].append([lo, hi])
             if not s["moving"] or s.get("active_fraction", 0) < 0.36:
                 raise ValueError("unverified source motion")
             moving += length

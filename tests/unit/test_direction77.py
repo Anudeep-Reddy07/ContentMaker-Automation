@@ -313,11 +313,44 @@ def test_real_interval_overlap_cannot_increase_footage():
 
     sequence = [make("clip", 0, 1), make("still", 1, 0), make("clip", 2, 4)]
     result = audit(sequence, media, 180, sequence)
+    assert json.loads(json.dumps(result)) == audit(
+        json.loads(json.dumps(sequence)), media, 180, sequence
+    )
     assert result["unique_clips"] == 1 and result["footage_pct"] == 66.7
     assert result["role_pct"]["archive"] == 33.3
     sequence[-1]["source_start"] = 2.9
     with pytest.raises(ValueError, match="repeated source"):
         audit(sequence, media, 180)
+
+
+def test_manifest_written_before_a_failed_handoff_is_not_a_ready_video(tmp_path):
+    from scripts.run_pipeline import needs_render
+
+    t = topic()
+    with Database(None) as db:
+        Store(db).save(t)
+        assert needs_render(db, tmp_path, t.topic_id)
+        (tmp_path / "video_package.json").write_text("{}")
+        with pytest.raises(ValueError, match="unbound"):
+            needs_render(db, tmp_path, t.topic_id)
+        record = dict(audio={"status": "audio_ready"}, video={"status": "video_deferred"})
+
+        def save():
+            with db.cursor() as c:
+                c.execute(
+                    "INSERT OR REPLACE INTO production_status(topic_id,status,payload) VALUES(?,?,?)",
+                    (t.topic_id, "script_ready", json.dumps(record)),
+                )
+
+        save()
+        assert needs_render(db, tmp_path, t.topic_id)
+        record["publications"] = {"receipt": "pending"}
+        save()
+        with pytest.raises(ValueError, match="unsafe"):
+            needs_render(db, tmp_path, t.topic_id)
+        record["video"]["status"] = "video_ready"
+        save()
+        assert not needs_render(db, tmp_path, t.topic_id)
 
 
 def test_long_story_cut_grid_keeps_illustrations_on_the_correct_speech():
@@ -704,3 +737,59 @@ def test_nearby_perceptual_hashes_need_real_motion_and_independent_frame_scores(
     for f in sample.frames:
         f.phash = "abc"
     assert result() == [0]
+
+
+def test_winter_water_stays_eligible_but_a_green_treeline_is_detected():
+    from scripts.shots import green_horizon
+
+    frame = np.full((150, 240, 3), (140, 175, 201), np.uint8)
+    frame[70:] = [14, 90, 140]
+    frame[45:70, 110:118] = [20, 76, 25]
+    assert not green_horizon(frame)
+    frame[50:67, :121] = [41, 70, 22]
+    assert green_horizon(frame)
+
+
+def test_archive_spacing_keeps_shot_permissions_and_exact_beat_links():
+    from scripts.diversity import archive_spacing
+
+    photos = [(1, str(k), dict(moving=False)) for k in range(5)]
+    archive = [
+        (75 * i, 75 * (i + 1), [dict(scene_id=str(i), start=2.5 * i, end=2.5 * (i + 1))], photos)
+        for i in range(5)
+    ]
+    action = (375, 450, [], [(1, "boat", dict(moving=True))])
+    output = list(archive_spacing([*archive, action]))
+    assert output[-1] == action
+    assert len(output) == 5
+    assert [s["scene_id"] for s in output[1][2]] == ["1", "2"]
+    assert max(end - start for start, end, *_ in output) <= 108
+    archive[2] = (*archive[2][:3], photos[:3])
+    assert list(archive_spacing(archive)) == archive
+
+
+def test_longer_clip_uses_verified_motion_and_cannot_steal_a_different_beat(monkeypatch):
+    from scripts import shots
+
+    edit = [
+        dict(
+            identity=k,
+            media_id=k,
+            scene_ids=[beat],
+            start_frame=i * 75,
+            end_frame=(i + 1) * 75,
+            moving=k == "boat",
+            local_start=2,
+            source_start=22,
+        )
+        for i, (k, beat) in enumerate([("a", 1), ("boat", 1), ("b", 2)])
+    ]
+
+    def best(scan, duration, used):
+        return (1, dict(local_start=1)) if duration < 3.1 else None
+
+    monkeypatch.setattr(shots, "_best", best)
+    shots.linger_on_action(edit, [dict(start=t) for t in (1.6, 2, 5.3)], {"boat": None})
+    assert [(s["start_frame"], s["end_frame"]) for s in edit] == [(0, 60), (60, 150), (150, 225)]
+    assert edit[1]["source_start"] == 21
+    assert edit[1]["duration"] == 3

@@ -53,6 +53,27 @@ def more_leads(research):
     )
 
 
+def needs_render(db, video, topic_id):
+    """A manifest may have been written before the final encoded handoff failed."""
+    if not (video / "video_package.json").is_file():
+        return True
+    rows = db.query("SELECT payload FROM production_status WHERE topic_id=?", (topic_id,))
+    if not rows:
+        raise ValueError("unbound video checkpoint")
+    prior = json.loads(rows[0]["payload"])
+    status = prior.get("video", {}).get("status")
+    if status == "video_ready":
+        return False  # Existing package still has to pass the full handoff.
+    if (
+        status in {"video_rendering", "video_deferred", "video_failed"}
+        and not prior.get("release")
+        and not prior.get("publications")
+        and prior.get("audio", {}).get("status") == "audio_ready"
+    ):
+        return True
+    raise ValueError("unsafe or stale video checkpoint")
+
+
 def check_deferred_audio(db, script):
     """Do not revive a previously unrenderable script that fails a current factual check."""
     ident = script.parent.name
@@ -1388,7 +1409,9 @@ def main():
                         min(remaining, 35000),
                     )
                     stage("phase4", "--input", script, "--run-id", ident)
-            if not (video / "video_package.json").exists():
+            with Database(load_config().database_path) as db:
+                render_required = needs_render(db, video, ident)
+            if render_required:
                 stage("phase5", audio, script.parent, video)
             if (release / "publishing_package.json").exists() and json.loads(
                 (release / "publishing_package.json").read_text()

@@ -190,6 +190,15 @@ class _Scan:
     detail: np.ndarray
     crop_width: float | None = None
     hashes: tuple = ()
+    green_horizon: bool = False
+
+
+def green_horizon(rgb):
+    """Look for an extended strip of foliage colour, excluding sky, ice and open water."""
+    h, s, v = cv2.split(cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV))
+    green = (h >= 30) & (h < 75) & (s > 50) & (v > 18)
+    band = green[len(h) // 5 : 3 * len(h) // 4]
+    return bool(band.size and np.mean(band.mean(axis=1) > 0.23) > 0.06)
 
 
 def _scan(path, asset, *, fine=False):
@@ -237,9 +246,11 @@ def _scan(path, asset, *, fine=False):
     header = len(dims) + 8
     samples = np.frombuffer(stream, np.uint8).reshape(-1, header + width * height * 3)
     prior = None
-    focus, flow, detail, hashes = [], [], [], []
+    focus, flow, detail, hashes, horizons = [], [], [], [], []
     for i, sample in enumerate(samples[::stride]):
         rgb = sample[header:].reshape(height, width, 3)
+        if i % SAMPLE_HZ == 0 and asset.get("visual_use", {}).get("role") == "action":
+            horizons.append(green_horizon(rgb))
         gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
         hashes.append(diversity.fingerprint(gray))
         sharpness = float(cv2.Laplacian(gray, cv2.CV_32F).var())
@@ -276,6 +287,7 @@ def _scan(path, asset, *, fine=False):
         np.array(detail),
         height * 9 / 16 if height * 9 / 16 < width / 2 else None,
         tuple(hashes),
+        bool(horizons and sum(horizons) > len(horizons) / 2),
     )
     if (
         not fine
@@ -621,6 +633,48 @@ def footage_windows(audio, scans):
     ]
 
 
+def linger_on_action(shots, words, scans):
+    """Give an action time to play out between two stills on the same beat.
+
+    Cut only on aligned words, recheck the whole interval and leave repeated
+    takes untouched so that different views never share source time.
+    """
+    counts = Counter(s["identity"] for s in shots)
+    marks = {_frame(w["start"]) for w in words}
+    for i, s in enumerate(shots):
+        if not s["moving"] or counts[s["identity"]] != 1:
+            continue
+        left, right = s["start_frame"], s["end_frame"]
+        starts, ends = {left}, {right}
+        for j in (i - 1, i + 1):
+            if not (0 <= j < len(shots)):
+                continue
+            neighbor = shots[j]
+            if neighbor["moving"] or neighbor["scene_ids"] != s["scene_ids"]:
+                continue
+            if j < i:
+                starts.update(m for m in marks if neighbor["start_frame"] + 46 <= m < left)
+            else:
+                ends.update(m for m in marks if right < m <= neighbor["end_frame"] - 46)
+        spans = sorted(
+            (b - a, a, b) for a in starts for b in ends if right - left + 6 <= b - a <= 105
+        )
+        for length, a, b in reversed(spans):
+            longer = _best(scans[s["media_id"]], length / FPS, [])
+            if not longer:
+                continue
+            base = s["source_start"] - s["local_start"]
+            s.update(longer[1], start_frame=a, end_frame=b, duration=length / FPS)
+            s["source_start"] = base + s["local_start"]
+            if a != left:
+                before = shots[i - 1]
+                before.update(end_frame=a, duration=(a - before["start_frame"]) / FPS)
+            if b != right:
+                after = shots[i + 1]
+                after.update(start_frame=b, duration=(after["end_frame"] - b) / FPS)
+            break
+
+
 def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list[dict]:
     """Choose only licensed subject context. Claim and scene IDs follow the aligned speech."""
     if not 0 < _frame(audio["duration"]) < 60 * FPS:
@@ -640,6 +694,14 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
             scans[key] = _scan(path, m)
     topic = topic or {}
     directed = bool(paths) and all(audio["media"][k].get("visual_use") for k in paths)
+    if (
+        directed
+        and historical(topic)
+        and re.search(r"\b(?:antarctic[a]?|polar|pack ice)\b", topic["primary_subject"], re.I)
+    ):
+        # A stock search can match the action but show a tree-lined
+        # recreational shoreline in the middle of an ice-bound voyage.
+        scans = {k: scan for k, scan in scans.items() if not scan.green_horizon}
     grid = []
     named = named_sources(topic, audio["media"])
     words = audio.get("words", [])
@@ -1015,7 +1077,10 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
         counts[key] += 1
     if directed:
         aliases = diversity.identities(paths, audio["media"], scans)
-        return diversity.choose(grid, audio["media"], scans, aliases, _best, historical(topic))
+        if historical(topic):
+            grid = list(diversity.archive_spacing(grid))
+        shots = diversity.choose(grid, audio["media"], scans, aliases, _best, historical(topic))
+        linger_on_action(shots, words, scans)
     return shots
 
 
