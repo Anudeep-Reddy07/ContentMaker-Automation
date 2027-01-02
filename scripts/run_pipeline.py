@@ -307,6 +307,28 @@ def stage_recut(root, db, ident, old, current, reason, *, measured=False):
     for path in paths:
         if path.exists():
             path.rename(archive / (path.parent.name + "-" + path.name))
+    # The previous approval is withdrawn. Only PCM matching the exact model,
+    # segment checksum and delivery may be reused after a new script review.
+    recovered = archive / ("phase4-" + ident)
+    manifest = recovered / "audio_production_package.json"
+    source = recovered / "source.wav"
+    if current and manifest.is_file() and source.is_file():
+        saved = json.loads(manifest.read_text())
+        if old["prior_scripts"][-1].get("audio", {}).get("seal") == digest(saved):
+            dest = root / "phase4" / ident
+            dest.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, dest / "prior_audio.wav")
+            (dest / "prior_audio.json").write_text(
+                json.dumps(
+                    dict(
+                        sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                        synthesis={
+                            k: v for k, v in saved["voice"].items() if k != "delivery_digest"
+                        },
+                        segments=saved["segments"],
+                    )
+                )
+            )
     with db.cursor() as c:
         c.execute(
             "UPDATE production_status SET status='script_deferred',payload=? WHERE topic_id=?",
@@ -423,6 +445,33 @@ def reopen_defective_draft(root, db, interrupted=None):
     ):
         return
     draft = Draft.model_validate(old["draft"])
+    if (
+        interrupted
+        and previous.get("editorial_plan")
+        and previous.get("story_profile", {}).get("format") == "chronology"
+        and old.get("video", {}).get("status") == "video_deferred"
+        and not old.get("release")
+        and not old.get("corrected_coordination")
+    ):
+        from storytelling.storyboard import AudienceStory, coordination_edit
+
+        story_plan = (
+            AudienceStory.model_validate(old["audience_story"])
+            if old.get("audience_story")
+            else None
+        )
+        current = coordination_edit(draft, previous["brief"]["claims"], story_plan)
+        if current:
+            old.update(corrected_coordination=True, line_revision=True)
+            stage_recut(
+                root,
+                db,
+                ident,
+                old,
+                current,
+                "unsupported personal action in a coordinated response",
+            )
+            return
     if (
         interrupted
         and previous.get("editorial_plan")

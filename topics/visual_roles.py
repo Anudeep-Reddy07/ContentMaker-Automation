@@ -118,7 +118,7 @@ def identifies(asset, topic):
     return bool(terms and terms <= words(caption))
 
 
-def safe_substitute(asset, topic, role, concept):
+def safe_substitute(asset, topic, role, concept, *, revision=2):
     text = label(asset)
     if NONLIVE.search(text) or IDENTIFIABLE.search(text):
         return False
@@ -132,6 +132,21 @@ def safe_substitute(asset, topic, role, concept):
         return not historical(topic) and identifies(asset, topic)
     if role not in ILLUSTRATIONS:
         return False
+    # An illustrative label cannot make an incompatible setting plausible.
+    if (
+        revision >= 2
+        and historical(topic)
+        and re.search(r"\b(?:antarctic[a]?|arctic|polar)\b", place)
+    ):
+        if re.search(
+            r"\b(?:urban|downtown|riverfront|lake|tropical|palm|summer vacation|grassland|yacht|luxury|cruise ship)s?\b",
+            text,
+        ):
+            return False
+        if re.search(r"\b(?:coast|island|shore|islet)\b", concept) and not re.search(
+            r"\b(?:ice|icebergs?|icy|snow\w*|glacier\w*|frozen|polar|antarctic[a]?)\b", text
+        ):
+            return False
     # Stock faces or identifiable victims cannot stand in for historical actors.
     if (
         HUMAN.search(text)
@@ -162,6 +177,85 @@ class Cue:
     role: str
     ids: list[str] = field(default_factory=list)
     segments: list[str] = field(default_factory=list)
+
+
+def physical_settings(segments, concepts, topic):
+    """Search the physical setting apart from the name of a particular event.
+
+    Bind each alternative to the corresponding approved query. A second beat
+    may use it only if that setting is explicit in the narration there too.
+    Never turn a location into an identity or infer a new action from it.
+    """
+    locations = set(
+        [
+            "ocean",
+            "sea",
+            "island",
+            "coast",
+            "shore",
+            "harbor",
+            "ice",
+            "glacier",
+            "snow",
+            "forest",
+            "tree",
+            "rainforest",
+            "grassland",
+            "savanna",
+            "river",
+            "wetland",
+            "lake",
+            "pond",
+            "rock",
+            "mountain",
+            "cave",
+            "volcano",
+            "desert",
+            "sand",
+            "soil",
+            "reef",
+            "laboratory",
+            "workshop",
+            "factory",
+            "underwater",
+            "coral",
+            "cloud",
+        ]
+    )
+    spoken = {s.segment_id: words(s.text) for s in segments}
+    # A search for an environment does not inherit an individual's name or a species.
+    polar = bool(re.search(r"\b(?:antarctic[a]?|arctic|polar)\b", topic["primary_subject"], re.I))
+    result = {}
+    for key, term in concepts.items():
+        if not key.endswith("e") or not (names := words(term) & locations):
+            continue
+        ids = [key[:-1]]
+        for sid, explicit in spoken.items():
+            # Use landscape terms with a sense fixed by a reviewed cue.
+            if sid != key[:-1] and explicit & names - {"rock", "tree", "sand", "soil", "cloud"}:
+                ids.append(sid)
+        nouns = [w for w in term.lower().split() if words(w) & names]
+        if not nouns:
+            continue
+        query = " ".join(nouns)
+        if polar and names & {"island", "coast", "shore", "sea", "ocean"} and "ice" not in names:
+            query = "polar " + query
+        if len(query.split()) == 1 and query in {
+            "ice",
+            "snow",
+            "tree",
+            "rock",
+            "sand",
+            "soil",
+            "cloud",
+        }:
+            continue
+        if ANIMAL.search(query) or query in concepts.values():
+            continue
+        cue = result.setdefault(query, Cue(query, "environment"))
+        cue.ids.append(key)
+        cue.segments.extend(x for x in ids if x not in cue.segments)
+    return list(result.values())
 
 
 def cues(topic, segments, concepts):
@@ -195,7 +289,9 @@ def cues(topic, segments, concepts):
     for cue in result.values():
         if cue.role == "direct" and cue.query == subject:
             cue.segments = [s.segment_id for s in segments]
-    return list(result.values())
+    return list(result.values()) + [
+        c for c in physical_settings(segments, concepts, topic) if c.query not in result
+    ]
 
 
 def use_of(cue, topic, asset):
@@ -262,7 +358,7 @@ def validate_use(asset, topic, plan, segments):
     if (
         not cue
         or use != use_of(cue, topic, asset)
-        or not safe_substitute(asset, topic, role, cue.query)
+        or not safe_substitute(asset, topic, role, cue.query, revision=plan.get("role_version", 1))
     ):
         raise ValueError("illustration outside reviewed narrative context")
     if role in ILLUSTRATIONS:

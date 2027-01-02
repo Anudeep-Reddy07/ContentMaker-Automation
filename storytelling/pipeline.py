@@ -722,7 +722,7 @@ def unchanged_decisions(previous, draft, content):
     ]
 
 
-def scoped_review(previous, draft, retained, body):
+def scoped_review(previous, draft, retained, body, *, whole_sequence=False):
     """A short recut can reuse only identical, validated decisions.
 
     A change of order, title, selected hook or evidence needs the normal review.
@@ -740,7 +740,7 @@ def scoped_review(previous, draft, retained, body):
     changed = {
         s.segment_id for s, old in zip(draft.segments, original.segments, strict=True) if s != old
     }
-    prompt = edit_review(draft, body, changed)
+    prompt = edit_review(draft, body, set(old_ids) if whole_sequence else changed)
     check = {r["id"] for r in prompt["assertions"]}
     decisions = [
         d
@@ -1962,6 +1962,11 @@ class Pipeline:
                         draft = anchor_time_clause(draft, content["claims"])
                         if profile["format"] == "chronology":
                             draft = narrative_order(draft, content["claims"])
+                            if story:
+                                draft = (
+                                    director.coordination_edit(draft, content["claims"], story)
+                                    or draft
+                                )
                     problems = local_failures(
                         draft,
                         content["claims"],
@@ -2044,7 +2049,11 @@ class Pipeline:
                                 for d in previous_review.decisions
                                 if d.assertion_id in content["claims"] and d.supported
                             ]
-                        elif story and self.saved.get("av_history", {}).get("production_package"):
+                        elif (
+                            story
+                            and self.saved.get("av_history", {}).get("production_package")
+                            and not self.saved.get("corrected_coordination")
+                        ):
                             retained = unchanged_decisions(
                                 self.saved["av_history"]["production_package"], draft, content
                             )
@@ -2054,9 +2063,13 @@ class Pipeline:
                             prior = self.saved["prior_scripts"][-1]["script"]
                             retained = unchanged_decisions(prior, draft, content)
                             if (
-                                not story
-                                and self.saved.get("line_revision")
-                                and (result := scoped_review(prior, draft, retained, body))
+                                self.saved.get("line_revision")
+                                and (not story or self.saved.get("corrected_coordination"))
+                                and (
+                                    result := scoped_review(
+                                        prior, draft, retained, body, whole_sequence=bool(story)
+                                    )
+                                )
                             ):
                                 body, retained = result
                                 instruction = CHECK_EDITS

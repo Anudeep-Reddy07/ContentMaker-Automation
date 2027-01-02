@@ -607,3 +607,100 @@ def test_adjacent_citations_can_still_repeat_the_same_action():
     revised = polish_edit(story, {"S2"}, {"C1": {"text": "They reached an island."}})
     assert revised.segments[1].text == "They reached an island."
     assert revised.segments[2].text == story.segments[2].text
+
+
+def test_coordinating_help_does_not_authorize_a_new_vehicle_or_journey():
+    from storytelling.storyboard import chronology_edits, coordination_edit
+
+    story = draft()
+    story.segments.append(
+        story.segments[-1].model_copy(update={"segment_id": "S4", "claim_ids": ["C3"]})
+    )
+    story.segments[1].text = "Lea planned a mission to the canyon."
+    story.segments[2].text = "She flew the helicopter to the canyon."
+    story.segments[2].claim_ids = ["C2"]
+    claims = {
+        "C1": {
+            "text": "Lea organized a mission to help the remaining hikers stranded in the canyon."
+        },
+        "C2": {"text": "Lea organized a mission to help the hikers left in the canyon."},
+        "C3": {"text": "The hikers made it home."},
+    }
+    assert "S3" in chronology_edits(story, claims)
+    cut = coordination_edit(story, claims)
+    assert cut.segments[1].text == "The remaining hikers were stranded in the canyon."
+    assert cut.segments[2].text == "Lea organized a mission to help them."
+    assert cut.segments[::3] == story.segments[::3] and not chronology_edits(cut, claims)
+    assert "helicopter" in story.segments[2].text
+    claims["C2"]["text"] = claims["C2"]["text"].replace("canyon", "gorge")
+    assert coordination_edit(story, claims) is None
+    claims["C2"]["text"] = "Lea flew the helicopter to coordinate assistance."
+    assert not chronology_edits(story, claims)
+
+
+def test_environmental_alternatives_have_their_own_spoken_scope_and_geography():
+    from topics.visual_roles import physical_settings
+
+    story = draft()
+    story.segments[1].text = "The crew had to camp on the ice."
+    story.segments[2].text = "The rest had reached land."
+    setting = physical_settings(story.segments, {"S1e": "northern sea ice"}, EXPEDITION)
+    assert [(cue.query, cue.segments) for cue in setting] == [("sea ice", ["S1", "S2"])]
+    assert not safe_substitute(
+        dict(title="Boating on a sunny lake"), EXPEDITION, "action", "small boat sailing"
+    )
+    assert not safe_substitute(dict(title="Urban canal"), EXPEDITION, "environment", "sea ice")
+    assert safe_substitute(
+        dict(title="Frozen island shores"), EXPEDITION, "environment", "polar island coast"
+    )
+    assert not safe_substitute(
+        dict(title="Grassy island"), EXPEDITION, "environment", "polar island coast"
+    )
+
+
+def test_nearby_perceptual_hashes_need_real_motion_and_independent_frame_scores(monkeypatch):
+    from copy import deepcopy
+
+    from core.config import load_config
+    from core.schemas import FrameAnalysis
+    from scripts import shots
+    from topics import illustration
+
+    frames = [
+        FrameAnalysis(
+            timestamp_s=i,
+            quality_score=0.85,
+            subject_score=0.88,
+            semantic_score=0.85,
+            phash=f"{i:016x}",
+            is_duplicate_of=0 if i else None,
+        )
+        for i in range(4)
+    ]
+    sample = SimpleNamespace(frames=frames, local_path="test")
+    sample.model_copy = lambda **kw: deepcopy(sample)
+    motion = np.zeros((13, 3))
+    monkeypatch.setattr(shots, "_scan", lambda *args: SimpleNamespace(start=0, flow=motion))
+    monkeypatch.setattr(shots, "_best", lambda *args: (1, {}))
+    monkeypatch.setattr(
+        illustration,
+        "asset_record",
+        lambda a, f: dict(
+            frame_evidence=[v.timestamp_s for v in a.frames if v.is_duplicate_of is None]
+        ),
+    )
+
+    def result():
+        return illustration.moving_evidence(sample, None, load_config().scoring)["frame_evidence"]
+
+    assert result() == [0]
+    motion[:, 0] = 2
+    motion[:, 2] = 7
+    assert result() == [0, 1, 2, 3]
+    assert sample.frames[-1].is_duplicate_of == 0
+    sample.frames[1].semantic_score = 0.06
+    assert result() == [0]
+    sample.frames[1].semantic_score = 0.85
+    for f in sample.frames:
+        f.phash = "abc"
+    assert result() == [0]

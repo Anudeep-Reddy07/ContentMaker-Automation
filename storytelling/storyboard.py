@@ -225,11 +225,17 @@ def chronology_edits(draft, claims):
                     "Do not place the earlier action here. Keep the supported destination and explain why the situation is still unresolved."
                 )
         # Organizing a response and personally returning are different claims.
-        if re.search(r"\b(organized|arranged|coordinated)\b", text, re.I) and re.search(
-            r"\b(?:he|she) (?:\w+ly )?(?:went back|returned|rescued|brought|saved)\b", s.text, re.I
+        performed = re.search(
+            r"\b(?:he|she|[A-Z][a-z]+) (?:\w+ly )?(went back|returned|rescued|brought|saved|launched|sailed|piloted|flew|drove|steered)\b",
+            s.text,
+        )
+        if (
+            re.search(r"\b(organized|arranged|coordinated)\b", text, re.I)
+            and performed
+            and not re.search(rf"\b{performed[1]}\b", text)
         ):
             defects[s.segment_id] = (
-                "Stay with the people who needed help, and where they were. Do not imply who personally returned. Don't repeat the previous action."
+                "Describe the coordination, not personal travel. Do not invent a return, actor or vehicle. Don't repeat the previous action."
             )
         for m in re.finditer(
             r"\b(wooden|steel|rocky|metal|concrete|plastic|rubber|golden)\b", s.text, re.I
@@ -240,6 +246,91 @@ def chronology_edits(draft, claims):
                     "Remove unverified materials and adjectives. Tell us what actually happened.",
                 )
     return defects
+
+
+def coordination_edit(draft, claims, story=None):
+    """Separate the people still waiting from the response arranged on their behalf.
+
+    Two overlapping accounts of help often lead a writer to invent a second trip.
+    Split a supported location and the documented response across the same two
+    citations. Only use affirmative, matching clauses, then review the whole edit.
+    """
+    errors = chronology_edits(draft, claims)
+    for setup, action in itertools.pairwise(draft.segments[1:]):
+        if (
+            not errors.get(action.segment_id, "").startswith("Describe the coordination")
+            or len(setup.claim_ids) != 1
+            or len(action.claim_ids) != 1
+        ):
+            continue
+        left, right = (claims[s.claim_ids[0]]["text"] for s in (setup, action))
+        where = re.search(
+            r"\bthe remaining (\w+) (stationed|stuck|stranded|waiting|trapped) ((?:on|in|at|near) [\w -]+)\.$",
+            left,
+        )
+        if not where or left.split()[0] != right.split()[0]:
+            continue
+        people, condition, location = where.groups()
+        response = re.fullmatch(
+            rf"([A-Z][\w -]*? (?:organized|arranged|coordinated) [\w -]+ to (?:retrieve|help|reach|evacuate|rescue)) the {people} (?:left|{condition}) {location}(?:, (?:ensuring|allowing|bringing) [\w -]+)?\.",
+            right,
+        )
+        if (
+            not response
+            or re.search(
+                r"\b(?:no|not|never|may|might|could|reportedly|possibly|allegedly|perhaps|likely)\b",
+                left + " " + right,
+                re.I,
+            )
+            or action is draft.segments[-1]
+        ):
+            continue
+        edited = draft.model_copy(deep=True)
+        lines = {s.segment_id: s for s in edited.segments}
+        if condition == "stationed":
+            condition = "still"
+        lines[setup.segment_id].text = f"The remaining {people} were {condition} {location}."
+        lines[action.segment_id].text = response[1] + " them."
+        # A repair may turn a setback into two consecutive accounts of the
+        # same stay. Preserve the writer's account of the setback, trimming
+        # unsupported modifiers before the next independent review.
+        if story and len(story.body) == len(draft.segments) - 1:
+            for i, (a, b) in enumerate(itertools.pairwise(edited.segments[1:])):
+                before = story.body[i]
+                if (
+                    a.claim_ids == b.claim_ids == before.claim_ids
+                    and re.search(r"\bstayed\b", a.text)
+                    and re.search(r"\b(?:lived|stayed|remained)\b", b.text)
+                    and re.search(r"\bleaving\b", before.text)
+                ):
+                    a.text = before.text
+                    polish_edit(edited, {a.segment_id}, claims)
+        # When the cut lost the route of a journey, restore its concrete
+        # obstacle or starting point from a matching destination clause.
+        for line in edited.segments[1 : edited.segments.index(lines[setup.segment_id])]:
+            if len(line.claim_ids) != 1 or re.search(
+                r"\b(?:across|from|through|over|not|never)\b", line.text
+            ):
+                continue
+            fact = claims[line.claim_ids[0]]["text"]
+            path = re.search(
+                r"\b((?:across|through|from|over) (?:the )?[a-z]+ [a-z]+) (to (?:reach )?[\w -]+)\.$",
+                fact,
+            )
+            if (
+                path
+                and line.text.endswith(" " + path[2] + ".")
+                and re.search(
+                    r"\b(?:travell?ed|walked|navigated|arrived|sailed|crossed|journeyed|rowed|rode|used)\b",
+                    line.text,
+                )
+                and not re.search(
+                    r"\b(?:not|may|might|possibly|could|never|likely|instead)\b", fact
+                )
+            ):
+                line.text = line.text.removesuffix(path[2] + ".") + path[0]
+        return edited
+    return None
 
 
 def polish_edit(draft, lines, claims):
@@ -354,6 +445,7 @@ def echoed_action(draft):
 def approved_direction(story, draft, review, style):
     proposed = story.concepts(draft)
     return dict(
+        role_version=2,
         format=style,
         outline=story.outline.model_dump(),
         script_digest=digest(draft.model_dump()),

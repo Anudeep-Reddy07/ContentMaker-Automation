@@ -13,16 +13,26 @@ import httpx
 import numpy as np
 
 from core.exceptions import PipelineError, ProviderRateLimited
-from core.pipeline import Phase1Pipeline, PipelineOptions
-from core.schemas import LicenseStatus, MediaType
+from core.pipeline import Phase1Pipeline, PipelineOptions, continuous_window
+from core.schemas import LicenseStatus, MediaCandidate, MediaType
 from media.downloader import SafeDownloader
 from media.licensing import classify_license
 from scrapers import build_providers
 from topics.assets import distinct_accepted
 from topics.media import asset_record
-from topics.visual_roles import ILLUSTRATIONS, cues, label, safe_substitute, use_of, words
+from topics.visual_roles import (
+    HUMAN,
+    ILLUSTRATIONS,
+    cues,
+    historical,
+    label,
+    safe_substitute,
+    use_of,
+    words,
+)
 from vision.embeddings import EmbeddingEngine
 from vision.model_manager import ClipModelManager
+from vision.ranker import Ranker
 
 # The engine remains shared across concepts, with one persistent embedding cache.
 MAX_CONCEPTS = 16
@@ -72,9 +82,19 @@ def metadata_rank(item, cue):
     )
 
 
-def cue_order(options):
+def cue_order(options, topic=None):
     """First visit every beat. Keep both the setup and the payoff in a bounded pass."""
-    ordered = sorted(options, key=lambda c: (c.role != "direct", c.role == "environment"))
+    # Posed stock people cannot play historical actors. Prefer the concrete
+    # setting shared by several lines over re-enactment searches.
+    ordered = sorted(
+        options,
+        key=lambda c: (
+            bool(topic and historical(topic) and HUMAN.search(c.query)),
+            c.role != "direct",
+            -len(c.segments),
+            c.role == "environment",
+        ),
+    )
     return ordered[:MAX_CONCEPTS]
 
 
@@ -233,6 +253,88 @@ def write_cache(path, data):
     tmp.replace(path)
 
 
+def moving_evidence(asset, output, scoring):
+    """A slow pan can preserve the coarse hash of a frame for several seconds.
+
+    Require observed motion between distinct samples AND the ordinary continuous
+    semantic gates on those exact frames. Do not change Phase 1's duplicate log.
+    """
+    from scripts.shots import SAMPLE_HZ, _best, _scan
+
+    raw = asset_record(asset, output)
+    if len(raw["frame_evidence"]) >= 3 or len(asset.frames) < 3:
+        return raw
+    if len({f.phash for f in asset.frames if f.phash}) < 3:
+        return raw
+    test = asset.model_copy(deep=True)
+    analysis = _scan(Path(asset.local_path), dict(raw, visual_use={"motion_check": True}))
+    seen = set()
+    for frame in test.frames:
+        if frame.is_duplicate_of is not None and frame.phash and frame.phash not in seen:
+            lo = round((frame.is_duplicate_of - analysis.start) * SAMPLE_HZ)
+            hi = round((frame.timestamp_s - analysis.start) * SAMPLE_HZ)
+            if 0 <= lo < hi <= len(analysis.flow) and hi - lo >= 3:
+                camera, subject, change = analysis.flow[lo:hi].T
+                active = ((camera > 0.55) | (subject > 0.85)) & (change >= 0.25)
+                if active.mean() >= 0.5 and change.max() < 48:
+                    frame.is_duplicate_of = None
+        seen.add(frame.phash)
+    group = continuous_window(test.frames, Ranker(scoring), True)
+    if not group or not _best(analysis, 1.6, []):
+        return raw
+    test.frames = group
+    test.clip_window = (group[0].timestamp_s, group[-1].timestamp_s - group[0].timestamp_s)
+    result = asset_record(test, output)
+    result["motion_recheck"] = "flow_between_distinct_hashes"
+    return result
+
+
+def reuse_verified(folder, output, previous, lookup, topic, config, seen):
+    """Recover only approved files of the same reviewed concept, never a rejected frame."""
+    for entry in previous.get("evaluated", []):
+        cue = lookup.get(entry["query"])
+        if (
+            not cue
+            or entry.get("id") in seen
+            or not (
+                entry.get("accepted") or entry.get("reasons") == ["insufficient_distinct_frames"]
+            )
+        ):
+            continue
+        directory = (folder / entry["folder"]).resolve()
+        src = directory / "accepted_media.json"
+        if not directory.is_relative_to(folder.resolve()) or not src.is_file():
+            continue
+        for row in json.loads(src.read_text()):
+            if row["candidate_id"] != entry["id"] or row["media_url"] in seen:
+                continue
+            file = (directory / "accepted" / Path(row["local_path"]).name).resolve()
+            if (
+                not file.is_relative_to(directory)
+                or not file.is_file()
+                or hashlib.sha256(file.read_bytes()).hexdigest() != row["content_sha256"]
+                or not safe_substitute(row, topic, cue.role, cue.query)
+            ):
+                continue
+            clip = MediaCandidate.model_validate(dict(row, local_path=str(file)))
+            rights = classify_license(clip.license_name, clip.license_url)
+            if (
+                clip.decision != "accepted"
+                or clip.license_status != LicenseStatus.VERIFIED
+                or clip.subject_status != "verified"
+                or clip.context_only
+                or not clip.attribution_text
+                or not clip.license_url
+                or not rights.allowed
+                or (rights.requires_attribution and not clip.creator)
+            ):
+                continue
+            raw = moving_evidence(clip, output, config.scoring)
+            if len(raw["frame_evidence"]) >= 3:
+                seen.update((clip.candidate_id, clip.media_url))
+                yield dict(query=cue.query, item=raw, recovered=True)
+
+
 async def footage(config, repository, client, output, topic, plan, draft, claims, media):
     cfg = deepcopy(config)
     cfg.settings.http.retries = 0
@@ -242,16 +344,23 @@ async def footage(config, repository, client, output, topic, plan, draft, claims
     root = output.resolve().relative_to(cfg.output_dir.resolve())
     folder = output / "media" / "director"
     folder.mkdir(parents=True, exist_ok=True)
-    options = cue_order(cues(topic, draft.segments, plan["concepts"]))
+    proposed = cues(topic, draft.segments, plan["concepts"])
+    options = cue_order(proposed, topic)
     target = folder / "index.json"
-    key = binding_key([topic["topic_id"], plan["concepts"], cfg.scoring_hash()])
+    key = binding_key([topic["topic_id"], [vars(c) for c in options], cfg.scoring_hash()])
     log = dict(binding=key, searches=[], evaluated=[], similarities={}, accepted=[], bytes=0)
+    lookup = {c.query: c for c in proposed}
+    seen = {a[k] for a in media for k in ("candidate_id", "media_url")}
     if target.is_file():
         previous = json.loads(target.read_text())
         if previous["binding"] == key:
             log = previous
-    lookup = {c.query: c for c in options}
-    seen = {a[k] for a in media for k in ("candidate_id", "media_url")}
+        else:
+            write_cache(folder / ("previous-" + binding_key(previous) + ".json"), previous)
+            log["accepted"] = list(
+                reuse_verified(folder, output, previous, lookup, topic, cfg, seen)
+            )
+            seen.update(e["id"] for e in previous["evaluated"])
     clips = []
     for record in log["accepted"]:
         cue = lookup.get(record["query"])
@@ -276,7 +385,7 @@ async def footage(config, repository, client, output, topic, plan, draft, claims
     seen.update(m["id"] for m in log["evaluated"] if not m.get("accepted"))
     queue = shortlist(engine, options, found, vectors, seen, log)
     write_cache(target, log)
-    accepted = Counter()
+    accepted = Counter(x["query"] for x in log["accepted"])
     while queue and len(log["evaluated"]) < MAX_DOWNLOADS and len(clips) < MAX_CLIPS:
         if log["bytes"] >= MAX_BYTES or time.monotonic() - started > SEARCH_SECONDS:
             break
@@ -334,7 +443,7 @@ async def footage(config, repository, client, output, topic, plan, draft, claims
             if not license.allowed or (license.requires_attribution and not asset.creator):
                 exclusions[asset.candidate_id] = "rights"
                 continue
-            raw = asset_record(asset, output)
+            raw = moving_evidence(asset, output, cfg.scoring)
             if len(raw["frame_evidence"]) < 3:
                 exclusions[asset.candidate_id] = "insufficient_distinct_frames"
                 continue

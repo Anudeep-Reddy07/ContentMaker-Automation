@@ -117,7 +117,9 @@ def windows(audio):
         if end < total and (end - start < 42 or total - end < 42):
             continue
         frames = end - start
-        n = max(1, round(frames / 85), math.ceil(frames / 110))
+        # A single complete 3.7s thought rarely benefits from two near-identical
+        # archive shots. Preserve its boundary without lengthening the speech.
+        n = 1 if frames <= 116 else max(round(frames / 85), math.ceil(frames / 110))
         for j in range(n, 0, -1):
             if j == 1:
                 yield start, end
@@ -141,6 +143,16 @@ def choose(grid, media, scans, aliases, best, history):
     def extra(key, frames, interval):
         return best(scans[key], frames / FPS, [interval])
 
+    # An earlier choice of an all-purpose portrait can exhaust the only safe
+    # views of an outcome. Keep scarce choices available until their beat.
+    scarcity = Counter()
+    future = []
+    for _, _, _, options in reversed(grid):
+        future.append(scarcity.copy())
+        available = {aliases[k] for _, k, _ in options}
+        for key in available:
+            scarcity[key] += 1 / len(available)
+    future.reverse()
     # score, ordered selections, repetition count for photographs
     states = [(0.0, [], 0)]
     for n, (start, end, scenes, options) in enumerate(grid):
@@ -205,7 +217,7 @@ def choose(grid, media, scans, aliases, best, history):
                             else "Revisit the identified subject or archive on a later matching beat."
                         )
                 if moving:
-                    gain += 0.4 if history else 0.65
+                    gain += 0.55 if history else 0.65
                     if use["role"] == "direct":
                         gain += 0.25
                 if use["role"] == "environment":
@@ -254,7 +266,11 @@ def choose(grid, media, scans, aliases, best, history):
         # Avoid spending every branch on a different order of the same assets.
         states = []
         used = set()
-        for row in sorted(next_states, key=lambda x: -x[0]):
+
+        def reserve(row, demand=future[n]):
+            return row[0] - sum(demand[s["identity"]] for s in row[1])
+
+        for row in sorted(next_states, key=reserve, reverse=True):
             signature = (tuple(sorted(s["media_id"] for s in row[1])), row[1][-1]["media_id"])
             if signature not in used:
                 used.add(signature)

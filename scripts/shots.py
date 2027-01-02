@@ -192,7 +192,7 @@ class _Scan:
     hashes: tuple = ()
 
 
-def _scan(path, asset):
+def _scan(path, asset, *, fine=False):
     """Read a bounded sample of the verified local interval. FFmpeg applies rotation."""
     start, seconds = asset.get("clip_window") or (
         0.0,
@@ -202,6 +202,7 @@ def _scan(path, asset):
         peak = max(asset["frame_evidence"], key=lambda f: f["subject_score"] + f["quality_score"])
         start = max(start, min(start + seconds - MAX_SCAN, peak["timestamp_s"] - MAX_SCAN / 2))
         seconds = MAX_SCAN
+    stride = 4 if fine else 1
     stream = subprocess.check_output(
         [
             "ffmpeg",
@@ -218,9 +219,9 @@ def _scan(path, asset):
             str(path),
             "-an",
             "-vf",
-            f"fps={SAMPLE_HZ},scale=288:288:force_original_aspect_ratio=decrease",
+            f"fps={SAMPLE_HZ * stride},scale=288:288:force_original_aspect_ratio=decrease",
             "-frames:v",
-            str(MAX_SCAN * SAMPLE_HZ),
+            str(MAX_SCAN * SAMPLE_HZ * stride),
             "-c:v",
             "ppm",
             "-f",
@@ -237,7 +238,7 @@ def _scan(path, asset):
     samples = np.frombuffer(stream, np.uint8).reshape(-1, header + width * height * 3)
     prior = None
     focus, flow, detail, hashes = [], [], [], []
-    for i, sample in enumerate(samples):
+    for i, sample in enumerate(samples[::stride]):
         rgb = sample[header:].reshape(height, width, 3)
         gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
         hashes.append(diversity.fingerprint(gray))
@@ -247,6 +248,18 @@ def _scan(path, asset):
         target = np.array(_salient(rgb, gray, faces=i % SAMPLE_HZ == 0))
         if prior is not None:
             camera, subject, center, delta = _movement(prior, gray)
+            # Breaking waves and quick actions can move beyond the tracker
+            # between 4 Hz samples. Require independent short-lag tracks,
+            # never promote raw pixel changes to motion.
+            if fine and max(camera, subject) < 0.55 and 2 < delta < 48:
+                last = prior
+                intervals = []
+                for mid in samples[(i - 1) * stride + 1 : i * stride + 1]:
+                    small = cv2.cvtColor(mid[header:].reshape(height, width, 3), cv2.COLOR_RGB2GRAY)
+                    small = cv2.GaussianBlur(small, (5, 5), 0.8)
+                    intervals.append(_movement(last, small)[:2])
+                    last = small
+                camera, subject = np.median(intervals, axis=0)
             if center is not None:
                 # In parallax or camera motion, residual flow can belong to foreground
                 # rocks or branches. Bound its influence over the actual visual focus.
@@ -255,15 +268,24 @@ def _scan(path, asset):
             flow.append((camera, subject, delta))
         focus.append(target)
         prior = gray
-    return _Scan(
+    scan = _Scan(
         start,
-        min(seconds, len(samples) / SAMPLE_HZ),
+        min(seconds, len(samples) / (SAMPLE_HZ * stride)),
         np.array(focus),
         np.array(flow),
         np.array(detail),
         height * 9 / 16 if height * 9 / 16 < width / 2 else None,
         tuple(hashes),
     )
+    if (
+        not fine
+        and asset.get("visual_use")
+        and len(flow) > 6
+        and np.mean(scan.flow[:, 2] > 2) > 0.5
+        and not _best(scan, 1.6, [])
+    ):
+        return _scan(path, asset, fine=True)
+    return scan
 
 
 def _best(scan, duration, used):
@@ -545,7 +567,9 @@ def vessel_loss(words, media):
                 w["start"]
                 for w in words
                 if re.fullmatch(
-                    r"(?:crushed|wrecked|stranded|lifeboats?)[.,!?]?", w.get("display", ""), re.I
+                    r"(?:destroyed|crushed|wrecked|stranded|lifeboats?)[.,!?]?",
+                    w.get("display", ""),
+                    re.I,
                 )
             ),
             None,
@@ -892,6 +916,26 @@ def plan(audio: dict, paths: dict[str, Path], topic: dict | None = None) -> list
                 info["matched_detail"] = sorted(matched)
             if directed:
                 info["subject_named"] = key in named
+                if picture and historical(topic):
+                    caption = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", m.get("title") or "").casefold()
+                    # Don't spend an archive of the turning point, or reveal
+                    # the resolution, while establishing an earlier scene.
+                    if re.search(r"\b(?:sinking|sank|sunk)\b", caption) and loss is not None:
+                        if end <= loss:
+                            continue
+                        if start <= loss < end:
+                            score += 2
+                    if re.search(
+                        r"\b(?:all safe|rescue[d]?|survivors?|reunion|homecoming|celebration|aftermath)\b",
+                        caption,
+                    ):
+                        score += 1.6 if end == _frame(audio["duration"]) else -1.4
+                    if (
+                        n <= 1
+                        and re.search(r"\b(?:trapped|crushed|squeezed|burning|flooded)\b", caption)
+                        and not spoken.intersection(visual_terms(caption) - subject)
+                    ):
+                        score -= 0.8
                 if m.get("event_image") and key not in named:
                     specific = details[key] - {"ship", "crew", "team", "people", "island"}
                     if "sink" in specific and "sink" not in spoken:
