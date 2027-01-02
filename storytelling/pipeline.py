@@ -1806,8 +1806,17 @@ class Pipeline:
                     previous_draft
                     and not self.saved.get("structural_revision")
                     and not self.saved.get("production_package")
-                    and director.notes_instead_of_story(
-                        Draft.model_validate(previous_draft), content["claims"], profile
+                    and (
+                        director.notes_instead_of_story(
+                            Draft.model_validate(previous_draft), content["claims"], profile
+                        )
+                        or (
+                            self.saved.get("phrasing_1")
+                            and self.saved.get("planning_edit")
+                            and director.same_line(
+                                *Draft.model_validate(previous_draft).segments[:2]
+                            )
+                        )
                     )
                 ):
                     self.saved["structural_revision"] = self.saved.pop("audience_story")
@@ -1849,6 +1858,11 @@ class Pipeline:
                             "Rebuild the sequence around the original goal, obstacle, response, "
                             "turning point and outcome. Tell us what each person or object is. "
                             "Use the actual names. Use fresh spoken wording. Do not copy whole claims."
+                            if profile["format"] == "chronology"
+                            else "The previous version repeated its hook and overstated the ending. Open on a specific change or puzzle. "
+                            "Explain the contrast with earlier observations. Guide a first-time viewer from one change to the next. "
+                            "State the observation on its own before a tentative explanation. Use may or might for that and for any "
+                            "uncertain consequence. No extra mechanism, conflict or motive. Use everyday language, not scientific jargon."
                         )
                     if profile["format"] == "chronology":
                         for key, row in creative["claims"].items():
@@ -1857,9 +1871,12 @@ class Pipeline:
                             " Distinguish previous preparations from the later use of equipment. "
                             "Describe time spent somewhere without dating when the stay began."
                         )
-                    story = await self.call(
-                        "audience_story", director.DIRECT, creative, director.AudienceStory
-                    )
+                    story = (
+                        await self.call(
+                            "audience_story", director.DIRECT, creative, director.AudienceStory
+                        )
+                    ).without_echo()
+                    self.saved["audience_story"] = story.model_dump()
                     draft = story.draft(profile["format"])
                     self.saved["draft"] = draft.model_dump()
                     self.saved["bindings"].pop("draft", None)

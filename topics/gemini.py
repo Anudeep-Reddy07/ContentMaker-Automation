@@ -29,7 +29,16 @@ async def available(client):
     ]
 
 
-async def generate(client, model, system, user, spec, cap):
+def thinking_level(model, task):
+    # Use a small share of the existing completion budget on planning.
+    if model == "gemini-3.8-flash" or (
+        model == "gemini-3.1-flash-lite" and task in {"AudienceStory", "EvidenceDraft", "BeatEdits"}
+    ):
+        return "low"
+    return "minimal"
+
+
+async def generate(client, model, system, user, spec, cap, *, thinking):
     def inline(value):
         if isinstance(value, list):
             return [inline(v) for v in value]
@@ -49,9 +58,7 @@ async def generate(client, model, system, user, spec, cap):
                 "responseMimeType": "application/json",
                 "responseJsonSchema": inline(spec),
                 "maxOutputTokens": cap,
-                "thinkingConfig": {
-                    "thinkingLevel": "low" if model == "gemini-3.8-flash" else "minimal"
-                },
+                "thinkingConfig": {"thinkingLevel": thinking},
             },
         },
         timeout=httpx.Timeout(90, connect=15),

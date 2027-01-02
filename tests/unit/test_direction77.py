@@ -920,3 +920,110 @@ def test_more_sightings_do_not_mean_daily_dominance():
         seg.claim_ids = ["C1"]
     facts = {"C1": dict(text="Observers see this species more often.")}
     assert set(story_conflicts(story, facts, dict(format="discovery"))) == {"S1", "S2"}
+
+
+def test_hook_echo_removal_keeps_visual_cues_aligned():
+    line = dict(text="Red crabs leave the forest.", claim_ids=["C1"])
+    story = AudienceStory.model_validate(
+        dict(
+            outline=dict.fromkeys(
+                (
+                    "central_story",
+                    "takeaway",
+                    "interesting_detail",
+                    "setup",
+                    "turn",
+                    "payoff",
+                    "avoid",
+                ),
+                "A migration",
+            ),
+            title="Red Crabs",
+            angle="Where do they go?",
+            hooks=[line] * 3,
+            body=[
+                dict(line, action="crabs leaving", setting="tree roots"),
+                dict(
+                    text="They cross the road.",
+                    claim_ids=["C2"],
+                    action="crabs moving",
+                    setting="road",
+                ),
+                dict(
+                    text="The crabs reach the sea.",
+                    claim_ids=["C3"],
+                    action="water",
+                    setting="coast",
+                ),
+            ],
+        )
+    )
+    assert "S2" in clarity_defects(story.draft("behavior"))
+    edited = story.without_echo()
+    script = edited.draft("behavior")
+    assert script.segments[1].text == "They cross the road."
+    assert edited.concepts(script)["S2e"] == "road"
+    assert not clarity_defects(script)
+    assert story.body[0].setting == "tree roots"
+
+
+async def test_writer_planning_stays_within_same_cap_and_provider_bill(monkeypatch):
+    import httpx
+
+    from topics.config import load
+    from topics.evidence import EvidenceDraft
+    from topics.llm import Groq
+
+    model = "gemini-3.1-flash-lite"
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setenv("GEMINI_TASKS", "EvidenceDraft")
+    monkeypatch.setenv("GEMINI_MODEL", model)
+
+    def handle(req):
+        if req.method == "GET":
+            return httpx.Response(
+                200,
+                json=dict(
+                    models=[
+                        dict(name="models/" + model, supportedGenerationMethods=["generateContent"])
+                    ]
+                ),
+            )
+        config = json.loads(req.content)["generationConfig"]
+        assert config["thinkingConfig"]["thinkingLevel"] == "low"
+        assert config["maxOutputTokens"] == load().completion_tokens
+        body = dict(
+            narrative_angle="Why did they run?",
+            final_title="A migration",
+            claims=[
+                dict(
+                    text="The crabs ran to the sea.",
+                    central=True,
+                    risk="ordinary",
+                    supporting=["E1"],
+                )
+            ],
+        )
+        return httpx.Response(
+            200,
+            json=dict(
+                candidates=[
+                    dict(finishReason="STOP", content={"parts": [{"text": json.dumps(body)}]})
+                ],
+                usageMetadata=dict(
+                    totalTokenCount=400,
+                    promptTokenCount=165,
+                    candidatesTokenCount=110,
+                    thoughtsTokenCount=125,
+                ),
+            ),
+        )
+
+    with Database(None) as db:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+            llm = Groq(client, load(), db)
+            for _ in range(2):
+                await llm.ask("Draft", dict(E1="The crabs ran to the sea."), EvidenceDraft)
+            assert llm.cache_hits == 1 and llm.requests == 1
+            assert llm.tokens == llm.reserved_tokens == 400
+            assert llm.attempts[0]["thinking_tokens"] == 125

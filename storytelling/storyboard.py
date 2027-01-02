@@ -48,6 +48,18 @@ class AudienceStory(Model):
     hooks: list[SpokenLine] = Field(min_length=3, max_length=3)
     body: list[Beat] = Field(min_length=2, max_length=11)
 
+    def without_echo(self):
+        """A model can repeat H1 as its first camera cue. Keep a single spoken copy."""
+        hook = self.hooks[0]
+        first = self.body[0]
+        if (
+            len(self.body) > 2
+            and same_line(hook, first)
+            and set(hook.claim_ids) == set(first.claim_ids)
+        ):
+            return self.model_copy(update={"body": self.body[1:]})
+        return self
+
     def draft(self, style):
         return SpokenStory.model_validate(self.model_dump()).draft(style)
 
@@ -412,6 +424,10 @@ def polish_edit(draft, lines, claims):
     return draft
 
 
+def same_line(first, second):
+    return re.findall(r"\w+", first.text.lower()) == re.findall(r"\w+", second.text.lower())
+
+
 def notes_instead_of_story(draft, claims, profile):
     """One structural rewrite only for a copied outline with a broken chronology."""
     defects = story_conflicts(draft, claims, profile)
@@ -435,6 +451,9 @@ def clarity_defects(draft, review=None):
         re.I,
     ):
         defects[opening.segment_id] = "Name the subject and action before using a pronoun."
+    for first, second in itertools.pairwise(draft.segments):
+        if same_line(first, second):
+            defects[second.segment_id] = "The previous line already says this. Advance the action."
     final = draft.segments[-1]
     if not final.claim_ids or final.text.endswith("?"):
         defects[final.segment_id] = "Resolve the opening with a supported outcome."

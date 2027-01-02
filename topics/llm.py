@@ -313,7 +313,11 @@ class Groq:
                     raise Deferred("No configured free-tier Gemini Flash model available", "model")
             model = self.gemini_model
             spec = fmt.get("json_schema", {}).get("schema", schema.model_json_schema())
-            fmt = {"type": "json_schema", "schema": spec}
+            fmt = {
+                "type": "json_schema",
+                "schema": spec,
+                "thinking": gemini.thinking_level(model, schema.__name__),
+            }
         system = (
             "Return only a JSON object matching this schema: "
             + (
@@ -402,13 +406,23 @@ class Groq:
                 initial_reservation=reservation,
                 reservation_basis=basis,
             )
+            if google:
+                event["thinking"] = fmt["thinking"]
             self.attempts.append(event)
             delay = 2**attempt
             retry = True
             try:
                 started = time.monotonic()
                 response = (
-                    await gemini.generate(self.client, model, system + feedback, user, spec, cap)
+                    await gemini.generate(
+                        self.client,
+                        model,
+                        system + feedback,
+                        user,
+                        spec,
+                        cap,
+                        thinking=fmt["thinking"],
+                    )
                     if google
                     else await self.client.post(
                         self.base + "/chat/completions",
@@ -471,6 +485,8 @@ class Groq:
                         input_tokens=body["usage"].get("prompt_tokens"),
                         output_tokens=body["usage"].get("completion_tokens"),
                     )
+                    if google:
+                        event["thinking_tokens"] = body["usage"].get("thinking_tokens")
                     self.usage.append(body["usage"])
                 elif response.status_code in {401, 403, 404, 413, 429}:
                     # Explicit rejection before inference. Other unknown usage stays reserved.
