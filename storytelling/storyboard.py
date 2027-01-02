@@ -16,8 +16,8 @@ HOOK_WORDS = 14
 DIRECT = """Tell ONE story to someone who knows nothing about this subject. Work in order.
 Outline first. Choose a thread the claims can actually explain. Pick the most interesting detail and a payoff. Drop tangents, even impressive facts. The supplied angle is optional. No invented stakes.
 In the spoken text use actual names from the approved claims. Three possible openings (only the first is spoken). Start with the NAME and an intriguing action or goal in at most 13 words. By sentence two establish who, where if relevant, and why the situation matters. Say a person's role or an object's function along with its name. Avoid anonymous 'a leader', 'an explorer', 'a creature'. Never assume the viewer sees a title or picture.
-The first hook IS the first sentence. Continue it, never restart the story. Write 7 or 8 connected body beats of about 15 words each (110-118 body words). Each beat is one new step, a concrete picture for a new camera shot. Make us want to find out what happens next. One or two short conversational sentences per beat. Use everyday verbs and clear links between actions. Explain a technical idea through what we can see. Resolve the opening with a specific outcome in the last beat.
-Paraphrase the notes. Never read them out. Avoid bureaucratic phrases like initiated, utilized, ambition of completing or upon departing. Explain places, equipment or formal names with their role, or leave the names out. Keep tense consistent. No recap, lecture, lists, unsupported superlatives, generic engagement or artificial suspense.
+The first hook IS the first sentence. Continue it with new information, never restart the story. Write 6 to 9 connected beats in 105–118 body words, mixing shorter sentences with longer ones. A question can set up the next reveal. Each beat is one new step, a concrete picture for a new camera shot. Make us want to find out what happens next. One or two short conversational sentences per beat. Use everyday verbs and clear links between actions. Explain a technical idea through what we can see. Resolve the opening with a specific outcome in the last beat.
+Paraphrase the notes. Never read them out. Avoid bureaucratic phrases like initiated, utilized, ambition of completing or upon departing. Explain places, equipment or formal names with their role, or leave the names out. Keep tense consistent. No recap, lecture, lists, unsupported superlatives, generic engagement or artificial suspense. Never pad with unverified color, dominance, speed, scale or frequency such as daily.
 C IDs are unordered. Use only these propositions. Attach exact IDs to each line including implied premises and questions. Preserve actor, subgroup, uncertainty, units and chronology. Describe the observation. An increase in sightings doesn't establish prior absence. Co-occurrence doesn't prove cooperation. No invented causes, motives, senses, conditions or dialogue. Spell out numbers. Use a specific short cover title (2-5 words) identifying the subject and an accurate teaser as angle.
 For the separate action and setting fields ONLY, supply two distinct illustrative footage searches (2-4 concrete English words). Vary the scenes. Include physical surroundings and subject where useful. Prefer details of equipment, moving objects or processes over people reenacting events. Use stock-friendly words. These search ideas never supply facts. The spoken story must retain proper names."""
 
@@ -170,6 +170,8 @@ def story_conflicts(draft, claims, profile):
         extra = (
             r"coordinat\w*|cooperat\w*|team(?:ed|ing)? up|work\w* together",
             r"solitary|loners?|(?:feed|live|hunt|travel)\w* alone",
+            r"daily|every day",
+            r"dominat\w*|take over|taken over",
             r"odor|scent\w*|smell\w*|sniff\w*",
             r"trap(?:s|ped|ping)?|corner(?:s|ed|ing)?",
             r"jaws?|mouth\w*|bite\w*|snap\w*|chomp\w*",

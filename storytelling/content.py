@@ -510,6 +510,14 @@ async def enrich(package, research_path, llm, *, expand=False):
             "from an absolute barrier. Preserve what was observed, what might explain it and what "
             "remains uncertain. Keep common names with their subjects and explain unfamiliar terms. "
         )
+    if expand and development and len(sources) == 1 and not sources[0].primary_document:
+        guidance += (
+            "The earlier brief already has the headline result. Focus on how people know it. "
+            "Which particular things were observed, compared or tracked? What did one concrete observation show? "
+            "Is there a consequence that changes how we see the opening? Keep context and local limits. "
+            "Omit incidental figures and coordinates. Preserve conditional language. No new causes. "
+            "Separate observations from hypotheses into different claims. "
+        )
     draft = materialize(
         await llm.ask(
             guidance

@@ -76,13 +76,84 @@ def lost_scope(statement, passages):
     return None
 
 
+def distinct_observation(line, claim):
+    """Resolve scope inside a mixed claim using its independently cited sentences.
+
+    A report can establish that X moved, and separately hypothesize that Y
+    followed X. Require the concrete observation in its own affirmative
+    sentence and reject any leakage of words specific to the hypothesis.
+    The independent reviewer still sees both propositions and the full source.
+    """
+    if not TENTATIVE.search(claim["text"]):
+        return False
+    pieces = [
+        sentence
+        for quote in claim.get("supporting", [])
+        for sentence in re.split(r"(?<=[.?!])\s+", quote["excerpt"])
+    ]
+    if not any(TENTATIVE.search(p) for p in pieces):
+        return False
+
+    def terms(s):
+        return {
+            t[:6]
+            for t in re.findall("[a-z]{3,}", s.lower())
+            if t
+            not in {
+                "for",
+                "the",
+                "its",
+                "their",
+                "from",
+                "that",
+                "this",
+                "into",
+                "was",
+                "are",
+                "has",
+                "have",
+                "had",
+                "were",
+                "these",
+                "they",
+                "and",
+                "with",
+                "then",
+            }
+        }
+
+    words = terms(line)
+    hypothesis = set().union(*(terms(p) for p in pieces if TENTATIVE.search(p)))
+    for p in pieces:
+        observed = terms(p)
+        if (
+            TENTATIVE.search(p)
+            or OCCURRENCE.search(p)
+            or re.search(r"\b(?:not|never|no|only|unless|except|without|if|but|rarely)\b", p, re.I)
+        ):
+            continue
+        if (
+            len(words & observed) >= 4
+            and not words & (hypothesis - observed)
+            and words <= observed | terms(claim["text"])
+            and len(words - observed) <= 2
+        ):
+            return True
+    return False
+
+
 def qualification_edits(draft, claims):
     """Protect the scope of a spoken claim even when its ID was cited correctly."""
     issues = {}
     for s in draft.segments:
         if not s.factual or not set(s.claim_ids) <= claims.keys():
             continue
-        if gap := lost_scope(s.text, [claims[k]["text"] for k in s.claim_ids]):
+        gap = lost_scope(s.text, [claims[k]["text"] for k in s.claim_ids])
+        if gap and not (
+            gap.startswith("Keep a proposed")
+            and len(s.claim_ids) == 1
+            and distinct_observation(s.text, claims[s.claim_ids[0]])
+        ):
             issues[s.segment_id] = gap
         if (
             re.search(r"\b(?:die[sd]?|dying|deaths?|perish\w*|dead|killed)\b", s.text, re.I)

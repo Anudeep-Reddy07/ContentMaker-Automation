@@ -871,3 +871,52 @@ def test_delivery_spelling_never_licenses_a_missing_syllable():
     assert spoken(line) == "A minky whale."
     assert "minke" in alignment_vocabulary(line)
     assert key("minke") != key("mink")
+
+
+def test_tentative_explanation_does_not_make_an_independent_observation_tentative():
+    from storytelling.development import qualification_edits
+
+    story = draft()
+    a, b, c = story.segments
+    for line in story.segments:
+        line.claim_ids = ["C1"]
+        line.factual = True
+    a.text = "Capelin relocated their feeding grounds to the Greenland Sea."
+    b.text = "The whales followed the capelin to the Greenland Sea."
+    c.text = "The whales may have followed those fish."
+    claim = dict(
+        text="Whales appear to have followed capelin, a fish that moved its feeding grounds to the Greenland Sea.",
+        supporting=[
+            dict(
+                excerpt="Capelin gradually relocated their feeding grounds to the Greenland Sea. The whales appear to have followed their prey."
+            )
+        ],
+    )
+    assert set(qualification_edits(story, {"C1": claim})) == {"S2"}
+    claim["supporting"][0]["excerpt"] = (
+        "Capelin may have moved their feeding grounds to the Greenland Sea. The whales appear to have followed."
+    )
+    assert set(qualification_edits(story, {"C1": claim})) == {"S1", "S2"}
+    claim["supporting"][0]["excerpt"] = (
+        "Capelin never relocated their feeding grounds to the Greenland Sea. The whales appear to have followed."
+    )
+    assert "S1" in qualification_edits(story, {"C1": claim})
+
+
+def test_more_sightings_do_not_mean_daily_dominance():
+    from storytelling.storyboard import story_conflicts
+
+    story = draft()
+    for seg, text in zip(
+        story.segments,
+        [
+            "They now dominate the waters.",
+            "Observers watch them daily.",
+            "They are seen more often.",
+        ],
+        strict=True,
+    ):
+        seg.text = text
+        seg.claim_ids = ["C1"]
+    facts = {"C1": dict(text="Observers see this species more often.")}
+    assert set(story_conflicts(story, facts, dict(format="discovery"))) == {"S1", "S2"}

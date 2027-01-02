@@ -1634,11 +1634,32 @@ class Pipeline:
                             review=self.saved.get("review_0"),
                         ),
                     )
-            if self.saved.get("expand_story") and "revised_evidence" not in self.saved:
+            # Replacing unsupported premises can leave a thinner story than
+            # the one assessed at selection. Offer it the same single pass
+            # over unused passages, before writing or revisiting a weak draft.
+            revised_brief = bool(
+                self.saved.get("revised_evidence")
+                and not self.saved.get("passage_recovery")
+                and not self.saved.get("production_package")
+                and not any(k.startswith("review_") for k in self.saved)
+                and os.getenv("CONTENTMAKER_DIRECTION") == "1"
+                and package.get("story_profile")
+            )
+            if revised_brief:
+                from topics.models import Claim
+                from topics.story import material
+
+                depth = material([Claim.model_validate(c) for c in package["verified_claims"]])
+                target = package["story_profile"]["target_seconds"] * 2.55
+                revised_brief = depth["usable_words"] < target * 0.65
+            if revised_brief or (
+                self.saved.get("expand_story") and "revised_evidence" not in self.saved
+            ):
                 self.saved["expand_story"] = False
                 self.saved["passage_recovery"] = True
+                self.checkpoint()
                 if (
-                    (self.settings.enrichment or self.saved.get("develop_story"))
+                    (self.settings.enrichment or self.saved.get("develop_story") or revised_brief)
                     and self.settings.request_budget - self.llm.requests >= 4
                     and self.settings.token_budget - self.llm.reserved_tokens >= 18000
                 ):
@@ -1658,6 +1679,17 @@ class Pipeline:
                     )
                 self.saved["enriched"] = package["verified_claims"]
                 self.saved["hybrid_expansion"] = True
+                if revised_brief and self.metrics["story_expansion"].get("added"):
+                    self.saved["revised_evidence"]["verified_claims"] = package["verified_claims"]
+                    if self.saved.get("draft"):
+                        # The premise was incomplete throughout this unapproved
+                        # outline. Keep the failed version and its entire bill.
+                        self.saved["thin_outline"] = {
+                            k: self.saved.pop(k)
+                            for k in list(self.saved)
+                            if k in ("audience_story", "draft") or k.startswith("phrasing_")
+                        }
+                    write(self.output / "input_package.json", package)
                 if self.saved.get("develop_story"):
                     # The old version remains sealed in prior_scripts. The formerly
                     # missing middle changes the premises of both hook and payoff.
