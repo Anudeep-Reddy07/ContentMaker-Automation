@@ -302,6 +302,7 @@ class Phase1Pipeline:
         self._warnings: list[str] = []
         self._seen_urls: set[str] = set()
         self._empty_searches: set[tuple] = set()
+        self._timed_out: set[str] = set()
         self._seen_ids: set[str] = set()
         self._max_results = options.max_results or self.limits.max_final_results
         self._stages: dict[str, float] = {}
@@ -587,6 +588,17 @@ class Phase1Pipeline:
         page_size = max(1, min(self.settings.discovery.page_size, budget))
         query_limit = getattr(provider, "max_queries", None) or len(queries)
 
+        # Refinement and fallback share a topic's discovery window. A stalled
+        # catalogue must not consume a full network timeout on every synonym.
+        production = "/media/" in (self.options.run_id or "")
+        timeout = self.settings.discovery.provider_timeout_s
+        if production:
+            timeout = min(timeout, 12)
+        if name in self._timed_out:
+            stats.status = "skipped"
+            stats.note = "earlier search timed out for this topic"
+            return ProviderResult(provider=name, candidates=[], stats=stats)
+
         texts = [q.text for q in queries]
         if (
             name in {"pexels", "unsplash", "pixabay"}
@@ -613,11 +625,14 @@ class Phase1Pipeline:
                         limit=max(1, min(page_size, remaining)),
                         media_type=self._media_filter(),
                     ),
-                    timeout=self.settings.discovery.provider_timeout_s,
+                    timeout=timeout,
                 )
             except TimeoutError:
                 stats.timeouts += 1
                 errors.append(f"timeout for query {text!r}")
+                if production:
+                    self._timed_out.add(name)
+                    break
                 continue
             except ProviderRateLimited as exc:
                 stats.rate_limited_hits += 1

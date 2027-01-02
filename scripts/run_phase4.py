@@ -93,6 +93,9 @@ def key(word):
 
 
 def spoken(text):
+    # espeak US drops the second syllable of /ˈmɪŋki/. A delivery spelling
+    # changes the PCM cache key without changing the transcript or subtitles.
+    text = re.sub(r"\bminke\b", "minky", text, flags=re.I)
     return expand_integers(re.sub(r"\bE\b", "ee", text).replace("’", "'"))
 
 
@@ -100,7 +103,10 @@ def alignment_vocabulary(text):
     """Give a retry names like 'Weddell Sea', never the whole transcript."""
     names = re.findall(r"\b[A-Z][a-z]+(?: [A-Z][a-z]+){1,3}\b", text)
     terms = re.findall(r"\b[A-Za-z]{9,}\b", text)
-    return list(dict.fromkeys(k for k in [*names, *terms] if k != text.strip(".,?!")))[:8]
+    respelled = [w for w in re.findall(r"\b[a-zA-Z]{3,}\b", text) if spoken(w) != w]
+    return list(dict.fromkeys(k for k in [*respelled, *names, *terms] if k != text.strip(".,?!")))[
+        :8
+    ]
 
 
 def realign_after_pause(acoustic, recognized, asr):

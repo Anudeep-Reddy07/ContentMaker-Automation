@@ -259,7 +259,7 @@ class Media:
         async def search_provider(name, provider):
             for query in queries(topic, claims):
                 try:
-                    async with semaphore, asyncio.timeout(30):
+                    async with semaphore, asyncio.timeout(10):
                         items = await provider.search(query, limit=6)
                     for item in items:
                         if item.license_status == LicenseStatus.VERIFIED:
@@ -275,6 +275,8 @@ class Media:
                             )
                 except Exception as exc:
                     errors.append(f"{name}: {type(exc).__name__}")
+                    if isinstance(exc, TimeoutError):
+                        break
 
         await asyncio.gather(
             *(search_provider(name, provider) for name, provider in self.providers.items())

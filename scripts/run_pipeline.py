@@ -469,6 +469,42 @@ def reopen_defective_draft(root, db, interrupted=None):
     if (
         interrupted
         and previous.get("editorial_plan")
+        and old.get("audio", {}).get("status") == "audio_deferred"
+        and not old.get("video")
+        and not old.get("release")
+        and not old.get("source_revision")
+    ):
+        from storytelling.storyboard import story_conflicts
+
+        claims = previous["brief"]["claims"]
+        unsupported = [k for k, c in claims.items() if stronger_than_evidence(c)]
+        defects = story_conflicts(draft, claims, previous["story_profile"])
+        if unsupported:
+            # A new premise can invalidate even the outline and its shot cues.
+            # Use archived source paragraphs and a new independent decision.
+            old["source_revision"] = dict(rejected=unsupported, lines=defects)
+            old["replace_references"] = True
+            for name in list(old):
+                if name in {
+                    "audience_story",
+                    "enriched",
+                    "revised_evidence",
+                    "planning_edit",
+                    "repair_scope",
+                } or name.startswith(("review_", "phrasing_")):
+                    old.pop(name)
+                    old.get("bindings", {}).pop(name, None)
+            stage_recut(
+                root, db, ident, old, None, "unsupported inference from reported observations"
+            )
+            return
+        if defects and not old.get("line_revision"):
+            old.update(line_revision=True, repair_scope=defects)
+            stage_recut(root, db, ident, old, draft, "unsupported behavior or event detail")
+            return
+    if (
+        interrupted
+        and previous.get("editorial_plan")
         and previous.get("story_profile", {}).get("format") == "chronology"
         and old.get("video", {}).get("status") == "video_deferred"
         and not old.get("release")

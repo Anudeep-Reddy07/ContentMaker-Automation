@@ -18,10 +18,10 @@ Outline first. Choose a thread the claims can actually explain. Pick the most in
 In the spoken text use actual names from the approved claims. Three possible openings (only the first is spoken). Start with the NAME and an intriguing action or goal in at most 13 words. By sentence two establish who, where if relevant, and why the situation matters. Say a person's role or an object's function along with its name. Avoid anonymous 'a leader', 'an explorer', 'a creature'. Never assume the viewer sees a title or picture.
 The first hook IS the first sentence. Continue it, never restart the story. Write 7 or 8 connected body beats of about 15 words each (110-118 body words). Each beat is one new step, a concrete picture for a new camera shot. Make us want to find out what happens next. One or two short conversational sentences per beat. Use everyday verbs and clear links between actions. Explain a technical idea through what we can see. Resolve the opening with a specific outcome in the last beat.
 Paraphrase the notes. Never read them out. Avoid bureaucratic phrases like initiated, utilized, ambition of completing or upon departing. Explain places, equipment or formal names with their role, or leave the names out. Keep tense consistent. No recap, lecture, lists, unsupported superlatives, generic engagement or artificial suspense.
-C IDs are unordered. Use only these propositions. Attach exact IDs to each line including implied premises and questions. Preserve actor, subgroup, uncertainty, units and chronology. No invented causes, motives, conditions or dialogue. Spell out numbers. Use a specific short cover title (2-5 words) identifying the subject and an accurate teaser as angle.
+C IDs are unordered. Use only these propositions. Attach exact IDs to each line including implied premises and questions. Preserve actor, subgroup, uncertainty, units and chronology. Describe the observation. An increase in sightings doesn't establish prior absence. Co-occurrence doesn't prove cooperation. No invented causes, motives, senses, conditions or dialogue. Spell out numbers. Use a specific short cover title (2-5 words) identifying the subject and an accurate teaser as angle.
 For the separate action and setting fields ONLY, supply two distinct illustrative footage searches (2-4 concrete English words). Vary the scenes. Include physical surroundings and subject where useful. Prefer details of equipment, moving objects or processes over people reenacting events. Use stock-friendly words. These search ideas never supply facts. The spoken story must retain proper names."""
 
-READ = """ Also listen as a first-time viewer, using ONLY S lines in order (never rely on the title, notes, visuals or unused hooks). Answer all eight clarity checks. Can you identify the subject from the opening? Does each beat follow logically? Are unfamiliar terms introduced? Are situation and stakes established? What sustains curiosity? Does the ending resolve the setup? Does it avoid disconnected research notes? Is the language easy to follow aloud? For each give a specific short observation, the affected S ID and pass, warning or repair. Repair material confusion, missing links, scope or chronology problems and unresolved endings. Warn only on minor polish. Give short precise reasons per factual decision. Flag any misleading illustrative query by its query ID in omit_visuals (e.g. S3a). Generic stock explicitly used as illustration is fine. Never treat queries as supporting evidence."""
+READ = """ Also listen as a first-time viewer, using ONLY S lines in order (never rely on the title, notes, visuals or unused hooks). Answer all eight clarity checks. Can you identify the subject from the opening? Does each beat follow logically? Are unfamiliar terms introduced? Are situation and stakes established? What sustains curiosity? Does the ending resolve the setup? Does it avoid disconnected research notes? Is the language easy to follow aloud? For each give a specific short observation, the affected S ID and pass, warning or repair. Repair material confusion, missing links, scope or chronology problems and unresolved endings. Warn only on minor polish. Check physical details and agency. Seeing animals together doesn't establish teamwork, motives or how they located food. Give short precise reasons per factual decision. Flag any misleading illustrative query by its query ID in omit_visuals (e.g. S3a). Generic stock explicitly used as illustration is fine. Never treat queries as supporting evidence."""
 
 FIX = """Edit only the listed IDs. Each replacement must be supported by that line's facts alone. Resolve the issue in context, keeping the story flowing. Introduce a subject by role before name. Use concrete spoken English, short declarative sentences, no new events or quantities, no causal inference. Opening (S1 or H) up to 13 words. Title 2-5 words, angle a short teaser. Keep all other lines similar in length. Don't repeat adjacent text."""
 
@@ -164,6 +164,32 @@ def timing_scope(claim):
 def story_conflicts(draft, claims, profile):
     """Look for a repeated resolution and unattested hazards before paying a reader."""
     result = {}
+    if profile["format"] in {"behavior", "discovery"}:
+        from storytelling.content import inferred_as_fact
+
+        extra = (
+            r"coordinat\w*|cooperat\w*|team(?:ed|ing)? up|work\w* together",
+            r"solitary|loners?|(?:feed|live|hunt|travel)\w* alone",
+            r"odor|scent\w*|smell\w*|sniff\w*",
+            r"trap(?:s|ped|ping)?|corner(?:s|ed|ing)?",
+            r"jaws?|mouth\w*|bite\w*|snap\w*|chomp\w*",
+        )
+        for s in draft.segments:
+            support = " ".join(claims[c]["text"] for c in s.claim_ids if c in claims).lower()
+            if not support:
+                continue
+            if inferred_as_fact(s.text.lower(), support):
+                result[s.segment_id] = (
+                    "Preserve the uncertainty and original extent of the observation."
+                )
+            for terms in extra:
+                pattern = rf"\b(?:{terms})\b"
+                term = re.search(pattern, s.text.lower())
+                if term and not re.search(pattern, support):
+                    result[s.segment_id] = (
+                        f"Remove unsupported behavior or detail ({term[0]}). Describe only the observation."
+                    )
+                    break
     if profile["format"] != "chronology":
         return result
     hazards = re.compile(
@@ -445,7 +471,7 @@ def echoed_action(draft):
 def approved_direction(story, draft, review, style):
     proposed = story.concepts(draft)
     return dict(
-        role_version=2,
+        role_version=3,
         format=style,
         outline=story.outline.model_dump(),
         script_digest=digest(draft.model_dump()),
@@ -467,4 +493,6 @@ def check_direction(package, draft):
     ):
         raise PackageError("unresolved or stale narrative review")
     for item in package["brief"]["media"].values():
-        validate_use(item, package["brief"]["topic"], plan, draft.segments)
+        validate_use(
+            item, package["brief"]["topic"], plan, draft.segments, package["brief"]["claims"]
+        )

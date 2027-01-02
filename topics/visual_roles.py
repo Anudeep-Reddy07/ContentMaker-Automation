@@ -118,7 +118,7 @@ def identifies(asset, topic):
     return bool(terms and terms <= words(caption))
 
 
-def safe_substitute(asset, topic, role, concept, *, revision=2):
+def safe_substitute(asset, topic, role, concept, *, revision=3, representative=False):
     text = label(asset)
     if NONLIVE.search(text) or IDENTIFIABLE.search(text):
         return False
@@ -128,10 +128,25 @@ def safe_substitute(asset, topic, role, concept, *, revision=2):
         for a, b in (("antarctic[a]?", "arctic|greenland|iceland"), ("arctic", "antarctic[a]?"))
     ):
         return False
+    if (
+        revision >= 3
+        and re.search(r"\b(?:aquarium|zoo|captive|enclosure|dolphinarium)\b", text)
+        and not re.search(r"\b(?:aquarium|zoo|captiv\w*|enclosure|dolphinarium)\b", place)
+    ):
+        return False
     if role == "direct":
         return not historical(topic) and identifies(asset, topic)
     if role not in ILLUSTRATIONS:
         return False
+    if revision >= 3 and representative:
+        # A search result or a matching genus alone cannot certify the
+        # species. The complete common name must occur in the credit.
+        return bool(
+            role == "action"
+            and not HUMAN.search(text)
+            and re.search(rf"\b{re.escape(concept)}s?\b", text)
+            and not (set(ANIMAL.findall(text)) - set(ANIMAL.findall(concept)))
+        )
     # An illustrative label cannot make an incompatible setting plausible.
     if (
         revision >= 2
@@ -177,6 +192,95 @@ class Cue:
     role: str
     ids: list[str] = field(default_factory=list)
     segments: list[str] = field(default_factory=list)
+    representative: bool = False
+
+
+def subject_views(topic, segments, claims, concepts):
+    """Find camera subjects in an account of a population, habitat or activity.
+
+    For example, the account of coastal bird migration may explicitly
+    identify a particular bird in an observation. A labeled view of that
+    bird is useful even without documentary footage of that exact journey.
+    """
+    if topic["category"] not in {"Animals", "Nature"} or species_identity(topic):
+        return []
+    subjects = set(ANIMAL.findall(topic["primary_subject"].lower()))
+    if not subjects:
+        return []
+    names = {}
+    stop = GENERIC | {
+        "many",
+        "several",
+        "other",
+        "more",
+        "than",
+        "large",
+        "small",
+        "these",
+        "those",
+        "once",
+        "seen",
+        "local",
+        "some",
+        "wild",
+        "each",
+        "young",
+        "adult",
+        "any",
+        "all",
+        "new",
+        "first",
+        "such",
+        "both",
+        "second",
+        "have",
+        "most",
+        "were",
+        "when",
+        "only",
+        "male",
+        "female",
+        "among",
+        "for",
+        "our",
+        "few",
+        "its",
+        "larger",
+        "species",
+        "mixed",
+        "one",
+        "two",
+        "three",
+    }
+    for key, claim in claims.items():
+        body = claim["text"].lower()
+        for e in claim.get("supporting", []):
+            for match in ANIMAL.finditer(e["excerpt"].lower()):
+                noun = match[1]
+                if noun not in subjects or not re.search(rf"\b{noun}s?\b", body):
+                    continue
+                prev = re.search(r"\b([a-z][a-z-]{2,}) $", match.string[: match.start()])
+                if prev and prev[1] not in stop and re.search(rf"\b{prev[1]}\b", body):
+                    names.setdefault((prev[1], noun), []).append(key)
+    views = []
+    for (kind, noun), links in names.items():
+        name = f"{kind} {noun}"
+        if name == topic["primary_subject"].lower():
+            continue
+        ids = []
+        for s in segments:
+            if not s.claim_ids:
+                continue
+            context = (s.text + " " + concepts.get(s.segment_id + "a", "")).casefold()
+            # A mention of a different named member must keep its identity.
+            mentioned = {k for k, n in names if n == noun and re.search(rf"\b{k}\b", context)}
+            if mentioned and kind not in mentioned:
+                continue
+            if set(links).intersection(s.claim_ids) or re.search(rf"\b{noun}s?\b", context):
+                ids.append(s.segment_id)
+        if ids:
+            views.append(Cue(name, "action", list(dict.fromkeys(links)), ids, True))
+    return sorted(views, key=lambda c: -len(c.segments))[:4]
 
 
 def physical_settings(segments, concepts, topic):
@@ -258,7 +362,7 @@ def physical_settings(segments, concepts, topic):
     return list(result.values())
 
 
-def cues(topic, segments, concepts):
+def cues(topic, segments, concepts, claims=None):
     """Group repeated ideas and retain explicit segment links across the edit."""
     result = {}
     subject = topic["primary_subject"].strip().lower()
@@ -289,6 +393,9 @@ def cues(topic, segments, concepts):
     for cue in result.values():
         if cue.role == "direct" and cue.query == subject:
             cue.segments = [s.segment_id for s in segments]
+    for cue in subject_views(topic, segments, claims or {}, concepts):
+        if cue.query != subject:
+            result[cue.query] = cue
     return list(result.values()) + [
         c for c in physical_settings(segments, concepts, topic) if c.query not in result
     ]
@@ -344,7 +451,7 @@ def describe_subject(asset, topic):
     )
 
 
-def validate_use(asset, topic, plan, segments):
+def validate_use(asset, topic, plan, segments, claims=None):
     use = asset.get("visual_use", {})
     role = use.get("role")
     if role not in ROLES:
@@ -353,12 +460,15 @@ def validate_use(asset, topic, plan, segments):
         if use != describe_subject(asset, topic):
             raise ValueError("misidentified subject source")
         return
-    allowed = cues(topic, segments, plan["concepts"])
+    revision = plan.get("role_version", 1)
+    allowed = cues(topic, segments, plan["concepts"], claims if revision >= 3 else None)
     cue = next((c for c in allowed if c.query == use["concept"]), None)
     if (
         not cue
         or use != use_of(cue, topic, asset)
-        or not safe_substitute(asset, topic, role, cue.query, revision=plan.get("role_version", 1))
+        or not safe_substitute(
+            asset, topic, role, cue.query, revision=revision, representative=cue.representative
+        )
     ):
         raise ValueError("illustration outside reviewed narrative context")
     if role in ILLUSTRATIONS:

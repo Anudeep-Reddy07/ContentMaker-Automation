@@ -793,3 +793,81 @@ def test_longer_clip_uses_verified_motion_and_cannot_steal_a_different_beat(monk
     assert [(s["start_frame"], s["end_frame"]) for s in edit] == [(0, 60), (60, 150), (150, 225)]
     assert edit[1]["source_start"] == 21
     assert edit[1]["duration"] == 3
+
+
+async def test_search_timeout_does_not_repeat_or_discard_other_catalogues():
+    from unittest.mock import AsyncMock
+
+    from core.config import load_config
+    from core.pipeline import Phase1Pipeline, PipelineOptions
+
+    pipe = Phase1Pipeline(
+        load_config(), PipelineOptions(topic="fish", offline=True, run_id="r/media/t")
+    )
+    queries = [SimpleNamespace(text=t) for t in ("reef", "coral", "ocean")]
+    stalled = SimpleNamespace(search=AsyncMock(side_effect=TimeoutError))
+    first = await pipe._search_provider("smk", stalled, queries, 10)
+    second = await pipe._search_provider("smk", stalled, queries, 10)
+    assert first.stats.timeouts == 1 and second.stats.status == "skipped"
+    assert stalled.search.await_count == 1 and not pipe._empty_searches
+    other = SimpleNamespace(search=AsyncMock(return_value=[]))
+    ok = await pipe._search_provider("openverse", other, queries, 10)
+    assert ok.stats.status == "ok" and ok.stats.queries_sent == 3
+
+
+def test_population_is_illustratable_without_claiming_documentary_identity():
+    subject = dict(category="Nature", primary_subject="Coastal whale feeding")
+    story = draft()
+    story.segments[0].text = "Humpback whales have been spotted along this coast."
+    story.segments[1].text = "Fin whales were spotted there too."
+    facts = {
+        "C1": dict(
+            text="Observers saw fin and humpback whales.",
+            claim_id="C1",
+            supporting=[dict(excerpt="Researchers saw fin whales and humpback whales.")],
+        )
+    }
+    for s in story.segments:
+        s.claim_ids = ["C1"]
+    plan = dict(concepts={}, role_version=3)
+    cue = next(c for c in cues(subject, story.segments, {}, facts) if c.query == "humpback whale")
+    assert cue.representative and "S1" in cue.segments and "S2" not in cue.segments
+    clip = attach(
+        dict(title="A humpback whale in the ocean", media_type="video"), cue, subject, story, facts
+    )
+    validate_use(clip, subject, plan, story.segments, facts)
+    assert clip["visual_use"]["label"] and not safe_substitute(clip, subject, "direct", cue.query)
+    with pytest.raises(ValueError):
+        validate_use(clip, subject, plan, story.segments, {})
+    for title in ("A whale", "Humpback whale at a zoo", "Dolphin and humpback whale"):
+        with pytest.raises(ValueError):
+            validate_use({**clip, "title": title}, subject, plan, story.segments, facts)
+
+
+def test_observations_do_not_establish_cooperation_exclusion_or_cause():
+    from storytelling.content import stronger_than_evidence
+    from storytelling.storyboard import story_conflicts
+
+    source = dict(supporting=[dict(excerpt="Rare sightings. The fish may have followed prey.")])
+    for claim in ("The ice prevented access.", "Fish followed their prey."):
+        assert stronger_than_evidence(dict(source, text=claim))
+    assert not stronger_than_evidence(dict(source, text="Fish may have followed their prey."))
+    story = draft()
+    for seg, line in zip(
+        story.segments,
+        ["They worked together to feed.", "They smelled the fish.", "They fed in a group."],
+        strict=True,
+    ):
+        seg.text = line
+        seg.claim_ids = ["C1"]
+    facts = {"C1": dict(text="The animals were observed feeding in groups.")}
+    assert set(story_conflicts(story, facts, dict(format="behavior"))) == {"S1", "S2"}
+
+
+def test_delivery_spelling_never_licenses_a_missing_syllable():
+    from scripts.run_phase4 import alignment_vocabulary, key, spoken
+
+    line = "A minke whale."
+    assert spoken(line) == "A minky whale."
+    assert "minke" in alignment_vocabulary(line)
+    assert key("minke") != key("mink")

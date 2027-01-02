@@ -90,6 +90,7 @@ def cue_order(options, topic=None):
         options,
         key=lambda c: (
             bool(topic and historical(topic) and HUMAN.search(c.query)),
+            not c.representative,
             c.role != "direct",
             -len(c.segments),
             c.role == "environment",
@@ -124,7 +125,13 @@ async def discover(cfg, client, options, topic, log):
                     if (item.duration and item.duration < 3) or (item.height and item.height < 540):
                         stats["too_small"] = stats.get("too_small", 0) + 1
                         continue
-                    if not safe_substitute(item.model_dump(), topic, cue.role, cue.query):
+                    if not safe_substitute(
+                        item.model_dump(),
+                        topic,
+                        cue.role,
+                        cue.query,
+                        representative=cue.representative,
+                    ):
                         stats["identity_or_risk"] = stats.get("identity_or_risk", 0) + 1
                         continue
                     results[cue.query].append(item)
@@ -228,10 +235,14 @@ def shortlist(engine, options, found, vecs, seen, log):
             return score
 
         table[cue.query] = fair_rank(found[cue.query], rank)
-    # One candidate per concept per round. Prioritize strong matches on
-    # subsequent rounds without allowing a single clip into two queues.
-    for _ in range(6):
-        for cue in sorted(options, key=lambda c: (c.role != "direct", -len(c.segments))):
+    # Offer each beat a turn but reserve some of the first download window
+    # for different views of the named subject before generic backgrounds.
+    ordered = sorted(
+        options, key=lambda c: (not c.representative, c.role != "direct", -len(c.segments))
+    )
+    subjects = [c for c in ordered if c.representative or c.role == "direct"][:4]
+    for batch in [subjects, subjects, *([ordered] * 6)]:
+        for cue in batch:
             available = table.get(cue.query, [])
             while available:
                 item = available.pop(0)
@@ -313,7 +324,9 @@ def reuse_verified(folder, output, previous, lookup, topic, config, seen):
                 not file.is_relative_to(directory)
                 or not file.is_file()
                 or hashlib.sha256(file.read_bytes()).hexdigest() != row["content_sha256"]
-                or not safe_substitute(row, topic, cue.role, cue.query)
+                or not safe_substitute(
+                    row, topic, cue.role, cue.query, representative=cue.representative
+                )
             ):
                 continue
             clip = MediaCandidate.model_validate(dict(row, local_path=str(file)))
@@ -344,7 +357,7 @@ async def footage(config, repository, client, output, topic, plan, draft, claims
     root = output.resolve().relative_to(cfg.output_dir.resolve())
     folder = output / "media" / "director"
     folder.mkdir(parents=True, exist_ok=True)
-    proposed = cues(topic, draft.segments, plan["concepts"])
+    proposed = cues(topic, draft.segments, plan["concepts"], claims)
     options = cue_order(proposed, topic)
     target = folder / "index.json"
     key = binding_key([topic["topic_id"], [vars(c) for c in options], cfg.scoring_hash()])
@@ -447,7 +460,9 @@ async def footage(config, repository, client, output, topic, plan, draft, claims
             if len(raw["frame_evidence"]) < 3:
                 exclusions[asset.candidate_id] = "insufficient_distinct_frames"
                 continue
-            if not safe_substitute(raw, topic, cue.role, cue.query):
+            if not safe_substitute(
+                raw, topic, cue.role, cue.query, representative=cue.representative
+            ):
                 exclusions[asset.candidate_id] = "misleading_substitute"
                 continue
             successful.add(asset.candidate_id)

@@ -1266,7 +1266,7 @@ class Pipeline:
         topic = package["topic"]
         claims = brief(package)["claims"]
         pool = []
-        options = cues(topic, draft.segments, plan["concepts"])
+        options = cues(topic, draft.segments, plan["concepts"], claims)
 
         def add(item):
             if any(
@@ -1802,7 +1802,7 @@ class Pipeline:
                 else:
                     creative["direction"] = {
                         "chronology": "Open on the named protagonist with a clear goal. Identify their companions, equipment and destination in context. Follow the specific setbacks, their response, and how the outcome was reached. Preserve which people the outcome covers. Separate organizing help from personally performing a rescue. Do not invent distances, weather, material, speed, actions, dialogue or emotions.",
-                        "behavior": "Name the species and situation first. Follow what changes and why it matters. Explain one behavior vividly. Leave out unrelated threats or mechanisms.",
+                        "behavior": "Lead with one recognizable animal or group and what changed for it. Never lead with a list of names. Explain unfamiliar terms on first use. Contrast the earlier situation with what observers saw. Keep suspected reasons tentative. A group does not imply cooperation. No invented senses, hunting techniques, physical details or motives. Suggest specific common animal names in footage queries.",
                         "discovery": "Follow a puzzle through one investigation and its result. Explain the method simply.",
                         "mystery": "Set out the puzzle, reveal the clues in order and distinguish observations from hypotheses.",
                     }.get(

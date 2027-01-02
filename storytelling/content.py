@@ -163,6 +163,8 @@ def scope_problem(subject, text, claims):
 def stronger_than_evidence(claim):
     evidence = " ".join(e["excerpt"] for e in claim["supporting"]).lower()
     statement = claim["text"].lower()
+    if inferred_as_fact(statement, evidence):
+        return True
     if "significantly" in statement and "significan" not in evidence:
         return True
     if (
@@ -188,6 +190,37 @@ def stronger_than_evidence(claim):
         re.search(r"\bresistan(?:t|ce)\b", evidence)
         and re.search(r"\b(prevents?|unbreakable|immune)\b", claim["text"].lower())
         and not re.search(r"\b(prevents?|unbreakable|immune)\b", evidence)
+    )
+
+
+def inferred_as_fact(statement, evidence):
+    """Detect concrete flips from reduced access to exclusion and hypothesis to event."""
+    exclusion = r"\b(?:barred|barring|blocked|prevent(?:s|ed)?|kept out|inaccessible|shut out|too \S+ to support)\b"
+    if (
+        re.search(exclusion, statement)
+        and re.search(
+            r"\b(?:access|water[s]?|habitat|coast\w*|reach\w*|enter\w*|region|entry|passage|route)\b",
+            statement,
+        )
+        and not re.search(
+            exclusion + r"|\b(?:impeded|obstructed|could not|unable to|impossible)\b", evidence
+        )
+    ):
+        return True
+    return bool(
+        re.search(
+            r"\b(?:appears? to (?:have|be)|may have|could have|might have|possibly|hypothesiz\w+)\b",
+            evidence,
+        )
+        and re.search(
+            r"\b(?:follow(?:s|ed)?|lead[s]? to|led to|caus(?:es|ed)|chase[d]?|attract(?:s|ed)?|drove|drives?|prompted|triggered|explains?)\b",
+            statement,
+        )
+        and not re.search(
+            r"\b(?:appear\w*|seem\w*|may|might|possibly|could|suggest\w*|likely|hypothes\w*|think|suspect\w*)\b",
+            statement,
+        )
+        and statement not in evidence
     )
 
 
@@ -425,8 +458,9 @@ async def enrich(package, research_path, llm, *, expand=False):
                 text = body[start:end][:4100]
         documents.append(dict(url=s.url, text=text))
     blocks = evidence_blocks(documents, paragraphs=expand)
-    development = expand and package.get("story_profile", {}).get("format")
-    if development == "chronology":
+    rebuilding = not package["verified_claims"] and bool(package.get("story_profile"))
+    development = (expand or rebuilding) and package.get("story_profile", {}).get("format")
+    if development == "chronology" and not rebuilding:
         # Previous extraction merged the events with uncorroborated figures.
         # Reopen only the archived excerpts and require fresh entailment.
         claims = [Claim.model_validate(c) for r in records for c in r.get("claims", [])]
@@ -469,10 +503,18 @@ async def enrich(package, research_path, llm, *, expand=False):
         }
         if not blocks:
             return package, dict(attempted=False, reason="no complete reported observations")
+    if rebuilding:
+        guidance += (
+            "Reconstruct a complete evidence set from the archived passages. Aim for six to eight "
+            "connected observations. Use the main text, not teasers. Distinguish a change in frequency "
+            "from an absolute barrier. Preserve what was observed, what might explain it and what "
+            "remains uncertain. Keep common names with their subjects and explain unfamiliar terms. "
+        )
     draft = materialize(
         await llm.ask(
             guidance
-            + "Find the missing clues for a short spoken story. Extract up to four independent, concrete observations, especially contrasting outcomes or a surprising discovery that explains the approved finding. Prefer the setting and observations behind a contrast over restating the conclusion. Each new claim must follow from ONE excerpt alone including names. Preserve may, scope, material properties and species. Resistance is not prevention. Do not extend general findings to an example. No bibliographic entries, invented details, unnecessary dates, measurements or records. Classify risk honestly. Use only E-number evidence IDs.",
+            + ("" if rebuilding else "Find up to four missing clues for the spoken story. ")
+            + "Extract concrete observations, especially contrasting outcomes or a surprising discovery. Prefer the setting and observations behind a contrast over restating the conclusion. Each new claim must follow from ONE excerpt alone including names. Preserve may, scope, material properties and species. Resistance is not prevention. Do not extend general findings to an example. No bibliographic entries, invented details, unnecessary dates, measurements or records. Classify risk honestly. Use only E-number evidence IDs.",
             dict(
                 question=topic.narrative_angle,
                 approved=[c["text"] for c in package["verified_claims"]],
